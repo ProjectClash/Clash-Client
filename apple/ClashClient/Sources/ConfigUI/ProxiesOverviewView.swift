@@ -167,6 +167,8 @@ struct ProxiesOverviewAdapter: View {
     private let refreshCatalog: (() -> Void)?
      
     private let unpinGroup: ((String) -> Void)?
+    private let membersOnTop: [String: [String]]
+    private let setMemberOnTop: ((String, String, Bool) -> Void)?
      
     private let actionRefusals: [String: ClashGroupActionRefusal]
      
@@ -430,6 +432,8 @@ struct ProxiesOverviewAdapter: View {
         cancelLatency: (() -> Void)? = nil,
         refreshCatalog: (() -> Void)? = nil,
         unpinGroup: ((String) -> Void)? = nil,
+        membersOnTop: [String: [String]] = [:],
+        setMemberOnTop: ((String, String, Bool) -> Void)? = nil,
         actionRefusals: [String: ClashGroupActionRefusal] = [:],
         testMember: ((String, String?) -> Void)? = nil,
         editMember: ((String) -> Void)? = nil,
@@ -485,6 +489,8 @@ struct ProxiesOverviewAdapter: View {
         self.cancelLatency = cancelLatency
         self.refreshCatalog = refreshCatalog
         self.unpinGroup = unpinGroup
+        self.membersOnTop = membersOnTop
+        self.setMemberOnTop = setMemberOnTop
         self.actionRefusals = actionRefusals
         self.testMember = testMember
         self.editMember = editMember
@@ -910,6 +916,7 @@ struct ProxiesOverviewAdapter: View {
             isConnected: isConnected,
             nowByGroup: effectiveRuntime.nowByGroup,
             resolvedNowByGroup: effectiveRuntime.resolvedNowByGroup,
+            membersOnTop: setMemberOnTop == nil ? nil : membersOnTop,
             groupCount: sourceModel.groups.count
                 + effectiveRuntime.catalog.count,
             ungroupedCount: sourceModel.ungrouped.count
@@ -1159,7 +1166,8 @@ struct ProxiesOverviewAdapter: View {
                 liveCatalog: isConnected && effectiveRuntime.isAuthoritative,
                  
                 nodeScripts: runNodeScript == nil ? [] : nodeScripts,
-                configurationPage: shownConfigurationPage
+                configurationPage: shownConfigurationPage,
+                membersOnTop: setMemberOnTop == nil ? nil : membersOnTop
             ),
             capabilities: AppleClientCapabilities([
                 .proxies: .available,
@@ -1271,6 +1279,8 @@ struct ProxiesOverviewAdapter: View {
                 runNodeScript?(id, node)
             case .unpin(let group):
                 unpinGroup?(group)
+            case .setMemberOnTop(let group, let member, let isOnTop):
+                setMemberOnTop?(group, member, isOnTop)
             case .select(let group, let member):
                 switchSelection?(group, member)
             case .setDisplayPreferences(let updated):

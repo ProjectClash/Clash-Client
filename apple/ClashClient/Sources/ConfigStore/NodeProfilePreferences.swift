@@ -7,6 +7,7 @@ struct ActiveNodeProfileState: Equatable {
     let unfoldedGroups: Set<String>?
      
     var globalPickedByReader = false
+    var membersOnTop: [String: [String]] = [:]
 }
 
  
@@ -64,7 +65,8 @@ final class NodeProfilePreferencesStore {
             selectedMap: profile.selectedMap,
             currentGroupName: profile.currentGroupName,
             unfoldedGroups: profile.unfoldedGroups,
-            globalPickedByReader: profile.globalPickedByReader ?? false
+            globalPickedByReader: profile.globalPickedByReader ?? false,
+            membersOnTop: profile.membersOnTop ?? [:]
         )
     }
 
@@ -156,6 +158,15 @@ extension Notification.Name {
 }
 
 extension Profile {
+    mutating func setMember(_ member: String, onTop isOnTop: Bool, in group: String) {
+        var pinned = membersOnTop ?? [:]
+        var members = pinned[group] ?? []
+        members.removeAll { $0 == member }
+        if isOnTop { members.append(member) }
+        pinned[group] = members.isEmpty ? nil : members
+        membersOnTop = pinned.isEmpty ? nil : pinned
+    }
+
      
      
      

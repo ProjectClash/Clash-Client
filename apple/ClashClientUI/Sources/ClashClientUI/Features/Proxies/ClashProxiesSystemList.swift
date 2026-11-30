@@ -479,7 +479,9 @@ struct ClashProxiesSystemList<Icon: View>: View {
                  
                 showsLatency: snapshot.proxies.offersLatencyTests && !snapshot.proxies.isEmptyGroup(member),
                 nodeScripts: snapshot.proxies.scriptsForNodes,
-                runScript: { send(.runNodeScript(id: $0.id, node: member.name)) }
+                runScript: { send(.runNodeScript(id: $0.id, node: member.name)) },
+                onTop: snapshot.proxies.isOnTop(member, in: group),
+                setOnTop: { send(.setMemberOnTop(group: group.name, member: member.name, isOnTop: $0)) }
             )
             .equatable()
         }
@@ -763,6 +765,7 @@ struct ClashProxyMemberListRow: View, Equatable {
             && (a.editNode == nil) == (b.editNode == nil)
              
             && a.nodeScripts == b.nodeScripts
+            && a.onTop == b.onTop
     }
 
     let row: ClashProxyFrozenRow
@@ -799,6 +802,9 @@ struct ClashProxyMemberListRow: View, Equatable {
      
     var nodeScripts: [ClashProxyNodeScript] = []
     var runScript: ((ClashProxyNodeScript) -> Void)? = nil
+
+    var onTop: Bool? = nil
+    var setOnTop: ((Bool) -> Void)? = nil
 
      
     var offersScripts: Bool { !nodeScripts.isEmpty && runScript != nil }
@@ -893,6 +899,16 @@ struct ClashProxyMemberListRow: View, Equatable {
             .accessibilityValue(isCurrent ? "Selected" : "")
             .accessibilityIdentifier("proxies.member.\(row.name)")
             .contextMenu {
+                if let onTop, let setOnTop {
+                    Button { setOnTop(!onTop) } label: {
+                        Label {
+                            Text(clash: ClashProxiesNodeMenu.title(ClashProxiesNodeMenu.onTopItem(onTop), configurationName: ""))
+                        } icon: {
+                            Image(systemName: (onTop ? ClashSymbol.pinSlash : ClashSymbol.pin).rawValue)
+                        }
+                    }
+                    .accessibilityIdentifier("proxies.member.onTop")
+                }
                 if let editNode {
                     Button { editNode() } label: {
                         Label {

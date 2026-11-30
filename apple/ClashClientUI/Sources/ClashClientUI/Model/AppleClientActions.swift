@@ -71,6 +71,7 @@ public enum ClashProxiesCommand: Codable, Equatable, Sendable {
      
      
     case unpin(group: String)
+    case setMemberOnTop(group: String, member: String, isOnTop: Bool)
      
      
      

@@ -2577,6 +2577,7 @@
 "Physical MTU" = "物理 MTU";
 "Physical Test" = "真机测试";
 "Pin a domain to an address" = "将域名固定到指定地址";
+"Pin to Top" = "置顶";
 "Pink" = "粉色";
 "Plain HTTP is not allowed" = "不允许明文 HTTP";
 "Platform Routing Fields" = "平台路由字段";
@@ -4140,6 +4141,7 @@
 "Unified delay" = "统一延迟 (unified-delay)";
 "Unknown Keys" = "未知键";
 "Unknown destination" = "未知目标";
+"Unpin from Top" = "取消置顶";
 "Unprobed" = "未细分";
 "Unreadable configuration" = "配置不可读";
 "Unreliable on iOS — the packet tunnel never sets DSCP, so every flow reads as 0: DSCP,0 matches all traffic and any other value never matches." = "在 iOS 上不可靠：所有流量的 DSCP 都是 0，所以 DSCP,0 匹配全部流量，其他取值永远匹配不到";
