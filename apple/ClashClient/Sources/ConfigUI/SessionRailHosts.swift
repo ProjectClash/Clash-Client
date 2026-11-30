@@ -341,6 +341,18 @@ struct ProxiesOverviewHost: View {
              
              
             unpinGroup: wiring.unpinGroup,
+            membersOnTop: (profiles.profiles.first { $0.id == profile.id } ?? profile).membersOnTop ?? [:],
+            setMemberOnTop: { group, member, isOnTop in
+                do {
+                    try profiles.setMember(member, onTop: isOnTop, in: group, profileID: profile.id)
+                } catch {
+                    ClashLogStore.shared.append(
+                        "proxy on-top group=\(group) member=\(member) failed: \(error)",
+                        stream: .app,
+                        level: .warning
+                    )
+                }
+            },
              
             actionRefusals: current ? nodes.actionRefusals : shownOwnRefusals,
             testMember: wiring.testMember,

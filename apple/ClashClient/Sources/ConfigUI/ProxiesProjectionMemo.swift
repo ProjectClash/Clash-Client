@@ -190,6 +190,7 @@ enum ProxiesSweepSnapshotHold {
         let isConnected: Bool
         let nowByGroup: [String: String]
         let resolvedNowByGroup: [String: String]
+        let membersOnTop: [String: [String]]?
         let groupCount: Int
         let ungroupedCount: Int
     }

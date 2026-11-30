@@ -841,6 +841,25 @@ public struct ClashProxiesSnapshot: Codable, Equatable, Sendable {
         return group.canBeUnpinned && group.configuredSelection != nil
     }
 
+    public var membersOnTop: [String: [String]]? = nil
+
+    public func isOnTop(_ member: ClashProxyMemberSnapshot, in group: ClashProxyGroupSnapshot) -> Bool? {
+        guard let membersOnTop, group.allowsMemberChoice else { return nil }
+        return membersOnTop[group.name]?.contains(member.name) == true
+    }
+
+    public func liftingMembersOnTop(
+        _ members: [ClashProxyMemberSnapshot],
+        in group: ClashProxyGroupSnapshot
+    ) -> [ClashProxyMemberSnapshot] {
+        guard group.allowsMemberChoice,
+              let names = membersOnTop?[group.name], !names.isEmpty else { return members }
+        let onTop = Set(names)
+        let lifted = members.filter { onTop.contains($0.name) }
+        guard !lifted.isEmpty else { return members }
+        return lifted + members.filter { !onTop.contains($0.name) }
+    }
+
     public init(
         groups: [ClashProxyGroupSnapshot] = [],
         hiddenGroups: [ClashProxyGroupSnapshot] = [],
@@ -866,9 +885,11 @@ public struct ClashProxiesSnapshot: Codable, Equatable, Sendable {
         readerFoldedAll: Bool? = nil,
         liveCatalog: Bool? = nil,
         nodeScripts: [ClashProxyNodeScript] = [],
-        configurationPage: ClashProxiesConfigurationPage? = nil
+        configurationPage: ClashProxiesConfigurationPage? = nil,
+        membersOnTop: [String: [String]]? = nil
     ) {
         self.configurationPage = configurationPage
+        self.membersOnTop = membersOnTop
         self.liveCatalog = liveCatalog
         self.nodeScripts = nodeScripts.isEmpty ? nil : nodeScripts
         self.groups = groups

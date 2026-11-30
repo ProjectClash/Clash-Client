@@ -1487,6 +1487,7 @@ struct Profile: Codable, Identifiable, Equatable {
      
      
     var globalPickedByReader: Bool? = nil
+    var membersOnTop: [String: [String]]? = nil
      
      
      

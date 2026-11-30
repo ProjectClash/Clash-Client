@@ -381,6 +381,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
             && p.searchableProxies == q.searchableProxies
             && p.providers == q.providers
             && p.ungrouped == q.ungrouped
+            && p.membersOnTop == q.membersOnTop
              
              
              
@@ -2082,6 +2083,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
         } else if snapshot.proxies.canEdit(member) {
             plainMemberCard(member, in: group)
                 .contextMenu {
+                    onTopButton(member, in: group)
                     Button {
                         send(.editMember(name: member.name))
                     } label: {
@@ -2092,8 +2094,30 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
                         }
                     }
                 }
+        } else if onTop(of: member, in: group) != nil {
+            plainMemberCard(member, in: group)
+                .contextMenu { onTopButton(member, in: group) }
         } else {
             plainMemberCard(member, in: group)
+        }
+    }
+
+    private func onTop(of member: ClashProxyMemberSnapshot, in group: ClashProxyGroupSnapshot?) -> Bool? {
+        group.flatMap { snapshot.proxies.isOnTop(member, in: $0) }
+    }
+
+    @ViewBuilder
+    private func onTopButton(_ member: ClashProxyMemberSnapshot, in group: ClashProxyGroupSnapshot?) -> some View {
+        if let group, let isOnTop = onTop(of: member, in: group) {
+            Button {
+                send(.setMemberOnTop(group: group.name, member: member.name, isOnTop: !isOnTop))
+            } label: {
+                Label {
+                    Text(clash: ClashProxiesNodeMenu.title(ClashProxiesNodeMenu.onTopItem(isOnTop), configurationName: ""))
+                } icon: {
+                    Image(systemName: (isOnTop ? ClashSymbol.pinSlash : ClashSymbol.pin).rawValue)
+                }
+            }
         }
     }
 
@@ -2101,6 +2125,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
     private func nodeMenu(_ member: ClashProxyMemberSnapshot, in group: ClashProxyGroupSnapshot?) -> [ClashProxiesNodeMenuItem] {
         ClashProxiesNodeMenu.items(
             choosable: group?.allowsMemberChoice == true,
+            onTop: onTop(of: member, in: group),
             measures: snapshot.proxies.offersLatencyTests && !snapshot.proxies.isEmptyGroup(member),
             isNode: ClashProxyBrowsing.inspects(member),
             isEditable: snapshot.proxies.canEdit(member),
@@ -2114,6 +2139,10 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
     private func nodeMenuItem(_ item: ClashProxiesNodeMenuItem, member: ClashProxyMemberSnapshot, in group: ClashProxyGroupSnapshot?) {
         switch item {
         case .use: choose(member, in: group)
+        case .pinToTop, .unpinFromTop:
+            if let group {
+                send(.setMemberOnTop(group: group.name, member: member.name, isOnTop: item == .pinToTop))
+            }
         case .testLatency: send(.testMember(name: member.name, group: group?.name))
         case .viewDetails: send(.inspectMember(name: member.name))
         case .editNode: send(.editMember(name: member.name))
@@ -4384,6 +4413,14 @@ struct ProxyDerivedIndex: Equatable {
      
      
     func renderingMembers(
+        in group: ClashProxyGroupSnapshot,
+        for proxies: ClashProxiesSnapshot,
+        sortedBy sort: ClashProxiesDisplayPreferences.Sort
+    ) -> [ClashProxyMemberSnapshot] {
+        proxies.liftingMembersOnTop(sortedRenderingMembers(in: group, for: proxies, sortedBy: sort), in: group)
+    }
+
+    private func sortedRenderingMembers(
         in group: ClashProxyGroupSnapshot,
         for proxies: ClashProxiesSnapshot,
         sortedBy sort: ClashProxiesDisplayPreferences.Sort

@@ -121,6 +121,8 @@ public enum ClashSymbol: String, CaseIterable, Sendable {
     case pencilLine = "pencil.line"
     case person2 = "person.2"
     case photo = "photo"
+    case pin = "pin"
+    case pinSlash = "pin.slash"
     case play = "play"
     case playFill = "play.fill"
     case plus = "plus"

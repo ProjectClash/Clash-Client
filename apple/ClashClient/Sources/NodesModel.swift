@@ -2663,6 +2663,10 @@ final class NodesModel: ObservableObject {
      
     private var searchedMembers: [String: [NodeMember]] = [:]
     private var searchedList: String?
+    private var onTopMembers: [String: [NodeMember]] = [:]
+    private var onTopAsked: Set<String> = []
+    private var onTopList: String?
+    private var loadingMembersOnTop = false
      
      
     private var delaysSince: Int64 = 0
@@ -5488,6 +5492,7 @@ final class NodesModel: ObservableObject {
         }
         settleUnansweredUnfixes()
         askAboutPinsOfMembersGone()
+        askForMembersOnTop()
     }
 
      
@@ -6881,6 +6886,47 @@ extension NodesModel {
      
      
      
+    private func askForMembersOnTop() {
+        guard !loadingMembersOnTop, groups.contains(where: { !$0.hasEveryMember }) else { return }
+        Task { [weak self] in await self?.loadMembersOnTop() }
+    }
+
+    private func loadMembersOnTop() async {
+        guard !loadingMembersOnTop, groups.contains(where: { !$0.hasEveryMember }),
+              let source = memberPages,
+              let wanted = preferences?.load()?.membersOnTop, !wanted.isEmpty else { return }
+        loadingMembersOnTop = true
+        defer { loadingMembersOnTop = false }
+        let list = nodeListIdentity
+        forgetMembersOnTop(unlessListIs: list)
+        onTopList = list
+        for (name, members) in wanted {
+            guard let group = groups.first(where: { $0.name == name }), !group.hasEveryMember else { continue }
+            let held = Set(group.members).union(group.hiddenMembers)
+            var found: [NodeMember] = []
+            for member in members {
+                let asked = "\(name)\n\(member)"
+                guard !held.contains(member), !onTopAsked.contains(asked),
+                      let page = try? await source.searchGroupMembers(name, query: member, offset: 0, limit: NodePaging.page)
+                else { continue }
+                guard nodeListIdentity == list else { return }
+                if let pageRevision = page.revision, let shown = command?.nodeListRevision, pageRevision != shown { return }
+                onTopAsked.insert(asked)
+                found += page.members.filter { $0.name == member }
+            }
+            let visible = ModuleRouteHiding.visible(found, name: \.name, hiding: ModuleRouteHiding.hiddenNames())
+            guard !visible.isEmpty, let index = groups.firstIndex(where: { $0.name == name }) else { continue }
+            onTopMembers[name, default: []] += visible
+            groups[index] = Self.extending(groups[index], with: visible, in: groups)
+        }
+    }
+
+    private func forgetMembersOnTop(unlessListIs list: String?) {
+        guard onTopList != list else { return }
+        onTopMembers = [:]
+        onTopAsked = []
+    }
+
     func searchMembers(matching query: String) async {
         guard let source = memberPages else { return }
         let list = nodeListIdentity
@@ -7054,7 +7100,8 @@ extension NodesModel {
         let list = nodeListIdentity
         extendedMembers = extendedMembers.filter { $0.value.list == list }
         if searchedList != list { searchedMembers = [:] }
-        guard !extendedMembers.isEmpty || !searchedMembers.isEmpty else { return fresh }
+        forgetMembersOnTop(unlessListIs: list)
+        guard !extendedMembers.isEmpty || !searchedMembers.isEmpty || !onTopMembers.isEmpty else { return fresh }
         return fresh.map { group in
             guard !group.hasEveryMember else { return group }
              
@@ -7066,6 +7113,9 @@ extension NodesModel {
             }
             if let hits = searchedMembers[group.name], !hits.isEmpty {
                 extended = Self.extending(extended, with: hits, in: fresh)
+            }
+            if let onTop = onTopMembers[group.name], !onTop.isEmpty {
+                extended = Self.extending(extended, with: onTop, in: fresh)
             }
             return extended
         }

@@ -5916,6 +5916,7 @@ final class ProfilesViewModel: ObservableObject {
         copy.selectedMap = original.selectedMap
         copy.currentGroupName = original.currentGroupName
         copy.unfoldedGroups = original.unfoldedGroups
+        copy.membersOnTop = original.membersOnTop
         copy.globalPickedByReader = original.globalPickedByReader
         copy.override = original.override
         copy.selectedScriptID = original.selectedScriptID
@@ -7310,6 +7311,20 @@ final class ProfilesViewModel: ObservableObject {
          
          
          
+        if let index = profiles.firstIndex(where: { $0.id == updated.id }) {
+            profiles[index] = updated
+        } else {
+            load()
+        }
+    }
+
+    func setMember(_ member: String, onTop isOnTop: Bool, in group: String, profileID: String) throws {
+        guard let profileStore,
+              let updated = try profileStore.updateIfPresent(id: profileID, {
+                  $0.setMember(member, onTop: isOnTop, in: group)
+              }) else {
+            throw PipelineError.sourceUnavailable("the profile is no longer available")
+        }
         if let index = profiles.firstIndex(where: { $0.id == updated.id }) {
             profiles[index] = updated
         } else {

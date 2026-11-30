@@ -85,6 +85,7 @@ enum PublishedPresentation {
         facts.currentGroupName = nil
         facts.unfoldedGroups = nil
         facts.globalPickedByReader = nil
+        facts.membersOnTop = nil
         facts.order = 0
         facts.activeRevision = nil
         facts.subscriptionInfo = nil

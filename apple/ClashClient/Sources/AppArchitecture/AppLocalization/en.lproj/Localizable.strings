@@ -2577,6 +2577,7 @@
 "Physical MTU" = "Physical MTU";
 "Physical Test" = "Physical Test";
 "Pin a domain to an address" = "Pin a domain to an address";
+"Pin to Top" = "Pin to Top";
 "Pink" = "Pink";
 "Plain HTTP is not allowed" = "Plain HTTP is not allowed";
 "Platform Routing Fields" = "Platform Routing Fields";
@@ -4140,6 +4141,7 @@
 "Unified delay" = "Unified delay";
 "Unknown Keys" = "Unknown Keys";
 "Unknown destination" = "Unknown destination";
+"Unpin from Top" = "Unpin from Top";
 "Unprobed" = "Not broken down";
 "Unreadable configuration" = "Unreadable configuration";
 "Unreliable on iOS — the packet tunnel never sets DSCP, so every flow reads as 0: DSCP,0 matches all traffic and any other value never matches." = "Unreliable on iOS: every connection’s DSCP is 0, so DSCP,0 matches all traffic and any other value never matches.";
