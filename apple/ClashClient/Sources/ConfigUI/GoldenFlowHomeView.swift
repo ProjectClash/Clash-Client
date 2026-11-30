@@ -214,6 +214,16 @@ struct GoldenFlowHomeAdapter: View {
         TrafficStatisticsSettings.onlyProxy()
     @State private var lanAddress: String?
     @State private var editorDestination: HomeProfileEditorDestination?
+     
+     
+     
+    @State private var egressRoutes: EgressRoutesModel?
+     
+     
+     
+    @State private var egressRuleTargets: [String] = []
+     
+    @Environment(\.clashPushRoute) private var pushRoute
     @State private var runtimeConfigurationProfile: Profile?
     @State private var runtimeConfigurationPresentation:
         RuntimeConfigurationPresentation?
@@ -247,6 +257,10 @@ struct GoldenFlowHomeAdapter: View {
      
      
     @State private var homeRuleScheme: ClashHomeRuleScheme?
+     
+     
+     
+    @State private var homeNodeSourceLabels: [String: String] = [:]
     @State private var configuredMode: Profile.OutboundMode = .rule
      
      
@@ -389,6 +403,11 @@ struct GoldenFlowHomeAdapter: View {
          
          
          
+         
+         
+         
+         
+         
         .onChange(of: command.isConnected) { _ in
             recomputeTally()
             startupOutcome.refresh()
@@ -427,6 +446,14 @@ struct GoldenFlowHomeAdapter: View {
                     activationShownInFlight = true
                 }
             }
+        }
+         
+         
+        .onChange(of: egressRoutes == nil ? nil : egressInputs) { inputs in
+            if let inputs { egressRoutes?.update(inputs) }
+        }
+        .onChange(of: egressRoutes == nil ? nil : rulesOverview?.fingerprint) { fingerprint in
+            if fingerprint != nil { egressRuleTargets = EgressRouteInputs.ruleTargets(of: rulesOverview) }
         }
         .onChange(of: editorDestination?.id) { destination in
             if destination == nil {
@@ -820,6 +847,11 @@ struct GoldenFlowHomeAdapter: View {
             }
         case .onDemand:
             HomeOnDemandPage(vpn: vpn)
+        case .externalIPRoutes:
+            if let egressRoutes {
+                HomeEgressRoutesSheet(model: egressRoutes, groupName: egressGroupName, nodeName: egressNodeName,
+                                      dropped: { dropEgressRoutes(egressRoutes) })
+            }
         }
     }
 
@@ -900,7 +932,10 @@ struct GoldenFlowHomeAdapter: View {
                     saysMemory: issue.coreWords == nil
                         && (issue.kind == .stoppedForMemory || startupExplanation?.memoryWasTheStory == true)),
              
-            unrequestedStop: vpn.unrequestedStop
+             
+             
+            unrequestedStop: vpn.unrequestedStop,
+            memoryStart: startupExplanation == nil && issue.kind == .startupStopped ? vpn.memoryPausedStart : nil
         )
         .onDisappear {
              
@@ -911,6 +946,15 @@ struct GoldenFlowHomeAdapter: View {
              
              
              
+             
+             
+             
+             
+             
+            guard !Self.closeKeepsTheAccount(memoryPauseNote: vpn.onDemandMemoryPauseNoteForTheReasonSheet(
+                saysMemory: issue.coreWords == nil
+                    && (issue.kind == .stoppedForMemory || startupExplanation?.memoryWasTheStory == true)))
+            else { return }
             guard presented.isTheBreadcrumbs else { return }
             command.clearStartupExplanation()
             startupExplanation = nil
@@ -1198,7 +1242,8 @@ struct GoldenFlowHomeAdapter: View {
         live: String, lastErrorIsEmpty: Bool, refusal: CoreStartRefusal?,
         explanation: ClashStartupExplanation?, record: StartupOutcomeRecord?,
         unrequestedStop: UnrequestedStopAccount? = nil,
-        selectedProfileID: String?, locale: Locale, paused: CoreStartRefusal? = nil
+        selectedProfileID: String?, locale: Locale, paused: CoreStartRefusal? = nil,
+        pausedStart: OnDemandRefusalPause? = nil
     ) -> FailureLine {
         var live = live, lastErrorIsEmpty = lastErrorIsEmpty
          
@@ -1246,6 +1291,14 @@ struct GoldenFlowHomeAdapter: View {
                         ? UnrequestedStopAccount.memoryRow
                         : VPNDisconnectErrorPresentation.providerStoppedUnexpectedlyMessage,
                     unrequestedStop: unrequestedStop.homeStop)
+            }
+             
+             
+             
+            if let pausedStart, pausedStart.cause == .memory, !pausedStart.stoppedWhileUp,
+               live.isEmpty || VPNDisconnectErrorPresentation.isProviderStoppedUnexpectedly(live) {
+                return FailureLine(message: ClashCopy.string(OnDemandRefusalPause.memoryStartRow, locale: locale),
+                                   isStartupStopped: true)
             }
             return FailureLine(message: live)
         }
@@ -1311,6 +1364,17 @@ struct GoldenFlowHomeAdapter: View {
      
      
      
+    nonisolated static func closeKeepsTheAccount(memoryPauseNote: ClashDisplayText?) -> Bool {
+        memoryPauseNote != nil
+    }
+
+     
+     
+     
+     
+     
+     
+     
     struct PresentedConnectionIssue: Identifiable {
         let issue: ClashHomeConnectionIssue
         let isTheBreadcrumbs: Bool
@@ -1336,7 +1400,7 @@ struct GoldenFlowHomeAdapter: View {
              
             unrequestedStop: vpn.unrequestedStop,
             selectedProfileID: currentProfile?.id, locale: locale,
-            paused: vpn.refusalOfThePause)
+            paused: vpn.refusalOfThePause, pausedStart: vpn.memoryPausedStart)
     }
 
     private var presentation: HomeConnectionPresentation {
@@ -1348,7 +1412,9 @@ struct GoldenFlowHomeAdapter: View {
     private func presentation(route: HomeNamedRoute.Route) -> HomeConnectionPresentation {
          
          
+         
         let route = route.groupAsRead(profileID: currentProfile?.id, locale: locale)
+            .nodeAsRead(sourceLabels: homeNodeSourceLabels)
         let line = failureLine
         return HomeConnectionPresenter.presentation(
             for: HomeConnectionFacts(
@@ -1483,9 +1549,14 @@ struct GoldenFlowHomeAdapter: View {
                         count: timedProxyCount.value,
                         countUnit: timedProxyCount.unit,
                         breakdown: timedProxyBreakdown,
-                        names: timedTally?.groupNames ?? []
+                         
+                         
+                        names: timedTally?.listedGroupNames ?? []
                     ),
-                    globalNode: globalGroupNode,
+                     
+                    globalNode: globalGroupNode.map {
+                        ConfigurationComposer.displayName(forComposedName: $0, sourceLabels: homeNodeSourceLabels)
+                    },
                      
                      
                     namesReadIn: HomeGroupName.Reading(profileID: timedProfile?.id, locale: locale)
@@ -1514,7 +1585,7 @@ struct GoldenFlowHomeAdapter: View {
                     profiles: profiles.profiles
                 ),
                 profilesLoaded: profiles.hasLoadedProfiles,
-                profilesUnavailableReason: profiles.profiles.isEmpty ? profiles.lastFailure?.message : nil
+                profilesUnavailableReason: HomeProfilesUnavailableReason.text(of: profiles, locale: locale)
             ),
             capabilities: AppleClientCapabilities([
                 .home: .available,
@@ -1578,8 +1649,10 @@ struct GoldenFlowHomeAdapter: View {
             && address != "checking…"
             && address != "VPN not connected"
             && !address.hasPrefix("error")
+         
         let detail = [
-            stats.egressCountryName,
+            EgressLookupResult.regionName(countryName: stats.egressCountryName,
+                                          countryCode: stats.egressCountryCode, in: locale),
             stats.egressISP,
         ]
         .filter { !$0.isEmpty && $0 != "—" }
@@ -1594,7 +1667,10 @@ struct GoldenFlowHomeAdapter: View {
                     : "",
             detail: hasResult ? detail : "",
             canRefresh: connected,
-            isChecking: connected && address == "checking…"
+            isChecking: connected && address == "checking…",
+             
+             
+            opensRoutes: connected && command.mode.caseInsensitiveCompare("rule") == .orderedSame
         )
     }
 
@@ -1656,6 +1732,8 @@ struct GoldenFlowHomeAdapter: View {
             Task {
                 await stats.checkEgressIP()
             }
+        case .openExternalIPRoutes:
+            throughDoor("home.external-ip-routes") { openExternalIPRoutes() }
         case .refreshLANIP:
             lanAddress = LANAddressInventory.current().first
         }
@@ -2333,6 +2411,7 @@ struct GoldenFlowHomeAdapter: View {
          
          
         let libraryStore = profiles.configurationLibraryStore
+        let labelsLocale = locale
          
          
          
@@ -2356,10 +2435,15 @@ struct GoldenFlowHomeAdapter: View {
             let library = try? libraryStore?.snapshot()
             let ruleScheme = HomeRulesCardPolicy.ruleScheme(of: profileForResources, in: library,
                                                             record: { try? libraryStore?.payload($0).record })
+             
+             
+            let nodeSourceLabels = ProxiesPageConfiguration.nodeSourceLabels(
+                profileID: profileForResources?.id, library: library, locale: labelsLocale)
             if let ruleScheme {
                 await MainActor.run {
                     guard generation == tallyGeneration, currentProfile?.id == projectionProfile?.id else { return }
                     if homeRuleScheme != ruleScheme { homeRuleScheme = ruleScheme }
+                    if homeNodeSourceLabels != nodeSourceLabels { homeNodeSourceLabels = nodeSourceLabels }
                 }
             }
              
@@ -2503,6 +2587,7 @@ struct GoldenFlowHomeAdapter: View {
                 }
                 if resourceCounts != counts { resourceCounts = counts }
                 if homeRuleScheme != ruleScheme { homeRuleScheme = ruleScheme }
+                if homeNodeSourceLabels != nodeSourceLabels { homeNodeSourceLabels = nodeSourceLabels }
                 if let cacheKey, !awaitingRunningCount {
                     HomeTallyCache.shared.store(
                         HomeTallyCache.Entry(
@@ -2559,6 +2644,7 @@ struct GoldenFlowHomeAdapter: View {
                 case .proxiesOverview: kinds.append("proxiesOverview")
                 case .rulesOverview: kinds.append("rulesOverview")
                 case .onDemand: kinds.append("onDemand")
+                case .externalIPRoutes: kinds.append("externalIPRoutes")
                 case nil: break
                 }
                 if runtimeConfiguration.wrappedValue != nil { kinds.append("runtimeConfiguration") }
@@ -2586,6 +2672,54 @@ struct GoldenFlowHomeAdapter: View {
     private func presentOnDemand() {
         presentationRecovery.supersede()
         editorDestination = .onDemand
+    }
+
+     
+     
+     
+    private func openExternalIPRoutes() {
+         
+        guard egressRoutes == nil else { return }
+        egressRuleTargets = EgressRouteInputs.ruleTargets(of: rulesOverview)
+        let inputs = egressInputs
+        guard inputs.isOpenable else { return }
+        let model = EgressRoutesModel(inputs: inputs, lookup: EgressSourceLookup.throughCore(command))
+        egressRoutes = model
+        if shellLayout == .regularSidebar, let pushRoute {
+            let route = ClashViewRoute(id: UUID())
+            ClashViewRouteRegistry.set(route.id, ownership: .oneShot, onReturn: { dropEgressRoutes(model) }) {
+                AnyView(HomeEgressRoutesPushedPage(model: model, route: route, groupName: egressGroupName,
+                                                   nodeName: egressNodeName))
+            }
+            pushRoute(route)
+        } else {
+            presentationRecovery.supersede()
+            editorDestination = .externalIPRoutes
+        }
+    }
+
+     
+     
+    private var egressInputs: EgressRouteInputs {
+         
+         
+        EgressRouteInputs.make(
+            ruleTargets: egressRuleTargets, groups: nodes.groups, homeAddress: stats.egressIP,
+            connected: ["connected", "reasserting"].contains(vpn.status), mode: command.mode, run: stats.tunnelRun)
+    }
+
+     
+     
+    private func dropEgressRoutes(_ model: EgressRoutesModel) {
+        if egressRoutes === model { egressRoutes = nil }
+    }
+
+    private func egressGroupName(_ name: String) -> String {
+        HomeGroupName.asRead(name, profileID: currentProfile?.id, locale: locale)
+    }
+
+    private func egressNodeName(_ name: String) -> String {
+        ConfigurationComposer.displayName(forComposedName: name, sourceLabels: homeNodeSourceLabels)
     }
 
     private func openOnDemandPage() {
@@ -2685,6 +2819,9 @@ private enum HomeProfileEditorDestination: Identifiable {
      
      
     case onDemand
+     
+     
+    case externalIPRoutes
 
     var id: String {
         switch self {
@@ -2694,7 +2831,59 @@ private enum HomeProfileEditorDestination: Identifiable {
             "\(profile.id)|proxies-overview"
         case .onDemand:
             "on-demand"
+        case .externalIPRoutes:
+            "external-ip-routes"
         }
+    }
+}
+
+ 
+ 
+ 
+private struct HomeEgressRoutesSheet: View {
+    @StateObject private var dismiss = ClashDismissHandle()
+    let model: EgressRoutesModel
+    let groupName: (String) -> String
+    let nodeName: (String) -> String
+    let dropped: () -> Void
+
+    var body: some View {
+        ClashFeatureNavigationContainer {
+            EgressRoutesPage(model: model, groupName: groupName, nodeName: nodeName,
+                             close: { dismiss.closeModalOrDismiss() })
+                .clashToolbarUnlessInPanel {
+                    ToolbarItem(placement: .cancellationAction) {
+                        ClashSheetCloseButton { dismiss.closeModalOrDismiss() }
+                    }
+                }
+                .clashSheetPresentation()
+        }
+        .clashCapturesDismiss(dismiss)
+        .clashOnScreen { onScreen in
+            if !onScreen { dropped() }
+        }
+    }
+}
+
+ 
+ 
+private struct HomeEgressRoutesPushedPage: View {
+    @Environment(\.clashPopRoute) private var popRoute
+    let model: EgressRoutesModel
+    let route: ClashViewRoute
+    let groupName: (String) -> String
+    let nodeName: (String) -> String
+
+    var body: some View {
+        EgressRoutesPage(model: model, groupName: groupName, nodeName: nodeName,
+                         close: { popRoute?(route) })
+             
+             
+             
+             
+            .clashOnScreen { onScreen in
+                if !onScreen { ClashViewRouteRegistry.returnFrom(route) }
+            }
     }
 }
 

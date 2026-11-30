@@ -289,6 +289,7 @@
 "A domain listed here resolves to the address you give it, before any resolver is asked." = "A domain listed here resolves to the address you give it, before any resolver is asked.";
 "A file this module needs is missing, so nothing was changed." = "The module is missing a file, so nothing was changed.";
 "A frequent app-wide runtime decision." = "A frequent app-wide runtime decision.";
+"A group isn’t complete — often it has no type. Check it in Rules." = "A group isn’t complete — often it has no type. Check it in Rules.";
 "A link is added whole and updates as the library sets it to. To take single nodes, use Proxies." = "A link is added whole and updates as the library sets it to. To take single nodes, use Proxies.";
 "A load-balance group spreads connections across its members, so it has no single route to pin." = "A load-balance group spreads connections across its members, so it has no single route to pin.";
 "A local file copied into the protected store" = "A local file copied into the protected store";
@@ -381,6 +382,7 @@
 "Add Entry" = "Add Entry";
 "Add Group" = "Add Group";
 "Add Header" = "Add Header";
+"Add Its Nodes" = "Add";
 "Add Listener" = "Add Custom Inbound";
 "Add Mapping" = "Add Mapping";
 "Add Members…" = "Add Members…";
@@ -393,6 +395,7 @@
 "Add Policy Group" = "Add Policy Group";
 "Add Profile" = "Add Profile";
 "Add Profile URL" = "Add Profile URL";
+"Add Profile…" = "Add Profile…";
 "Add Provider" = "Add Provider";
 "Add Proxy Chain" = "Add Proxy Chain";
 "Add Proxy Provider" = "Add Proxy Provider";
@@ -761,6 +764,7 @@
 "Choose a rule set" = "Choose a rule set";
 "Choose a supported GeoSite matcher, or use the profile default." = "Choose a supported GeoSite matcher, or use the profile default.";
 "Choose a supported group type. Proxy chaining is configured with dialer-proxy on each proxy." = "Choose a supported group type. Proxy chaining is configured with dialer-proxy on each proxy.";
+"Choose a type to use this group." = "Choose a type to use this group.";
 "Choose an entry node and an exit node." = "Choose an entry node and an exit node.";
 "Choose different entry and exit nodes." = "Choose different entry and exit nodes.";
 "Choose from the List" = "Choose from the List";
@@ -905,7 +909,6 @@
 "Configuration Details" = "Configuration Details";
 "Configuration Duplicated" = "Configuration Duplicated";
 "Configuration Files" = "Configuration Files";
-"Configuration Library" = "Profiles";
 "Configuration Override" = "Configuration Override";
 "Configuration Preview" = "Configuration Preview";
 "Configuration Says" = "Configuration Says";
@@ -950,6 +953,7 @@
 "Connect From Another Device" = "Connect From Another Device";
 "Connect If Needed" = "Connect If Needed";
 "Connect On Demand is paused so the VPN doesn't keep disconnecting. It resumes the next time you connect." = "Connect On Demand is paused so the VPN doesn't keep disconnecting. It resumes the next time you connect.";
+"Connect On Demand is paused so the VPN doesn't keep trying to connect. It resumes the next time you connect." = "Connect On Demand is paused so the VPN doesn't keep trying to connect. It resumes the next time you connect.";
 "Connect On Demand is paused. It resumes the next time you connect." = "Connect On Demand is paused. It resumes the next time you connect.";
 "Connect before testing latency" = "Connect before testing latency";
 "Connect directly" = "Connect directly";
@@ -1050,6 +1054,7 @@
 "Couldn’t Close the Connections" = "Couldn’t Close the Connections";
 "Couldn’t Delete “%@”" = "Couldn’t Delete “%@”";
 "Couldn’t Make a Certificate" = "Couldn’t Make a Certificate";
+"Couldn’t Read Your Configurations" = "Couldn’t Read Your Configurations";
 "Couldn’t Save" = "Couldn’t Save";
 "Couldn’t Switch to “%@”" = "Couldn’t Switch to “%@”";
 "Couldn’t Undo" = "Couldn’t Undo";
@@ -1080,6 +1085,8 @@
 "Create Nodes 1/2" = "Create Nodes 1/2";
 "Create Profile" = "Create Profile";
 "Create Rules" = "Create Rules";
+"Create Rules…" = "Create Rules…";
+"Create a policy group with that name and they take effect." = "Create a policy group with that name and they take effect.";
 "Create an empty source, then add nodes and rules." = "Create an empty source, then add nodes and rules.";
 "Create and install the certificate so your modules work fully." = "Create and install the certificate so your modules work fully.";
 "Created" = "Created";
@@ -1279,6 +1286,7 @@
 "Domains matching a configured pattern" = "Domains matching a configured pattern";
 "Don't Add" = "Don't Add";
 "Done" = "Done";
+"Don’t Add Its Nodes" = "Don’t Add";
 "Download" = "Download";
 "Download Again" = "Download Again";
 "Download Identity" = "Download Identity";
@@ -1316,7 +1324,6 @@
 "Each item is a web address." = "Each item is a web address.";
 "Each item is an IP address." = "Each item is an IP address.";
 "Each item is an IP range." = "Each item is an IP range.";
-"Each of these rules names a node that none of this configuration's node sources includes. A rule is left out and its traffic follows the rules below it; a final MATCH rule sends traffic directly instead. Add that node's source to this configuration, or route the rule to a policy group." = "Each of these rules names a node that none of this configuration's node sources includes. A rule is left out and its traffic follows the rules below it; a final MATCH rule sends traffic directly instead. Add that node's source to this configuration, or route the rule to a policy group.";
 "Each of these rules uses a policy, rule set or sub-rule this configuration does not have, so it is left out and its traffic follows the rules below it. Change the rule to use one this configuration has." = "Each of these rules uses a policy, rule set or sub-rule this configuration does not have, so it is left out and its traffic follows the rules below it. Change the rule to use one this configuration has.";
 "Each personal rule must be unique." = "Each personal rule must be unique.";
 "Each traffic-recognition port must be between 1 and 65535, optionally written as a valid range." = "Each traffic-recognition port must be between 1 and 65535, optionally written as a valid range.";
@@ -1647,6 +1654,7 @@
 "Got It" = "Got It";
 "Green" = "Green";
 "Group" = "Group";
+"Group %@ can’t be read. Its contents were left unchanged." = "Group %@ can’t be read. Its contents were left unchanged.";
 "Group Name" = "Group Name";
 "Group Type" = "Group Type";
 "Group name is already in use: %@" = "Group name is already in use: %@";
@@ -1985,9 +1993,11 @@
 "Log Settings is set to “%@”, which runs over this." = "Log Settings is set to “%@”, which runs over this.";
 "Log batches dropped" = "Log batches dropped";
 "Log level" = "Log level";
+"Logging is off, so the export won't include recent activity." = "Logging is off, so the export won't include recent activity.";
 "Logic" = "Logic";
 "Logs" = "Logs";
 "Long-press a node on the Proxies page to run" = "Long-press a node on the Proxies page to run";
+"Longest wait" = "Longest wait";
 "Look up a name and clear the DNS cache" = "Look up a name and clear the DNS cache";
 "Loopback Addresses" = "Loopback Addresses";
 "Loopback addresses must be valid IPv4 or IPv6 addresses without a prefix length." = "Loopback addresses must be valid IPv4 or IPv6 addresses without a prefix length.";
@@ -2104,6 +2114,8 @@
 "Memory pressure" = "Memory pressure";
 "Memory released" = "Memory released";
 "Memory used" = "Memory used";
+"Memory was short: scripts queued %@ times, the longest %@ s" = "Memory was short: scripts queued %@ times, the longest %@ s";
+"Memory was short: scripts queued once, for %@ s" = "Memory was short: scripts queued once, for %@ s";
 "Metadata" = "Metadata";
 "Metered" = "Metered";
 "Metered Network" = "Metered Network";
@@ -2309,6 +2321,7 @@
 "No sub-rules yet. A sub-rule is a named list of rules a rule can hand traffic to." = "No sub-rules yet. A sub-rule is a named list of rules a rule can hand traffic to.";
 "No traffic in the last 30 seconds" = "No traffic in the last 30 seconds";
 "No tunnels yet. A tunnel forwards a port on this device to an address, through a proxy." = "No tunnels yet. A tunnel forwards a port on this device to an address, through a proxy.";
+"No type" = "No type";
 "No usable Wi-Fi or Personal Hotspot address is available." = "No usable Wi-Fi or Personal Hotspot address is available.";
 "No valid active or last-known-good configuration is available" = "No valid active or last-known-good configuration is available";
 "Node" = "Node";
@@ -2361,6 +2374,7 @@
 "Not applied: the configuration changed while it updated. Update again." = "Not applied: the configuration changed while it updated. Update again.";
 "Not available on %@" = "Not available on %@";
 "Not available yet" = "Not available yet";
+"Not chosen" = "Not chosen";
 "Not condition" = "Not condition";
 "Not connected — showing the last known status" = "Not connected — showing the last known status";
 "Not connected, so the rules in use can't be read. Connect, then click Refresh." = "Not connected, so the rules in use can't be read. Connect, then click Refresh.";
@@ -2513,6 +2527,7 @@
 "Other Providers" = "Other Providers";
 "Other Scripts" = "Other Scripts";
 "Other devices sign in with the configuration's proxy account." = "Other devices sign in with the configuration's proxy account.";
+"Other traffic goes direct." = "Other traffic goes direct.";
 "Out of range." = "Out of range.";
 "Outbound" = "Outbound";
 "Outbound Mode" = "Outbound Mode";
@@ -2934,6 +2949,7 @@
 "Resources could not be read from this profile. The previous configuration remains unchanged." = "Resources could not be read from this profile. The previous configuration remains unchanged.";
 "Resources updated" = "Resources updated";
 "Respect rules needs at least one proxy-server nameserver." = "Respect rules needs at least one proxy-server nameserver.";
+"Response size" = "Response size";
 "Restart" = "Restart";
 "Restart After" = "Restart After";
 "Restart Core" = "Reconnect";
@@ -2941,12 +2957,14 @@
 "Restart VPN Core" = "Restart VPN Core";
 "Restart VPN Core?" = "Restart VPN Core?";
 "Restore All" = "Restore All";
+"Restore All Data" = "Restore All Data";
 "Restore Initial Rules" = "Restore Initial Rules";
 "Restore Initial Rules?" = "Restore Initial Rules?";
 "Restore Initial Rules…" = "Restore Initial Rules…";
 "Restore Last Known Good" = "Restore Last Known Good";
 "Restore Options" = "Restore Options";
 "Restore Preview" = "Restore Preview";
+"Restore Profiles Only" = "Restore Profiles Only";
 "Restore failed and the previous local state could not be fully recovered." = "Restore failed and the previous local state could not be fully recovered.";
 "Restore failed; local data was rolled back: %@" = "Restore failed; local data was rolled back: %@";
 "Restore profile values" = "Restore profile values";
@@ -3037,7 +3055,8 @@
 "Rules (%@)" = "Rules (%@)";
 "Rules Changed" = "Rules Changed";
 "Rules From" = "Rules From";
-"Rules Not in Effect as Written" = "Rules Not in Effect as Written";
+"Rules Not in Effect" = "Rules Not in Effect";
+"Rules Not in Effect (%@)" = "Rules Not in Effect (%@)";
 "Rules Unavailable" = "Rules Unavailable";
 "Rules appear here once they match traffic." = "Rules appear here once they match traffic.";
 "Rules could not be saved. The previous configuration is still available." = "Rules could not be saved. The previous configuration is still available.";
@@ -3118,6 +3137,7 @@
 "Scheme Name" = "Scheme Name";
 "Script" = "Script";
 "Script URL" = "Script URL";
+"Script included in the module" = "Script included in the module";
 "Script name" = "Script name";
 "Scripts" = "Scripts";
 "Scripts are imported over http or https. This address uses %@." = "Scripts are imported over http or https. This address uses %@.";
@@ -3494,6 +3514,7 @@
 "The VPN connection failed." = "The VPN connection failed.";
 "The VPN could not connect because its configuration is invalid." = "The VPN could not connect because its configuration is invalid.";
 "The VPN could not start. Check the configuration and try again." = "The VPN could not start. Check the configuration and try again.";
+"The VPN didn't connect. Clash used more memory than iOS allows it, and the system stopped it." = "The VPN didn't connect. Clash used more memory than iOS allows it, and the system stopped it.";
 "The VPN disconnected after an unrecoverable network change." = "The VPN disconnected after an unrecoverable network change.";
 "The VPN disconnected after the device slept for an extended period." = "The VPN disconnected after the device slept for an extended period.";
 "The VPN disconnected because the system reported an error." = "The VPN disconnected because the system reported an error.";
@@ -3622,6 +3643,7 @@
 "The geo resource could not be downloaded or staged. The existing file was kept." = "Couldn’t update the geo data; the current copy is still in use.";
 "The group %@ isn’t set up correctly." = "The group %@ isn’t set up correctly.";
 "The group %@ uses %@, which doesn’t exist." = "The group %@ uses %@, which doesn’t exist.";
+"The group “%@” can’t be read. Its contents were left unchanged." = "The group “%@” can’t be read. Its contents were left unchanged.";
 "The groups cannot be read right now; they appear once you connect." = "The groups cannot be read right now; they appear once you connect.";
 "The handshake timeout cannot be negative." = "The handshake timeout cannot be negative.";
 "The implicit GLOBAL group can select an internal hop, so changing that proxy would affect routes outside this relay." = "The implicit GLOBAL group can select an internal hop, so changing that proxy would affect routes outside this relay.";
@@ -3637,6 +3659,7 @@
 "The last update changed %@ setting(s) that your app-wide settings override. Each is shown with the new value; adopt it or keep yours." = "The last update changed %@ setting(s) that your app-wide settings override. Each is shown with the new value; adopt it or keep yours.";
 "The library removes its own unused data whenever it is written." = "The library removes its own unused data whenever it is written.";
 "The line this traffic took does not carry UDP. HTTP and HTTPS proxies have no UDP transport at all, and Shadowsocks or Trojan lines can have it switched off. Pick a UDP-capable outbound and test again." = "The line this traffic took does not carry UDP. HTTP and HTTPS proxies have no UDP transport at all, and Shadowsocks or Trojan lines can have it switched off. Pick a UDP-capable outbound and test again.";
+"The link can't be downloaded right now, so the script included in the module is used." = "The link can't be downloaded right now, so the script included in the module is used.";
 "The link didn't open; the last copy is still in use." = "The link didn't open; the last copy is still in use.";
 "The link no longer opens (HTTP %@). Check it, or ask the provider for a new one." = "The link no longer opens (HTTP %@). Check it, or ask the provider for a new one.";
 "The link no longer opens (HTTP %@). Wait for the module’s author to update it, or use another module." = "The link no longer opens (HTTP %@). Wait for the module’s author to update it, or use another module.";
@@ -3663,6 +3686,7 @@
 "The node connection closed during the URL test." = "The node connection closed during the URL test.";
 "The node library can't be read." = "The node library can't be read.";
 "The node library has no nodes yet." = "The node library has no nodes yet.";
+"The node or policy group they point to doesn’t exist." = "The node or policy group they point to doesn’t exist.";
 "The node server is unreachable on the current network." = "The node server is unreachable on the current network.";
 "The node server refused the connection." = "The node server refused the connection.";
 "The nodes are at a link. Use Update Source to download and view them." = "The nodes are at a link. Use Update Source to download and view them.";
@@ -3700,6 +3724,7 @@
 "The profile library could not be read. Its contents were left unchanged." = "The profile library could not be read. Its contents were left unchanged.";
 "The profile library is busy. Try again." = "The profile library is busy. Try again.";
 "The profile list could not be read, so it was left untouched. Restore from a backup, or remove the app's data to start over." = "The profile list could not be read, so it was left untouched. Restore from a backup, or remove the app's data to start over.";
+"The profile list on this device could not be read. Restoring replaces it with the backup; profiles on this device that are not in the backup will be removed." = "The profile list on this device could not be read. Restoring replaces it with the backup; profiles on this device that are not in the backup will be removed.";
 "The profile was not deleted." = "The profile was not deleted.";
 "The profile's own rules remain in effect. Add only the exception you need." = "The profile's own rules remain in effect. Add only the exception you need.";
 "The profile's saved selection could not be cleared." = "The profile's saved selection could not be cleared.";
@@ -3713,7 +3738,6 @@
 "The reply carried no address." = "The reply carried no address.";
 "The reply carried no address. Names cannot be resolved with these settings on this network." = "The reply carried no address. Names cannot be resolved with these settings on this network.";
 "The resource exceeded Clash’s safety limit and was not saved." = "The resource exceeded Clash’s safety limit and was not saved.";
-"The resource was validated and saved atomically." = "The resource was validated and saved atomically.";
 "The response was not a usable configuration resource." = "The response was not a usable configuration resource.";
 "The rewrites, scripts and some rules of “%@” weren't loaded: the modules that are on need more memory together than is available. Turn a few others off and it will load." = "The rewrites, scripts and some rules of “%@” weren't loaded: the modules that are on need more memory together than is available. Turn a few others off and it will load.";
 "The rewrites, scripts and some rules of “%@” weren't loaded: this module alone needs more memory than is available." = "The rewrites, scripts and some rules of “%@” weren't loaded: this module alone needs more memory than is available.";
@@ -3808,6 +3832,7 @@
 "The upstream proxy kernel Clash is built on. Every rule, protocol and DNS decision is its work." = "The upstream proxy kernel Clash is built on. Every rule, protocol and DNS decision is its work.";
 "The userspace TCP/IP stack every connection is carried by." = "The userspace TCP/IP stack every connection is carried by.";
 "The validated source was saved." = "The validated source was saved.";
+"The web dashboard opens only with Use Configuration." = "The web dashboard opens only with Use Configuration.";
 "The whole proxy provider is used; its nodes change when it updates." = "The whole proxy provider is used; its nodes change when it updates.";
 "Their nodes join the group." = "Their nodes join the group.";
 "Theme" = "Theme";
@@ -4538,6 +4563,10 @@
 "“%@” connects through “%@”, which neither the node library nor this configuration has." = "“%@” connects through “%@”, which neither the node library nor this configuration has.";
 "“%@” didn't pass this group's test just now, so the group is using “%@” instead." = "“%@” didn't pass this group's test just now, so the group is using “%@” instead.";
 "“%@” didn't pass this group's test just now, so the group isn't pinned to it." = "“%@” didn't pass this group's test just now, so the group isn't pinned to it.";
+"“%@” had %@ requests disconnect before they were processed" = "“%@” had %@ requests disconnect before they were processed";
+"“%@” had %@ responses too large to process this time" = "“%@” had %@ responses too large to process this time";
+"“%@” had a request disconnect before it was processed" = "“%@” had a request disconnect before it was processed";
+"“%@” had a response too large to process this time" = "“%@” had a response too large to process this time";
 "“%@” has %d node sources; this only works with one." = "“%@” has %d node sources; this only works with one.";
 "“%@” has a type the core doesn't know: %@." = "“%@” has a type that isn’t recognised: %@.";
 "“%@” has no members. Add a node or a proxy provider, or turn on Include Everything." = "“%@” has no members. Add a node or a proxy provider, or turn on Include Everything.";
@@ -4545,8 +4574,11 @@
 "“%@” is a relay group, which the core no longer has. Set Connect Through on its nodes instead." = "“%@” is a relay group, which is no longer supported. Set Connect Through on its nodes instead.";
 "“%@” is downloaded — applies once Clash reconnects" = "“%@” is downloaded — applies once Clash reconnects";
 "“%@” is not a value the core takes." = "“%@” isn't a valid value.";
+"“%@” is now used by “%@”." = "“%@” is now used by “%@”.";
 "“%@” lists “%@”, which isn't in this configuration." = "“%@” lists “%@”, which isn't in this configuration.";
+"“%@” only works through a node in “%@”. Add the nodes from “%@” too?" = "“%@” only works through a node in “%@”. Add the nodes from “%@” too?";
 "“%@” uses it" = "Used by “%@”";
+"“%@” uses the dialer proxy “%@”, which isn’t in this profile." = "“%@” uses the dialer proxy “%@”, which isn’t in this profile.";
 "“%@” uses the proxy provider “%@”, which isn't in this configuration." = "“%@” uses the proxy provider “%@”, which isn't in this configuration.";
 "“%@” was added to the Node Library." = "“%@” was added to Nodes.";
 "“%@” was just changed elsewhere; open it again." = "“%@” was just changed elsewhere; open it again.";
@@ -4555,5 +4587,6 @@
 "“%@”: Only Matching Nodes is written in a form the core can't read." = "“%@”: Only Matching Nodes isn’t written correctly.";
 "“%@”: When Empty names the group “%@”, and it can only name a node." = "“%@”: When Empty names the group “%@”, and it can only name a node.";
 "“%@”: When Empty names “%@”, which doesn't exist, and it can only name a node." = "“%@”: When Empty names “%@”, which doesn't exist, and it can only name a node.";
+"“%@”: the link can't be downloaded right now, so the script included in the module is used." = "“%@”: the link can't be downloaded right now, so the script included in the module is used.";
 "↑%@ · ↓%@" = "↑%1$@ · ↓%2$@";
 "≈ figures are estimates: entry count × a measured slope, or the staged file's size on disk." = "≈ figures are estimates, from the entry count or the file’s size on disk.";

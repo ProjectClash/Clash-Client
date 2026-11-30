@@ -177,7 +177,18 @@ public extension ConfigurationLibrarySnapshot {
         let derivatives = available.filter { $0.baseSchemeID == baseID }
         return derivatives.first { derivative in recipes.contains { $0.ruleSchemeID == derivative.id } } ?? derivatives.last
     }
+
      
+     
+     
+     
+     
+     
+    private func editsInPlace(_ scheme: ConfigurationRuleScheme) -> Bool {
+        scheme.isRetainedSnapshot != true && scheme.collectionKey == nil
+            && (scheme.kind == .custom || scheme.kind == .imported) && !isLinkScheme(scheme)
+    }
+
      
      
      
@@ -203,10 +214,7 @@ public extension ConfigurationLibrarySnapshot {
             if let representative, recipes.contains(where: { $0.ruleSchemeID == representative.id }) { return representative }
             return ConfigurationBuiltins.schemes.first { $0.id == id }
         }
-        if let own = rules.first(where: { $0.id == id }), own.isRetainedSnapshot != true,
-           own.collectionKey == nil, own.kind == .custom || own.kind == .imported {
-            return own
-        }
+        if let own = rules.first(where: { $0.id == id }), editsInPlace(own) { return own }
         return familyRepresentative(of: id, in: available) ?? rules.first { $0.id == id } ?? ConfigurationBuiltins.schemes.first { $0.id == id }
     }
 
@@ -214,10 +222,7 @@ public extension ConfigurationLibrarySnapshot {
      
      
     func ruleSchemeAfterSavingCustomization(_ id: String) -> ConfigurationRuleScheme? {
-        if let own = rules.first(where: { $0.id == id }), own.isRetainedSnapshot != true,
-           own.collectionKey == nil, own.kind == .custom || own.kind == .imported {
-            return own
-        }
+        if let own = rules.first(where: { $0.id == id }), editsInPlace(own) { return own }
         return familyRepresentative(of: id) ?? effectiveRuleScheme(id)
     }
 }

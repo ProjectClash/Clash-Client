@@ -1,5 +1,6 @@
 import AppKit
 import ClashClientUI
+import Combine
 import Foundation
 
  
@@ -16,7 +17,8 @@ public enum ClashMacFeedback {
         warning: nil,
         error: nil,
         withAction: nil,
-        batchSummary: nil
+        batchSummary: nil,
+        batchSummaryKeepsToItsPage: true
     )
 
      
@@ -42,6 +44,12 @@ public enum ClashMacFeedback {
     }
 }
 
+ 
+@MainActor
+final class ClashMacHeldResult {
+    var subscription: AnyCancellable?
+}
+
 public extension ClashFeedbackCenter {
      
      
@@ -59,6 +67,28 @@ public extension ClashFeedbackCenter {
             dismiss(entry.id)
         }
         return show(presentation, operation: operation, perform: perform, onDismiss: onDismiss)
+    }
+
+     
+     
+     
+     
+     
+    func sayWithoutCoveringAnUndo(_ presentation: ClashFeedbackPresentation, operation: String) {
+        guard let undo = state.current, undo.presentation.action == .undo else {
+            say(presentation, operation: operation)
+            return
+        }
+        let held = ClashMacHeldResult()
+        held.subscription = $state
+            .first { $0.current?.id != undo.id }
+            .sink { [weak self] _ in
+                 
+                Task { @MainActor [weak self] in
+                    self?.sayWithoutCoveringAnUndo(presentation, operation: operation)
+                    held.subscription = nil
+                }
+            }
     }
 
      

@@ -60,6 +60,9 @@ struct ClashMacSheetFrame<Content: View, Leading: View, Trailing: View>: View {
                 Spacer()
                 trailing()
             }
+             
+             
+            .buttonStyle(ClashMacKeyboardButtonStyle())
             .padding(20)
         }
         .frame(width: width, height: height)
@@ -85,6 +88,9 @@ struct ClashMacSheetButtons: View {
             .accessibilityIdentifier(closeIdentifier)
         if let primaryTitle {
             Button(action: onPrimary) { ClashActionProgressLabel(primaryTitle, isBusy: isBusy) }
+                 
+                 
+                .buttonStyle(ClashMacKeyboardButtonStyle())
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
                 .disabled(primaryDisabled)
@@ -144,5 +150,22 @@ struct ClashMacSheetPlaceholder: View {
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+struct ClashMacKeyboardButtonStyle: PrimitiveButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button(configuration)
     }
 }

@@ -33,10 +33,17 @@ struct ProfileConfigTally: Equatable {
     let proxyProviders: Int
     let ruleProviders: Int
     let subRules: Int
+     
+     
     let groupNames: [String]
     let ruleProviderNames: [String]
-
      
+     
+     
+     
+     
+    let listedGroupNames: [String]
+
      
      
      
@@ -63,7 +70,7 @@ struct ProfileConfigTally: Equatable {
         ProfileConfigTally(
             proxies: proxies, proxyGroups: proxyGroups, rules: rules, proxyProviders: proxyProviders,
             ruleProviders: ruleProviders, subRules: subRules, groupNames: groupNames,
-            ruleProviderNames: ruleProviderNames
+            ruleProviderNames: ruleProviderNames, listedGroupNames: listedGroupNames
         )
     }
 
@@ -92,28 +99,27 @@ struct ProfileConfigTally: Equatable {
          
          
          
-        let listedGroupCount = groups.filter { !ProxiesOverviewModel.isHiddenFlag($0["hidden"]) }.count
+         
+         
+         
+        let listedGroups = ProxyBrowsingVisibility.groups(
+            groups, mode: .rule,
+            name: { $0["name"] as? String ?? "" },
+            isHidden: { ProxiesOverviewModel.isHiddenFlag($0["hidden"]) })
          
         let ruleProviders =
             ModuleRuleSetSyntax.readersOwn((root["rule-providers"] as? [String: Any]) ?? [:])
         return ProfileConfigTally(
             proxies: counted["proxies"] ?? (root["proxies"] as? [Any])?.count ?? 0,
-             
-             
-             
-             
-             
-             
-            proxyGroups: listedGroupCount
-                + (tunnelRunning && !groups.contains { $0["name"] as? String == "GLOBAL" }
-                    ? 1 : 0),
+            proxyGroups: listedGroups.count,
             rules: rulesElsewhere ?? counted["rules"] ?? (root["rules"] as? [Any])?.count ?? 0,
             proxyProviders:
                 (root["proxy-providers"] as? [String: Any])?.count ?? 0,
             ruleProviders: ruleProviders.count,
             subRules: (root["sub-rules"] as? [String: Any])?.count ?? 0,
             groupNames: groups.compactMap { $0["name"] as? String },
-            ruleProviderNames: ruleProviders.keys.sorted()
+            ruleProviderNames: ruleProviders.keys.sorted(),
+            listedGroupNames: listedGroups.compactMap { $0["name"] as? String }
         )
     }
 }
@@ -254,6 +260,10 @@ struct HomeConnectionIssueView: View {
      
      
     var unrequestedStop: UnrequestedStopAccount? = nil
+     
+     
+     
+    var memoryStart: OnDemandRefusalPause? = nil
 
     @Environment(\.locale) private var locale
 
@@ -381,6 +391,8 @@ struct HomeConnectionIssueView: View {
         List {
             if issue.kind == .stoppedForMemory {
                 stoppedForMemorySections
+            } else if let memoryStart {
+                memoryStartSections(memoryStart)
             } else if issue.coreWords != nil {
                 refusalSections
             } else {
@@ -456,6 +468,31 @@ struct HomeConnectionIssueView: View {
          
          
         onDemandPausedNoteSection
+    }
+
+     
+     
+     
+     
+     
+    @ViewBuilder
+    private func memoryStartSections(_ pause: OnDemandRefusalPause) -> some View {
+        Section {
+            Text(clash: .copy(OnDemandRefusalPause.memoryStartReason))
+                .font(.subheadline)
+                .accessibilityIdentifier("connection.issue.reason")
+            if let used = UnrequestedStopAccount.footprintSentence(pause.footprintBytes) {
+                Text(clash: used)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("connection.issue.footprint")
+            }
+        }
+        Section {
+            Text(clash: .copy(OnDemandRefusalPause.memoryStartNote))
+                .font(.subheadline)
+                .accessibilityIdentifier("connection.issue.on-demand-paused")
+        }
     }
 
      

@@ -686,6 +686,7 @@ targets:
     sources:
     - path: Sources/TV
     - path: Shared/ConfigResourceStore.swift
+    - path: Shared/ClashTVPickRecord.swift
     - path: Shared/ClashAppIdentifiers.swift
     - path: Shared/ClashTunnelStart.swift
     - path: Shared/ClashMDNSProbeDriver.swift
@@ -705,6 +706,8 @@ targets:
     - path: ../ClashClientUI/Sources/ClashClientUI/Features/Proxies/ClashProxiesSnapshot.swift
       group: SharedFacts
     - path: ../ClashClientUI/Sources/ClashClientUI/Features/Proxies/ClashProxyNodeScript.swift
+      group: SharedFacts
+    - path: ../ClashClientUI/Sources/ClashClientUI/Features/Proxies/ClashProxiesAddItem.swift
       group: SharedFacts
     - path: ../ClashClientUI/Sources/ClashClientUI/Features/Proxies/ClashProxiesRuntime.swift
       group: SharedFacts

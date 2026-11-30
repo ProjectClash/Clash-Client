@@ -2663,10 +2663,14 @@ final class NodesModel: ObservableObject {
      
     private var searchedMembers: [String: [NodeMember]] = [:]
     private var searchedList: String?
+     
+     
     private var onTopMembers: [String: [NodeMember]] = [:]
     private var onTopAsked: Set<String> = []
     private var onTopList: String?
     private var loadingMembersOnTop = false
+     
+    private var membersOnTopAskedMeanwhile = false
      
      
     private var delaysSince: Int64 = 0
@@ -3360,7 +3364,7 @@ final class NodesModel: ObservableObject {
     func pickFromPage(group: String, member: String) {
          
          
-        let waits = picks.pick(group, member, repick: .madeAtOnce) { [weak self] group, member in
+        let waits = picks.pick(group, member) { [weak self] group, member in
             _ = await self?.select(group: group, name: member)
         }
         guard waits else { return }
@@ -6882,22 +6886,34 @@ extension NodesModel {
         return OfflineNodeCatalogRegistry.current.map { "catalog:\($0.serial)" }
     }
 
-     
-     
-     
-     
     private func askForMembersOnTop() {
-        guard !loadingMembersOnTop, groups.contains(where: { !$0.hasEveryMember }) else { return }
+        if loadingMembersOnTop {
+            membersOnTopAskedMeanwhile = true
+            return
+        }
+        guard groups.contains(where: { !$0.hasEveryMember }) else { return }
         Task { [weak self] in await self?.loadMembersOnTop() }
     }
 
+     
+     
+     
     private func loadMembersOnTop() async {
         guard !loadingMembersOnTop, groups.contains(where: { !$0.hasEveryMember }),
               let source = memberPages,
               let wanted = preferences?.load()?.membersOnTop, !wanted.isEmpty else { return }
         loadingMembersOnTop = true
-        defer { loadingMembersOnTop = false }
+        membersOnTopAskedMeanwhile = false
         let list = nodeListIdentity
+        defer {
+            loadingMembersOnTop = false
+             
+             
+             
+            let again = membersOnTopAskedMeanwhile || nodeListIdentity != list
+            membersOnTopAskedMeanwhile = false
+            if again { askForMembersOnTop() }
+        }
         forgetMembersOnTop(unlessListIs: list)
         onTopList = list
         for (name, members) in wanted {
@@ -6927,6 +6943,10 @@ extension NodesModel {
         onTopAsked = []
     }
 
+     
+     
+     
+     
     func searchMembers(matching query: String) async {
         guard let source = memberPages else { return }
         let list = nodeListIdentity

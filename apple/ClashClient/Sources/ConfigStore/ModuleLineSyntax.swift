@@ -633,8 +633,15 @@ enum ModuleLineSyntax {
      
      
      
+     
+     
+     
+     
+     
+     
+     
     static func script(name: String, parameters: [(key: String, value: String)],
-                       origin: ModuleLineOrigin) -> Result<DeclaredScript, ModuleIgnoredReason> {
+                       origin: ModuleLineOrigin, inlineBody: String? = nil) -> Result<DeclaredScript, ModuleIgnoredReason> {
          
          
         guard ModuleYAMLText.isOneLine(name), parameters.allSatisfy({ ModuleYAMLText.isOneLine($0.value) }) else {
@@ -648,7 +655,8 @@ enum ModuleLineSyntax {
         let kind: ModuleAppScriptKind
         switch type {
         case "http-request", "http-response":
-            return httpScript(name: name, phase: type == "http-request" ? .request : .response, values: values, origin: origin)
+            return httpScript(name: name, phase: type == "http-request" ? .request : .response, values: values, origin: origin,
+                              inlineBody: inlineBody)
         case "cron": kind = .cron
         case "event": kind = .event
         case "generic", "": kind = .generic
@@ -656,7 +664,7 @@ enum ModuleLineSyntax {
         case "rule": return .failure(.platformCannot(.ruleScripts))
         default: return .failure(.unsupportedScriptType(type))
         }
-        return appScript(name: name, kind: kind, values: values, origin: origin)
+        return appScript(name: name, kind: kind, values: values, origin: origin, inlineBody: inlineBody)
     }
 
     private static func flag(_ values: [String: String], _ keys: String...) -> Bool {
@@ -700,25 +708,39 @@ enum ModuleLineSyntax {
         return .success(path)
     }
 
+     
+     
+     
+    private static func scriptAddress(_ path: String, inline: String?) -> Result<String, ModuleIgnoredReason> {
+        path.isEmpty && inline != nil ? .success("") : scriptAddress(path)
+    }
+
+     
+    private static func inlineSHA256(_ address: String, _ inline: String?) -> String? {
+        address.isEmpty ? inline.map { ModuleJSON.sha256(Data($0.utf8)) } : nil
+    }
+
     private static func httpScript(name: String, phase: ModuleRewritePhase, values: [String: String],
-                                   origin: ModuleLineOrigin) -> Result<DeclaredScript, ModuleIgnoredReason> {
+                                   origin: ModuleLineOrigin, inlineBody: String?) -> Result<DeclaredScript, ModuleIgnoredReason> {
         if isTurnedOff(values) { return .failure(.scriptTurnedOff) }
         if values["jq-path"] != nil { return .failure(.unsupportedRewriteType("jq-path")) }
         guard let pattern = values["pattern"], !pattern.isEmpty else { return .failure(.unreadableLine) }
         let path: String
-        switch scriptAddress(values["script-path"] ?? "") {
+        switch scriptAddress(values["script-path"] ?? "", inline: inlineBody) {
         case .success(let address): path = address
         case .failure(let reason): return .failure(reason)
         }
         guard isValidPattern(pattern) else { return .failure(.invalidPattern) }
         let interval = scriptUpdateInterval(values)
-        return .success(.http(ModuleScript(
+        var made = ModuleScript(
             name: name, phase: phase, pattern: pattern, scriptURL: path,
             requiresBody: flag(values, "requires-body", "require-body"),
             binaryBodyMode: flag(values, "binary-body-mode", "binary-mode"),
             maxSize: maxSize(values), timeout: number(values, "timeout") ?? number(values, "time-out"),
             argument: values["argument"].flatMap { $0.isEmpty ? nil : $0 },
-            updateInterval: interval, bodySHA256: nil, origin: origin)))
+            updateInterval: interval, bodySHA256: inlineSHA256(path, inlineBody), origin: origin)
+        made.inlineBody = inlineBody
+        return .success(.http(made))
     }
 
      
@@ -728,7 +750,7 @@ enum ModuleLineSyntax {
      
      
     private static func appScript(name: String, kind: ModuleAppScriptKind, values: [String: String],
-                                  origin: ModuleLineOrigin) -> Result<DeclaredScript, ModuleIgnoredReason> {
+                                  origin: ModuleLineOrigin, inlineBody: String?) -> Result<DeclaredScript, ModuleIgnoredReason> {
         if isTurnedOff(values) { return .failure(.scriptTurnedOff) }
         var made = ModuleAppScript(name: name, kind: kind, scriptURL: "", origin: origin)
         switch kind {
@@ -744,10 +766,12 @@ enum ModuleLineSyntax {
         case .networkChanged, .generic:
             break
         }
-        switch scriptAddress(values["script-path"] ?? "") {
+        switch scriptAddress(values["script-path"] ?? "", inline: inlineBody) {
         case .success(let address): made.scriptURL = address
         case .failure(let reason): return .failure(reason)
         }
+        made.inlineBody = inlineBody
+        made.bodySHA256 = inlineSHA256(made.scriptURL, inlineBody)
         made.timeout = number(values, "timeout") ?? number(values, "time-out")
         made.argument = values["argument"].flatMap { $0.isEmpty ? nil : $0 }
         made.updateInterval = scriptUpdateInterval(values)

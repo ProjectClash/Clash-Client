@@ -62,12 +62,20 @@ public struct ClashModuleScriptSourceView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: ClashTheme.Spacing.row) {
-                Text(verbatim: source.link)
+                Text(clash: source.shownLink)
                     .font(.system(.caption, design: .monospaced))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
                     .accessibilityIdentifier("modules.script.link")
+                if let note = source.shownNote {
+                     
+                    Text(clash: note)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("modules.script.includedInUse")
+                }
                 switch read {
                 case .reading:
                     ProgressView()

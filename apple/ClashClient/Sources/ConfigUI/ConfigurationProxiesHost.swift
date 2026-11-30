@@ -12,6 +12,7 @@ import SwiftUI
  
  
  
+ 
 struct ProxiesPageConfiguration: Equatable {
     let profileID: String
      
@@ -23,7 +24,6 @@ struct ProxiesPageConfiguration: Equatable {
      
      
      
-     
     let isComposed: Bool
      
      
@@ -31,12 +31,16 @@ struct ProxiesPageConfiguration: Equatable {
      
      
     var updatableSourceIDs: [String] = []
+     
+     
+     
+    var nodeSourceLabels: [String: String] = [:]
 
     static func make(profileID: String, name: String, workingProfileID: String?,
                      library: ConfigurationLibrarySnapshot?, locale: Locale) -> Self {
         let recipe = library?.recipes.first { $0.id == profileID }
         let records = recipe?.sources.compactMap { pin in library?.sources.first { $0.id == pin.id } } ?? []
-        return ProxiesPageConfiguration(
+        var made = ProxiesPageConfiguration(
             profileID: profileID,
             name: name,
             isCurrent: workingProfileID == profileID,
@@ -50,17 +54,36 @@ struct ProxiesPageConfiguration: Equatable {
                 .filter { ClashConfigurationSourceLibraryView.rowActions($0).contains(.update) }
                 .map(\.id)
         )
+        made.nodeSourceLabels = nodeSourceLabels(of: records, locale: locale)
+        return made
     }
 
      
      
      
+     
+     
+    static func nodeSourceLabels(of records: [ConfigurationSourceRecord], locale: Locale) -> [String: String] {
+        ConfigurationComposer.sourceLabels(records) { $0.displayLabel(locale: locale) }
+    }
+
+     
+     
+     
+    static func nodeSourceLabels(profileID: String?, library: ConfigurationLibrarySnapshot?, locale: Locale) -> [String: String] {
+        guard let profileID, let library, let recipe = library.recipes.first(where: { $0.id == profileID }) else { return [:] }
+        return nodeSourceLabels(of: recipe.sources.compactMap { pin in library.sources.first { $0.id == pin.id } }, locale: locale)
+    }
+
+     
+     
     func page() -> ClashProxiesConfigurationPage {
-        ClashProxiesConfigurationPage(
+        var page = ClashProxiesConfigurationPage(
             configurationName: name,
-            nodeSourceNames: sourceNames,
             isCurrentConfiguration: isCurrent
         )
+        page.nodeSourceLabels = nodeSourceLabels
+        return page
     }
 }
 
@@ -150,6 +173,8 @@ struct ConfigurationProxiesHost: View {
      
      
     var macNodeSourcesPage: ((String) -> AnyView)? = nil
+     
+    var macAdd: ((ClashProxiesAddItem) -> Void)? = nil
     var macGroupPages: ProxiesMacGroupPages? = nil
      
      
@@ -252,6 +277,7 @@ struct ConfigurationProxiesHost: View {
                 ownsNavigationContainer: false,
                 reprepare: { generation &+= 1 },
                 macNodeSourcesPage: macNodeSourcesPage,
+                macAdd: macAdd,
                 macGroupPages: macGroupPages,
                  
                  
@@ -280,6 +306,9 @@ struct ProxiesAddNodesSheet: View {
     @State private var showsNewNode = false
     @State private var showsNewChain = false
     @State private var failure: String?
+     
+     
+    @StateObject private var dialers = ConfigurationUseForDialers()
     @Environment(\.locale) private var locale
 
     init(model: ProfilesViewModel, profileID: String, configurationName: String,
@@ -320,11 +349,17 @@ struct ProxiesAddNodesSheet: View {
             .clashPageTitle("Add Nodes")
             .clashToolbarUnlessInPanel {
                 ToolbarItem(placement: .cancellationAction) {
+                     
+                     
+                     
                     ClashSheetCloseButton { close() }
+                        .disabled(dialers.holdsItsHost)
                 }
             }
         }
         .profileQuickAddPresenters(quickAdd)
+        .interactiveDismissDisabled(dialers.holdsItsHost)
+        .configurationUseForDialersAlert(dialers, free: !showsNewNode && !showsNewChain && !quickAdd.showsImporter && !quickAdd.showsQRCapture && !quickAdd.showsQRPhotoPicker)
         .onAppear { quickAdd.onNodeSourceAdded = { switchOn($0) } }
         .clashProductModal(isPresented: $showsNewNode, role: .page) {
              
@@ -344,15 +379,20 @@ struct ProxiesAddNodesSheet: View {
 
      
      
+     
+     
     private func switchOn(_ made: AddedNodeSource) {
         failure = nil
-        Task { @MainActor in
-            if let said = await Self.use(made, model: model, profileID: profileID, locale: locale) {
-                failure = said
-            } else {
-                added()
-            }
-        }
+        let model = model, profileID = profileID, locale = locale
+        dialers.turnOn([made.id], door: .init(
+            profileID: profileID,
+            check: ConfigurationUseForDialers.check(model, profileID: profileID, locale: locale),
+            write: Self.doorWrite(made, model: model, profileID: profileID, locale: locale),
+             
+             
+            finished: { said in
+                if let said { failure = said } else if dialers.isIdle && failure == nil { added() }
+            }))
     }
 
      
@@ -361,14 +401,26 @@ struct ProxiesAddNodesSheet: View {
      
      
      
+     
     @MainActor
-    static func use(_ made: AddedNodeSource, model: ProfilesViewModel, profileID: String, locale: Locale) async -> String? {
+    static func use(_ made: AddedNodeSource, also: [String] = [], model: ProfilesViewModel, profileID: String,
+                    locale: Locale) async -> String? {
         let sources = ConfigurationNodeSourcesModel(model: model, profileID: profileID)
-        await sources.set(made.id, on: true)
+        if also.isEmpty { await sources.set(made.id, on: true) } else { await sources.switchOn([made.id] + also) }
         if let refused = sources.failure { return refused }
         if sources.isOn(made.id) { return nil }
         let name = made.library.sources.first { $0.id == made.id }?.displayLabel(locale: locale) ?? made.id
         return ClashCopy.string(for: .format("“%@” was added to the Node Library.", [name]), locale: locale)
+    }
+
+     
+     
+     
+    static func doorWrite(_ made: AddedNodeSource, model: ProfilesViewModel, profileID: String,
+                          locale: Locale) -> @MainActor ([String]) async -> String? {
+        { ids in
+            await use(made, also: ids.filter { $0 != made.id }, model: model, profileID: profileID, locale: locale)
+        }
     }
 }
 #endif

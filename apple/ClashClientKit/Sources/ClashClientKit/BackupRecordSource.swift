@@ -21,8 +21,21 @@ public enum BackupRecordSourceError: Error, Equatable {
     case noAccount
      
      
+    case accountNotUsable(BackupAccountState)
+     
+     
     case unavailable(String)
     case notFound(String)
+}
+
+ 
+public enum BackupAccountState: String, Equatable, Sendable {
+     
+    case restricted
+     
+    case temporarilyUnavailable
+     
+    case couldNotDetermine
 }
 
  

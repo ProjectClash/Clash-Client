@@ -167,6 +167,8 @@ struct ProxiesOverviewAdapter: View {
     private let refreshCatalog: (() -> Void)?
      
     private let unpinGroup: ((String) -> Void)?
+     
+     
     private let membersOnTop: [String: [String]]
     private let setMemberOnTop: ((String, String, Bool) -> Void)?
      
@@ -191,9 +193,10 @@ struct ProxiesOverviewAdapter: View {
      
     private let configurationPage: ClashProxiesConfigurationPage?
      
-    private let nodeSourcesPage: (() -> AnyView)?
-     
     private let addNodes: (() -> Void)?
+     
+     
+    private let addItem: ((ClashProxiesAddItem) -> Void)?
      
      
     private let updateNodeSources: (() -> Void)?
@@ -446,8 +449,8 @@ struct ProxiesOverviewAdapter: View {
         readerFoldedAll: Bool = false,
         ownsNavigationContainer: Bool = true,
         configurationPage: ClashProxiesConfigurationPage? = nil,
-        nodeSourcesPage: (() -> AnyView)? = nil,
         addNodes: (() -> Void)? = nil,
+        addItem: ((ClashProxiesAddItem) -> Void)? = nil,
         updateNodeSources: (() -> Void)? = nil,
         inspectGroup: ((String) -> Void)? = nil,
         newGroup: (() -> Void)? = nil,
@@ -458,8 +461,8 @@ struct ProxiesOverviewAdapter: View {
         self.deleteGroup = deleteGroup
         self.nodeActions = nodeActions
         self.configurationPage = configurationPage
-        self.nodeSourcesPage = nodeSourcesPage
         self.addNodes = addNodes
+        self.addItem = addItem
         self.updateNodeSources = updateNodeSources
         self.inspectGroup = inspectGroup
         self.newGroup = newGroup
@@ -564,8 +567,7 @@ struct ProxiesOverviewAdapter: View {
             palette: ClashClientUI.ClashProductPalette.clashProduct,
             showsDismissControl: ownsNavigationContainer,
             latencyPulse: pulseHub.publisher,
-            latencyPulseSnapshot: { pulseHub.current },
-            nodeSourcesPage: nodeSourcesPage
+            latencyPulseSnapshot: { pulseHub.current }
         ) { symbol in
             ClashSymbolImage(symbol: symbol)
         }
@@ -1029,11 +1031,14 @@ struct ProxiesOverviewAdapter: View {
          
         let now = Date()
         let updatedFormatter = composedProviders.contains(where: { $0.updatedAt != nil }) ? Self.updatedFormatter(locale) : nil
+         
+         
+        let sourceLabels = configurationPage?.nodeSourceLabels ?? [:]
         let providers = ClashPerf.measure("proxies.snapshot.providers") {
             composedProviders.map { provider in
                 ClashProxyProviderSnapshot(
                     name: provider.name,
-                    displayName: ConfigurationComposer.displayName(forComposedProviderName: provider.name),
+                    displayName: ConfigurationComposer.displayName(forComposedName: provider.name, sourceLabels: sourceLabels),
                     type: provider.type,
                     nodeCount: provider.nodeCount,
                      
@@ -1181,6 +1186,7 @@ struct ProxiesOverviewAdapter: View {
     private var shownConfigurationPage: ClashProxiesConfigurationPage? {
         guard var page = configurationPage else { return nil }
         page.offersAddNodes = addNodes != nil
+        page.addItems = addItem == nil ? [] : ClashProxiesAddItem.allCases
         page.offersNodeSourcesUpdate = updateNodeSources != nil
         page.offersGroupDetails = inspectGroup != nil
         page.offersNewGroup = newGroup != nil
@@ -1306,6 +1312,8 @@ struct ProxiesOverviewAdapter: View {
                 cancelLatency?()
             case .addNodes:
                 addNodes?()
+            case .add(let item):
+                addItem?(item)
             case .updateNodeSources:
                 updateNodeSources?()
             case .inspectGroup(let name):

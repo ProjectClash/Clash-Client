@@ -4,6 +4,7 @@ import Foundation
 import Security
 #endif
 import ClashClientKit
+import ClashClientUI
 
  
  
@@ -57,6 +58,9 @@ final class ICloudAutoBackup: ObservableObject {
         case noAccount
         case storageFull
         case failed(String)
+         
+         
+        case failedText(ClashDisplayText)
     }
 
     @Published private(set) var isEnabled: Bool
@@ -318,7 +322,7 @@ final class ICloudAutoBackup: ObservableObject {
                 deps.log("icloud auto backup: left out, never downloaded: \(collected.leftOut.joined(separator: ", "))")
             }
         } catch {
-            outcome = .failed(error.localizedDescription)
+            outcome = .failedText(ClashErrorCopy.text(error))
             deps.log("icloud auto backup: archive not collected: \(error)")
             return
         }
@@ -357,7 +361,7 @@ final class ICloudAutoBackup: ObservableObject {
             }
         } catch {
             deps.log("icloud auto backup: not written: \(error)")
-            outcome = .failed(error.localizedDescription)
+            outcome = .failedText(ClashErrorCopy.text(error))
         }
     }
 }

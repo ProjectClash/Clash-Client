@@ -989,6 +989,18 @@ struct CatalogNativeInlineRow<Draft: CatalogEditableDraft>: View {
     }
 }
 
+extension ConfigurationField {
+     
+     
+     
+     
+     
+    var isSpacedText: Bool {
+        path == "proxy-providers.*.override.additional-prefix"
+            || path == "proxy-providers.*.override.additional-suffix"
+    }
+}
+
  
  
 struct CatalogTextFieldRow<Draft: CatalogEditableDraft>: View {
@@ -1002,6 +1014,8 @@ struct CatalogTextFieldRow<Draft: CatalogEditableDraft>: View {
      
      
     @State private var refused: ConfigurationTypedEntry?
+     
+    @FocusState private var typing: Bool
 
      
     private var typed: Binding<String> {
@@ -1041,7 +1055,8 @@ struct CatalogTextFieldRow<Draft: CatalogEditableDraft>: View {
             TextField(text: typed, prompt: access.defaultPrompt(fieldCopy, locale).map { Text(verbatim: $0) }) {
                 Text(verbatim: access.title(fieldCopy, locale))
             }
-            .multilineTextAlignment(.trailing)
+            .focused($typing)
+            .clashSpacedValueAlignment(typing: field.isSpacedText && typing)
             .autocorrectionDisabled()
 #if os(iOS)
             .textInputAutocapitalization(.never)

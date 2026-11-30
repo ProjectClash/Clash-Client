@@ -118,6 +118,7 @@ public enum ClashSymbol: String, CaseIterable, Sendable {
     case paperplane = "paperplane"
     case pencil = "pencil"
     case arrowUpDocument = "arrow.up.document"
+    case number = "number"
     case pencilLine = "pencil.line"
     case person2 = "person.2"
     case photo = "photo"
@@ -184,9 +185,12 @@ public enum ClashSymbol: String, CaseIterable, Sendable {
      
      
      
+     
+     
+     
     public var opticalScale: Double {
         switch self {
-        case .catCircleFill, .ruleDomain, .dnsDomain:
+        case .dnsDomain:
             1.25
         default:
             1

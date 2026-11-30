@@ -128,8 +128,11 @@ struct StorageMaintenance {
     func reclaimableItems(_ area: Area) -> [URL] {
         switch area {
         case .configurations:
-            guard let store = try? ConfigResourceStore(containerURL: containerURL) else { return [] }
-            return ((try? store.orphanedProfileDirectories(registered: registeredProfileIDs())) ?? [])
+             
+             
+            guard let registered = registeredProfileIDs(),
+                  let store = try? ConfigResourceStore(containerURL: containerURL) else { return [] }
+            return ((try? store.orphanedProfileDirectories(registered: registered)) ?? [])
                 + ((try? store.supersededRevisionDirectories()) ?? [])
                 + store.payloadStore.unreferencedBlobs()
                 + NodeLibraries.prunable(container: containerURL, references: storedReferences())
@@ -163,8 +166,13 @@ struct StorageMaintenance {
             guard before > 0 else { continue }
             switch area {
             case .configurations:
+                 
+                 
+                 
+                 
+                guard let registered = registeredProfileIDs() else { continue }
                 let store = try ConfigResourceStore(containerURL: containerURL)
-                try store.removeOrphanedProfileDirectories(registered: registeredProfileIDs())
+                try store.removeOrphanedProfileDirectories(registered: registered)
                 try store.removeSupersededRevisionDirectories()
                  
                  
@@ -199,8 +207,11 @@ struct StorageMaintenance {
 
      
      
-    func registeredProfileIDs() -> Set<String> {
+     
+     
+    func registeredProfileIDs() -> Set<String>? {
         let store = ProfileStore(fileURL: working.appendingPathComponent("store/profiles.json"))
+        if case .unreadable = store.state() { return nil }
         var ids = Set(store.load().map(\.id))
         let library = ConfigurationLibraryStore(directory: working.appendingPathComponent("configuration-library"))
         if let pending = try? library.snapshot().pendingPublications {

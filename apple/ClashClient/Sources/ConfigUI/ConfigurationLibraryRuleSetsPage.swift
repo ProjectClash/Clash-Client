@@ -1,5 +1,6 @@
 #if os(iOS)
 import ClashClientKit
+import Combine
 import ClashClientUI
 import SwiftUI
 import UniformTypeIdentifiers
@@ -175,7 +176,9 @@ struct ConfigurationLibraryRuleSetsPage: View {
         }
         .clashPageTitle(.copy("Rule Sets"), watchAs: "library-rule-sets")
         .task { await reload() }
-        .onChange(of: model.libraryContentEpoch) { _ in Task { await reload() } }
+         
+         
+        .onReceive(model.$libraryContentEpoch.dropFirst()) { _ in Task { await reload() } }
         .clashProductModal(item: $importing, role: .page) { request in
             ConfigurationCollectionImportAdapter(model: model, library: library, changed: apply,
                                                  close: { importing = nil }, initial: request.initial)

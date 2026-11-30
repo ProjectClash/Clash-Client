@@ -18,7 +18,12 @@ final class ClashMacMenuRowModel: ObservableObject {
     }
 
     let kind: Kind
+     
+     
     let name: String
+     
+     
+    let title: String
      
      
     var emptyNote: String?
@@ -30,12 +35,14 @@ final class ClashMacMenuRowModel: ObservableObject {
     init(
         kind: Kind,
         name: String,
+        title: String? = nil,
         latency: ClashProxyLatencyState = .untested,
         isCurrent: Bool = false,
         emptyNote: String? = nil
     ) {
         self.kind = kind
         self.name = name
+        self.title = title ?? name
         self.emptyNote = emptyNote
         self.latency = latency
         self.isCurrent = isCurrent
@@ -82,7 +89,7 @@ struct ClashMacMenuRow: View {
             }
             .frame(width: ClashMacMenuRowMetrics.leadingColumn, alignment: .center)
 
-            ClashRegionalFlag.label(model.name, pointSize: pointSize, relativeTo: .body)
+            ClashRegionalFlag.label(model.title, pointSize: pointSize, relativeTo: .body)
                 .font(.system(size: pointSize))
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -206,7 +213,7 @@ struct ClashMacMenuRow: View {
     }
 
     private var accessibilityDescription: String {
-        var parts = [model.name]
+        var parts = [model.title]
         if !model.badgeText.isEmpty { parts.append(model.badgeText) }
         return parts.joined(separator: ", ")
     }
@@ -453,7 +460,10 @@ final class ClashMacProxySubmenuController: NSObject, NSMenuDelegate {
             group.latency[name] = fresh
         }
          
+         
+         
         let members = group.listed
+        let titles = members.map(group.title(of:))
         delayOrderBase = group.sortsItsRows && group.sort == .delay ? group.members : nil
         orderReadings = delayOrderBase == nil ? [:]
             : Dictionary(members.map { ($0, group.orderReading(of: $0)) }, uniquingKeysWith: { first, _ in first })
@@ -466,7 +476,7 @@ final class ClashMacProxySubmenuController: NSObject, NSMenuDelegate {
             ClashCopy.format("Show All %@ Nodes…", locale: locale, $0.formatted(.number.locale(locale)))
         }
         let width = ClashMacMenuRowMetrics.memberRowWidth(
-            names: members + [ClashCopy.string("Test latency", locale: locale)] + (showAll.map { [$0] } ?? []),
+            names: titles + [ClashCopy.string("Test latency", locale: locale)] + (showAll.map { [$0] } ?? []),
             note: group.emptyMembers.isEmpty ? nil : noNodes
         )
 
@@ -488,12 +498,13 @@ final class ClashMacProxySubmenuController: NSObject, NSMenuDelegate {
         menu.addItem(testItem)
         menu.addItem(.separator())
 
-        for member in members {
+        for (member, title) in zip(members, titles) {
              
             let isCurrent = member == group.checked
             let model = ClashMacMenuRowModel(
                 kind: .member,
                 name: member,
+                title: title,
                 latency: group.latency[member] ?? .untested,
                 isCurrent: isCurrent,
                 emptyNote: group.emptyMembers.contains(member) ? noNodes : nil
@@ -501,12 +512,14 @@ final class ClashMacProxySubmenuController: NSObject, NSMenuDelegate {
             let pick = { [actions] in
                  
                  
-                guard !isCurrent || group.pinsOnRepick else { return }
+                 
+                 
+                 
                 actions.select(group.name, member)
             }
             let target = ClashMacMenuRowAction(pick)
             let item = NSMenuItem(
-                title: member,
+                title: title,
                 action: #selector(ClashMacMenuRowAction.fire(_:)),
                 keyEquivalent: ""
             )
@@ -566,7 +579,10 @@ final class ClashMacProxySubmenuController: NSObject, NSMenuDelegate {
          
         let run = items.indices.filter { (items[$0].view as? ClashMacMenuRowHost)?.model.kind == .member }
         guard let first = run.first, run.last.map({ $0 - first + 1 }) == run.count else { return }
-        let byName = Dictionary(run.map { (items[$0].title, items[$0]) }, uniquingKeysWith: { first, _ in first })
+         
+        let byName = Dictionary(
+            run.compactMap { index in (items[index].view as? ClashMacMenuRowHost).map { ($0.model.name, items[index]) } },
+            uniquingKeysWith: { first, _ in first })
         let ordered = ClashProxiesDisplayPreferences.Sort.delay
             .ordered(base.filter { byName[$0] != nil }, name: { $0 }, latency: { orderReadings[$0] ?? .untested })
             .compactMap { byName[$0] }

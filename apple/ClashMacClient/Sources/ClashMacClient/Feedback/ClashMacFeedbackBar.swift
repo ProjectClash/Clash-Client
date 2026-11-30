@@ -111,9 +111,10 @@ public struct ClashMacFeedbackCapsule: View {
                     .accessibilityIdentifier("feedback.details")
             }
              
+             
             if let action = presentation.action, center.offersAction(entry.id) {
                 Button { center.perform(entry.id) } label: {
-                    Text(clash: ClashFeedbackCopy.title(for: action))
+                    Text(clash: presentation.actionTitle ?? ClashFeedbackCopy.title(for: action))
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)

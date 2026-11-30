@@ -25,7 +25,7 @@ struct ClashTVMoreHub: View {
             switch self {
             case .autoConnect: String(localized: "Connect automatically")
             case .dns: String(localized: "DNS")
-            case .ipStack: "IP Stack"
+            case .ipStack: String(localized: "IP Stack")
             case .userAgent: String(localized: "User-Agent")
             case .proxyShare: String(localized: "Share on this network")
             case .externalController: String(localized: "External Controller")
@@ -116,6 +116,28 @@ struct ClashTVMoreHub: View {
     }
 
      
+     
+     
+     
+    static func ipStackValue(_ settings: IPStackSettings) -> String {
+        var changed: [String] = []
+        if settings.queryMode != .followConfiguration {
+            changed.append(settings.queryMode.title.localizedForTelevision)
+        }
+        if settings.tunIPv6Mode != .followConfiguration {
+            changed.append("\(ClashTVIPStackScreen.ipv6SectionTitle) \(ClashTVIPStackScreen.title(for: settings.tunIPv6Mode))")
+        }
+        return changed.isEmpty ? ClashTVIPStackScreen.title(for: .followConfiguration) : changed.joined(separator: " · ")
+    }
+
+     
+     
+    static func ipStackValue(defaults: UserDefaults?) -> String {
+        guard let defaults, let settings = try? IPStackSettings.load(from: defaults) else { return "" }
+        return ipStackValue(settings)
+    }
+
+     
     static func speedUnitValue(_ unit: ClashThroughputUnit) -> String {
         switch unit {
         case .bits: String(localized: "Bits (Mbps)")
@@ -141,6 +163,9 @@ struct ClashTVMoreHub: View {
      
      
     var onAutoConnect: (Bool) -> Void = { _ in }
+     
+     
+    var ipStackDefaults: UserDefaults? = UserDefaults(suiteName: ClashAppIdentifiers.defaultsSuite)
 
     @State private var explained: Row = .autoConnect
 
@@ -195,7 +220,7 @@ struct ClashTVMoreHub: View {
                             .focusable(false)
                             .listRowBackground(Color.clear)
                     }
-                    row(.ipStack, value: "") { opened = .ipStack }
+                    row(.ipStack, value: Self.ipStackValue(defaults: ipStackDefaults)) { opened = .ipStack }
                     row(.dns, value: Self.dnsValue(state)) { opened = .dns }
                     row(.userAgent, value: Self.userAgentValue()) { opened = .userAgent }
                     row(.proxyShare, value: Self.proxyShareValue()) { opened = .proxyShare }

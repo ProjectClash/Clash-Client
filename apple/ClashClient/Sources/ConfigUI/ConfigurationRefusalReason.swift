@@ -24,8 +24,8 @@ struct ConfigurationRefusalReason: Equatable, Sendable {
      
     static let copyKeys: [String] = [
         Copy.unknownRuleType, Copy.missingPolicy, Copy.missingRuleSet, Copy.missingSubRule,
-        Copy.ruleFormat, Copy.ruleError, Copy.groupMissingMember, Copy.groupError, Copy.unknownGroupType,
-        Copy.duplicateGroup, Copy.duplicateProxy, Copy.yaml, Copy.unknown,
+        Copy.ruleFormat, Copy.ruleError, Copy.groupMissingMember, Copy.groupError, Copy.unknownGroupType, Copy.groupIncomplete,
+        Copy.duplicateGroup, Copy.duplicateProxy, Copy.dialerMissing, Copy.yaml, Copy.unknown,
         Copy.scriptFailed, Copy.scriptNoMain, Copy.scriptNoResult, Copy.scriptTimedOut, Copy.scriptUnavailable,
     ]
 
@@ -41,8 +41,12 @@ struct ConfigurationRefusalReason: Equatable, Sendable {
         static let groupMissingMember = "The group %@ uses %@, which doesn’t exist."
         static let groupError = "The group %@ isn’t set up correctly."
         static let unknownGroupType = "Group type not recognized: %@"
+        static let groupIncomplete = "A group isn’t complete — often it has no type. Check it in Rules."
         static let duplicateGroup = "More than one group is named %@."
         static let duplicateProxy = "More than one proxy is named %@."
+         
+         
+        static let dialerMissing = "“%@” uses the dialer proxy “%@”, which isn’t in this profile."
         static let yaml = "The configuration’s format isn’t valid."
         static let unknown = "The configuration has an error."
         static let scriptFailed = "The script failed: %@"
@@ -64,6 +68,10 @@ struct ConfigurationRefusalReason: Equatable, Sendable {
     private static let duplicateProxy = try! NSRegularExpression(
         pattern: #"(?:^|: )proxy (.+) is the duplicate name$"#)
     private static let yaml = try! NSRegularExpression(pattern: #"(?:^|: )yaml: "#)
+     
+     
+    private static let dialerMissing = try! NSRegularExpression(
+        pattern: #"(?:^|: )proxy \[(.+)\] dialer-proxy \[(.+)\] not found$"#)
 
      
      
@@ -150,6 +158,9 @@ struct ConfigurationRefusalReason: Equatable, Sendable {
         }
         if let name = captures(duplicateGroup, in: text)?.first { return .format(Copy.duplicateGroup, [name]) }
         if let name = captures(duplicateProxy, in: text)?.first { return .format(Copy.duplicateProxy, [name]) }
+        if let names = captures(dialerMissing, in: text), names.count == 2 {
+            return .format(Copy.dialerMissing, names)
+        }
         if yaml.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil { return .copy(Copy.yaml) }
         return .copy(Copy.unknown)
     }
@@ -174,11 +185,18 @@ struct ConfigurationRefusalReason: Equatable, Sendable {
      
      
      
+     
+     
+     
+     
     private static func groupSummary(_ rest: String) -> ClashDisplayText {
+        if rest == "format error" { return .copy(Copy.groupIncomplete) }
         let unsupported = "unsupported type: "
-        if rest.hasPrefix(unsupported) {
-            let type = rest.dropFirst(unsupported.count).split(separator: ":").first.map(String.init) ?? ""
-            return .format(Copy.unknownGroupType, [type.trimmingCharacters(in: .whitespaces)])
+         
+        let padded = rest + " "
+        if padded.hasPrefix(unsupported) {
+            let type = padded.dropFirst(unsupported.count).split(separator: ":").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+            return type.isEmpty ? .copy(Copy.groupIncomplete) : .format(Copy.unknownGroupType, [type])
         }
         guard let separator = rest.range(of: ": ") else { return .copy(Copy.unknown) }
         let name = String(rest[..<separator.lowerBound])

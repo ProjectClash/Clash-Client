@@ -33,6 +33,11 @@ public struct ClashFeedbackPresentation: Equatable, Sendable {
         case undo
          
         case reveal
+         
+         
+         
+         
+        case use
     }
 
     public struct Progress: Equatable, Sendable {
@@ -56,6 +61,9 @@ public struct ClashFeedbackPresentation: Equatable, Sendable {
     public let action: Action?
      
      
+    public let actionTitle: ClashDisplayText?
+     
+     
     public let isBatchSummary: Bool
 
     public init(
@@ -64,6 +72,7 @@ public struct ClashFeedbackPresentation: Equatable, Sendable {
         message: ClashDisplayText? = nil,
         progress: Progress? = nil,
         action: Action? = nil,
+        actionTitle: ClashDisplayText? = nil,
         isBatchSummary: Bool = false,
         accessibilityIdentifier: String
     ) {
@@ -72,6 +81,7 @@ public struct ClashFeedbackPresentation: Equatable, Sendable {
         self.message = message
         self.progress = progress
         self.action = action
+        self.actionTitle = actionTitle
         self.isBatchSummary = isBatchSummary
         self.accessibilityIdentifier = accessibilityIdentifier
     }
@@ -182,6 +192,12 @@ public struct ClashFeedbackLifetime: Equatable, Sendable {
      
     public var withAction: TimeInterval?
     public var batchSummary: TimeInterval?
+     
+     
+     
+     
+     
+    public var batchSummaryKeepsToItsPage: Bool
 
     public init(
         reading: Reading,
@@ -189,7 +205,8 @@ public struct ClashFeedbackLifetime: Equatable, Sendable {
         warning: TimeInterval?,
         error: TimeInterval?,
         withAction: TimeInterval?,
-        batchSummary: TimeInterval?
+        batchSummary: TimeInterval?,
+        batchSummaryKeepsToItsPage: Bool = false
     ) {
         self.reading = reading
         self.undo = undo
@@ -197,6 +214,7 @@ public struct ClashFeedbackLifetime: Equatable, Sendable {
         self.error = error
         self.withAction = withAction
         self.batchSummary = batchSummary
+        self.batchSummaryKeepsToItsPage = batchSummaryKeepsToItsPage
     }
 
      
@@ -204,9 +222,16 @@ public struct ClashFeedbackLifetime: Equatable, Sendable {
      
     public func seconds(for presentation: ClashFeedbackPresentation, characters: Int) -> TimeInterval? {
         if presentation.kind == .loading { return nil }
-        if presentation.isBatchSummary { return batchSummary }
+        if presentation.isBatchSummary {
+             
+            if batchSummaryKeepsToItsPage, presentation.kind == .success || presentation.kind == .information {
+                return reading.seconds(characters: characters)
+            }
+            return batchSummary
+        }
         switch presentation.action {
-        case .undo?: return undo
+         
+        case .undo?, .use?: return undo
         case .details?, .retry?, .reveal?: return withAction
         case nil: break
         }
@@ -243,6 +268,10 @@ public struct ClashFeedbackCenterState: Equatable, Sendable {
          
          
          
+        public let startedOn: String?
+         
+         
+         
         public let operation: String?
          
         public fileprivate(set) var deadline: Date?
@@ -274,7 +303,7 @@ public struct ClashFeedbackCenterState: Equatable, Sendable {
     ) -> Int {
         let id = nextID
         nextID += 1
-        var entry = ShownResult(id: id, presentation: presentation, screen: screen, operation: operation,
+        var entry = ShownResult(id: id, presentation: presentation, screen: screen, startedOn: screen, operation: operation,
                           deadline: nil, remaining: nil)
         schedule(&entry, seconds: lifetime.seconds(for: presentation, characters: characters), now: now)
         if entry.isTimed {
@@ -308,6 +337,19 @@ public struct ClashFeedbackCenterState: Equatable, Sendable {
         now: Date,
         lifetime: ClashFeedbackLifetime
     ) -> Bool {
+         
+         
+         
+        if lifetime.batchSummaryKeepsToItsPage, presentation.isBatchSummary, let screen {
+            if let hidden = covered, hidden.id == id, let started = hidden.startedOn, started != screen {
+                covered = nil
+                return true
+            }
+            if let entry = current, entry.id == id, let started = entry.startedOn, started != screen {
+                uncover(now: now)
+                return true
+            }
+        }
         if var hidden = covered, hidden.id == id {
              
              
@@ -360,6 +402,18 @@ public struct ClashFeedbackCenterState: Equatable, Sendable {
     public mutating func leaveScreen(_ screen: String) {
         if let hidden = covered, hidden.screen == screen { covered = nil }
         guard let entry = current, entry.screen == screen, entry.waits else { return }
+        current = nil
+    }
+
+     
+     
+     
+     
+    public mutating func leavePage(_ screen: String) {
+        if let hidden = covered, hidden.screen == screen, hidden.presentation.isBatchSummary, hidden.waits {
+            covered = nil
+        }
+        guard let entry = current, entry.screen == screen, entry.presentation.isBatchSummary, entry.waits else { return }
         current = nil
     }
 

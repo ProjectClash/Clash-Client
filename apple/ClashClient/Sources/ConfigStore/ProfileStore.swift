@@ -38,6 +38,8 @@ final class ProfileStore {
 
     func state() -> State {
         guard fileManager.fileExists(atPath: fileURL.path) else { return .missing }
+
+
         guard let data = try? Data(contentsOf: fileURL) else { return .unreadable }
          
          
@@ -45,6 +47,26 @@ final class ProfileStore {
               let profiles = try? JSONDecoder().decode([Profile].self, from: data)
         else { return .unreadable }
         return .readable(profiles)
+    }
+
+
+
+     
+     
+     
+     
+     
+    func replaceUnreadable(with profiles: [Profile]) throws {
+        try Self.withWriteLock {
+            guard case .unreadable = state() else { throw StoreError.unreadableStore }
+            try fileManager.createDirectory(at: fileURL.deletingLastPathComponent(),
+                                            withIntermediateDirectories: true)
+            let data = try JSONEncoder().encode(profiles)
+            try data.write(to: fileURL, options: Self.writeOptions)
+            Self.wroteUnderLock = true
+
+
+        }
     }
 
     func load() -> [Profile] {

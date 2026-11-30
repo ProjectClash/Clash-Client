@@ -383,12 +383,31 @@ public struct ClashModuleScriptSource: Equatable, Sendable, Hashable {
     public var name: String
     public var link: String
     public var file: URL?
+     
+     
+    public var runsIncludedScript: Bool
 
-    public init(name: String, link: String, file: URL?) {
+    public init(name: String, link: String, file: URL?, runsIncludedScript: Bool = false) {
         self.name = name
         self.link = link
         self.file = file
+        self.runsIncludedScript = runsIncludedScript
     }
+
+     
+    public static let includedScriptInUse: ClashDisplayText = "The link can't be downloaded right now, so the script included in the module is used."
+
+     
+     
+    public var shownNote: ClashDisplayText? { runsIncludedScript && !link.isEmpty ? Self.includedScriptInUse : nil }
+
+     
+     
+    public static let includedInTheModule: ClashDisplayText = "Script included in the module"
+
+     
+     
+    public var shownLink: ClashDisplayText { link.isEmpty ? Self.includedInTheModule : .verbatim(link) }
 }
 
 public struct ClashModuleDetailSnapshot: Equatable, Sendable {

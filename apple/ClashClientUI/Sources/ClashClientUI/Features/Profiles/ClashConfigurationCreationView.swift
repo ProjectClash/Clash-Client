@@ -69,7 +69,15 @@ public struct ClashConfigurationCreationView: View {
      
     private let completionNodes: ((ConfigurationCreationDraft) -> AnyView)?
     private let completionRules: ((ConfigurationCreationDraft) -> AnyView)?
+     
+     
+    private let checkDialers: ((ConfigurationCreationDraft) async -> ConfigurationDialerReach.Missing?)?
     @State private var confirmsDiscard = false
+    @State private var asksAboutDialer: ConfigurationDialerReach.Missing?
+    @State private var isCheckingDialers = false
+     
+     
+    @FocusState private var typingName: Bool
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.clashInsideProductModalPresentation) private var insideProductModal
@@ -87,7 +95,9 @@ public struct ClashConfigurationCreationView: View {
                 sourceDetails: @escaping (String) -> Void = { _ in },
                 manageSources: @escaping () -> Void = {},
                 manageRules: @escaping () -> Void = {},
-                completionNodes: ((ConfigurationCreationDraft) -> AnyView)? = nil, completionRules: ((ConfigurationCreationDraft) -> AnyView)? = nil) {
+                completionNodes: ((ConfigurationCreationDraft) -> AnyView)? = nil, completionRules: ((ConfigurationCreationDraft) -> AnyView)? = nil,
+                checkDialers: ((ConfigurationCreationDraft) async -> ConfigurationDialerReach.Missing?)? = nil) {
+        self.checkDialers = checkDialers
         self.palette = palette; self.presentationClass = presentationClass; self.icon = icon
         self.completionNodes = completionNodes; self.completionRules = completionRules
         self.editingStep = editingStep
@@ -187,15 +197,15 @@ public struct ClashConfigurationCreationView: View {
                     .accessibilityIdentifier("configuration.create.cancel")
             }
             ToolbarItem(placement:.confirmationAction) {
-                Button(action: advance) { ClashActionProgressLabel(.copy(primaryTitle), isBusy: isBusy) }
-                    .disabled(isBusy || !canAdvance)
+                Button(action: advance) { ClashActionProgressLabel(.copy(primaryTitle), isBusy: isBusy || isCheckingDialers) }
+                    .disabled(isBusy || isCheckingDialers || !canAdvance)
                     .accessibilityIdentifier("configuration.create.finish")
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if insideProductModal {
                 ClashModalActionBar(primaryTitle: primaryTitle,
-                    primaryDisabled: isBusy || !canAdvance, isBusy: isBusy) { advance() }
+                    primaryDisabled: isBusy || isCheckingDialers || !canAdvance, isBusy: isBusy || isCheckingDialers) { advance() }
             }
         }
          
@@ -218,6 +228,17 @@ public struct ClashConfigurationCreationView: View {
             save: { advance() },
             discard: { draft = baseline; cancel() }
         )
+         
+         
+        .alert(Text(clash: dialerQuestionText), isPresented: Binding(
+            get: { asksAboutDialer != nil }, set: { if !$0 { asksAboutDialer = nil } }),
+            presenting: asksAboutDialer) { question in
+            Button(ClashCopy.key("Add Its Nodes")) { answerDialerQuestion(question, adding: true) }
+                .keyboardShortcut(.defaultAction)
+                .accessibilityIdentifier("configuration.create.dialer.add")
+            Button(ClashCopy.key("Don’t Add Its Nodes")) { answerDialerQuestion(question, adding: false) }
+                .accessibilityIdentifier("configuration.create.dialer.skip")
+        }
     }
 
     private var selectableLegacy: [ClashConfigurationLegacySource] {
@@ -399,7 +420,7 @@ public struct ClashConfigurationCreationView: View {
                     } else {
                         HStack(spacing: ClashTheme.Spacing.standard) {
                             Text("Name")
-                            completionName.multilineTextAlignment(.trailing)
+                            completionName.clashSpacedValueAlignment(typing: typingName)
                         }
                     }
                 }
@@ -443,6 +464,7 @@ public struct ClashConfigurationCreationView: View {
                 .map { $0.displayLabel(locale: locale) } ?? ""))
             .clashLabelsHiddenInSettingsIdiom()
             .submitLabel(.done)
+            .focused($typingName)
             .accessibilityIdentifier("configuration.create.name")
     }
 
@@ -467,8 +489,47 @@ public struct ClashConfigurationCreationView: View {
         draft.label = fromSource.isEmpty ? ClashCopy.string("Profile", locale: locale) : fromSource
     }
 
+     
+     
+     
+    private var stepAsksAboutDialers: Bool { usesWizard ? draft.step == .sources : editingStep == .sources }
+
     private func advance() {
-        guard canAdvance, !isBusy else { return }
+        guard canAdvance, !isBusy, !isCheckingDialers else { return }
+        guard stepAsksAboutDialers, let checkDialers else { return proceed() }
+        isCheckingDialers = true
+        let value = draft
+        Task { @MainActor in
+            let missing = await checkDialers(value)
+            isCheckingDialers = false
+             
+            guard value == draft else { return }
+             
+            if let missing, sourceName(missing.sourceID) != nil { asksAboutDialer = missing } else { proceed() }
+        }
+    }
+
+     
+    private func sourceName(_ id: String) -> String? {
+        draft.sources(in: library).first { $0.id == id }?.displayLabel(locale: locale)
+    }
+
+    private var dialerQuestionText: ClashDisplayText {
+        guard let question = asksAboutDialer, let source = sourceName(question.sourceID) else { return .verbatim("") }
+        return .format("“%@” only works through a node in “%@”. Add the nodes from “%@” too?",
+                       [question.node, source, source])
+    }
+
+     
+     
+    private func answerDialerQuestion(_ question: ConfigurationDialerReach.Missing, adding: Bool) {
+        asksAboutDialer = nil
+        guard adding else { return proceed() }
+        if !draft.selectedSourceIDs.contains(question.sourceID) { draft.selectedSourceIDs.append(question.sourceID) }
+        advance()
+    }
+
+    private func proceed() {
         if usesWizard && draft.step == .sources {
             draft.step = .rules
         } else if usesWizard && draft.step == .rules {
@@ -587,6 +648,8 @@ public struct ClashConfigurationSourceDetailView: View {
     @State private var subscriptionDraft: ConfigurationSourceSettingsDraft
     @State private var subscriptionBaseline: ConfigurationSourceSettingsDraft
     @State private var confirmsDiscard = false
+     
+    @FocusState private var typingName: Bool
     @Environment(\.clashInsideProductModalPresentation) private var insideProductModal
     @Environment(\.locale) private var locale
     private var shownName: String { source.displayLabel(locale: locale) }
@@ -617,7 +680,8 @@ public struct ClashConfigurationSourceDetailView: View {
                 HStack {
                     Text("Name")
                     TextField("Name", text: nameField).disabled(isBusy || source.isRetainedSnapshot == true)
-                        .multilineTextAlignment(.trailing)
+                        .focused($typingName)
+                        .clashSpacedValueAlignment(typing: typingName)
                         .accessibilityLabel("Name")
                         .accessibilityIdentifier("configuration.source.name")
                 }
@@ -1584,13 +1648,7 @@ public struct ClashConfigurationRuleGroupsView: View {
 public enum ClashConfigurationRuleGroupCopy {
     public static func message(_ error: Error, locale: Locale) -> String {
         guard let error = error as? ConfigurationRuleGroupError else { return error.localizedDescription }
-        let text: ClashDisplayText
-        switch error {
-        case .nameRequired: text = .copy("Group name is required.")
-        case .duplicate(let name): text = .format("Group name is already in use: %@", [name])
-        case .cycle(let name): text = .format("Groups cannot refer back to themselves: %@", [name])
-        case .inUse(let name): text = .format("Change references to this group before deleting it: %@", [name])
-        }
+        let text = error.displayText
         return ClashCopy.string(for: text, locale: locale)
     }
 }

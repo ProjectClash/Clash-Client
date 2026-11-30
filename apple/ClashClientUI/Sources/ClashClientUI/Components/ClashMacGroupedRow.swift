@@ -116,12 +116,21 @@ private struct ClashMacGroupRow: ViewModifier {
 public struct ClashMacHardTopEdge: ViewModifier {
     public init() {}
 
+#if os(macOS)
+     
+     
+     
+     
+     
+    public static var ground: NSColor { .windowBackgroundColor }
+#endif
+
     public func body(content: Content) -> some View {
 #if os(macOS)
         content.safeAreaInset(edge: .top, spacing: 0) {
             Divider()
                 .background(alignment: .bottom) {
-                    Color(nsColor: .controlBackgroundColor)
+                    Color(nsColor: Self.ground)
                         .ignoresSafeArea(.container, edges: .top)
                 }
         }

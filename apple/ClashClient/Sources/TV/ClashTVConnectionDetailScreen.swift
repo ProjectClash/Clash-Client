@@ -197,7 +197,9 @@ struct ClashTVConnectionDetailScreen: View {
             guard !value.isEmpty else { return }
             fields.append(Field(label: label, value: value))
         }
-        add(String(localized: "Proxy chain"), connection.chains.joined(separator: " → "))
+         
+         
+        add(String(localized: "Proxy chain"), connection.chains.map(ClashTVComposedProfile.shownName).joined(separator: " → "))
         add(String(localized: "Rule"), connection.ruleDescription)
         add(String(localized: "Destination"), connection.destination)
         add(String(localized: "Source"), connection.source)

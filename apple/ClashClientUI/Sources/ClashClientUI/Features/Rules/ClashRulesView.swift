@@ -132,6 +132,9 @@ public struct ClashRulesOverviewView<
      
      
     private let showsActiveRules: Bool
+     
+     
+    private let omittedRules: [String]
     private let showsDismissControl: Bool
      
     @State private var editingInPlace = false
@@ -183,6 +186,7 @@ public struct ClashRulesOverviewView<
         pushesWithPageLinks: Bool = false,
         editRulesDisabled: Bool = false,
         showsActiveRules: Bool = true,
+        omittedRules: [String] = [],
         @ViewBuilder icon: @escaping (ClashSymbol) -> Icon,
         @ViewBuilder activeRulesDestination: @escaping () -> ActiveRules
     ) {
@@ -202,6 +206,7 @@ public struct ClashRulesOverviewView<
         self.alwaysPushesWithPageLinks = pushesWithPageLinks
         self.editRulesDisabled = editRulesDisabled
         self.showsActiveRules = showsActiveRules
+        self.omittedRules = omittedRules
         self.icon = icon
         self.activeRulesDestination = activeRulesDestination
     }
@@ -432,7 +437,8 @@ public struct ClashRulesOverviewView<
                         leadingSections: leadingSections?(),
                         rulesGroupTitle: rulesGroupTitle,
                         rowsBeforeActiveRules: rowsBeforeActiveRules?(),
-                        showsActiveRules: showsActiveRules
+                        showsActiveRules: showsActiveRules,
+                        omittedRules: omittedRules
                     )
                 }
             }
@@ -621,17 +627,39 @@ public struct ClashRulesOverviewView<
                      
                      
                      
-                    if !overview.buckets.isEmpty {
+                     
+                     
+                     
+                    let groupFallback = overview.groupFallback
+                    if !overview.buckets.isEmpty || !groupFallback.isEmpty {
                         LazyVStack(spacing: 0) {
                             ForEach(overview.buckets) { bucket in
                                 bucketLink(bucket)
-                                if bucket.id != overview.buckets.last?.id {
+                                if bucket.id != overview.buckets.last?.id || !groupFallback.isEmpty {
+                                    Divider()
+                                }
+                            }
+                            ForEach(groupFallback) { rule in
+                                ruleRow(rule, verticalInset: ClashTheme.Spacing.compact, saysFallback: true)
+                                if rule.id != groupFallback.last?.id {
                                     Divider()
                                 }
                             }
                         }
                     }
                 }
+            }
+        }
+
+         
+         
+        if !omittedRules.isEmpty {
+            ClashProductGroup(
+                .format(ClashOmittedRulesCopy.titleKey, [ClashCopy.count(omittedRules.count, locale: locale)]),
+                palette: palette
+            ) {
+                ClashOmittedRulesBody(rules: omittedRules)
+                    .padding(ClashTheme.Spacing.standard)
             }
         }
 
@@ -665,19 +693,20 @@ public struct ClashRulesOverviewView<
             }
         }
 
-        if !overview.fallback.isEmpty {
+        let standaloneFallback = overview.standaloneFallback
+        if !standaloneFallback.isEmpty {
             ClashProductGroup(
                 "Fallback (rules section)",
                 footer: "Traffic that matches nothing above.",
                 palette: palette
             ) {
                 LazyVStack(spacing: 0) {
-                    ForEach(overview.fallback) { rule in
+                    ForEach(standaloneFallback) { rule in
                         ruleRow(
                             rule,
                             verticalInset: ClashTheme.Spacing.compact
                         )
-                        if rule.id != overview.fallback.last?.id {
+                        if rule.id != standaloneFallback.last?.id {
                             Divider()
                         }
                     }
@@ -697,7 +726,7 @@ public struct ClashRulesOverviewView<
                     message:
                         "This profile does not declare routing rules or rule providers."
                 ) {
-                    icon(.listBulletRectangle)
+                    icon(.ruleDomain)
                 }
             }
         }
@@ -1035,7 +1064,8 @@ public struct ClashRulesOverviewView<
 
     private func ruleRow(
         _ rule: ClashRuleLineSnapshot,
-        verticalInset: CGFloat
+        verticalInset: CGFloat,
+        saysFallback: Bool = false
     ) -> some View {
          
          
@@ -1044,12 +1074,17 @@ public struct ClashRulesOverviewView<
         ClashPerf.count("rules.row.make")
         return HStack(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(rule.payload.isEmpty ? rule.type : rule.payload)
+                Text(rule.payload.isEmpty ? ClashRuleListRow.kindWords(ClashRuleFrozenRow(rule), locale: locale) : rule.payload)
                     .font(.subheadline)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 if ClashRuleRowLayout.showsTypeLine(payload: rule.payload) {
                     Text(clash: .verbatim(rule.typeLine(locale: locale)))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                if saysFallback {
+                    Text("Traffic that matches nothing above.")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -1273,7 +1308,7 @@ struct ClashRuleBucketLazyPage: View {
         ClashPerf.count("rules.row.make")
         return HStack(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(rule.payload.isEmpty ? rule.type : rule.payload)
+                Text(rule.payload.isEmpty ? ClashRuleListRow.kindWords(ClashRuleFrozenRow(rule), locale: locale) : rule.payload)
                     .font(.subheadline)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -1654,7 +1689,7 @@ extension ClashProfileRulesView {
                     title: "No Personal Rules",
                     message: "The profile's own rules remain in effect. Add only the exception you need."
                 ) {
-                    icon(.listBulletRectangle)
+                    icon(.ruleDomain)
                 }
                 .padding(.vertical, 10)
                 .accessibilityIdentifier("profile-rules.empty")
@@ -1838,7 +1873,7 @@ extension ClashProfileRulesView {
                         title: "No Personal Rules",
                         message: "The profile's own rules remain in effect. Add only the exception you need."
                     ) {
-                        icon(.listBulletRectangle)
+                        icon(.ruleDomain)
                     }
                      
                      
@@ -4165,6 +4200,20 @@ private struct ClashRulePolicyGroupCreationPage: View {
     }
 }
 
+ 
+ 
+ 
+enum ClashRulePolicyCaption {
+     
+     
+     
+     
+     
+    static func group(_ type: String, locale: Locale) -> ClashDisplayText {
+        ClashProxyGroupKindName.text(for: type, locale: locale, otherwise: type)
+    }
+}
+
 public struct ClashRulePolicyPickerView<Icon: View>: View {
     let title: String
     let builtIns: [(name: String, caption: String)]
@@ -4287,7 +4336,7 @@ public struct ClashRulePolicyPickerView<Icon: View>: View {
         if !filteredGroups.isEmpty || query.isEmpty {
             Section("Groups") {
                 ForEach(filteredGroups) {
-                    policyRow($0.name, caption: .verbatim($0.type))
+                    policyRow($0.name, caption: ClashRulePolicyCaption.group($0.type, locale: locale))
                 }
                 if offersGlobal,
                     !options.groups.contains(where: {
@@ -4995,10 +5044,79 @@ public enum ClashProfileRulesCopy {
  
  
  
+ 
+public enum ClashOmittedRulesCopy {
+     
+    public static let pointsToMissing =
+        "The node or policy group they point to doesn’t exist."
+     
+     
+    public static let finalRuleGoesDirect =
+        "Other traffic goes direct."
+     
+    public static let remedy =
+        "Create a policy group with that name and they take effect."
+
+     
+    public static func sentences(rules: [String]) -> [ClashDisplayText] {
+        var out: [ClashDisplayText] = [.copy(pointsToMissing)]
+        if rules.contains(where: isMatchRule) { out.append(.copy(finalRuleGoesDirect)) }
+        out.append(.copy(remedy))
+        return out
+    }
+
+     
+     
+    public static func detailText(rules: [String]) -> String {
+        sentences(rules: rules).map(\.rawValue).joined(separator: "\n")
+    }
+
+     
+     
+    static let titleKey = "Rules Not in Effect (%@)"
+
+     
+    static func isMatchRule(_ line: String) -> Bool {
+        let text = line.trimmingCharacters(in: .whitespaces)
+        return text == "MATCH" || text.hasPrefix("MATCH,")
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
 enum ClashRulesBucketsFooter {
     static func text(inUse: Bool) -> ClashDisplayText? {
         inUse
             ? "Grouped by destination. What the tunnel runs: the profile's rules with your custom rules and the override script applied."
             : nil
+    }
+}
+
+ 
+ 
+struct ClashOmittedRulesBody: View {
+    let rules: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: ClashTheme.Spacing.tight) {
+            ForEach(Array(rules.enumerated()), id: \.offset) { _, line in
+                Text(verbatim: line)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(Array(ClashOmittedRulesCopy.sentences(rules: rules).enumerated()), id: \.offset) { _, sentence in
+                Text(clash: sentence)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityIdentifier("rules.overview.omitted-rules")
     }
 }

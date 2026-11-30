@@ -706,12 +706,22 @@ enum ModuleBodyRewrite {
         ModuleGatedMatcher.evaluationDeadline + Double(length) / 4_096 * 0.001
     }
 
+     
+     
+     
+     
+     
     static let growthBytes = 64 << 10
 
+     
+     
+     
     static func maximumLength(forBodyBytes bytes: Int) -> Int {
         max(bytes, ModuleBodyLimits.current.defaultBytes) + growthBytes
     }
 
+     
+     
      
      
      
@@ -2958,6 +2968,13 @@ enum ModuleBodySteps {
      
      
      
+    static func grewTooLargeNote(cap: Int) -> String {
+        "what it would write is past the \(cap) bytes this body may grow to; that replacement changed nothing"
+    }
+
+     
+     
+     
      
      
      
@@ -2967,6 +2984,9 @@ enum ModuleBodySteps {
     static func apply(_ steps: [ModuleBodyStep], to body: Data, budget: inout ModuleRequestBudget, memoryLeft: Int? = nil) -> Result {
         var result = Result()
         let jsonCap = max(body.count, ModuleBodyLimits.current.defaultBytes)
+         
+         
+         
         var textCap = ModuleBodyRewrite.maximumLength(forBodyBytes: body.count)
         var text = body
         var changed = false
@@ -3042,6 +3062,10 @@ enum ModuleBodySteps {
             switch step.work {
             case .replace(let rule):
                 _ = close()
+                 
+                 
+                 
+                let cap = max(textCap, text.count)
                 var grewTooLarge = false
                 switch ModuleBodyRewrite.apply([rule], to: text, budget: &budget, maximumLength: textCap,
                                                grewTooLarge: &grewTooLarge) {
@@ -3054,9 +3078,9 @@ enum ModuleBodySteps {
                 case .notText:
                     result.notText = true
                 }
+                 
                 if grewTooLarge {
-                    result.notes.append((step.origin, step.what, "what it would make is larger than the \(textCap) bytes this body may grow to; "
-                        + "that replacement is skipped, and after \(ModuleGatedMatcher.timeoutsBeforeLeftOut) stops the rule is left out for the rest of the run"))
+                    result.notes.append((step.origin, step.what, Self.grewTooLargeNote(cap: cap)))
                 }
             case .json(let compiled):
                 guard var value = open(step) else { continue }

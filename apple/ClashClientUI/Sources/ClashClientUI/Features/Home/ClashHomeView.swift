@@ -745,7 +745,9 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
                         )
                     )
                 } label: {
-                    primaryActionLabel(title, compaction: compaction)
+                    ClashHomePrimaryActionLabel(
+                        content: .title(title), compaction: compaction,
+                        isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
                 }
                 .clashPrimaryActionButtonStyle()
                 .modifier(ClashHomeCapsuleButtonShape())
@@ -769,9 +771,9 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
                         send(.performPrimaryAction(.cancel))
                     }
                 } label: {
-                    ProgressView()
-                        .controlSize(.small)
-                        .frame(maxWidth: .infinity, minHeight: 32)
+                    ClashHomePrimaryActionLabel(
+                        content: .spinner, compaction: compaction,
+                        isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
                 }
                  
                  
@@ -817,32 +819,6 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
             compact: 30,
             progress: compaction
         )
-    }
-
-    @ViewBuilder
-    private func primaryActionLabel(
-        _ title: String,
-        compaction: CGFloat
-    ) -> some View {
-        let label = Text(ClashCopy.key(title))
-            .font(.subheadline.weight(.bold))
-            .multilineTextAlignment(.center)
-            .lineLimit(1)
-
-        if dynamicTypeSize.isAccessibilitySize {
-            label
-                .fixedSize(horizontal: true, vertical: true)
-                .frame(minHeight: 32)
-        } else {
-            label.frame(
-                maxWidth: .infinity,
-                minHeight: ClashHomeHeaderCompaction.value(
-                    expanded: 32,
-                    compact: 16,
-                    progress: compaction
-                )
-            )
-        }
     }
 
     private var commonContent: some View {
@@ -958,7 +934,8 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
                 snapshot: snapshot.home.egress,
                 compact: outboundModeStyle == .compact,
                 palette: palette,
-                icon: icon
+                icon: icon,
+                open: snapshot.home.egress.opensRoutes ? { send(.openExternalIPRoutes) } : nil
             ) {
                 send(.refreshExternalIP)
             }
@@ -1066,7 +1043,7 @@ extension ClashHomeCommand {
     var opensAPresentation: Bool {
         switch self {
         case .openProfiles, .showConnectionIssue, .openOnDemand, .openProxies,
-             .openRules, .openRuntimeConfiguration:
+             .openRules, .openRuntimeConfiguration, .openExternalIPRoutes:
             true
         case .performPrimaryAction(let action):
              
@@ -1075,6 +1052,51 @@ extension ClashHomeCommand {
              .refreshLANIP:
             false
         }
+    }
+}
+
+ 
+ 
+ 
+ 
+struct ClashHomePrimaryActionLabel: View {
+    enum Content: Equatable {
+        case title(String)
+        case spinner
+    }
+
+    let content: Content
+    let compaction: CGFloat
+    let isAccessibilitySize: Bool
+
+    var body: some View {
+        switch content {
+        case .title(let title):
+            let label = Text(ClashCopy.key(title))
+                .font(.subheadline.weight(.bold))
+                .multilineTextAlignment(.center)
+                .lineLimit(1)
+            if isAccessibilitySize {
+                label
+                    .fixedSize(horizontal: true, vertical: true)
+                    .frame(minHeight: 32)
+            } else {
+                label.frame(maxWidth: .infinity, minHeight: Self.minimumHeight(compaction: compaction))
+            }
+        case .spinner:
+             
+             
+             
+            ProgressView()
+                .controlSize(.small)
+                .frame(maxWidth: .infinity, minHeight: Self.minimumHeight(compaction: compaction))
+        }
+    }
+
+     
+     
+    static func minimumHeight(compaction: CGFloat) -> CGFloat {
+        ClashHomeHeaderCompaction.value(expanded: 32, compact: 16, progress: compaction)
     }
 }
 
@@ -1757,25 +1779,54 @@ private struct ClashHomeExternalIPCard<Icon: View>: View {
     let compact: Bool
     let palette: ClashProductPalette
     let icon: (ClashSymbol) -> Icon
+     
+     
+    var open: (() -> Void)? = nil
     let refresh: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.locale) private var locale
 
     var body: some View {
-        ClashHomePrimaryPageCard(palette: palette) {
-            if compact, !dynamicTypeSize.isAccessibilitySize {
-                 
-                 
-                 
-                 
-                 
-                oneRow
-            } else {
-                rows(withDetail: true)
+        ClashHomePrimaryPageCard(palette: palette, isInteractive: open != nil) {
+            Group {
+                if compact, !dynamicTypeSize.isAccessibilitySize {
+                     
+                     
+                     
+                     
+                     
+                    oneRow
+                } else {
+                    rows(withDetail: true)
+                }
             }
+             
+             
+            .contentShape(Rectangle())
+            .onTapGesture { open?() }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.card.externalIP")
+    }
+
+     
+     
+     
+     
+     
+    @ViewBuilder
+    private var openChevron: some View {
+        if let open {
+            Button(action: open) {
+                icon(.chevronForward)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(clash: .verbatim(openSpeech)))
+            .accessibilityIdentifier("home.externalIP.open")
+        }
     }
 
     private var oneRow: some View {
@@ -1786,22 +1837,27 @@ private struct ClashHomeExternalIPCard<Icon: View>: View {
                 icon: icon
             )
             .fixedSize()
+            .accessibilityHidden(open != nil)
             Spacer(minLength: ClashTheme.Spacing.compact)
-            if let address = snapshot.address {
-                HStack(spacing: ClashTheme.Spacing.compact) {
-                    if !snapshot.flag.isEmpty {
-                        ClashRegionalFlag.label(snapshot.flag, pointSize: 17, relativeTo: .body).font(.body)
-                            .fixedSize()
+            Group {
+                if let address = snapshot.address {
+                    HStack(spacing: ClashTheme.Spacing.compact) {
+                        if !snapshot.flag.isEmpty {
+                            ClashRegionalFlag.label(snapshot.flag, pointSize: 17, relativeTo: .body).font(.body)
+                                .fixedSize()
+                        }
+                        ClashHomeOneRowAddress(address: address)
                     }
-                    ClashHomeOneRowAddress(address: address)
+                } else {
+                    Text(ClashCopy.key(snapshot.isChecking ? "Checking…" : "Connect Clash to check"))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
-            } else {
-                Text(ClashCopy.key(snapshot.isChecking ? "Checking…" : "Connect Clash to check"))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
             }
+            .accessibilityHidden(open != nil)
             refreshButton
+            openChevron
         }
     }
 
@@ -1817,6 +1873,9 @@ private struct ClashHomeExternalIPCard<Icon: View>: View {
         }
         .buttonStyle(.plain)
         .disabled(!snapshot.canRefresh)
+         
+         
+        .accessibilityLabel(Text(clash: .copy("Refresh")))
         .accessibilityIdentifier("home.externalIP.check")
     }
 
@@ -1831,11 +1890,13 @@ private struct ClashHomeExternalIPCard<Icon: View>: View {
                     symbol: ClashHomeCard.externalIP.symbol,
                     icon: icon
                 )
+                .accessibilityHidden(open != nil)
                 Spacer(minLength: 0)
                 if isIdle {
                     idleHint
                 }
                 refreshButton
+                openChevron
             }
              
              
@@ -1862,6 +1923,7 @@ private struct ClashHomeExternalIPCard<Icon: View>: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
             }
+            .accessibilityHidden(open != nil)
             if withDetail {
                 Group {
                     if snapshot.address != nil, !snapshot.detail.isEmpty {
@@ -1877,9 +1939,18 @@ private struct ClashHomeExternalIPCard<Icon: View>: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+                .accessibilityHidden(open != nil)
             }
             }
         }
+    }
+
+    private var openSpeech: String {
+        let title = ClashCopy.string(ClashHomeCard.externalIP.title, locale: locale)
+        guard let address = snapshot.address else {
+            return "\(title), \(ClashCopy.string(snapshot.isChecking ? "Checking…" : "Connect Clash to check", locale: locale))"
+        }
+        return snapshot.detail.isEmpty ? "\(title), \(address)" : "\(title), \(address), \(snapshot.detail)"
     }
 
      
@@ -2002,6 +2073,9 @@ private struct ClashHomeLANIPCard<Icon: View>: View {
                 .foregroundStyle(.tint)
         }
         .buttonStyle(.plain)
+         
+         
+        .accessibilityLabel(Text(clash: .copy("Refresh")))
         .accessibilityIdentifier("home.lanIP.refresh")
     }
 

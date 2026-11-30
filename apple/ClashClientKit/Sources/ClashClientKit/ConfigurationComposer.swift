@@ -712,19 +712,64 @@ public enum ConfigurationComposer {
      
      
      
-     
-     
-     
-     
-     
-     
     public static func displayName(forComposedProviderName name: String) -> String {
+        displayName(forComposedName: name, sourceLabels: [:])
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    public static func displayName(forComposedName name: String, sourceLabels: [String: String]) -> String {
         guard name.hasPrefix("["), let close = name.firstIndex(of: "]") else { return name }
         let id = String(name[name.index(after: name.startIndex)..<close])
         guard isSourceIdentifier(id) else { return name }
         let rest = name[name.index(after: close)...]
         guard rest.hasPrefix(" "), rest.count > 1 else { return name }
-        return String(rest.dropFirst())
+        let shown = String(rest.dropFirst())
+        guard let label = sourceLabels[id], !label.isEmpty else { return shown }
+        return shown + "（" + label + "）"
+    }
+
+     
+     
+     
+     
+     
+     
+    public static func sourceLabels(
+        _ sources: [ConfigurationSourceRecord],
+        label: (ConfigurationSourceRecord) -> String = { $0.label }
+    ) -> [String: String] {
+        let written = sources.map(label)
+        let every = Set(written)
+        var taken = Set<String>()
+        var labels: [String: String] = [:]
+        for (source, text) in zip(sources, written) where labels[source.id] == nil {
+            var shown = text
+            var suffix = 2
+            while taken.contains(shown) || (shown != text && every.contains(shown)) {
+                shown = "\(text) (\(suffix))"
+                suffix += 1
+            }
+            taken.insert(shown)
+            labels[source.id] = shown
+        }
+        return labels
     }
 
      

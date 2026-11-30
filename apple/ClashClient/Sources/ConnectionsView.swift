@@ -193,7 +193,10 @@ enum ClashActivityIOSAdapter {
             logRetentionSummary: logRetentionSummary,
             logSeverityFilter: logSeverityFilter,
             activeProfileLogLevel: activeProfileLogLevel,
-            logLevelDirective: logLevelDirective
+            logLevelDirective: logLevelDirective,
+             
+             
+            nodeSourceLabels: model?.nodeSourceLabels ?? [:]
             ),
             capabilities: AppleClientCapabilities([
                 .activity: .available,

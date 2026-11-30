@@ -48,14 +48,7 @@ public struct ClashMacSourceImportActions {
      
      
      
-    public var createQuickRule: (@MainActor (String, Bool, String) async throws -> Void)?
-     
-     
-     
-    public var quickRuleTargets: (@MainActor () async throws -> [String])?
-     
-     
-    public var geoValues: ClashMacGeoValueLoader?
+    public var newRuleScheme: ClashMacNewRuleSchemeActions?
      
      
     public var addRuleSet: (@MainActor (ClashMacRuleSetImportDraft) async throws -> Void)?
@@ -83,14 +76,12 @@ public struct ClashMacSourceImportActions {
         fetch: @escaping @MainActor (String, String) async throws -> ConfigurationSourcePayload,
         readFile: @escaping @MainActor (String, Data, [ClashMacImportResourceFile]) async throws -> ConfigurationSourcePayload,
         importOriginal: (@MainActor (ConfigurationSourcePayload) async throws -> Void)? = nil,
-        readNodes: (@MainActor (String) async throws -> ConfigurationSourcePayload)? = nil,
-        createQuickRule: (@MainActor (String, Bool, String) async throws -> Void)? = nil
+        readNodes: (@MainActor (String) async throws -> ConfigurationSourcePayload)? = nil
     ) {
         self.fetch = fetch
         self.readFile = readFile
         self.importOriginal = importOriginal
         self.readNodes = readNodes
-        self.createQuickRule = createQuickRule
     }
 
     public static var unavailable: ClashMacSourceImportActions {
@@ -98,6 +89,20 @@ public struct ClashMacSourceImportActions {
             fetch: { _, _ in throw ConfigurationLibraryError.unreadable },
             readFile: { _, _, _ in throw ConfigurationLibraryError.unreadable }
         )
+    }
+}
+
+ 
+ 
+ 
+ 
+public struct ClashMacNewRuleSchemeActions {
+    public var prefilledName: @MainActor () -> String
+    public var create: @MainActor (String) async throws -> Void
+
+    public init(prefilledName: @escaping @MainActor () -> String, create: @escaping @MainActor (String) async throws -> Void) {
+        self.prefilledName = prefilledName
+        self.create = create
     }
 }
 
@@ -125,8 +130,8 @@ public enum ClashMacSourceImportPurpose: Sendable {
  
  
  
+ 
 public struct ClashMacSourceImportSheet: View {
-    @Environment(\.clashMacEditorSyntax) private var syntax
     public enum Tab: Int, CaseIterable, Identifiable {
         case link, file, nodes, manual
         public var id: Int { rawValue }
@@ -137,9 +142,7 @@ public struct ClashMacSourceImportSheet: View {
             case .nodes: "Node"
              
              
-             
-             
-            case .manual: "quick-add.new.rules"
+            case .manual: "Manual"
             }
         }
     }
@@ -151,7 +154,6 @@ public struct ClashMacSourceImportSheet: View {
      
     private let closeTitle: ClashDisplayText
     @Environment(\.locale) private var locale
-    @Environment(\.configurationFieldCopy) private var copy
     @State private var tab: Tab = .link
     @State private var url = ""
     @State private var label = ""
@@ -298,15 +300,12 @@ public struct ClashMacSourceImportSheet: View {
         }
         return payload
     }
-    @State private var ruleAction: ClashStructuredRule.Action = .domainSuffix
-    @State private var ruleContent = ""
-    @State private var ruleTarget = "DIRECT"
-    @State private var ruleEnabled = true
-    @State private var ruleComment = ""
-    @State private var ruleTargets: [String] = ["DIRECT", "REJECT"]
      
-    @State private var pickingGeo = false
-    @State private var pickedFrom: ClashMacGeoResource?
+    @State private var schemeName: String?
+     
+     
+    enum Field: Hashable { case url, fileName, schemeName }
+    @FocusState private var focus: Field?
     @State private var resources: [ClashMacImportResourceFile] = []
     @State private var pendingTab: Tab?
     @State private var confirmsTabDiscard = false
@@ -334,10 +333,29 @@ public struct ClashMacSourceImportSheet: View {
 
      
      
+     
+     
+     
+     
+    static func firstField(for tab: Tab) -> Field? {
+        switch tab {
+        case .link: .url
+        case .file: .fileName
+        case .nodes: nil
+        case .manual: .schemeName
+        }
+    }
+
+     
+     
+    private func takeFirstField(_ tab: Tab) {
+        DispatchQueue.main.async { MainActor.assumeIsolated { focus = Self.firstField(for: tab) } }
+    }
+
     private var tabs: [Tab] {
         var result: [Tab] = [.link, .file]
         if purpose == .nodes, actions.readNodes != nil { result.append(.nodes) }
-        if purpose == .rules, actions.createQuickRule != nil { result.append(.manual) }
+        if purpose == .rules, actions.newRuleScheme != nil { result.append(.manual) }
         return result
     }
 
@@ -350,24 +368,17 @@ public struct ClashMacSourceImportSheet: View {
         case .link: purpose == .rules ? .copy("Profile URL or Rule Set Link") : .copy("Profile URL or Share Link")
         case .file: .copy("File")
         case .nodes: .copy("Custom Nodes")
-        case .manual: .copy("Add Rule")
+        case .manual: .copy("New Rule Scheme")
         }
     }
 
-    private var assembledRule: String {
-        var parts = [ruleAction.rawValue]
-        if ruleAction.needsContent { parts.append(ruleContent.trimmingCharacters(in: .whitespacesAndNewlines)) }
-        parts.append(ruleTarget)
-        return parts.joined(separator: ",")
-    }
+    private var typedSchemeName: String { (schemeName ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
 
      
      
      
     private var canAdd: Bool {
-        if tab == .manual {
-            return (!ruleAction.needsContent || !ruleContent.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) && !busy && !pickingGeo
-        }
+        if tab == .manual { return !typedSchemeName.isEmpty && !busy }
         return canRead
     }
 
@@ -402,7 +413,9 @@ public struct ClashMacSourceImportSheet: View {
         case .link: !url.isEmpty || !label.isEmpty
         case .file: !text.isEmpty || !fileName.isEmpty || !label.isEmpty
         case .nodes: !nodesText.isEmpty
-        case .manual: !ruleContent.isEmpty
+         
+         
+        case .manual: false
         }
     }
 
@@ -423,7 +436,7 @@ public struct ClashMacSourceImportSheet: View {
         case .link: url = ""; label = ""
         case .file: text = ""; largeFile = nil; fileName = ""; label = ""; suggestedLabel = nil; resources = []
         case .nodes: nodesText = ""
-        case .manual: ruleContent = ""
+        case .manual: schemeName = nil
         }
         if let pendingTab { tab = pendingTab }
         pendingTab = nil
@@ -431,20 +444,10 @@ public struct ClashMacSourceImportSheet: View {
 
     private var importBody: some View {
         ClashMacSheetFrame(
-            title: pickingGeo ? (ruleAction.clashMacGeoResource?.rowTitle ?? title) : title,
-            subtitle: pickingGeo ? nil : subtitle,
+            title: title,
+            subtitle: subtitle,
             width: 560, height: 540
         ) {
-            if pickingGeo, let resource = ruleAction.clashMacGeoResource, let load = actions.geoValues {
-                ClashMacGeoValuePickerPage(
-                    resource: resource, current: ruleContent, load: load,
-                    identifier: "configuration-center.import.manual.geo"
-                ) { picked in
-                    ruleContent = picked
-                    pickedFrom = resource
-                    pickingGeo = false
-                }
-            } else {
             VStack(spacing: 0) {
                 Picker(selection: Binding(get: { tab }, set: { requestTab($0) })) {
                     ForEach(tabs) { item in
@@ -478,7 +481,7 @@ public struct ClashMacSourceImportSheet: View {
                              
                              
                             Button { ruleSetDraft = ClashMacRuleSetImportDraft(); importingRuleSet = true } label: { Text(clash: .opens("Import Rule Set", locale: locale)) }
-                                .buttonStyle(.bordered).tint(.primary)
+                                .buttonStyle(ClashMacKeyboardButtonStyle()).buttonStyle(.bordered).tint(.primary)
                                 .disabled(busy)
                                 .accessibilityIdentifier("configuration-center.import.rule-set")
                         } footer: {
@@ -504,12 +507,8 @@ public struct ClashMacSourceImportSheet: View {
                 .accessibilityIdentifier("configuration-center.import")
                 }
             }
-            }
         } leading: {
-            if pickingGeo {
-                Button { pickingGeo = false } label: { Text(clash: .copy("Back")) }
-                    .accessibilityIdentifier("configuration-center.import.manual.geo.back")
-            } else if offersOriginalImport {
+            if offersOriginalImport {
                 Button {
                     run { payload in try await actions.importOriginal?(payload) }
                 } label: {
@@ -528,11 +527,13 @@ public struct ClashMacSourceImportSheet: View {
                     primaryDisabled: !canAdd,
                     isBusy: busy,
                     onClose: close,
-                    onPrimary: { if tab == .manual { createRule() } else { run(accept) } }
+                    onPrimary: { if tab == .manual { createScheme() } else { run(accept) } }
                 )
             }
         }
         .onChange(of: tab) { _ in preview = nil; error = nil; nodesOnlyOffer = nil }
+        .onChange(of: tab) { next in takeFirstField(next) }
+        .onAppear { takeFirstField(tab) }
          
          
          
@@ -543,11 +544,6 @@ public struct ClashMacSourceImportSheet: View {
         .onChange(of: largeFile) { _ in preview = nil; nodesOnlyOffer = nil }
         .onChange(of: fileName) { _ in preview = nil; nodesOnlyOffer = nil }
         .onChange(of: label) { _ in preview = nil }
-        .onChange(of: ruleAction) { changed in
-             
-             
-            if changed.clashMacGeoResource != pickedFrom { ruleContent = ""; pickedFrom = nil }
-        }
         .alert(Text(clash: .copy("Discard Changes?")), isPresented: $confirmsTabDiscard) {
             Button(role: .destructive) { discardTabAndSwitch() } label: { Text(clash: .copy("Discard Changes")) }
                 .accessibilityIdentifier("configuration-center.import.discard.confirm")
@@ -575,6 +571,7 @@ public struct ClashMacSourceImportSheet: View {
             TextField(text: $url, prompt: Text(verbatim: "https://")) { Text(clash: .copy("URL")) }
                 .disabled(busy)
                 .accessibilityIdentifier("configuration-center.import.url")
+                .focused($focus, equals: .url)
             TextField(text: $label, prompt: Text(clash: .copy("Name"))) { Text(clash: .copy("Name")) }
                 .disabled(busy)
                 .accessibilityIdentifier("configuration-center.import.name")
@@ -638,6 +635,7 @@ public struct ClashMacSourceImportSheet: View {
             TextField(text: $label, prompt: Text(clash: .copy("Name"))) { Text(clash: .copy("Name")) }
                 .disabled(busy)
                 .accessibilityIdentifier("configuration-center.import.file-name")
+                .focused($focus, equals: .fileName)
         } header: {
             Text(clash: .copy("File"))
         }
@@ -671,67 +669,21 @@ public struct ClashMacSourceImportSheet: View {
         }
     }
 
+     
+     
+     
     private var manualSection: some View {
         Section {
-            Picker(selection: $ruleAction) {
-                 
-                ForEach(ClashMacRuleRowEditor.offeredActions(syntax, keeping: ruleAction, lines: true), id: \.self) { item in
-                    Text(verbatim: ConfigurationRuleWords.kindName(item.rawValue, locale: locale, copy: copy)).tag(item)
-                }
-            } label: {
-                Text(clash: .copy("Rule Type"))
-            }
-            .disabled(busy)
-            .accessibilityIdentifier("configuration-center.import.manual.action")
-            if let resource = ruleAction.clashMacGeoResource, actions.geoValues != nil {
-                 
-                ClashMacGeoValueRow(resource: resource, value: ruleContent, identifier: "configuration-center.import.manual.geo") {
-                    pickingGeo = true
-                }
+            TextField(text: Binding(get: { schemeName ?? "" }, set: { schemeName = $0 })) { Text(clash: .copy("Name")) }
                 .disabled(busy)
-            } else if ruleAction.needsContent {
-                 
-                 
-                 
-                LabeledContent {
-                    TextField(text: $ruleContent, prompt: Text(verbatim: ruleAction.contentPlaceholder)) { Text(clash: .copy(ruleAction.contentLabel)) }
-                        .labelsHidden()
-                        .font(.body.monospaced())
-                        .multilineTextAlignment(.trailing)
-                        .disabled(busy)
-                        .accessibilityIdentifier("configuration-center.import.manual.content")
-                } label: {
-                    Text(clash: .copy(ruleAction.contentLabel))
+                .accessibilityIdentifier("configuration-center.import.manual.name")
+                .focused($focus, equals: .schemeName)
+                .onAppear {
+                    guard schemeName == nil, let newRuleScheme = actions.newRuleScheme else { return }
+                    schemeName = newRuleScheme.prefilledName()
                 }
-            }
-             
-             
-            Picker(selection: $ruleTarget) {
-                ForEach(ruleTargets, id: \.self) { name in Text(verbatim: name).tag(name) }
-            } label: {
-                Text(clash: .copy("Policy Groups"))
-            }
-            .disabled(busy)
-            .accessibilityIdentifier("configuration-center.import.manual.target")
-            .task {
-                guard let targets = actions.quickRuleTargets else { return }
-                if let loaded = try? await targets(), !loaded.isEmpty {
-                    ruleTargets = loaded
-                    if !loaded.contains(ruleTarget) { ruleTarget = loaded[0] }
-                }
-            }
-            Toggle(isOn: $ruleEnabled) { Text(clash: .copy("Enabled")) }
-                .disabled(busy)
-                .accessibilityIdentifier("configuration-center.import.manual.enabled")
-            TextField(text: $ruleComment) { Text(clash: .copy("Comment")) }
-                .disabled(busy)
-                .accessibilityIdentifier("configuration-center.import.manual.comment")
-             
-            Text(clash: .format("Written as %@ in the configuration file", [assembledRule]))
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
         } header: {
-            Text(clash: .copy("Add Rule"))
+            Text(clash: .copy("Scheme Name"))
         }
     }
 
@@ -869,14 +821,17 @@ public struct ClashMacSourceImportSheet: View {
         }
     }
 
-    private func createRule() {
-        guard canAdd, let create = actions.createQuickRule else { return }
+     
+     
+    private func createScheme() {
+        guard canAdd, let newRuleScheme = actions.newRuleScheme else { return }
+        let name = typedSchemeName
         busy = true
         error = nil
         Task { @MainActor in
             defer { busy = false }
             do {
-                try await create(assembledRule, ruleEnabled, ruleComment.trimmingCharacters(in: .whitespacesAndNewlines))
+                try await newRuleScheme.create(name)
                 close()
             } catch {
                 self.error = ClashErrorCopy.message(error, locale: locale)

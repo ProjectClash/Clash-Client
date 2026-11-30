@@ -43,7 +43,7 @@ These identify the product builds; availability on the App Store and TestFlight 
 
 | Dependency | Pinned source or tool version |
 | --- | --- |
-| [Clash Kernel](https://github.com/ProjectClash/Clash) | [`c8f2fc1d5`](https://github.com/ProjectClash/Clash/commit/c8f2fc1d58bf9ac856a0bf161bc9489591821f45), built from source |
+| [Clash Kernel](https://github.com/ProjectClash/Clash) | [`c00c82073`](https://github.com/ProjectClash/Clash/commit/c00c820731bd5b39a1db77e064e0398fd0ff15fe), built from source |
 | [Clash Adapter](https://github.com/ProjectClash/Clash-Adapter) | [`9ba5c2724`](https://github.com/ProjectClash/Clash-Adapter/commit/9ba5c2724b68c753d57496c1036f4dfb1587e482) |
 | Swift Certificates / Crypto / ASN.1 | **1.9.0 / 3.15.1 / 1.7.3**, pinned in the XcodeGen project |
 | gomobile / gobind | `github.com/sagernet/gomobile` **v0.1.13** |

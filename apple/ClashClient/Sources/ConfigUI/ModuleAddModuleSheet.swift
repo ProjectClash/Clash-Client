@@ -29,6 +29,8 @@ struct ModuleAddModuleSheet: View {
      
     @State private var written: String?
     @State private var name = ""
+     
+    @FocusState private var typingName: Bool
     @Environment(\.locale) private var locale
      
     @Environment(\.clashInsideProductModalPresentation) private var insideProductModal
@@ -162,7 +164,8 @@ struct ModuleAddModuleSheet: View {
             TextField(text: $name, prompt: Text("Optional")) {
                 Text("Name")
             }
-            .multilineTextAlignment(.trailing)
+            .focused($typingName)
+            .clashSpacedValueAlignment(typing: typingName)
             .disabled(isAdding)
             .accessibilityIdentifier("modules.add.name")
         }

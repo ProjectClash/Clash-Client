@@ -733,7 +733,7 @@ struct CustomRulesEditor: View {
                 ClashEmptyState(
                     title: "No Custom Rules",
                     message: "",
-                    symbol: .listBulletRectangle
+                    symbol: .ruleDomain
                 )
                 .listRowSeparator(.hidden)
                 }
@@ -769,7 +769,7 @@ struct CustomRulesEditor: View {
                 ClashEmptyState(
                     title: "No Custom Rules",
                     message: "",
-                    symbol: .listBulletRectangle
+                    symbol: .ruleDomain
                 )
                 .listRowSeparator(.hidden)
             }

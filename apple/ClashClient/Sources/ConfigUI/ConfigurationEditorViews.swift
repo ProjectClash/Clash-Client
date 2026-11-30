@@ -2938,6 +2938,10 @@ struct ConfigurationInlineFieldRow: View {
     var caption: ClashDisplayText? = nil
      
     var field: ConfigurationField? = nil
+     
+     
+     
+    var unchosen = false
     @Environment(\.configurationFieldCopy) private var fieldCopy
     @Environment(\.locale) private var locale
 
@@ -2946,7 +2950,7 @@ struct ConfigurationInlineFieldRow: View {
 
     init(title: String, draft: ConfigurationFieldDraft, identifier: String, save: @escaping (OrderedJSON) -> Void,
          isDefault: Bool = false, defaultText: String? = nil, useDefault: (() -> Void)? = nil,
-         caption: ClashDisplayText? = nil, field: ConfigurationField? = nil) {
+         caption: ClashDisplayText? = nil, field: ConfigurationField? = nil, unchosen: Bool = false) {
         self.title = title
         self.draft = draft
         self.identifier = identifier
@@ -2956,6 +2960,7 @@ struct ConfigurationInlineFieldRow: View {
         self.useDefault = useDefault
         self.caption = caption
         self.field = field
+        self.unchosen = unchosen
     }
 
      
@@ -3030,30 +3035,76 @@ struct ConfigurationInlineFieldRow: View {
                                        defaultText: Self.menuDefault(field: field, defaultText: defaultText, copy: fieldCopy, locale: locale),
                                        useDefault: useDefault, caption: caption)
         default:
-            Picker(selection: Binding(get: { isDefault ? Self.defaultTag : draft.text }, set: { choice in
-                if choice == Self.defaultTag {
-                    if !isDefault { useDefault?() }
-                } else if let value = Self.saving(draft, written: !isDefault, { $0.text = choice }) {
-                    save(value)
-                }
-            })) {
-                if isDefault || useDefault != nil {
-                    Text(clash: Self.defaultEntry(Self.menuDefault(field: field, defaultText: defaultText,
-                                                                  copy: fieldCopy, locale: locale)))
-                        .tag(Self.defaultTag)
-                }
-                ForEach(draft.choices, id: \.self) { choice in
-                    if draft.unknown.contains(choice) {
-                        Label { Text(verbatim: choice) } icon: { Image(systemName: ClashSymbol.exclamationmarkTriangle.name) }
-                            .tag(choice)
-                    } else {
-                        Text(verbatim: words(choice)).tag(choice)
-                    }
-                }
-            } label: { label }
-            .pickerStyle(.menu)
-            .accessibilityIdentifier(identifier)
+            if unchosen {
+                unchosenMenu
+            } else {
+                picker
+            }
         }
+    }
+
+     
+     
+    private var picker: some View {
+        Picker(selection: Binding(get: { isDefault ? Self.defaultTag : draft.text }, set: { choice in
+            if choice == Self.defaultTag {
+                if !isDefault { useDefault?() }
+            } else if let value = Self.saving(draft, written: !isDefault, { $0.text = choice }) {
+                save(value)
+            }
+        })) {
+            if isDefault || useDefault != nil {
+                Text(clash: Self.defaultEntry(Self.menuDefault(field: field, defaultText: defaultText,
+                                                              copy: fieldCopy, locale: locale)))
+                    .tag(Self.defaultTag)
+            }
+            ForEach(draft.choices, id: \.self) { choice in
+                if draft.unknown.contains(choice) {
+                    Label { Text(verbatim: choice) } icon: { Image(systemName: ClashSymbol.exclamationmarkTriangle.name) }
+                        .tag(choice)
+                } else {
+                    Text(verbatim: words(choice)).tag(choice)
+                }
+            }
+        } label: { label }
+        .pickerStyle(.menu)
+        .accessibilityIdentifier(identifier)
+    }
+
+     
+     
+     
+     
+     
+     
+    private var unchosenMenu: some View {
+        Menu {
+            ForEach(draft.choices, id: \.self) { choice in
+                Button {
+                    if let value = Self.saving(draft, written: !isDefault, { $0.text = choice }) { save(value) }
+                } label: {
+                    Text(verbatim: words(choice))
+                }
+            }
+        } label: {
+             
+             
+             
+            HStack {
+                label.foregroundColor(.primary)
+                Spacer(minLength: ClashTheme.Spacing.compact)
+                Text(clash: .copy("Not chosen")).foregroundColor(.secondary)
+                Image(systemName: ClashSymbol.chevronUpChevronDown.name)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Text(verbatim: title))
+            .accessibilityValue(Text(clash: .copy("Not chosen")))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
     }
 
     private var label: some View {
@@ -3363,7 +3414,7 @@ struct ConfigurationReadOnlySectionView: View {
             if let editSource {
                 Section {
                     Button(action: editSource) {
-                        Label { Text(clash: .copy("Edit Source")) } icon: { Image(systemName: ClashSymbol.curlybraces.name) }
+                        Label { Text(clash: .copy("Edit Source")) } icon: { Image(systemName: ClashSymbol.docText.name) }
                     }
                     .accessibilityIdentifier("configuration-editor.section.edit-source")
                 } footer: {
@@ -3680,7 +3731,8 @@ struct ConfigurationOriginalEntryView: View {
              
              
             ConfigurationEntryFieldRows(entry: entryNode, steps: documentSteps ?? [], document: document,
-                                        catalog: session.catalog,
+                                         
+                                        catalog: session.catalog, required: ["type"],
                                         identifiers: .init(inlineIdentifier: "configuration-editor.original.inline",
                                                            fieldIdentifier: "configuration-editor.original.field",
                                                            useDefaultIdentifier: "configuration-editor.original.use-default"),
@@ -3911,6 +3963,9 @@ struct ConfigurationEntryFieldRows: View {
          
         let value: OrderedJSON?
         let inline: Bool
+         
+         
+        var sharedLayout: String? = nil
         var id: String { key }
     }
 
@@ -3922,6 +3977,9 @@ struct ConfigurationEntryFieldRows: View {
     let document: OrderedJSON
     let catalog: ProfilesViewModel.SyntaxCatalog?
     var skip: Set<String> = ["name"]
+     
+     
+    var required: Set<String> = []
      
      
     struct Identifiers {
@@ -3975,18 +4033,51 @@ struct ConfigurationEntryFieldRows: View {
      
      
     static func rows(entry: OrderedJSON?, steps: [ConfigurationDocumentStep], document: OrderedJSON,
-                     catalog: ProfilesViewModel.SyntaxCatalog?, skip: Set<String> = ["name"]) -> [Row] {
+                     catalog: ProfilesViewModel.SyntaxCatalog?, skip: Set<String> = ["name"],
+                     required: Set<String> = []) -> [Row] {
         var written: [(key: String, value: OrderedJSON)] = []
         if case .object(let items)? = entry { written = items }
         var keys: [(key: String, field: ConfigurationField?)] = catalog?.fieldCatalog.map { fieldCatalog in
             fieldCatalog.children(of: steps, in: document).map { (ConfigurationSectionLayout.key(of: $0), Optional($0)) }
         } ?? []
+         
+         
+         
+         
+        var sharedLayout: String?
+        if let fieldCatalog = catalog?.fieldCatalog, case .key(let collection)? = steps.first {
+            let noFieldsForItsType = keys.isEmpty
+            for key in required.sorted() where !keys.contains(where: { $0.key == key && $0.field != nil }) {
+                guard let field = fieldCatalog.fields.first(where: { $0.path.hasPrefix(collection + "[") && $0.path.hasSuffix("]." + key) })
+                else { continue }
+                keys.removeAll { $0.key == key }
+                keys.insert((key, field), at: 0)
+                 
+                 
+                if noFieldsForItsType { sharedLayout = collection + "[*]" }
+            }
+        }
         var known = Set(keys.map(\.key))
         for item in written where known.insert(item.key).inserted { keys.append((item.key, nil)) }
         return keys.filter { !skip.contains($0.key) }.map { key, field in
-            let value = written.last { $0.key == key }?.value
+            var value = written.last { $0.key == key }?.value
+             
+            if required.contains(key) { value = Self.keptValue(value) }
             let inline = field.map { ConfigurationSectionLayout.isInline($0, value: value, in: document) } ?? false
-            return Row(key: key, field: field, value: value, inline: inline)
+            return Row(key: key, field: field, value: value, inline: inline, sharedLayout: sharedLayout)
+        }
+    }
+
+     
+     
+     
+     
+     
+    static func keptValue(_ value: OrderedJSON?) -> OrderedJSON? {
+        switch value {
+        case .scalar("null")?: return nil
+        case .string(let text)? where text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty: return nil
+        default: return value
         }
     }
 
@@ -3996,7 +4087,8 @@ struct ConfigurationEntryFieldRows: View {
      
      
     static func layoutPath(of rows: [Row]) -> String? {
-        rows.compactMap(\.field?.path).first.map { path in
+        if let shared = rows.first?.sharedLayout { return shared }
+        return rows.compactMap(\.field?.path).first.map { path in
             path.lastIndex(of: ".").map { String(path[..<$0]) } ?? path
         }
     }
@@ -4006,7 +4098,7 @@ struct ConfigurationEntryFieldRows: View {
      
      
     var body: some View {
-        let rows = Self.rows(entry: entry, steps: steps, document: document, catalog: catalog, skip: skip)
+        let rows = Self.rows(entry: entry, steps: steps, document: document, catalog: catalog, skip: skip, required: required)
         let byKey = Dictionary(rows.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
         let layout = Self.layoutPath(of: rows).flatMap { fieldCopy.layout(forPath: $0, locale: locale) } ?? []
         let sections = ConfigurationFieldCopy.arrange(rows.map(\.key), in: layout)
@@ -4042,7 +4134,9 @@ struct ConfigurationEntryFieldRows: View {
             ConfigurationInlineFieldRow(title: title, draft: draft, identifier: identifiers.inlineIdentifier + "." + row.key,
                                         save: { write(row.key, $0, row.value != nil) },
                                         isDefault: row.value == nil, defaultText: field.defaultText,
-                                        useDefault: row.value != nil ? { write(row.key, nil, true) } : nil, field: field)
+                                        useDefault: Self.offersDefault(row.key, written: row.value != nil, required: required)
+                                            ? { write(row.key, nil, true) } : nil, field: field,
+                                        unchosen: Self.isUnchosen(row.key, written: row.value != nil, required: required))
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) { useDefault(row) }
         } else {
             ClashNativeNavigationLink {
@@ -4072,9 +4166,21 @@ struct ConfigurationEntryFieldRows: View {
         }
     }
 
+     
+     
+    static func offersDefault(_ key: String, written: Bool, required: Set<String>) -> Bool {
+        written && !required.contains(key)
+    }
+
+     
+     
+    static func isUnchosen(_ key: String, written: Bool, required: Set<String>) -> Bool {
+        !written && required.contains(key)
+    }
+
     @ViewBuilder
     private func useDefault(_ row: Row) -> some View {
-        if row.value != nil {
+        if Self.offersDefault(row.key, written: row.value != nil, required: required) {
             Button { write(row.key, nil, true) } label: { ClashSwipeLabel(.copy("Use Default"), symbol: .arrowUturnBackward) }
                 .tint(.orange)
                 .accessibilityIdentifier(identifiers.useDefaultIdentifier)
@@ -4098,6 +4204,17 @@ struct ConfigurationEntryFieldRows: View {
  
  
 struct ConfigurationSchemeGroupPage: View {
+     
+     
+     
+    static let requiredKeys: Set<String> = ["type"]
+     
+     
+    static func typeNote(_ document: OrderedJSON) -> ClashDisplayText? {
+        if case .string(let type)? = document.topLevelValue("type"),
+           !type.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return nil }
+        return .copy("Choose a type to use this group.")
+    }
     let catalog: ProfilesViewModel.SyntaxCatalog?
      
      
@@ -4144,6 +4261,9 @@ struct ConfigurationSchemeGroupPage: View {
                     .accessibilityIdentifier("configuration.rules.group.icon")
                 ClashTowerGroupIconEchoRow(icon: editor.icon)
             } footer: {
+                if let typeNote = Self.typeNote(editor.document) {
+                    Text(clash: typeNote).accessibilityIdentifier("configuration.rules.group.type-note")
+                }
                 if let schemeNote {
                     Text(verbatim: schemeNote).accessibilityIdentifier("configuration.rules.group.scheme-note")
                 }
@@ -4151,7 +4271,7 @@ struct ConfigurationSchemeGroupPage: View {
             .disabled(reading)
              
             ConfigurationEntryFieldRows(entry: editor.document, steps: [.key("proxy-groups"), .index(request.index)],
-                                        document: context, catalog: catalog, skip: ["name", "icon"],
+                                        document: context, catalog: catalog, skip: ["name", "icon"], required: Self.requiredKeys,
                                         identifiers: .init(inlineIdentifier: "configuration.rules.group.inline",
                                                            fieldIdentifier: "configuration.rules.group.field",
                                                            useDefaultIdentifier: "configuration.rules.group.use-default"),
@@ -4409,6 +4529,8 @@ final class ConfigurationSchemeGroupEditor: ObservableObject {
      
     @discardableResult
     func write(_ key: String, _ value: OrderedJSON?) async -> Bool {
+         
+        if key == "type", value == nil { return false }
         var next = value.map { saved.settingTopLevel(key, to: $0) } ?? saved.removingTopLevel(key)
          
         if key == "type" || key == "use" { next = Self.completingHealthCheck(next) }

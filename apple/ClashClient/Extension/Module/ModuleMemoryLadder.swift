@@ -201,6 +201,15 @@ final class ModuleMemoryLadder: ModuleAllowance {
      
      
      
+     
+     
+     
+     
+     
+    static let recheckInterval: TimeInterval = 5
+     
+     
+     
     static let scriptRunCost: Int64 = 1 << 20
 
      
@@ -236,6 +245,16 @@ final class ModuleMemoryLadder: ModuleAllowance {
      
     private var scriptsMissing = false
     private var pressureSource: ModulePressureSource?
+     
+     
+    var recheck: ((TimeInterval, @escaping () -> Void) -> () -> Void)? {
+         
+        didSet { keepRechecking() }
+    }
+     
+    private var pendingRecheck: (() -> Void)?
+     
+    private var stopped = false
 
      
      
@@ -261,6 +280,7 @@ final class ModuleMemoryLadder: ModuleAllowance {
 
     deinit {
         pressureSource?.cancel()
+        pendingRecheck?()
     }
 
      
@@ -284,6 +304,23 @@ final class ModuleMemoryLadder: ModuleAllowance {
         onReading(reading)
         guard let headroom = headroom(of: reading) else { return }
         take(headroom, reading, at: at)
+    }
+
+     
+     
+    private func keepRechecking() {
+        guard !stopped, memoryRung >= .engineStopped else {
+            pendingRecheck?()
+            pendingRecheck = nil
+            return
+        }
+        guard pendingRecheck == nil, let recheck else { return }
+        pendingRecheck = recheck(Self.recheckInterval) { [weak self] in
+            guard let self else { return }
+            self.pendingRecheck = nil
+            self.evaluate(forced: true)
+            self.keepRechecking()
+        }
     }
 
      
@@ -314,6 +351,8 @@ final class ModuleMemoryLadder: ModuleAllowance {
             lower(to: scriptsMissing ? .scriptsStopped : .normal, cause: scriptsMissing ? .scriptsUnavailable : nil,
                   why: .headroomHeld(reading, relief: thresholds.relief))
         }
+         
+        keepRechecking()
     }
 
      
@@ -387,14 +426,20 @@ final class ModuleMemoryLadder: ModuleAllowance {
 
      
     func stopWatching() {
+        stopped = true
         pressureSource?.cancel()
         pressureSource = nil
+        pendingRecheck?()
+        pendingRecheck = nil
     }
 
     private func raise(to target: Rung, cause: Cause, _ reading: ModuleMemoryReading) {
         let memory = cause != .scriptsUnavailable
         let memoryRose = memory && target > memoryRung
-        if memoryRose { memoryRung = target }
+        if memoryRose {
+            memoryRung = target
+            keepRechecking()
+        }
         if target > rung {
             rung = target
             rungCause = cause
@@ -717,8 +762,13 @@ extension ModuleEngineAssembly {
      
      
     static func relieve(engine: ModuleEngine?, scripts: ModuleScriptRunning) {
-        scripts.relieve()
-        (engine?.interceptor as? ModuleInterceptor)?.services.program.dropCachedRegexes()
+        let services = (engine?.interceptor as? ModuleInterceptor)?.services
+         
+         
+         
+         
+        scripts.relieve(keepingTheVM: services?.budget.waitsForScript == true)
+        services?.program.dropCachedRegexes()
     }
 }
 #endif

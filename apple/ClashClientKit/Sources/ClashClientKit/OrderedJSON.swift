@@ -194,6 +194,21 @@ public extension OrderedJSON {
                 return try parser.parseValue()
             }
         }
+
+         
+         
+         
+        func object(excluding excluded: Set<String>) throws -> OrderedJSON {
+            var text = text
+            return try text.withUTF8 { bytes in
+                var entries: [(key: String, value: OrderedJSON)] = []
+                for member in members where !excluded.contains(member.key) {
+                    var parser = Parser(UnsafeBufferPointer(rebasing: bytes[member.range]))
+                    entries.append((member.key, try parser.parseValue()))
+                }
+                return .object(entries)
+            }
+        }
     }
 
      

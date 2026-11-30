@@ -389,11 +389,23 @@ public struct ClashRegularClientShell<
         )
         .environment(\.clashNavigationHostContext, .regularDetail)
         .onAppear {
+             
+            ClashNavigationHooks.depthDidChange?(presentedPathBox.path.count)
             ClashNavigationHooks.pop = {
                 var updated = presentedPathBinding.wrappedValue
                 guard !updated.isEmpty else { return }
                 updated.removeLast()
                 presentedPathBinding.wrappedValue = updated
+            }
+             
+             
+             
+             
+            ClashNavigationHooks.popToRoot = {
+                guard !presentedPathBinding.wrappedValue.isEmpty else { return }
+                ClashNavigationTransaction.resignCurrentField()
+                ClashViewRouteRegistry.discardAll()
+                presentedPathBinding.wrappedValue = NavigationPath()
             }
         }
          
@@ -428,6 +440,7 @@ public struct ClashRegularClientShell<
                  
                 ClashPageProbe.markNavigation()
                 presentedPathBox.path = presented
+                ClashNavigationHooks.depthDidChange?(presented.count)
                  
                  
                  
@@ -846,8 +859,11 @@ public struct ClashRegularClientShell<
                  
                  
                  
-                .onChange(of: presentedPathBox.path.count) { _ in
+                .onChange(of: presentedPathBox.path.count) { count in
                     reassertLockedSidebar()
+                     
+                     
+                    ClashNavigationHooks.depthDidChange?(count)
                 }
                 .onAppear {
                      

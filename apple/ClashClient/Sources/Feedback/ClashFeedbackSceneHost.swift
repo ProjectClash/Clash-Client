@@ -16,10 +16,23 @@ import UIKit
 enum ClashFeedbackPhoneLifetime {
      
      
+     
     static let value = ClashFeedbackLifetime(
         reading: .init(base: 0.5, perCharacter: 0.06, minimum: 2, maximum: 5),
-        undo: 10, warning: nil, error: nil, withAction: nil, batchSummary: nil
+        undo: 10, warning: nil, error: nil, withAction: nil, batchSummary: nil,
+        batchSummaryKeepsToItsPage: true
     )
+}
+
+ 
+ 
+ 
+ 
+ 
+enum ClashFeedbackPhonePage {
+    static func key(selectedRoot: ClashClientUI.ClashRootDestination, configurationCentreIsOpen: Bool) -> String {
+        configurationCentreIsOpen ? ClashClientUI.ClashRootDestination.profiles.rawValue : selectedRoot.rawValue
+    }
 }
 
 private struct ClashFeedbackSceneHostModifier: ViewModifier {
@@ -226,6 +239,10 @@ final class ClashFeedbackOverlayWindow {
      
      
     private var follow: Timer?
+     
+    private var standingAside = false
+     
+    private var placing = false
 
      
     func dress(locale: Locale, colorScheme: ColorScheme?, tint: Color?) {
@@ -241,6 +258,7 @@ final class ClashFeedbackOverlayWindow {
 
     func attach(to scene: UIWindowScene, center: ClashFeedbackCenter) {
         guard window?.windowScene !== scene else { return }
+        standAside(false)
         self.center = center
         let window = PassthroughBarWindow(windowScene: scene)
          
@@ -250,13 +268,18 @@ final class ClashFeedbackOverlayWindow {
         let host = UIHostingController(rootView: ClashFeedbackTopBar(center: center, placement: placement) { [weak self, weak window] id, frame in
             window?.setBarFrame(frame, for: id)
             self?.barHeights[id] = frame?.height
-            self?.makeRoom()
+             
+             
+             
+            self?.place()
         })
         host.view.backgroundColor = .clear
         window.rootViewController = host
-        window.isHidden = false
+         
+         
         self.window = window
         self.scene = scene
+        window.isHidden = false
          
          
         watch = center.objectWillChange.sink { [weak self] _ in
@@ -269,6 +292,9 @@ final class ClashFeedbackOverlayWindow {
 
      
     private func place() {
+        guard !placing else { return }
+        placing = true
+        defer { placing = false }
         guard let scene else {
             follow?.invalidate()
             follow = nil
@@ -283,8 +309,13 @@ final class ClashFeedbackOverlayWindow {
         underHeader = page.underHeader
         if yielding !== page.yielding { yield(0) }
         yielding = page.yielding
-        makeRoom()
         let showing = center?.unclaimed != nil
+         
+         
+         
+         
+        standAside(showing && page.system.map { barFrame(top: page.top, column: page.column).intersects($0) } == true)
+        makeRoom()
         if showing, follow == nil {
             let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] timer in
                  
@@ -302,8 +333,40 @@ final class ClashFeedbackOverlayWindow {
 
      
      
+    private func barFrame(top: CGFloat, column: ClosedRange<CGFloat>?) -> CGRect {
+        let height = center?.unclaimed.flatMap { barHeights[$0.id] } ?? 52
+        let bounds = window?.bounds ?? .zero
+        let span = column ?? bounds.minX...bounds.maxX
+        return CGRect(x: span.lowerBound, y: top, width: span.upperBound - span.lowerBound, height: height)
+    }
+
+     
+     
+     
+     
+     
+    private func standAside(_ aside: Bool) {
+        guard aside != standingAside, let window else { return }
+        standingAside = aside
+        window.standsAside = aside
+        window.accessibilityElementsHidden = aside
+        if aside {
+            window.layer.removeAllAnimations()
+            window.alpha = 0
+            center?.pause("system-presentation")
+        } else {
+            UIView.animate(withDuration: 0.2) { window.alpha = 1 }
+            center?.resume("system-presentation")
+        }
+    }
+
+     
+     
     private func makeRoom() {
         guard let center else { return }
+         
+         
+        guard !standingAside else { return }
          
          
          
@@ -345,33 +408,53 @@ final class ClashFeedbackOverlayWindow {
      
      
      
+     
     static func page(in scene: UIWindowScene, center: ClashFeedbackCenter?,
                      yielded: (UIViewController) -> CGFloat = { _ in 0 })
-        -> (top: CGFloat, column: ClosedRange<CGFloat>?, underHeader: Bool, yielding: UIViewController?) {
+        -> (top: CGFloat, column: ClosedRange<CGFloat>?, underHeader: Bool, yielding: UIViewController?,
+            system: CGRect?) {
         let pages = scene.windows
             .filter { !($0 is PassthroughBarWindow) && !$0.isHidden && $0.windowLevel < .normal + 2 }
             .sorted { $0.windowLevel > $1.windowLevel }
         for window in pages {
             guard var front = window.rootViewController else { continue }
             var covered = false
-            while let presented = front.presentedViewController, !presented.isBeingDismissed {
-                front = presented
-                covered = true
+             
+             
+             
+             
+             
+             
+             
+             
+            var system: CGRect?
+            var next = front.presentedViewController
+            while let presented = next, !presented.isBeingDismissed {
+                if isSystemPresentation(presented) {
+                     
+                     
+                    if let view = presented.viewIfLoaded, view.window != nil {
+                        let shown = view.convert(view.bounds, to: nil)
+                        system = system.map { $0.union(shown) } ?? shown
+                    }
+                } else {
+                    front = presented
+                    covered = true
+                    system = nil
+                }
+                next = presented.presentedViewController
             }
             let frame = front.view.convert(front.view.bounds, to: nil)
             var top = front.view.convert(CGPoint(x: 0, y: front.view.safeAreaInsets.top - yielded(front)), to: nil).y
             var column: ClosedRange<CGFloat>? = frame.minX...frame.maxX
-             
-             
-             
-            var yielding: UIViewController? = isSystemPresentation(front) ? nil : front
+            var yielding: UIViewController? = front
             if let navigation = navigationController(in: front), !navigation.navigationBar.isHidden,
                navigation.navigationBar.window != nil {
                 let barFrame = navigation.navigationBar.convert(navigation.navigationBar.bounds, to: nil)
                 top = max(top, barFrame.maxY)
                 column = barFrame.minX...barFrame.maxX
                  
-                yielding = isSystemPresentation(front) ? nil : navigation.topViewController
+                yielding = navigation.topViewController
             }
              
              
@@ -382,9 +465,9 @@ final class ClashFeedbackOverlayWindow {
                 underHeader = true
                 yielding = nil
             }
-            return (top + ClashFeedbackCenter.headerBarGap, column, underHeader, yielding)
+            return (top + ClashFeedbackCenter.headerBarGap, column, underHeader, yielding, system)
         }
-        return (52, nil, false, nil)
+        return (52, nil, false, nil, nil)
     }
 
      
@@ -415,13 +498,15 @@ private final class PassthroughBarWindow: UIWindow {
      
      
     private var barFrames: [Int: CGRect] = [:]
+     
+    var standsAside = false
 
     func setBarFrame(_ frame: CGRect?, for id: Int) {
         barFrames[id] = frame
     }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        guard barFrames.values.contains(where: { $0.contains(point) }) else { return nil }
+        guard !standsAside, barFrames.values.contains(where: { $0.contains(point) }) else { return nil }
         return super.hitTest(point, with: event)
     }
 }

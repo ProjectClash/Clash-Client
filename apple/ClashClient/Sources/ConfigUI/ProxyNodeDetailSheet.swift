@@ -239,6 +239,11 @@ enum ProxyNodeDetailLookup {
  
 struct ProxyNodeDetailSheet: View {
     let nodeName: String
+     
+     
+     
+     
+    var shownName: String? = nil
     let yaml: String?
     let providersDir: URL?
      
@@ -438,7 +443,7 @@ struct ProxyNodeDetailSheet: View {
     private func identity(_ details: ProxyProtocolDetails) -> some View {
         Section {
             valueRow(ClashCopy.key("Name")) {
-                Text(verbatim: nodeName)
+                Text(verbatim: shownName ?? nodeName)
                     .textSelection(.enabled)
                     .accessibilityIdentifier("proxy-detail.name")
             }
@@ -575,6 +580,9 @@ struct ProxyNodeDetailSheet: View {
 struct ProxyNodeEditorSheet: View {
     let nodeName: String
      
+     
+    var shownName: String? = nil
+     
     let sourceYAML: String?
      
      
@@ -651,6 +659,7 @@ struct ProxyNodeEditorSheet: View {
                         },
                         onDone: { closeModal() },
                         drawsClose: true,
+                        shownName: shownName,
                         trailingSections: librarySections
                     )
                      
@@ -665,6 +674,7 @@ struct ProxyNodeEditorSheet: View {
             } else {
                 ProxyNodeDetailSheet(
                     nodeName: nodeName,
+                    shownName: shownName,
                     yaml: resolution?.source == .presented ? presented : projected,
                     providersDir: providersDir,
                     resolved: resolution,

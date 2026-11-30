@@ -285,6 +285,19 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
      
      
      
+    private static func omittedRulesDisclosure(_ omittedRules: [String]) -> ProfileFinalConfigurationDisclosure? {
+        guard !omittedRules.isEmpty else { return nil }
+        return .init(
+            id: "omitted-rules",
+            title: "Rules Not in Effect",
+            detail: ClashOmittedRulesCopy.detailText(rules: omittedRules),
+            lines: omittedRules
+        )
+    }
+
+     
+     
+     
      
      
      
@@ -305,14 +318,7 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
         let effective = object(effectiveText)
 
         var adapted = adaptedDisclosures(source: source, effective: effective)
-        if !omittedRules.isEmpty {
-            adapted.append(.init(
-                id: "omitted-rules",
-                title: "Rules Not in Effect as Written",
-                detail: "Each of these rules names a node that none of this configuration's node sources includes. A rule is left out and its traffic follows the rules below it; a final MATCH rule sends traffic directly instead. Add that node's source to this configuration, or route the rule to a policy group.",
-                lines: omittedRules
-            ))
-        }
+        if let disclosure = omittedRulesDisclosure(omittedRules) { adapted.append(disclosure) }
         if !omittedPersonalRules.isEmpty {
             adapted.append(.init(
                 id: "omitted-personal-rules",
@@ -1026,6 +1032,16 @@ extension HomeNamedRoute.Route {
      
     func groupAsRead(profileID: String?, locale: Locale) -> Self {
         Self(group: group.map { HomeGroupName.asRead($0, profileID: profileID, locale: locale) }, node: node, delay: delay)
+    }
+
+     
+     
+     
+     
+     
+    func nodeAsRead(sourceLabels: [String: String]) -> Self {
+        Self(group: group, node: node.map { ConfigurationComposer.displayName(forComposedName: $0, sourceLabels: sourceLabels) },
+             delay: delay)
     }
 }
 

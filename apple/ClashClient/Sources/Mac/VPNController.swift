@@ -920,6 +920,29 @@ final class VPNController: ObservableObject {
             }
             let ipStack = IPStackSettings()
             if let container = ClashMacAppGroupAccess.readableContainer() {
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                BundledGeodataProvisioner.refreshOutdatedInBackground(into: container.appendingPathComponent("working", isDirectory: true))
                 try await Self.ensureCoreSetupOffMain(container: container, settings: ipStack)
                 let scheduled = compilationGeneration()
                 try await ProviderFirstLoadRetry.recoverCoreOwnedRoutesBeforeStart(container: container)

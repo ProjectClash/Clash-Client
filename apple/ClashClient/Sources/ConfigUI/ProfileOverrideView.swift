@@ -368,7 +368,7 @@ struct ProfileOverrideView: View {
                                     "%@ rules",
                                     [String(customRules.count)]
                                 ),
-                                symbol: .listBulletRectangle,
+                                symbol: .ruleDomain,
                                 tint: .orange
                             )
                         }

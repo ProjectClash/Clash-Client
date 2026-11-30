@@ -215,6 +215,25 @@ extension ConfigurationLibraryStore {
              
             scheme.privateToConfigurationID = source.record.privateToConfigurationID
             scheme.isRetainedSnapshot = source.record.isRetainedSnapshot
+             
+             
+             
+             
+             
+             
+             
+             
+            if let kept = starting.rules.first(where: { $0.id == ruleID }), kept.kind == .supplied, kept.pageFollowsSource == true {
+                scheme.pageJSON = kept.pageJSON
+                scheme.pageFollowsSource = true
+            } else if scheme.owesItsLinksPage {
+                var documentJSON = source.documentJSON
+                if let stored = starting.sources.first(where: { $0.id == sourceID }),
+                   let staged = draft.newSources.first(where: { $0.record.id == sourceID }), staged.record.version != stored.version {
+                    documentJSON = try payload(.init(stored)).documentJSON
+                }
+                try scheme.takeLinksPage(fromJSON: documentJSON, settled: !candidate.composes(onScheme: ruleID, besides: profileID))
+            }
             candidate.rules.append(scheme)
         }
         let proposed = draft.label.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -253,7 +272,10 @@ public extension ConfigurationLibraryStore {
         candidate.sources[index].registersSuppliedRules = true
         let ruleID = "rules-" + sourceID
         if !candidate.rules.contains(where: { $0.id == ruleID }) {
-            candidate.rules.append(.init(id: ruleID, label: candidate.sources[index].label, kind: .supplied, sourceID: sourceID))
+            var scheme = ConfigurationRuleScheme(id: ruleID, label: candidate.sources[index].label, kind: .supplied, sourceID: sourceID)
+            try scheme.takeLinksPage(fromJSON: payload(.init(candidate.sources[index])).documentJSON,
+                                     settled: !candidate.composes(onScheme: ruleID, besides: nil))
+            candidate.rules.append(scheme)
         }
         return try commit(candidate, payloads: [], expectedGeneration: expectedGeneration)
     }
@@ -473,6 +495,7 @@ public extension ConfigurationLibraryStore {
             var scheme = ConfigurationRuleScheme(id: recipe.ruleSchemeID, label: source.record.label, kind: .supplied,
                                                  sourceID: source.record.id)
             scheme.privateToConfigurationID = profileID
+            try scheme.takeLinksPage(fromJSON: source.documentJSON, settled: true)
             candidate.rules.append(scheme)
         }
         candidate.recipes[index] = recipe

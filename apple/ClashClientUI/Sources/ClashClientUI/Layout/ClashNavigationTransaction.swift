@@ -16,7 +16,45 @@ public enum ClashNavigationHooks {
     public static var pop: (() -> Void)?
      
      
+     
+     
+     
+     
+    public static var popToRoot: (() -> Void)?
+     
+     
     public static var resignCurrentField: (() -> Void)?
+     
+     
+     
+     
+     
+     
+    public static var depthDidChange: ((Int) -> Void)?
+#if os(macOS)
+     
+     
+     
+     
+    public static var focusArrivedByKeyboard: (() -> Bool)?
+     
+     
+    public static var editingText: (() -> Bool)?
+     
+     
+     
+    public static var userEventCount: (() -> UInt64)?
+     
+     
+     
+     
+     
+    public static var depth = 0
+    public static let depthDidChangeNotification = Notification.Name("clash.navigation.depth-did-change")
+     
+     
+    public static var keyboardFocusColor: Color = .accentColor
+#endif
 }
 
 enum ClashNavigationTransaction {

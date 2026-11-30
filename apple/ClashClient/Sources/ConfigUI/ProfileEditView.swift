@@ -270,6 +270,9 @@ struct ProfileEditView: View {
 
     private let savesIndependentSource: Bool
     private let editorTitle: String
+     
+     
+    private let title: ClashDisplayText?
     private let original: Profile
      
      
@@ -341,6 +344,7 @@ struct ProfileEditView: View {
         profile: Profile,
         rawYAML: String?,
         editorTitle: String = "Edit Source",
+        title: ClashDisplayText? = nil,
         savesIndependentSource: Bool = false,
         save: @escaping (
             Profile, String?, [ExternalResourceImportFile], Bool
@@ -348,6 +352,7 @@ struct ProfileEditView: View {
     ) {
         self.save = save
         self.editorTitle = editorTitle
+        self.title = title
         self.savesIndependentSource = savesIndependentSource
         original = profile
         originalRawText = rawYAML ?? ""
@@ -459,6 +464,16 @@ struct ProfileEditView: View {
         .accessibilityIdentifier("profile.edit.replace-file")
     }
 
+     
+     
+     
+     
+     
+     
+    static func pageTitle(editorTitle: String, label: String, named: ClashDisplayText?) -> ClashDisplayText {
+        named ?? (editorTitle == "Edit Source" ? .verbatim(label) : .copy(editorTitle))
+    }
+
     var body: some View {
         ClashFeatureNavigationContainer {
             Group {
@@ -503,7 +518,7 @@ struct ProfileEditView: View {
              
              
              
-            .clashPageTitle(editorTitle == "Edit Source" ? .verbatim(original.label) : .copy(editorTitle), watchAs: "Edit Source")
+            .clashPageTitle(Self.pageTitle(editorTitle: editorTitle, label: original.label, named: title), watchAs: "Edit Source")
              
              
             .modifier(ClashBarFadesWhileTyping(typing: $typing))

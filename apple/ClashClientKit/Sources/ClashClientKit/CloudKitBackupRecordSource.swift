@@ -5,6 +5,7 @@ import Foundation
  
  
  
+ 
 public final class CloudKitBackupRecordSource: BackupRecordSource, @unchecked Sendable {
     private let container: CKContainer
 
@@ -19,16 +20,7 @@ public final class CloudKitBackupRecordSource: BackupRecordSource, @unchecked Se
         } catch {
             throw BackupRecordSourceError.unavailable(error.localizedDescription)
         }
-        switch status {
-        case .available:
-            break
-        case .noAccount:
-            throw BackupRecordSourceError.noAccount
-        default:
-             
-             
-            throw BackupRecordSourceError.unavailable("iCloud account status: \(Self.name(of: status))")
-        }
+        if let refusal = Self.accountError(for: status) { throw refusal }
         let predicate = NSPredicate(format: "%K == %@", BackupRecordSchema.kindField, BackupRecordSchema.kindAuto)
         let query = CKQuery(recordType: BackupRecordSchema.recordType, predicate: predicate)
         do {
@@ -57,6 +49,19 @@ public final class CloudKitBackupRecordSource: BackupRecordSource, @unchecked Se
             throw BackupRecordSourceError.notFound(installID)
         }
         return data
+    }
+
+     
+     
+    public static func accountError(for status: CKAccountStatus) -> BackupRecordSourceError? {
+        switch status {
+        case .available: return nil
+        case .noAccount: return .noAccount
+        case .restricted: return .accountNotUsable(.restricted)
+        case .temporarilyUnavailable: return .accountNotUsable(.temporarilyUnavailable)
+        case .couldNotDetermine: return .accountNotUsable(.couldNotDetermine)
+        @unknown default: return .accountNotUsable(.couldNotDetermine)
+        }
     }
 
     public static func name(of status: CKAccountStatus) -> String {

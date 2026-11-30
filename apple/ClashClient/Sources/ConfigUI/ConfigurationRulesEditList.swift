@@ -36,7 +36,8 @@ enum ConfigurationRulesEditOutcome: Equatable {
         let kept = scheme.isRetainedSnapshot == true
          
          
-        if !kept, scheme.collectionKey == nil, scheme.rulesFromSchemeID == nil,
+         
+        if !kept, !library.isLinkScheme(scheme), scheme.collectionKey == nil, scheme.rulesFromSchemeID == nil,
            scheme.kind == .custom || scheme.kind == .imported {
             let followers = Set(library.rules.filter { $0.rulesFromSchemeID == scheme.id }.map(\.id))
             return .changesInPlace(configurationIDs: composed.filter {

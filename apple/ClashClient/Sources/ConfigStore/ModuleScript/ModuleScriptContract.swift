@@ -441,7 +441,22 @@ protocol ModuleScriptHosting: AnyObject, Sendable {
      
     func trim()
      
+     
+    func trim(keepingTheVM: Bool)
+     
     func metrics() -> ModuleScriptHostMetrics
+     
+     
+    var hasVirtualMachine: Bool { get }
+}
+
+extension ModuleScriptHosting {
+     
+    var hasVirtualMachine: Bool { false }
+     
+    func trim(keepingTheVM: Bool) {
+        if !keepingTheVM { trim() }
+    }
 }
 
  

@@ -1147,6 +1147,7 @@ struct ModuleScript: Codable, Equatable, Sendable {
     var updateInterval: Int
      
      
+     
     var bodySHA256: String?
     var origin: ModuleLineOrigin
      
@@ -1164,6 +1165,41 @@ struct ModuleScript: Codable, Equatable, Sendable {
      
      
     var typedArguments: [ModuleScriptTypedArgument]? = nil
+     
+     
+    var inline = ModuleInlineScriptText()
+
+     
+     
+     
+     
+     
+    var inlineBody: String? {
+        get { inline.text }
+        set { inline.text = newValue }
+    }
+
+     
+     
+    private enum CodingKeys: String, CodingKey {
+        case name, phase, pattern, scriptURL, requiresBody, binaryBodyMode, maxSize, timeout, argument, updateInterval
+        case bodySHA256, origin, condition, argumentNames, imageURL, typedArguments
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+struct ModuleInlineScriptText: Equatable, Sendable {
+    var text: String?
+
+    init(_ text: String? = nil) {
+        self.text = text
+    }
+
+    static func == (lhs: ModuleInlineScriptText, rhs: ModuleInlineScriptText) -> Bool { true }
 }
 
  
@@ -1321,6 +1357,16 @@ struct ModuleAppScript: Equatable, Sendable {
      
      
     var engine: String? = nil
+     
+     
+    var inline = ModuleInlineScriptText()
+
+     
+     
+    var inlineBody: String? {
+        get { inline.text }
+        set { inline.text = newValue }
+    }
 }
 
 extension ModuleAppScript: Codable {

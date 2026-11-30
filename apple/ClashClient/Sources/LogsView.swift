@@ -203,6 +203,7 @@ enum LogExportName {
             .appendingPathComponent("\(current(now)).log")
         var facts = LogExportDeviceFacts.current(now: now)
         facts.logBatchesDropped = logBatchesDropped
+        facts.recording = ClashLogSettings.isRecording(from: GlobalConfig.appGroupDefaults)
         guard ClashLogStore.shared.writeExport(to: url, device: facts.render()) else {
             return nil
         }
@@ -390,7 +391,7 @@ struct LogsContent: View {
             Button("Export", role: .destructive) { performExport() }
             Button("Cancel", role: .cancel) { confirmsExport = false }
         } message: {
-            Text("The log is exported exactly as written, so it can contain your servers and any credential a line mentions. Share it only with someone you would show your configuration to.")
+            exportConfirmationMessage
         }
         .alert(
             "Export Failed",
@@ -414,6 +415,20 @@ struct LogsContent: View {
      
      
      
+    static func exportConfirmationLines(recording: Bool) -> [String] {
+        let always = "The log is exported exactly as written, so it can contain your servers and any credential a line mentions. Share it only with someone you would show your configuration to."
+        return recording ? [always] : ["Logging is off, so the export won't include recent activity.", always]
+    }
+
+     
+    private var exportConfirmationMessage: Text {
+        let lines = Self.exportConfirmationLines(recording: ClashLogSettings.isRecording(from: GlobalConfig.appGroupDefaults))
+        return lines.dropFirst().reduce(Text(clash: .copy(lines[0]))) { $0 + Text(verbatim: "\n\n") + Text(clash: .copy($1)) }
+    }
+
+     
+     
+     
      
      
      
@@ -430,6 +445,7 @@ struct LogsContent: View {
             writing: {
                 var facts = LogExportDeviceFacts.current()
                 facts.logBatchesDropped = dropped
+                facts.recording = ClashLogSettings.isRecording(from: GlobalConfig.appGroupDefaults)
                 return ClashLogStore.shared.writeExport(to: $0, device: facts.render())
             },
             onFailure: { message in exportError = message }

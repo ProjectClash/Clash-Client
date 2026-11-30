@@ -17,6 +17,12 @@ public struct ClashMacRootView: View {
      
     private let refusalNote:
         @MainActor (ClashClientUI.ClashHomeConnectionIssue) -> ClashDisplayText?
+     
+     
+    private let externalIPRoutesPage: @MainActor () -> AnyView?
+     
+     
+    @State private var homePusher = ClashMacPusherBox()
 
     @State private var navigationState:
         ClashClientUI.AppleClientNavigationState
@@ -50,7 +56,10 @@ public struct ClashMacRootView: View {
          
         refusalNote: @escaping @MainActor (
             ClashClientUI.ClashHomeConnectionIssue
-        ) -> ClashDisplayText? = { _ in nil }
+        ) -> ClashDisplayText? = { _ in nil },
+         
+         
+        externalIPRoutesPage: @escaping @MainActor () -> AnyView? = { nil }
     ) {
         self.snapshot = snapshot
         self.actions = actions
@@ -58,6 +67,7 @@ public struct ClashMacRootView: View {
         self.detailOverlay = detailOverlay
         self.moreAttentionAction = moreAttentionAction
         self.refusalNote = refusalNote
+        self.externalIPRoutesPage = externalIPRoutesPage
         _navigationRequest = navigationRequest
         _navigationState = State(
             initialValue: ClashClientUI.AppleClientNavigationState(
@@ -65,6 +75,10 @@ public struct ClashMacRootView: View {
             )
         )
     }
+
+     
+     
+    @State private var canGoBack = false
 
     public var body: some View {
          
@@ -100,9 +114,30 @@ public struct ClashMacRootView: View {
             ClashMacPlatformPresentation.fullWidthSegmentedPickerAdapter
         )
         .accessibilityIdentifier("clash.mac.root")
+        .focusedSceneValue(\.clashMacCanGoBack, canGoBack)
         .onAppear {
             ClashNavigationHooks.resignCurrentField =
                 ClashMacPlatformPresentation.resignCurrentField
+            ClashNavigationHooks.focusArrivedByKeyboard =
+                ClashMacPlatformPresentation.eventIsKeyPress
+            ClashNavigationHooks.editingText =
+                ClashMacPlatformPresentation.editingText
+            ClashNavigationHooks.userEventCount =
+                ClashMacPlatformPresentation.userEventCount
+             
+            _ = ClashMacPlatformPresentation.userEventCount()
+            ClashNavigationHooks.keyboardFocusColor =
+                ClashMacPlatformPresentation.keyboardFocusColor
+             
+             
+            let canGoBack = $canGoBack
+            ClashNavigationHooks.depthDidChange = { depth in
+                if canGoBack.wrappedValue != (depth > 0) { canGoBack.wrappedValue = depth > 0 }
+                 
+                 
+                ClashNavigationHooks.depth = depth
+                NotificationCenter.default.post(name: ClashNavigationHooks.depthDidChangeNotification, object: nil)
+            }
              
              
              
@@ -112,6 +147,9 @@ public struct ClashMacRootView: View {
         .onChange(of: navigationRequest) { _ in
             consumeNavigationRequest()
         }
+         
+         
+        .clashFeedbackPage(navigationState.selectedRoot.rawValue)
         .clashPageProbe("window-root")
     }
 
@@ -199,6 +237,7 @@ public struct ClashMacRootView: View {
             .sheet(item: $presentedRefusal) { issue in
                 ClashMacCoreRefusalSheet(issue: issue, onDemandPausedNote: refusalNote(issue)) { presentedRefusal = nil }
             }
+            .modifier(ClashMacHandsOverItsPusher(box: homePusher))
             } placeholder: {
                 ClashMacPlatformPresentation.palette.canvas
                     .ignoresSafeArea()
@@ -399,6 +438,12 @@ public struct ClashMacRootView: View {
                     destination = nil
                 case .openRuntimeConfiguration:
                     destination = nil
+                case .openExternalIPRoutes:
+                     
+                     
+                     
+                    pushExternalIPRoutes()
+                    destination = nil
                 }
             }
         case .rules(.openActiveRules):
@@ -413,6 +458,19 @@ public struct ClashMacRootView: View {
         if let destination {
             navigationState.navigate(to: destination)
         }
+    }
+
+     
+    private func pushExternalIPRoutes() {
+         
+         
+         
+         
+        guard ClashNavigationHooks.depth == 0,
+              let pushRoute = homePusher.push, let page = externalIPRoutesPage() else { return }
+        let token = UUID()
+        ClashViewRouteRegistry.set(token, ownership: .oneShot, onReturn: {}) { page }
+        pushRoute(ClashViewRoute(id: token))
     }
 
     private func openUtility(_ destination: ClashUtilityDestination) {
@@ -533,5 +591,37 @@ extension ClashMacRootView {
             return .constant(false)
         }
         return $isPickingProfile
+    }
+}
+
+
+ 
+public struct ClashMacCanGoBackKey: FocusedValueKey {
+    public typealias Value = Bool
+}
+
+public extension FocusedValues {
+    var clashMacCanGoBack: Bool? {
+        get { self[ClashMacCanGoBackKey.self] }
+        set { self[ClashMacCanGoBackKey.self] = newValue }
+    }
+}
+
+ 
+@MainActor
+final class ClashMacPusherBox {
+    var push: ClashRoutePusher?
+}
+
+ 
+ 
+struct ClashMacHandsOverItsPusher: ViewModifier {
+    let box: ClashMacPusherBox
+    @Environment(\.clashPushRoute) private var pushRoute
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { box.push = pushRoute }
+            .onChange(of: pushRoute) { box.push = $0 }
     }
 }

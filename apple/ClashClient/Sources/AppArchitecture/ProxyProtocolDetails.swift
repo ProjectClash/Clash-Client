@@ -1052,7 +1052,10 @@ enum ProxyProtocolEditorSchema {
      
      
      
-    static let auditedCoreRevision = "c8f2fc1d58bf9ac856a0bf161bc9489591821f45"
+     
+     
+     
+    static let auditedCoreRevision = "c00c820731bd5b39a1db77e064e0398fd0ff15fe"
 
     static let fieldsByType: [String: [ProxyEditorSchemaField]] = {
         guard let object = try? JSONSerialization.jsonObject(

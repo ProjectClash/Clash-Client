@@ -16,6 +16,7 @@ struct ClashTVICloudRestore: @unchecked Sendable {
          
         case unavailable
          
+         
         case failed(String)
         case noBackups
         case ready([BackupRecordSummary])
@@ -77,7 +78,7 @@ struct ClashTVICloudRestore: @unchecked Sendable {
         } catch BackupRecordSourceError.noAccount {
             return .unavailable
         } catch {
-            return .failed(error.localizedDescription)
+            return .failed(ClashTVICloudRestorePresentation.failureLine(error))
         }
     }
 

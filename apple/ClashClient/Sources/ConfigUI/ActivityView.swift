@@ -1,4 +1,6 @@
+import ClashClientKit
 import ClashClientUI
+import Combine
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
@@ -28,6 +30,9 @@ struct ActivityView: View, Equatable {
     let loadsPersistedLogs: Bool
      
      
+    let profiles: ProfilesViewModel?
+     
+     
      
      
     private let lensWhenMade: ClashActivityLens
@@ -37,15 +42,18 @@ struct ActivityView: View, Equatable {
      
      
     @State private var segmentTitles: [(lens: ClashActivityLens, title: String)] = []
-    @Environment(\.locale) private var locale
     #endif
+     
+    @State private var labelReads: UInt64 = 0
+    @Environment(\.locale) private var locale
 
     init(command: ClashCommandClient, connections: ConnectionsModel, lens: Binding<ClashActivityLens>,
-         loadsPersistedLogs: Bool) {
+         loadsPersistedLogs: Bool, profiles: ProfilesViewModel? = nil) {
         self.command = command
         self.connections = connections
         _lens = lens
         self.loadsPersistedLogs = loadsPersistedLogs
+        self.profiles = profiles
         lensWhenMade = lens.wrappedValue
     }
 
@@ -54,6 +62,32 @@ struct ActivityView: View, Equatable {
             && lhs.connections === rhs.connections
             && lhs.lensWhenMade == rhs.lensWhenMade
             && lhs.loadsPersistedLogs == rhs.loadsPersistedLogs
+            && lhs.profiles === rhs.profiles
+    }
+
+     
+     
+     
+     
+    @MainActor
+    private func readNodeSourceLabels() async {
+        guard let profiles else { return }
+        labelReads &+= 1
+        let read = labelReads
+        let profileID = HomeProfileResolution.workingProfile(in: profiles)?.id
+        let libraryStore = profiles.configurationLibraryStore, locale = self.locale
+        let labels = await Task.detached(priority: .userInitiated) {
+            ProxiesPageConfiguration.nodeSourceLabels(profileID: profileID, library: try? libraryStore?.snapshot(),
+                                                      locale: locale)
+        }.value
+         
+        guard !Task.isCancelled, read == labelReads else { return }
+        if connections.nodeSourceLabels != labels { connections.nodeSourceLabels = labels }
+    }
+
+    private var activeProfileChanges: AnyPublisher<Void, Never> {
+        guard let profiles else { return Empty().eraseToAnyPublisher() }
+        return profiles.$activeProfileID.removeDuplicates().dropFirst().map { _ in () }.eraseToAnyPublisher()
     }
 
      
@@ -86,6 +120,12 @@ struct ActivityView: View, Equatable {
         let _ = ClashActivityScrollProbe.installIfNeeded()
         #endif
         page
+             
+            .task { await readNodeSourceLabels() }
+             
+             
+             
+            .onReceive(activeProfileChanges) { _ in Task { await readNodeSourceLabels() } }
             #if os(iOS)
              
              

@@ -15,16 +15,35 @@ final class GeoResourcesModel: ObservableObject {
     @Published private(set) var entries: [GeoResourceInventory.Entry] = []
     @Published private(set) var syncing: Set<GeoResource> = []
     @Published private(set) var errors: [GeoResource: ConfigurationFailure] = [:]
-    @Published private(set) var successes: [GeoResource: String] = [:]
+    @Published private(set) var successes: [GeoResource: ClashDisplayText] = [:]
     @Published private(set) var batchReport: BatchUpdateReport?
     @Published private(set) var isBatchSyncing = false
      
      
     @Published private(set) var configuration = ConfigurationGeoSettings.silent
     private var batchTask: Task<Void, Never>?
+    private let homeDirOverride: URL?
+    private let downloader: HTTPFetching
+    private let validatesWithCore: Bool
+    private let defaults: UserDefaults
+
+     
+     
+     
+    init(
+        homeDir: URL? = nil,
+        downloader: HTTPFetching = ResourceDownloader(),
+        validatesWithCore: Bool = true,
+        defaults: UserDefaults = GeoResourceSettings.appGroupDefaults
+    ) {
+        homeDirOverride = homeDir
+        self.downloader = downloader
+        self.validatesWithCore = validatesWithCore
+        self.defaults = defaults
+    }
 
     private var homeDir: URL? {
-        ClashAppIdentifiers.appGroupContainer?
+        homeDirOverride ?? ClashAppIdentifiers.appGroupContainer?
             .appendingPathComponent("working")
     }
 
@@ -39,7 +58,7 @@ final class GeoResourcesModel: ObservableObject {
     }
 
     var lastFullSyncDescription: String {
-        guard let date = GeoResourceSettings.lastSync() else { return "Never" }
+        guard let date = GeoResourceSettings.lastSync(from: defaults) else { return "Never" }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .full
         return formatter.localizedString(for: date, relativeTo: Date())
@@ -66,8 +85,8 @@ final class GeoResourcesModel: ObservableObject {
                 self.load()
             }
             do {
-                try await self.syncResource(resource, url: url, homeDir: homeDir)
-                self.successes[resource] = "\(resource.fileName) synced"
+                let changed = try await self.syncResource(resource, url: url, homeDir: homeDir)
+                self.successes[resource] = Self.success(resource, changed: changed)
             } catch {
                 self.errors[resource] = ConfigurationFailureClassifier.classify(
                     error,
@@ -96,17 +115,13 @@ final class GeoResourcesModel: ObservableObject {
                 self.errors[resource] = nil
                 self.successes[resource] = nil
                 do {
-                    try await self.syncResource(
+                    let changed = try await self.syncResource(
                         resource,
                         url: self.url(for: resource),
                         homeDir: homeDir
                     )
-                    self.successes[resource] = "\(resource.fileName) synced"
-                    self.recordBatchItem(
-                        resource: resource,
-                        state: .updated,
-                        message: "The resource was validated and saved atomically."
-                    )
+                    self.successes[resource] = Self.success(resource, changed: changed)
+                    self.recordBatchItem(resource: resource, state: changed ? .updated : .unchanged, message: nil)
                 } catch is CancellationError {
                     self.markBatchCancelled()
                     self.syncing.remove(resource)
@@ -118,7 +133,7 @@ final class GeoResourcesModel: ObservableObject {
                 self.load()
             }
             if self.batchIsCompleteAndSuccessful {
-                GeoResourceSettings.recordSync()
+                GeoResourceSettings.recordSync(in: self.defaults)
             }
             self.syncing.removeAll()
             self.isBatchSyncing = false
@@ -145,25 +160,21 @@ final class GeoResourcesModel: ObservableObject {
         batchTask = Task { [weak self] in
             guard let self else { return }
             do {
-                try await self.syncResource(
+                let changed = try await self.syncResource(
                     resource,
                     url: self.url(for: resource),
                     homeDir: homeDir
                 )
-                self.successes[resource] = "\(resource.fileName) synced"
+                self.successes[resource] = Self.success(resource, changed: changed)
                 self.errors[resource] = nil
-                self.recordBatchItem(
-                    resource: resource,
-                    state: .updated,
-                    message: "The resource was validated and saved atomically."
-                )
+                self.recordBatchItem(resource: resource, state: changed ? .updated : .unchanged, message: nil)
             } catch is CancellationError {
                 self.markBatchCancelled()
             } catch {
                 self.recordBatchFailure(error, resource: resource)
             }
             if self.batchIsCompleteAndSuccessful {
-                GeoResourceSettings.recordSync()
+                GeoResourceSettings.recordSync(in: self.defaults)
             }
             self.syncing.remove(resource)
             self.isBatchSyncing = false
@@ -172,7 +183,9 @@ final class GeoResourcesModel: ObservableObject {
         }
     }
 
-    private func syncResource(_ resource: GeoResource, url: String, homeDir: URL) async throws {
+     
+     
+    private func syncResource(_ resource: GeoResource, url: String, homeDir: URL) async throws -> Bool {
         try Task.checkCancellation()
         let plan = RemoteResourcePlan(
             providers: [],
@@ -180,11 +193,20 @@ final class GeoResourcesModel: ObservableObject {
             notices: [],
             errors: []
         )
-        try await GeodataManager(downloader: ResourceDownloader()).stage(
+        let written = try await GeodataManager(downloader: downloader).stage(
             plan: plan,
             homeDir: homeDir,
-            maxBytesEach: ProfileActivationCoordinator.maxGeodataBytes
+            maxBytesEach: ProfileActivationCoordinator.maxGeodataBytes,
+            validatesWithCore: validatesWithCore
         )
+        return !written.isEmpty
+    }
+
+     
+     
+     
+    private static func success(_ resource: GeoResource, changed: Bool) -> ClashDisplayText {
+        changed ? ClashFeedbackCopy.updated(resource.fileName) : ClashFeedbackCopy.upToDate(resource.fileName)
     }
 
     private var batchIsCompleteAndSuccessful: Bool {
@@ -348,7 +370,7 @@ private struct GeoResourceSection: View {
     let urlIsTheConfigurations: Bool
     let isSyncing: Bool
     let error: ConfigurationFailure?
-    let success: String?
+    let success: ClashDisplayText?
     let sync: () -> Void
 
     var body: some View {
@@ -399,7 +421,7 @@ private struct GeoResourceSection: View {
                 }
                     .accessibilityIdentifier("resource.error.\(entry.resource.rawValue)")
             } else if let success {
-                ClashStatusMessage(text: .copy(success), kind: .success)
+                ClashStatusMessage(text: success, kind: .success)
                     .accessibilityIdentifier("resource.success.\(entry.resource.rawValue)")
             }
         } header: {

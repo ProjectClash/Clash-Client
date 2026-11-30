@@ -22,6 +22,10 @@ final class GeodataManager {
      
      
      
+     
+     
+     
+    @discardableResult
     func stage(
         plan: RemoteResourcePlan,
         homeDir: URL,
@@ -29,8 +33,9 @@ final class GeodataManager {
         preferBundled: Bool = false,
         reuseExisting: Bool = false,
         validatesWithCore: Bool = true
-    ) async throws {
-        guard !plan.geodata.isEmpty else { return }
+    ) async throws -> Set<String> {
+        guard !plan.geodata.isEmpty else { return [] }
+        var written: Set<String> = []
          
          
         try FileManager.default.createDirectory(at: homeDir, withIntermediateDirectories: true)
@@ -49,6 +54,9 @@ final class GeodataManager {
                 fileName: expectedName,
                 into: homeDir
             ) {
+                 
+                 
+                BundledGeodataProvisioner.refreshOutdatedInBackground(into: homeDir, fileNames: [expectedName])
                 continue
             }
             let namedURL = homeDir.appendingPathComponent(expectedName)
@@ -106,7 +114,9 @@ final class GeodataManager {
                 throw DownloadError.invalidPayload(name: expectedName, reason: reason)
             }
             try result.data.write(to: namedURL, options: Self.writeOptions)
+            written.insert(expectedName)
         }
+        return written
     }
 
      

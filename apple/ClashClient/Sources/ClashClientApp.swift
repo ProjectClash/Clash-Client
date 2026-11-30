@@ -482,6 +482,10 @@ struct AppShellView: View {
         .clashInstallLinkNoticeRelay(profiles)
          
          
+        .clashFeedbackPage(ClashFeedbackPhonePage.key(selectedRoot: navigationState.selectedRoot,
+                                                     configurationCentreIsOpen: profileCenterDestination != nil))
+         
+         
         .clashFeedbackSceneHost(locale: preferences.language.localeOverride,
                                 colorScheme: preferences.themeMode.colorScheme,
                                 tint: preferences.accent.color)
@@ -1289,7 +1293,8 @@ struct AppShellView: View {
                 proxyShare: proxyShare,
                 destination: item,
                 activityLens: $activityLens,
-                usesRegularDetailLayout: true
+                usesRegularDetailLayout: true,
+                profiles: profiles
             )
             .equatable()
         case .more(let item):
@@ -1434,7 +1439,8 @@ struct AppShellView: View {
             proxyShare: proxyShare,
             destination: utilitiesDestinationSelection,
             activityLens: $activityLens,
-            ownsNavigationContainer: ownsNavigationContainer
+            ownsNavigationContainer: ownsNavigationContainer,
+            profiles: profiles
         )
     }
 

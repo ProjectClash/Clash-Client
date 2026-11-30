@@ -30,6 +30,8 @@ struct GoldenFlowUtilitiesAdapter: View {
      
     @Binding var activityLens: ClashActivityLens
     var ownsNavigationContainer = true
+     
+    var profiles: ProfilesViewModel? = nil
 
 
      
@@ -107,7 +109,8 @@ struct GoldenFlowUtilitiesAdapter: View {
                     destination: item,
                     activityLens: $activityLens,
                     usesRegularDetailLayout:
-                        !ownsNavigationContainer
+                        !ownsNavigationContainer,
+                    profiles: profiles
                 )
                 .equatable()
             }
@@ -180,6 +183,8 @@ struct GoldenFlowUtilitiesDestinationAdapter: View, Equatable {
      
     let loadsPersistedLogs: Bool
      
+    let profiles: ProfilesViewModel?
+     
      
      
      
@@ -188,7 +193,8 @@ struct GoldenFlowUtilitiesDestinationAdapter: View, Equatable {
     init(vpn: VPNController, command: ClashCommandClient, connections: ConnectionsModel,
          networkQuality: NetworkQualityModel, stun: STUNTestModel, proxyShare: ProxyShareModel,
          destination: AppNavigationDestination.UtilitiesDestination, activityLens: Binding<ClashActivityLens>,
-         usesRegularDetailLayout: Bool, loadsPersistedLogs: Bool = !false) {
+         usesRegularDetailLayout: Bool, loadsPersistedLogs: Bool = !false,
+         profiles: ProfilesViewModel? = nil) {
         self.vpn = vpn
         self.command = command
         self.connections = connections
@@ -199,6 +205,7 @@ struct GoldenFlowUtilitiesDestinationAdapter: View, Equatable {
         _activityLens = activityLens
         self.usesRegularDetailLayout = usesRegularDetailLayout
         self.loadsPersistedLogs = loadsPersistedLogs
+        self.profiles = profiles
         lensWhenMade = activityLens.wrappedValue
     }
 
@@ -210,6 +217,7 @@ struct GoldenFlowUtilitiesDestinationAdapter: View, Equatable {
             && lhs.networkQuality === rhs.networkQuality && lhs.stun === rhs.stun && lhs.proxyShare === rhs.proxyShare
             && lhs.destination == rhs.destination && lhs.lensWhenMade == rhs.lensWhenMade
             && lhs.usesRegularDetailLayout == rhs.usesRegularDetailLayout && lhs.loadsPersistedLogs == rhs.loadsPersistedLogs
+            && lhs.profiles === rhs.profiles
     }
 
     var body: some View {
@@ -237,7 +245,8 @@ struct GoldenFlowUtilitiesDestinationAdapter: View, Equatable {
                     command: command,
                     connections: connections,
                     lens: $activityLens,
-                    loadsPersistedLogs: loadsPersistedLogs
+                    loadsPersistedLogs: loadsPersistedLogs,
+                    profiles: profiles
                 )
                 .equatable()
                 .task(id: destination) {
@@ -380,7 +389,10 @@ struct LogsDestinationView: View {
                 return
             }
             survived = await Task.detached(priority: .userInitiated) {
-                ClashLogStore.shared.mergedTail()
+                 
+                 
+                ClashLogStore.shared.pruneExpiredDays()
+                return ClashLogStore.shared.mergedTail()
             }.value
         }
     }

@@ -288,6 +288,13 @@ public struct ClashActivitySnapshot: Codable, Equatable, Sendable {
      
      
     public let logLevelDirective: String?
+     
+     
+     
+     
+    public var nodeSourceLabels: [String: String] { knownNodeSourceLabels ?? [:] }
+     
+    private let knownNodeSourceLabels: [String: String]?
 
     public init(
         phase: ClashActivityPhase,
@@ -310,7 +317,8 @@ public struct ClashActivitySnapshot: Codable, Equatable, Sendable {
         logRetentionSummary: String? = nil,
         logSeverityFilter: [String] = [],
         activeProfileLogLevel: String? = nil,
-        logLevelDirective: String? = nil
+        logLevelDirective: String? = nil,
+        nodeSourceLabels: [String: String] = [:]
     ) {
         self.phase = phase
         self.activeConnectionCount = max(0, activeConnectionCount)
@@ -344,6 +352,7 @@ public struct ClashActivitySnapshot: Codable, Equatable, Sendable {
         self.logSeverityFilter = logSeverityFilter
         self.activeProfileLogLevel = activeProfileLogLevel
         self.logLevelDirective = logLevelDirective
+        self.knownNodeSourceLabels = nodeSourceLabels.isEmpty ? nil : nodeSourceLabels
     }
 
     public static let disconnected = Self(phase: .disconnected)

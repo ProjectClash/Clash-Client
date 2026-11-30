@@ -41,6 +41,7 @@ public enum ClashProxiesNodeMenu {
         return items
     }
 
+     
     public static func onTopItem(_ isOnTop: Bool) -> ClashProxiesNodeMenuItem {
         isOnTop ? .unpinFromTop : .pinToTop
     }

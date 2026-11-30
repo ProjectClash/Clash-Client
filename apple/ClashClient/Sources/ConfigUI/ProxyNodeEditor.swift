@@ -643,6 +643,15 @@ struct DialerProxyCandidates {
 
     static let empty = DialerProxyCandidates(groups: [], proxies: [])
 
+     
+     
+     
+     
+     
+    static func groupCaption(_ type: String, locale: Locale) -> String {
+        ClashProxyGroupKindName.name(for: type, locale: locale) ?? type
+    }
+
     static func make(sourceYAML: String?, excluding selfName: String) -> DialerProxyCandidates {
          
          
@@ -735,6 +744,11 @@ struct ProxyNodeDetailsView: View {
      
      
     let trailingSections: AnyView?
+     
+     
+     
+     
+    let shownName: String?
 
     @Environment(\.clashInsideProductModalPresentation)
     private var insideProductModal
@@ -790,10 +804,12 @@ struct ProxyNodeDetailsView: View {
         onDone: (() -> Void)? = nil,
         drawsClose: Bool = false,
         commitTitle: String = "Save",
+        shownName: String? = nil,
         trailingSections: AnyView? = nil
     ) {
         self.commitTitle = commitTitle
         self.trailingSections = trailingSections
+        self.shownName = shownName
         self.drawsClose = drawsClose
         self.record = record
         self.retest = retest
@@ -810,6 +826,13 @@ struct ProxyNodeDetailsView: View {
             if case .chainAssignment(let current, _) = dialerRouting { return current }
             return nil
         }())
+    }
+
+     
+    static func nameRowText(draftName: String, recordName: String, shownName: String?) -> String {
+         
+        guard let shownName, draftName == recordName else { return draftName }
+        return shownName
     }
 
      
@@ -1307,12 +1330,13 @@ struct ProxyNodeDetailsView: View {
                     "Name",
                     hint: "Required",
                     text: stringBinding("name"),
-                    identifier: "proxies.nodeEditor.name"
+                    identifier: "proxies.nodeEditor.name",
+                    spaced: true
                 )
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
             } else {
-                valueRow("Name", .verbatim(draft.string("name")))
+                valueRow("Name", .verbatim(Self.nameRowText(draftName: draft.string("name"), recordName: record.name, shownName: shownName)))
             }
         }
 
@@ -1439,6 +1463,11 @@ struct ProxyNodeDetailsView: View {
                     subscriptionSection
                 }
                 editorSections
+                 
+                 
+                 
+                 
+                trailingSections
             }))
         } else {
             Form {
@@ -2469,7 +2498,7 @@ private struct DialerProxyPickerView: View {
                 offersGlobal: false,
                 options: ClashRulePolicyOptions(
                     groups: candidates.groups.map {
-                        ClashRulePolicySnapshot(name: $0.name, type: $0.type)
+                        ClashRulePolicySnapshot(name: $0.name, type: DialerProxyCandidates.groupCaption($0.type, locale: locale))
                     },
                     proxies: candidates.proxies.map {
                         ClashRulePolicySnapshot(name: $0.name, type: $0.type)
@@ -2516,7 +2545,8 @@ private struct DialerProxyPickerView: View {
                 if !candidates.groups.isEmpty {
                     Section {
                         ForEach(candidates.groups, id: \.name) { group in
-                            row(title: DialerProxyRowTitle.candidate(group.name), value: group.name, caption: group.type)
+                            row(title: DialerProxyRowTitle.candidate(group.name), value: group.name,
+                                caption: DialerProxyCandidates.groupCaption(group.type, locale: locale))
                         }
                     } header: {
                         Text(clash: .copy("Groups"))
@@ -3990,6 +4020,29 @@ private struct ProxySchemaFieldRow: View {
  
  
 
+ 
+ 
+ 
+ 
+ 
+ 
+enum ProxyTLSPageSwitch: Equatable {
+     
+     
+    case always
+     
+     
+     
+    case mainForm
+     
+    case own
+
+    static func of(typeID: String) -> Self {
+        guard ProxyProtocolEditorSchema.supports("tls", typeID: typeID) else { return .always }
+        return ProxyEditorFieldOwnership.tlsKeys(typeID: typeID).contains("tls") ? .own : .mainForm
+    }
+}
+
 private struct ProxyTLSEditorView: View {
     @ObservedObject var draft: ProxyNodeEditorDraft
 
@@ -4010,16 +4063,18 @@ private struct ProxyTLSEditorView: View {
 
     var body: some View {
         ProxyEditorSeat {
-            Section {
-                ClashSettingsToggleRow(
-                    Text("TLS"),
-                    isOn: tlsBinding
-                )
-                    .disabled(tlsRequired)
-                    .accessibilityIdentifier("proxies.nodeEditor.tls.tls")
-            } footer: {
-                if tlsRequired {
-                    Text("\(protocolDisplayName) always uses TLS.")
+            if tlsSwitch != .mainForm {
+                Section {
+                    ClashSettingsToggleRow(
+                        Text("TLS"),
+                        isOn: tlsBinding
+                    )
+                        .disabled(tlsSwitch == .always)
+                        .accessibilityIdentifier("proxies.nodeEditor.tls.tls")
+                } footer: {
+                    if tlsSwitch == .always {
+                        Text("\(protocolDisplayName) always uses TLS.")
+                    }
                 }
             }
 
@@ -4152,12 +4207,13 @@ private struct ProxyTLSEditorView: View {
     }
 
     private var tlsBinding: Binding<Bool> {
-        guard !tlsRequired else { return .constant(true) }
+        guard tlsSwitch != .always else { return .constant(true) }
         return boolBinding(["tls"])
     }
 
-    private var tlsRequired: Bool {
-        !supports("tls")
+     
+    private var tlsSwitch: ProxyTLSPageSwitch {
+        ProxyTLSPageSwitch.of(typeID: draft.typeID)
     }
 
      
@@ -4797,6 +4853,11 @@ struct ProxyNodeMoreFieldsPage: View {
             }
         }
         .navigationTitle(Text(clash: .copy("More Fields")))
+         
+         
+         
+         
+        .clashProductModalChild(title: "More Fields")
         .accessibilityIdentifier("proxies.nodeEditor.more-fields.page")
         .task {
             if catalog == nil {

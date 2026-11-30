@@ -118,6 +118,9 @@ public enum ClashProxiesCommand: Codable, Equatable, Sendable {
     case addNodes
      
      
+    case add(ClashProxiesAddItem)
+     
+     
     case updateNodeSources
      
      

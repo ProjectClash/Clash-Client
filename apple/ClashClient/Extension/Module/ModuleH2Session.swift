@@ -39,6 +39,8 @@ final class ModuleH2Session: ModuleTableSession {
     private var ended = false
     private var windingDown = false
 
+
+
     init(client: ModuleStream, context: ModuleExchangeContext, services: ModuleExchangeServices, limits: ModuleH2Limits = .app,
          upstreamLimits: ModuleH2Limits = .upstream, newest: (() -> ModuleExchangeServices?)? = nil,
          onEnd: @escaping (_ drains: Bool) -> Void) {
@@ -67,10 +69,16 @@ final class ModuleH2Session: ModuleTableSession {
 
     func close() {
         dispatchPrecondition(condition: .onQueue(services.queue))
+
+
         finish(drains: false) { connection.close(#"the session was closed"#) }
     }
 
     var isIdle: Bool { !ended && connection.openStreamCount == 0 && exchanges.isEmpty && relays.isEmpty }
+
+     
+     
+    var idledOutUnasked: Bool { connection.idledOutUnasked }
     var isWindingDown: Bool { windingDown }
     var streamCount: Int { exchanges.count + relays.count }
      
@@ -82,6 +90,8 @@ final class ModuleH2Session: ModuleTableSession {
         dispatchPrecondition(condition: .onQueue(services.queue))
         guard !ended, !windingDown else { return }
         windingDown = true
+
+
         if isIdle { say(#"the engine stopped for memory: the idle session for \#(context.host) is closed"#) }
         connection.goAway(.noError, #"the engine stopped for memory"#)
     }
@@ -101,6 +111,8 @@ final class ModuleH2Session: ModuleTableSession {
 
     private func take(_ stream: ModuleH2Stream, _ head: HTTP2RequestHead) {
         guard !ended else { return stream.reset(.refusedStream) }
+
+
         services.allowance.noteActivity()
         if let newer = newest?() { services = newer }
         let headEnded = stream.isRemoteEnded
@@ -232,6 +244,8 @@ final class ModuleH2Session: ModuleTableSession {
      
 
     private func connectionEnded(_ why: String) {
+
+
         finish(drains: true) {}
     }
 

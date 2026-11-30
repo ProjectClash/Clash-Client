@@ -214,9 +214,10 @@ public enum ConfigurationDNSSettings {
  
  
 public enum ConfigurationSettingsDocument {
+    static var resourceKeys: Set<String> { ConfigurationRuleDocument.keys.union(["proxies", "proxy-providers"]) }
     public static func project(_ document: OrderedJSON) -> OrderedJSON {
         guard case .object(let entries) = document else { return .object([]) }
-        let resourceKeys = ConfigurationRuleDocument.keys.union(["proxies", "proxy-providers"])
+        let resourceKeys = resourceKeys
         return .object(entries.filter { !resourceKeys.contains($0.key) })
     }
     public static func parse(_ json: String) throws -> OrderedJSON {
@@ -605,8 +606,12 @@ public final class ConfigurationLibraryStore: Sendable {
         }
         candidate.sources.append(source.record)
         if source.record.hasRules && source.record.registersSuppliedRules != false {
-            candidate.rules.append(.init(id: "rules-" + source.record.id, label: source.record.label,
-                kind: .supplied, sourceID: source.record.id))
+            var scheme = ConfigurationRuleScheme(id: "rules-" + source.record.id, label: source.record.label,
+                kind: .supplied, sourceID: source.record.id)
+             
+            try scheme.takeLinksPage(fromJSON: source.documentJSON,
+                                     settled: !candidate.composes(onScheme: scheme.id, besides: nil))
+            candidate.rules.append(scheme)
         }
         return try commit(candidate, payloads: [source], expectedGeneration: expectedGeneration)
     }

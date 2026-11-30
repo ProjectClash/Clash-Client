@@ -1955,3 +1955,20 @@ extension ClashRulesOverviewSnapshot {
         !buckets.isEmpty || inlineCount > fallback.count
     }
 }
+
+extension ClashRulesOverviewSnapshot {
+     
+     
+     
+     
+     
+    var groupFallback: [ClashRuleLineSnapshot] {
+        hasRulesGroup ? fallback : []
+    }
+
+     
+     
+    var standaloneFallback: [ClashRuleLineSnapshot] {
+        hasRulesGroup ? [] : fallback
+    }
+}

@@ -50,8 +50,6 @@ struct ClashProxiesSystemList<Icon: View>: View {
     let memberOrder: (ClashProxyGroupSnapshot) -> [ClashProxyMemberSnapshot]
     let latencyPulse: AnyPublisher<ClashLatencyPulse, Never>?
     let latencyPulseSnapshot: (() -> ClashLatencyPulse)?
-     
-    var nodeSourcesPage: (() -> AnyView)? = nil
     let density: ClashProxiesRowDensity
      
      
@@ -159,9 +157,6 @@ struct ClashProxiesSystemList<Icon: View>: View {
 
     private var listContent: some View {
         List {
-            if !isSearching {
-                nodeSourcesRow
-            }
             switch snapshot.proxies.effectiveCatalogState {
             case .disconnected:
                 stateRow(
@@ -221,41 +216,6 @@ struct ClashProxiesSystemList<Icon: View>: View {
     }
 
      
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-    @ViewBuilder
-    private var nodeSourcesRow: some View {
-        if let names = snapshot.proxies.configurationPage?.nodeSourceNames, let nodeSourcesPage {
-            Section {
-                ClashRoutedViewLink {
-                    nodeSourcesPage()
-                } label: {
-                    HStack(spacing: ClashTheme.Spacing.row) {
-                        Text(ClashCopy.key("Node Sources"))
-                        Spacer(minLength: 8)
-                         
-                         
-                        Text(clash: ClashProfileSourcesSummary.value(names))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                    }
-                }
-                .accessibilityIdentifier("proxies.nodeSources")
-            }
-        }
-    }
-
-     
 
     @ViewBuilder
     private var readySections: some View {
@@ -283,12 +243,30 @@ struct ClashProxiesSystemList<Icon: View>: View {
                         .accessibilityIdentifier("proxies.search.empty")
                 }
             } else if snapshot.proxies.providers.isEmpty {
-                stateRow(
-                    title: "No Proxies",
-                    message: "This profile has no proxy groups or nodes.",
-                    symbol: .serverRack,
-                    identifier: "proxies.state.empty"
-                )
+                 
+                 
+                 
+                 
+                 
+                Section {
+                    VStack(spacing: ClashTheme.Spacing.row) {
+                        ClashEmptyState(
+                            title: "No Proxies",
+                            message: "This profile has no proxy groups or nodes.",
+                            isLoading: false
+                        ) {
+                            icon(.serverRack)
+                        }
+                        .accessibilityIdentifier("proxies.state.empty")
+                        if ClashProxiesEmptyAdd.offer(for: snapshot.proxies.configurationPage) == .addCard {
+                            Button { send(.addNodes) } label: {
+                                Text(ClashCopy.key("Add Nodes"))
+                            }
+                            .buttonStyle(.bordered)
+                            .accessibilityIdentifier("proxies.state.empty.add")
+                        }
+                    }
+                }
             }
         } else {
              
@@ -368,7 +346,8 @@ struct ClashProxiesSystemList<Icon: View>: View {
                  
                  
                 info: snapshot.proxies.configurationPage?.offersGroupDetails == true
-                    ? { send(.inspectGroup(name: group.name)) } : nil
+                    ? { send(.inspectGroup(name: group.name)) } : nil,
+                nodeSourceLabels: snapshot.proxies.nodeSourceLabels
             )
             .equatable()
         }
@@ -519,7 +498,8 @@ struct ClashProxiesSystemList<Icon: View>: View {
                             name: node.name,
                             type: node.type,
                             chainedThrough: nil,
-                            groupName: nil
+                            groupName: nil,
+                            nodeSourceLabels: snapshot.proxies.nodeSourceLabels
                         ),
                         initialLatency: .untested,
                         failureCategory: "",
@@ -701,9 +681,25 @@ struct ClashProxyFrozenRow: Equatable, Identifiable {
      
      
     var emptyNote: String? = nil
+     
+     
+     
+    var nodeSourceLabels: [String: String] = [:]
 }
 
 extension ClashProxyFrozenRow {
+     
+     
+     
+     
+    var shownName: String { shown(name) }
+
+     
+     
+    func shown(_ node: String) -> String {
+        ClashProxiesSnapshot.displayName(of: node, sourceLabels: nodeSourceLabels)
+    }
+
      
      
      
@@ -738,7 +734,8 @@ extension ClashProxyFrozenRow {
             isEmptyGroup: proxies.isEmptyGroup(member),
             placeholderType: member.placeholderType,
             readingKey: member.isGroup ? nil : member.latencyKey,
-            emptyNote: proxies.isEmptyGroup(member) ? proxies.group(named: member.name)?.emptyNote : nil
+            emptyNote: proxies.isEmptyGroup(member) ? proxies.group(named: member.name)?.emptyNote : nil,
+            nodeSourceLabels: proxies.nodeSourceLabels
         )
     }
 }
@@ -802,7 +799,8 @@ struct ClashProxyMemberListRow: View, Equatable {
      
     var nodeScripts: [ClashProxyNodeScript] = []
     var runScript: ((ClashProxyNodeScript) -> Void)? = nil
-
+     
+     
     var onTop: Bool? = nil
     var setOnTop: ((Bool) -> Void)? = nil
 
@@ -864,7 +862,7 @@ struct ClashProxyMemberListRow: View, Equatable {
                              
                              
                              
-                            ClashRegionalFlag.label(row.name, pointSize: 15, relativeTo: .subheadline)
+                            ClashRegionalFlag.label(row.shownName, pointSize: 15, relativeTo: .subheadline)
                                 .font(.subheadline)
                                  
                                  
@@ -877,7 +875,7 @@ struct ClashProxyMemberListRow: View, Equatable {
                         }
                     } else {
                         VStack(alignment: .leading, spacing: 2) {
-                            ClashRegionalFlag.label(row.name, pointSize: 15, relativeTo: .subheadline)
+                            ClashRegionalFlag.label(row.shownName, pointSize: 15, relativeTo: .subheadline)
                                 .font(.subheadline)
                                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                                 .truncationMode(.middle)
@@ -1094,6 +1092,11 @@ struct ClashProxyMemberListRow: View, Equatable {
     }
 
 
+     
+    private var spokenKind: String {
+        ClashProxyGroupKindName.name(for: row.type, locale: locale) ?? row.type.uppercased()
+    }
+
     @ViewBuilder
     private var subtitle: some View {
         if let placeholder = row.placeholderType {
@@ -1108,11 +1111,22 @@ struct ClashProxyMemberListRow: View, Equatable {
             .lineLimit(1)
         } else if row.isEmptyGroup {
             VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 4) {
-                    Text(clash: ClashProxyGroupKindName.text(for: row.type, locale: locale, otherwise: row.type.uppercased()))
-                    Text(clash: .copy("· No nodes"))
+                 
+                 
+                 
+                ClashWholeOrNodeFirst {
+                    HStack(spacing: 4) {
+                        Text(clash: ClashProxyGroupKindName.text(for: row.type, locale: locale, otherwise: row.type.uppercased()))
+                            .fixedSize()
+                        Text(clash: .copy("· No nodes"))
+                            .fixedSize()
+                    }
+                } otherwise: {
+                    Text(clash: .copy("No nodes"))
+                        .lineLimit(1)
                 }
-                .lineLimit(1)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spokenKind + ", " + ClashCopy.string("No nodes", locale: locale))
                  
                  
                 if let note = row.emptyNote {
@@ -1123,7 +1137,7 @@ struct ClashProxyMemberListRow: View, Equatable {
             .font(.caption2)
             .foregroundStyle(.secondary)
         } else if let entry = row.chainedThrough {
-            ClashRegionalFlag.label("\(entry) → \(row.name)", pointSize: 11, relativeTo: .caption2)
+            ClashRegionalFlag.label("\(row.shown(entry)) → \(row.shownName)", pointSize: 11, relativeTo: .caption2)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -1133,16 +1147,27 @@ struct ClashProxyMemberListRow: View, Equatable {
              
              
              
-            HStack(spacing: 4) {
-                Text(clash: ClashProxyGroupKindName.text(for: row.type, locale: locale, otherwise: row.type.uppercased()))
-                    .fixedSize()
-                ClashRegionalFlag.label("· \(route)", pointSize: 11, relativeTo: .caption2)
+             
+             
+             
+             
+            ClashWholeOrNodeFirst {
+                HStack(spacing: 4) {
+                    Text(clash: ClashProxyGroupKindName.text(for: row.type, locale: locale, otherwise: row.type.uppercased()))
+                        .fixedSize()
+                    ClashRegionalFlag.label("· \(row.shown(route))", pointSize: 11, relativeTo: .caption2)
+                        .fixedSize()
+                }
+            } otherwise: {
+                ClashRegionalFlag.label(row.shown(route), pointSize: 11, relativeTo: .caption2)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
             .font(.caption2)
             .foregroundStyle(.secondary)
             .lineLimit(1)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spokenKind + ", " + row.shown(route))
         } else {
             Text(clash: ClashProxyGroupKindName.text(for: row.type, locale: locale, otherwise: row.type.uppercased()))
                 .font(.caption2)
@@ -1253,6 +1278,7 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
             && (a.locate == nil) == (b.locate == nil)
             && a.showsTest == b.showsTest
             && (a.info == nil) == (b.info == nil)
+            && a.nodeSourceLabels == b.nodeSourceLabels
     }
 
     let group: ClashProxyGroupSnapshot
@@ -1289,6 +1315,14 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
     var showsTest = true
      
     var info: (() -> Void)? = nil
+     
+     
+    var nodeSourceLabels: [String: String] = [:]
+
+     
+    private func shown(_ name: String) -> String {
+        ClashProxiesSnapshot.displayName(of: name, sourceLabels: nodeSourceLabels)
+    }
 
      
      
@@ -1452,9 +1486,23 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
                          
                          
                         if dynamicTypeSize.isAccessibilitySize {
-                            VStack(alignment: .leading, spacing: 2) { subtitleParts }
+                            VStack(alignment: .leading, spacing: 2) {
+                                kindText
+                                    .fixedSize()
+                                if group.isEmpty {
+                                    Text(clash: .copy("· No nodes"))
+                                } else if let now = group.currentSelection {
+                                    ClashRegionalFlag.label("· \(shown(now))", pointSize: 11, relativeTo: .caption2)
+                                        .lineLimit(1)
+                                        .truncationMode(.middle)
+                                }
+                                readingPart
+                            }
                         } else {
-                            HStack(spacing: 4) { subtitleParts }
+                            subtitleLine
+                                 
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(spokenSubtitle)
                         }
                     }
                     .font(.caption2)
@@ -1485,20 +1533,110 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
     }
 
      
-    @ViewBuilder
-    private var subtitleParts: some View {
-         
-         
-         
+    private var kindText: Text {
         Text(clash: ClashProxyGroupKindName.text(for: group.type, locale: locale, otherwise: group.type.uppercased()))
-            .fixedSize()
-        if group.isEmpty {
-            Text(clash: .copy("· No nodes"))
-        } else if let now = group.currentSelection {
-            ClashRegionalFlag.label("· \(now)", pointSize: 11, relativeTo: .caption2)
-                .lineLimit(1)
-                .truncationMode(.middle)
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    @ViewBuilder
+    private var subtitleLine: some View {
+        if group.isEmpty || group.currentSelection != nil {
+            ClashWholeOrNodeFirst {
+                HStack(spacing: 4) {
+                    kindText
+                        .fixedSize()
+                    nodePart(dotted: true)
+                        .fixedSize()
+                    readingSlot
+                }
+            } otherwise: {
+                HStack(spacing: 4) {
+                    nodePart(dotted: false)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    readingPart
+                }
+            }
+        } else {
+            HStack(spacing: 4) {
+                kindText
+                    .fixedSize()
+                readingPart
+            }
         }
+    }
+
+     
+     
+     
+     
+    private var spokenSubtitle: String {
+        var parts = [ClashProxyGroupKindName.name(for: group.type, locale: locale) ?? group.type.uppercased()]
+        if group.isEmpty {
+            parts.append(ClashCopy.string("No nodes", locale: locale))
+        } else if let now = group.currentSelection {
+            parts.append(shown(now))
+        }
+        if showsTest, !group.isEmpty, case .measured(let milliseconds) = latency {
+            parts.append("\(milliseconds)ms")
+        }
+        return parts.joined(separator: ", ")
+    }
+
+     
+     
+    @ViewBuilder
+    private func nodePart(dotted: Bool) -> some View {
+        if group.isEmpty {
+            if dotted {
+                Text(clash: .copy("· No nodes"))
+            } else {
+                Text(clash: .copy("No nodes"))
+            }
+        } else if let now = group.currentSelection {
+            ClashRegionalFlag.label(dotted ? "· \(shown(now))" : shown(now), pointSize: 11, relativeTo: .caption2)
+        }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+    @ViewBuilder
+    private var readingSlot: some View {
+        if showsTest, !group.isEmpty {
+            ZStack(alignment: .leading) {
+                 
+                Text(clash: .verbatim("(\(Self.widestReading) ms)"))
+                    .monospacedDigit()
+                    .fixedSize()
+                    .hidden()
+                readingPart
+            }
+        }
+    }
+
+     
+     
+     
+    private static let widestReading = 5000
+
+     
+    @ViewBuilder
+    private var readingPart: some View {
         if showsTest, !group.isEmpty,
            case .measured(let milliseconds) = latency {
             Text(clash: .verbatim("(\(milliseconds) ms)"))
@@ -1636,6 +1774,32 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
         }
         .buttonStyle(.plain)
         .accessibilityHidden(true)
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+private struct ClashWholeOrNodeFirst<Whole: View, NodeFirst: View>: View {
+    let whole: Whole
+    let nodeFirst: NodeFirst
+
+    init(@ViewBuilder _ whole: () -> Whole, @ViewBuilder otherwise nodeFirst: () -> NodeFirst) {
+        self.whole = whole()
+        self.nodeFirst = nodeFirst()
+    }
+
+    var body: AnyView {
+        if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
+            return AnyView(ViewThatFits(in: .horizontal) {
+                whole
+                nodeFirst
+            })
+        }
+        return AnyView(nodeFirst)
     }
 }
 

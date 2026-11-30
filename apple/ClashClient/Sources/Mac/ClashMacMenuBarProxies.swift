@@ -39,10 +39,6 @@ struct ClashMacMenuProxyCatalog: Equatable {
          
          
          
-         
-         
-         
-         
         var pinsOnRepick = false
          
          
@@ -63,7 +59,19 @@ struct ClashMacMenuProxyCatalog: Equatable {
          
          
         var lastReadings: [String: ClashProxyLatencyState] = [:]
+         
+         
+         
+         
+         
+        var nodeSourceLabels: [String: String] = [:]
         var id: String { name }
+
+         
+         
+        func title(of member: String) -> String {
+            ClashMacMenuProxyCatalog.title(of: member, sourceLabels: nodeSourceLabels)
+        }
 
          
          
@@ -111,6 +119,20 @@ struct ClashMacMenuProxyCatalog: Equatable {
      
      
      
+    static func title(of member: String, sourceLabels: [String: String]) -> String {
+        ClashProxiesSnapshot.displayName(of: member, sourceLabels: sourceLabels)
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
      
      
      
@@ -131,7 +153,8 @@ struct ClashMacMenuProxyCatalog: Equatable {
         testing: Set<String> = [],
         isConnected: Bool = true,
         configuredSelections: [String: String] = [:],
-        sort: ClashProxiesDisplayPreferences.Sort = .standard
+        sort: ClashProxiesDisplayPreferences.Sort = .standard,
+        nodeSourceLabels: [String: String] = [:]
     ) -> ClashMacMenuProxyCatalog {
         let visible = ProxyBrowsingVisibility.groups(
             groups,
@@ -218,7 +241,8 @@ struct ClashMacMenuProxyCatalog: Equatable {
                     emptyMembers: emptyGroups.intersection(members),
                     memberTotal: group.hasEveryMember ? nil : group.shownMemberTotal,
                     sort: sort,
-                    lastReadings: lastReadings
+                    lastReadings: lastReadings,
+                    nodeSourceLabels: nodeSourceLabels
                 )
             }
         )

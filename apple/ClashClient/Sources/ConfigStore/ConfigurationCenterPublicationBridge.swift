@@ -157,7 +157,7 @@ enum ConfigurationCenterPublicationBridge {
     static func removeProfile(_ profile: Profile, library: ConfigurationLibraryStore, profileStore: ProfileStore) throws {
         var snapshot = try library.snapshot()
         let hadRecipe = snapshot.recipes.contains { $0.id == profile.id }
-        snapshot.recipes.removeAll { $0.id == profile.id }
+        ConfigurationLibraryStore.removeRecipe(profile.id, from: &snapshot)
         let entries = snapshot.sources.count + snapshot.rules.count
         let droppedRegistrations = dropOwnedRegistrations(of: profile.id, from: &snapshot)
         let onlyItsMarker = droppedRegistrations && snapshot.sources.count + snapshot.rules.count == entries

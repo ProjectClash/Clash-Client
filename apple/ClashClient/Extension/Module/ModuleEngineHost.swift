@@ -636,7 +636,14 @@ final class ModuleEngineHost: ModuleTunnelHooks {
          
          
         if let reporter = madeReporter {
-            queue.sync { reporter.record { $0.counters = ModuleEngineCounters() } }
+            queue.sync {
+                reporter.record {
+                    $0.counters = ModuleEngineCounters()
+                    $0.oversizedResponses = []
+                    $0.endedWhileWaiting = []
+                    $0.runStartedAt = nil
+                }
+            }
         }
          
          
@@ -822,10 +829,18 @@ final class ModuleEngineHost: ModuleTunnelHooks {
              
              
             engine.metrics.update { $0.carryTheRun(from: reporter.report.counters) }
+            engine.metrics.carryOversized(from: reporter.report.oversizedResponses)
+            engine.metrics.carryEndedWhileWaiting(from: reporter.report.endedWhileWaiting)
             engine.metrics.onChange = { [weak reporter, weak engine] in
                 guard let reporter, let engine else { return }
-                reporter.note { $0.counters = engine.metrics.counters }
+                reporter.note {
+                    $0.counters = engine.metrics.counters
+                    $0.oversizedResponses = engine.metrics.oversized
+                    $0.endedWhileWaiting = engine.metrics.endedWhileWaiting
+                }
             }
+             
+            if reporter.report.runStartedAt == nil { reporter.record { $0.runStartedAt = reporter.now() } }
             reporter.record {
                 $0.revision = entry.revision
                 $0.ports = entry.assignment.ports

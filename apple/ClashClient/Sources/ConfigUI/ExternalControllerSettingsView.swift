@@ -155,6 +155,35 @@ struct ExternalControllerSettingsView: View {
 #endif
     }
 
+     
+     
+     
+     
+     
+     
+    static func footer(for mode: ClashRemoteControlSettings.Mode, onMac: Bool) -> [ClashDisplayText] {
+        [onMac ? macModeLine(mode) : .copy("Lets clash-cli on a Mac and AI assistants control Clash on this device."),
+         .copy("The web dashboard opens only with Use Configuration.")]
+    }
+
+     
+    private static func macModeLine(_ mode: ClashRemoteControlSettings.Mode) -> ClashDisplayText {
+        switch mode {
+        case .configuration: return .copy("Clash uses the controller the configuration sets, if any.")
+        case .thisDevice: return .copy("Programs on this Mac reach Clash at 127.0.0.1.")
+        case .localNetwork: return .copy("Programs on this Mac and devices on this network reach Clash.")
+        }
+    }
+
+     
+    private func footerText(onMac: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(Self.footer(for: settings.mode, onMac: onMac), id: \.self) { line in
+                Text(clash: line)
+            }
+        }
+    }
+
     private var touchPage: some View {
         Form {
             Section {
@@ -169,7 +198,7 @@ struct ExternalControllerSettingsView: View {
                 .labelsHidden()
                 .accessibilityIdentifier("external-controller.mode")
             } footer: {
-                Text("Lets clash-cli on a Mac and AI assistants control Clash on this device.")
+                footerText(onMac: false)
             }
 
             if settings.mode != .configuration {
@@ -280,7 +309,7 @@ struct ExternalControllerSettingsView: View {
                 .pickerStyle(.radioGroup)
                 .accessibilityIdentifier("external-controller.mode")
             } footer: {
-                Text(clash: macModeFooter)
+                footerText(onMac: true)
             }
 
             if settings.mode != .configuration {
@@ -365,15 +394,6 @@ struct ExternalControllerSettingsView: View {
         }
         .navigationTitle(Text(clash: .copy("External Controller")))
         .clashDetailPageInsets()
-    }
-
-     
-    private var macModeFooter: ClashDisplayText {
-        switch settings.mode {
-        case .configuration: return .copy("Clash uses the controller the configuration sets, if any.")
-        case .thisDevice: return .copy("Programs on this Mac reach Clash at 127.0.0.1.")
-        case .localNetwork: return .copy("Programs on this Mac and devices on this network reach Clash.")
-        }
     }
 
      

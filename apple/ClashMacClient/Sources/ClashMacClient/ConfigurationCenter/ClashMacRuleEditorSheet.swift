@@ -100,6 +100,10 @@ public struct ClashMacRuleEditorActions {
      
      
     public var changeNote: (@MainActor () -> String?)? = nil
+     
+     
+     
+    public var libraryGeneration: (@MainActor () -> UInt64)? = nil
 
     public init(
         load: @escaping @MainActor () async throws -> ClashMacRuleEditorState,
@@ -162,6 +166,49 @@ final class ClashMacRuleEditorUndone: ObservableObject {
     @Published private(set) var count = 0
 
     func restored() { count += 1 }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+@MainActor
+final class ClashMacRuleEditorFollowing: ObservableObject {
+    private var running = false
+    private var owed = false
+     
+    private var caughtUp: UInt64?
+
+     
+     
+    func ask(at generation: UInt64?, forced: Bool) -> Bool {
+        if !forced, let generation, generation == caughtUp { return false }
+        guard !running else {
+            owed = true
+            return false
+        }
+        running = true
+        return true
+    }
+
+     
+    func done(at generation: UInt64?) -> Bool {
+        if let generation { caughtUp = generation }
+        if owed {
+            owed = false
+            return true
+        }
+        running = false
+        return false
+    }
+
+     
+    func wrote(at generation: UInt64?) {
+        if let generation { caughtUp = generation }
+    }
 }
 
  
@@ -273,6 +320,8 @@ public struct ClashMacRuleEditorSheet: View {
     @StateObject private var dismiss = ClashDismissHandle()
      
     @StateObject private var undone = ClashMacRuleEditorUndone()
+     
+    @StateObject private var following = ClashMacRuleEditorFollowing()
     @Environment(\.locale) private var locale
     @Environment(\.configurationFieldCopy) private var copy
     @State private var state: ClashMacRuleEditorState?
@@ -302,6 +351,9 @@ public struct ClashMacRuleEditorSheet: View {
      
      
     @State private var groupPageReverts = 0
+     
+     
+    @State private var sheetFormLeaving = ClashMacSheetFormLeaving()
      
      
     @State private var singleGroupID: UUID?
@@ -349,14 +401,22 @@ public struct ClashMacRuleEditorSheet: View {
     @State private var namesScheme = false
     @State private var schemeName = ""
 
+     
+     
+     
+     
+    private let libraryGeneration: UInt64?
+
     public init(
         actions: ClashMacRuleEditorActions, initialPane: Pane = .rules,
         presentation: Presentation = .sheet, focus: Focus? = nil, singleGroup: String? = nil,
-        rulesPage: RulesPage? = nil, relatedPage: ClashMacRelatedPage? = nil, saved: @escaping () -> Void = {}
+        rulesPage: RulesPage? = nil, relatedPage: ClashMacRelatedPage? = nil, libraryGeneration: UInt64? = nil,
+        saved: @escaping () -> Void = {}
     ) {
         self.singleGroup = singleGroup
         self.rulesPage = rulesPage
         self.relatedPage = relatedPage
+        self.libraryGeneration = libraryGeneration
         self.actions = actions
          
         self.presentation = rulesPage == nil ? presentation : .page
@@ -368,6 +428,10 @@ public struct ClashMacRuleEditorSheet: View {
     private var dirty: Bool { edited && state != nil && baseline != nil }
 
     public var body: some View {
+         
+         
+         
+        let candidates = nodeCandidates
         frame
         .environment(\.clashRuleTargetSearch, actions.targetSearch)
          
@@ -380,6 +444,9 @@ public struct ClashMacRuleEditorSheet: View {
          
          
         .onReceive(undone.$count.dropFirst()) { _ in Task { await readAgainAfterUndo() } }
+         
+         
+        .onChange(of: libraryGeneration) { generation in Task { await followLibrary(at: generation, forced: false) } }
          
          
         .onChange(of: rulesPage?.addRequests ?? 0) { _ in
@@ -415,7 +482,7 @@ public struct ClashMacRuleEditorSheet: View {
                     ClashMacRuleRowEditor(
                         draft: state.draft, rowID: id, hasSwitches: actions.rulesHaveSwitches,
                         judgesRuleSets: actions.rulesHaveSwitches,
-                        nodeCandidates: nodeCandidates,
+                        nodeCandidates: candidates,
                         createGroup: { document in try mutateThrowing { draft in try draft.setGroup(document, groupID: nil) } },
                         geoValues: actions.geoValues,
                         commit: { raw, enabled, note in mutate { draft in
@@ -426,7 +493,9 @@ public struct ClashMacRuleEditorSheet: View {
                                 if let first = draft.rows.first { draft.setRule(raw, enabled: enabled, note: note, rowID: first.id) }
                             }
                         } },
-                        close: { sheet = nil }
+                        close: { sheet = nil },
+                         
+                        leaving: presentation == .page ? sheetFormLeaving : nil
                     )
                 case .subRuleRow(let subRuleID, let id):
                      
@@ -435,13 +504,22 @@ public struct ClashMacRuleEditorSheet: View {
                     ClashMacRuleRowEditor(
                         draft: state.draft, rowID: id, subRuleID: subRuleID,
                         judgesRuleSets: actions.rulesHaveSwitches,
-                        nodeCandidates: nodeCandidates,
+                        nodeCandidates: candidates,
                         createGroup: { document in try mutateThrowing { draft in try draft.setGroup(document, groupID: nil) } },
                         geoValues: actions.geoValues,
                         commit: { raw, _, _ in
-                            try? mutateThrowing { draft in try draft.setSubRuleRow(raw, rowID: id, in: subRuleID) }
+                            do {
+                                try mutateThrowing { draft in try draft.setSubRuleRow(raw, rowID: id, in: subRuleID) }
+                            } catch {
+                                 
+                                 
+                                 
+                                sheetFormLeaving.sayIfGone((error as? ClashMacEditRefusal)?.message ?? ClashErrorCopy.message(error, locale: locale),
+                                                           id: Self.pageOperation)
+                            }
                         },
-                        close: { sheet = nil }
+                        close: { sheet = nil },
+                        leaving: presentation == .page ? sheetFormLeaving : nil
                     )
                 case .subRuleName(let id):
                     ClashMacNamePrompt(
@@ -460,9 +538,11 @@ public struct ClashMacRuleEditorSheet: View {
                 case .group(let id):
                     ClashMacRuleGroupEditor(
                         group: id.flatMap { gid in state.draft.groups.first { $0.id == gid } },
-                        all: state.draft.groups, nodeCandidates: nodeCandidates,
+                        all: state.draft.groups, nodeCandidates: candidates,
                         commit: { document in try mutateThrowing { draft in try draft.setGroup(document, groupID: id) } },
-                        close: { sheet = nil }
+                        close: { sheet = nil },
+                         
+                        leaving: presentation == .page ? sheetFormLeaving : nil
                     )
                 case .ruleSet(let id):
                     let value = id.flatMap { setID in state.localSets.first { $0.id == setID } }
@@ -470,7 +550,7 @@ public struct ClashMacRuleEditorSheet: View {
                         value: value,
                         policy: value.flatMap { state.draft.ruleSetPolicy(ClashMacRuleSetKey.local($0)) }
                             ?? state.draft.groups.first?.name ?? "DIRECT",
-                        candidates: Self.policyCandidates(groups: state.draft.groups, nodes: nodeCandidates),
+                        candidates: Self.policyCandidates(groups: state.draft.groups, nodes: candidates),
                         geoValues: actions.geoValues,
                         download: actions.download,
                         save: { set, policy in
@@ -523,6 +603,11 @@ public struct ClashMacRuleEditorSheet: View {
             Button(role: .cancel) {} label: { Text(clash: .copy("Cancel")) }
         }
         .clashCapturesDismiss(dismiss)
+         
+         
+         
+        .onDisappear { [sheetFormLeaving, feedback] in sheetFormLeaving.pageLeft(saying: feedback) }
+        .onAppear { [sheetFormLeaving] in sheetFormLeaving.pageBack() }
     }
 
     @ViewBuilder private var frame: some View {
@@ -808,7 +893,7 @@ public struct ClashMacRuleEditorSheet: View {
                  
                 if presentation == .page, rulesPage == nil, let relatedPage {
                     Section {
-                        ClashRoutedViewLink { relatedPage.open() } label: {
+                        ClashRoutedViewLink(onReturn: { Task { await followLibrary(at: nil, forced: true) } }) { relatedPage.open() } label: {
                             Text(clash: relatedPage.title)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .contentShape(Rectangle())
@@ -821,6 +906,10 @@ public struct ClashMacRuleEditorSheet: View {
                 .clashMacRuleListRows()
                  
                  
+                .modifier(ClashMacReturnOpens(open: ruleSelection.count == 1 && !busy
+                    ? { if let id = ruleSelection.first { sheet = .rule(id) } } : nil))
+                 
+                 
                  
                 .contextMenu(forSelectionType: ConfigurationRuleDraft.Row.ID.self) { ids in
                     if ids.count == 1, let id = ids.first, let row = state.draft.rows.first(where: { $0.id == id }) {
@@ -828,25 +917,75 @@ public struct ClashMacRuleEditorSheet: View {
                     }
                 }
         case .groups:
+            ScrollViewReader { scroller in
             List {
                 groupsSection(state.draft)
                  
                 if presentation == .page, let relatedPage {
                     Section {
-                        ClashRoutedViewLink { relatedPage.open() } label: {
+                        ClashRoutedViewLink(onReturn: { Task { await followLibrary(at: nil, forced: true) } }) { relatedPage.open() } label: {
                             Text(clash: relatedPage.title)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .contentShape(Rectangle())
                         }
                         .accessibilityIdentifier("configuration-center.rule-editor.groups.proxies-page")
+                        .clashKeyboardCursorRow(Self.relatedPageStop)
+                        .id(Self.relatedPageStop)
                     }
                 }
             }
             .listStyle(.inset)
-        case .ruleSets: List { ruleSetsSection(state) }.listStyle(.inset)
-        case .subRules: List { subRulesSections(state.draft) }.listStyle(.inset)
+             
+            .clashKeyboardCursor(order: { groupsCursorOrder(state.draft) }) { scroller.scrollTo($0) }
+            }
+        case .ruleSets:
+            ScrollViewReader { scroller in
+                List { ruleSetsSection(state) }
+                    .listStyle(.inset)
+                    .clashKeyboardCursor(order: { ruleSetsCursorOrder(state) }) { scroller.scrollTo($0) }
+            }
+        case .subRules:
+            ScrollViewReader { scroller in
+                List { subRulesSections(state.draft) }
+                    .listStyle(.inset)
+                    .clashKeyboardCursor(order: { subRulesCursorOrder(state.draft) }) { scroller.scrollTo($0) }
+            }
         case .source: sourcePane(state)
         }
+    }
+
+     
+
+    static var addStop: AnyHashable { "cursor.add" }
+    static var relatedPageStop: AnyHashable { "cursor.related-page" }
+    static func localSetStop(_ id: String) -> AnyHashable { "cursor.local-set." + id }
+    static func addRuleStop(_ subRule: UUID) -> AnyHashable { "cursor.add-rule." + subRule.uuidString }
+
+     
+    private func groupsCursorOrder(_ draft: ConfigurationRuleDraft) -> [AnyHashable] {
+        var order: [AnyHashable] = presentation == .sheet ? [Self.addStop] : []
+        order += draft.groups.map { AnyHashable($0.id) }
+        if presentation == .page, relatedPage != nil { order.append(Self.relatedPageStop) }
+        return order
+    }
+
+     
+     
+     
+    private func ruleSetsCursorOrder(_ state: ClashMacRuleEditorState) -> [AnyHashable] {
+        (presentation == .sheet ? [Self.addStop] : []) + state.localSets.map { Self.localSetStop($0.id) }
+    }
+
+     
+     
+    private func subRulesCursorOrder(_ draft: ConfigurationRuleDraft) -> [AnyHashable] {
+        guard draft.subRulesEditable else { return [] }
+        var order: [AnyHashable] = presentation == .sheet ? [Self.addStop] : []
+        for subRule in draft.subRules {
+            order += subRule.rows.map { AnyHashable($0.id) }
+            order.append(Self.addRuleStop(subRule.id))
+        }
+        return order
     }
 
     private func content(_ state: ClashMacRuleEditorState) -> some View {
@@ -1162,6 +1301,8 @@ public struct ClashMacRuleEditorSheet: View {
                 Button { sheet = .group(nil) } label: { Text(clash: .copy("Add Group")) }
                     .disabled(busy)
                     .accessibilityIdentifier("configuration-center.rule-editor.add-group")
+                    .clashKeyboardCursorRow(Self.addStop) { if !busy { sheet = .group(nil) } }
+                    .id(Self.addStop)
             }
             if draft.groups.isEmpty {
                 Text(clash: .copy("No policy groups yet. A group chooses which node traffic goes through."))
@@ -1179,7 +1320,7 @@ public struct ClashMacRuleEditorSheet: View {
                         ClashTowerGroupIconView(icon: ClashTowerGroupIcon.read(group.document), size: Self.groupIconSize) { EmptyView() }
                         VStack(alignment: .leading, spacing: ClashTheme.Spacing.tight) {
                             Text(verbatim: group.name)
-                            Text(verbatim: typeNames[group.type.lowercased()] ?? group.type).font(.subheadline).foregroundStyle(.secondary)
+                            Text(verbatim: ClashMacValueWords.groupKind(group.type, names: typeNames, locale: locale)).font(.subheadline).foregroundStyle(.secondary)
                         }
                         Spacer(minLength: ClashTheme.Spacing.row)
                     }
@@ -1202,6 +1343,7 @@ public struct ClashMacRuleEditorSheet: View {
                     }
                 }
                 .accessibilityIdentifier("configuration-center.rule-editor.group.\(group.id.uuidString)")
+                .clashKeyboardCursorRow(group.id) { if !busy { sheet = .group(group.id) } }
             }
              
              
@@ -1233,6 +1375,8 @@ public struct ClashMacRuleEditorSheet: View {
                     Button { sheet = .ruleSet(nil) } label: { Text(clash: .copy("Add Rule Set")) }
                         .disabled(busy)
                         .accessibilityIdentifier("configuration-center.rule-editor.add-rule-set")
+                        .clashKeyboardCursorRow(Self.addStop) { if !busy { sheet = .ruleSet(nil) } }
+                        .id(Self.addStop)
                 }
                  
                  
@@ -1261,6 +1405,15 @@ public struct ClashMacRuleEditorSheet: View {
                     }
                     .toggleStyle(.checkbox)
                     .accessibilityIdentifier("configuration-center.rule-editor.local.\(set.id)")
+                     
+                    .clashKeyboardCursorRow(Self.localSetStop(set.id)) {
+                        try? mutateThrowing { value in
+                            if value.containsRuleSet(key) { value.removeRuleSet(key) }
+                            else { try value.addRuleSet(key: key, name: set.name, rules: set.rules, defaultRoute: "proxy",
+                                                        link: set.link, behavior: set.behavior) }
+                        }
+                    }
+                    .id(Self.localSetStop(set.id))
                     .contextMenu {
                          
                         Button { sheet = .ruleSet(set.id) } label: { Text(clash: .copy("Edit")) }
@@ -1333,6 +1486,8 @@ public struct ClashMacRuleEditorSheet: View {
                     Button { sheet = .subRuleName(nil) } label: { Text(clash: .copy("Add Sub-rule")) }
                         .disabled(busy)
                         .accessibilityIdentifier("configuration-center.rule-editor.add-sub-rule")
+                        .clashKeyboardCursorRow(Self.addStop) { if !busy { sheet = .subRuleName(nil) } }
+                        .id(Self.addStop)
                 }
             }
             if draft.subRules.isEmpty {
@@ -1349,6 +1504,7 @@ public struct ClashMacRuleEditorSheet: View {
                     ForEach(Array(subRule.rows.enumerated()), id: \.element.id) { index, row in
                         subRuleRow(row, at: index, in: subRule)
                             .moveDisabled(row.isFinal && index == subRule.rows.count - 1)
+                            .clashKeyboardCursorRow(row.id) { if !busy { sheet = .subRuleRow(subRule.id, row.id) } }
                     }
                     .onMove { offsets, destination in
                         mutate { $0.moveSubRuleRows(fromOffsets: offsets, toOffset: destination, in: subRule.id) }
@@ -1358,6 +1514,8 @@ public struct ClashMacRuleEditorSheet: View {
                     Button { sheet = .subRuleRow(subRule.id, nil) } label: { Text(clash: .copy("Add Rule")) }
                         .disabled(busy)
                         .accessibilityIdentifier("configuration-center.rule-editor.sub-rule.add-rule")
+                        .clashKeyboardCursorRow(Self.addRuleStop(subRule.id)) { if !busy { sheet = .subRuleRow(subRule.id, nil) } }
+                        .id(Self.addRuleStop(subRule.id))
                 } header: {
                     subRuleHeader(subRule, used: draft.subRuleUses(of: subRule.name) > 0)
                 }
@@ -1521,6 +1679,54 @@ public struct ClashMacRuleEditorSheet: View {
      
      
      
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    private func followLibrary(at generation: UInt64?, forced: Bool) async {
+        guard presentation == .page, state != nil,
+              following.ask(at: actions.libraryGeneration?() ?? generation, forced: forced) else { return }
+        var readAt: UInt64?
+        repeat {
+            readAt = await readFollowingLibrary()
+        } while following.done(at: readAt)
+    }
+
+     
+     
+    private func readFollowingLibrary() async -> UInt64? {
+        while saving { try? await Task.sleep(nanoseconds: 50_000_000) }
+        let at = actions.libraryGeneration?()
+        let before = state
+        guard !edited, let read = try? await actions.load(), !edited, !saving, let next = Self.followed(read, before: before, now: state) else { return at }
+        adopt(next, keepDraft: false)
+        return at
+    }
+
+     
+     
+     
+     
+     
+     
+     
+    static func followed(_ read: ClashMacRuleEditorState, before: ClashMacRuleEditorState?,
+                         now: ClashMacRuleEditorState?) -> ClashMacRuleEditorState? {
+        guard let now, now == before else { return nil }
+        var next = read
+        next.draft = read.draft.preservingIdentity(from: now.draft)
+        return next == now ? nil : next
+    }
+
+     
+     
+     
     static func restoring(rule id: UUID, in draft: ConfigurationRuleDraft) -> (inout ConfigurationRuleDraft) -> Void {
         guard let index = draft.rows.firstIndex(where: { $0.id == id }) else { return { _ in } }
         let raw = draft.rows[index].raw, enabled = draft.isEnabled(raw), note = draft.note(for: raw)
@@ -1580,9 +1786,14 @@ public struct ClashMacRuleEditorSheet: View {
 
      
      
+     
+     
+     
+     
     static func refusal(_ error: Error, locale: Locale) -> String {
         if error is ConfigurationSubRuleError { return ClashConfigurationSubRuleCopy.message(error, locale: locale) }
-        return ClashConfigurationRuleGroupCopy.message(error, locale: locale)
+        if error is ConfigurationRuleGroupError { return ClashConfigurationRuleGroupCopy.message(error, locale: locale) }
+        return ClashErrorCopy.message(error, locale: locale)
     }
 
      
@@ -1615,6 +1826,8 @@ public struct ClashMacRuleEditorSheet: View {
                 }
                 state = current
                 installedRuleSets = Self.installedRuleSets(in: current.draft)
+                 
+                following.wrote(at: actions.libraryGeneration?())
                 saved()
             } catch {
                 savesAgain = false
@@ -1626,6 +1839,12 @@ public struct ClashMacRuleEditorSheet: View {
                     resetPending = false
                     feedback?.say(ClashMacFeedbackSentences.couldNotSave(reason: message, id: Self.resetOperation),
                                   operation: Self.resetOperation)
+                } else if let bar = sheetFormLeaving.barOnceGone {
+                     
+                     
+                     
+                    bar.sayWithoutCoveringAnUndo(ClashMacFeedbackSentences.couldNotSave(reason: message, id: Self.pageOperation),
+                                                 operation: Self.pageOperation)
                 } else {
                     self.error = message
                 }
@@ -1640,6 +1859,8 @@ public struct ClashMacRuleEditorSheet: View {
     }
 
     static let resetOperation = "rule-editor.reset"
+     
+    static let pageOperation = "rule-editor.page"
 
      
      
@@ -1941,14 +2162,46 @@ struct ClashMacRuleRowEditor: View {
      
     @State private var confirmsDiscard = false
      
+     
+    private let leaving: ClashMacSheetFormLeaving?
+     
+    @State private var closedByItsButtons = false
+     
+    @State private var leavingToken = UUID()
+     
     private var hasChanges: Bool { opened.map { $0 != Opened(raw: raw, enabled: enabled, note: note) } ?? false }
 
      
     private func cancel() {
         switch Self.closing(changed: hasChanges) {
         case .asksFirst: confirmsDiscard = true
-        case .closes: close()
+        case .closes:
+            closeByItsButtons()
+            close()
         }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+    private func holdForLeaving() {
+        guard let leaving else { return }
+        let now = Opened(raw: raw.trimmingCharacters(in: .whitespacesAndNewlines), enabled: enabled, note: note)
+        guard !closedByItsButtons, opened != nil, Self.writes(opened: opened, now: now, canSave: canSave) else {
+            return leaving.hold(nil, for: leavingToken)
+        }
+        let commit = commit
+        leaving.hold({ commit(now.raw, now.enabled, now.note) }, for: leavingToken)
+    }
+
+     
+    private func closeByItsButtons() {
+        closedByItsButtons = true
+        leaving?.release(leavingToken)
     }
 
     init(draft: ConfigurationRuleDraft, rowID: UUID?, subRuleID: UUID? = nil, hasSwitches: Bool = true,
@@ -1957,8 +2210,10 @@ struct ClashMacRuleRowEditor: View {
          createGroup: ((OrderedJSON) throws -> Void)? = nil,
          geoValues: ClashMacGeoValueLoader? = nil,
          presentation: ClashMacRuleEditorSheet.Presentation = .sheet,
-         commit: @escaping (String, Bool, String) -> Void, close: @escaping () -> Void) {
+         commit: @escaping (String, Bool, String) -> Void, close: @escaping () -> Void,
+         leaving: ClashMacSheetFormLeaving? = nil) {
         self.presentation = presentation
+        self.leaving = leaving
         self.draft = draft
         self.nodeCandidates = nodeCandidates
         self.rowID = rowID
@@ -2235,7 +2490,10 @@ struct ClashMacRuleRowEditor: View {
         }
          
         .alert(Text(clash: .copy("Discard Changes?")), isPresented: $confirmsDiscard) {
-            Button(role: .destructive) { close() } label: { Text(clash: .copy("Discard Changes")) }
+            Button(role: .destructive) {
+                closeByItsButtons()
+                close()
+            } label: { Text(clash: .copy("Discard Changes")) }
                 .accessibilityIdentifier("configuration-center.rule-editor.rule.discard")
             Button(role: .cancel) {} label: { Text(clash: .copy("Keep Editing")) }
         }
@@ -2279,6 +2537,7 @@ struct ClashMacRuleRowEditor: View {
                     opened = now
                 }
         } else {
+            let _ = holdForLeaving()
             ClashMacSheetFrame(
                 title: rowID == nil ? .copy("Add Rule") : .copy("Rule"),
                 width: 560,
@@ -2290,6 +2549,7 @@ struct ClashMacRuleRowEditor: View {
             } trailing: {
                 sheetTrailing
             }
+            .onDisappear { [leaving, leavingToken] in leaving?.release(leavingToken) }
         }
     }
 
@@ -2318,7 +2578,11 @@ struct ClashMacRuleRowEditor: View {
                 primaryIdentifier: "configuration-center.rule-editor.rule.done",
                 primaryDisabled: !canSave,
                 onClose: cancel,
-                onPrimary: { commit(raw.trimmingCharacters(in: .whitespacesAndNewlines), enabled, note); close() }
+                onPrimary: {
+                    commit(raw.trimmingCharacters(in: .whitespacesAndNewlines), enabled, note)
+                    closeByItsButtons()
+                    close()
+                }
             )
             }
     }
@@ -2385,6 +2649,17 @@ struct ClashMacRuleGroupEditor: View {
     @State private var extra: OrderedJSON
      
     @State private var editingField: ClashMacKeyEdit?
+     
+     
+    var leaving: ClashMacSheetFormLeaving? = nil
+     
+    @State private var closedByItsButtons = false
+     
+    @State private var confirmsDiscard = false
+     
+    @State private var leavingToken = UUID()
+     
+    @Environment(\.clashFeedback) private var feedback
     @Environment(\.clashMacEditorSyntax) private var syntax
     @Environment(\.locale) private var locale
     @Environment(\.configurationFieldCopy) private var copy
@@ -2393,8 +2668,9 @@ struct ClashMacRuleGroupEditor: View {
          commit: @escaping (OrderedJSON) throws -> Void, close: @escaping () -> Void,
          presentation: ClashMacRuleEditorSheet.Presentation = .sheet, groupExcludes: ClashMacGroupExcludesHook? = nil,
          writeKey: (@MainActor (String, OrderedJSON?) async -> String?)? = nil,
-         pageFooter: (() -> AnyView)? = nil) {
+         pageFooter: (() -> AnyView)? = nil, leaving: ClashMacSheetFormLeaving? = nil) {
         self.presentation = presentation
+        self.leaving = leaving
         self.writeKey = writeKey
         self.groupExcludes = groupExcludes
         self.pageFooter = pageFooter
@@ -2521,18 +2797,28 @@ struct ClashMacRuleGroupEditor: View {
      
     static func hasMembers(_ fields: Fields) -> Bool { !fields.selected.isEmpty || fields.includeAll || !fields.providers.isEmpty }
      
+     
+    static func hasNoType(_ kind: String) -> Bool { kind.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+     
     static func keepsOne(_ fields: Fields) -> Bool { !fields.includeAll && fields.providers.isEmpty }
 
     private var fields: Fields { Fields(name: name, kind: kind, selected: selected, includeAll: includeAll, filter: filter, icon: icon, providers: providers, includeAllKey: includeAllKey) }
     private var dirty: Bool { fields != Self.fields(of: group) || extra != (group?.document ?? .object([])) }
-    private var canCommit: Bool { !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && Self.hasMembers(fields) }
+    private var canCommit: Bool { !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && Self.hasMembers(fields) && !Self.hasNoType(kind) }
      
      
      
     private var kinds: [String] {
-        let offered = syntax.flatMap { $0.groupTypes.isEmpty ? nil : $0.groupTypes } ?? ["select", "url-test", "fallback"]
+        Self.kinds(offered: syntax.flatMap { $0.groupTypes.isEmpty ? nil : $0.groupTypes }, own: group?.type)
+    }
+
+     
+     
+     
+     
+    static func kinds(offered: [String]?, own: String?) -> [String] {
         var seen = Set<String>()
-        return (offered + [group?.type ?? "select"]).filter { !$0.isEmpty && seen.insert($0).inserted }
+        return ((offered ?? ["select", "url-test", "fallback"]) + [own ?? "select"]).filter { !hasNoType($0) && seen.insert($0).inserted }
     }
 
      
@@ -2756,6 +3042,7 @@ struct ClashMacRuleGroupEditor: View {
                     commitOnPage()
                 }
         } else {
+            let _ = holdForLeaving()
             ClashMacSheetFrame(
                 title: group == nil ? .copy("Add Group") : .copy("Group"),
                 subtitle: .copy("Policy Groups"),
@@ -2764,16 +3051,23 @@ struct ClashMacRuleGroupEditor: View {
                 formContent
             } leading: {
                 backButtons
+                 
+                 
+                if let error {
+                    Text(verbatim: error).foregroundStyle(.red).font(.subheadline).lineLimit(2)
+                        .accessibilityIdentifier("configuration-center.rule-editor.group.error")
+                }
             } trailing: {
             ClashMacSheetButtons(
                 closeIdentifier: "configuration-center.rule-editor.group.cancel",
                 primaryTitle: .copy("Done"),
                 primaryIdentifier: "configuration-center.rule-editor.group.done",
                 primaryDisabled: !canCommit || !dirty,
-                onClose: close,
+                onClose: cancel,
                 onPrimary: {
                     do {
                         try commit(Self.document(base: extra, fields: fields))
+                        closeByItsButtons()
                         close()
                     } catch {
                         self.error = ClashErrorCopy.message(error, locale: locale)
@@ -2781,7 +3075,63 @@ struct ClashMacRuleGroupEditor: View {
                 }
             )
             }
+            .onDisappear { [leaving, leavingToken] in leaving?.release(leavingToken) }
+             
+            .alert(Text(clash: .copy("Discard Changes?")), isPresented: $confirmsDiscard) {
+                Button(role: .destructive) {
+                    closeByItsButtons()
+                    close()
+                } label: { Text(clash: .copy("Discard Changes")) }
+                    .accessibilityIdentifier("configuration-center.rule-editor.group.discard")
+                Button(role: .cancel) {} label: { Text(clash: .copy("Keep Editing")) }
+            }
         }
+    }
+
+     
+     
+     
+    private func cancel() {
+        switch ClashMacRuleRowEditor.closing(changed: dirty) {
+        case .asksFirst: confirmsDiscard = true
+        case .closes:
+            closeByItsButtons()
+            close()
+        }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    private func holdForLeaving() {
+        guard let leaving else { return }
+        guard !closedByItsButtons, dirty, canCommit else { return leaving.hold(nil, for: leavingToken) }
+        let document = Self.document(base: extra, fields: fields)
+        let commit = commit, feedback = feedback, locale = locale
+        leaving.hold({
+            do {
+                try commit(document)
+            } catch {
+                feedback?.sayWithoutCoveringAnUndo(ClashMacFeedbackSentences.couldNotSave(reason: ClashErrorCopy.message(error, locale: locale),
+                                                                                          id: "rule-editor.group"),
+                                                   operation: "rule-editor.group")
+            }
+        }, for: leavingToken)
+    }
+
+     
+    private func closeByItsButtons() {
+        closedByItsButtons = true
+        leaving?.release(leavingToken)
     }
 
      
@@ -2809,8 +3159,10 @@ struct ClashMacRuleGroupEditor: View {
          
         shown.includeAll = ClashMacGroupIncludeAll.keys.contains { ClashMacGroupIncludeAll.isOn($0, in: extra) }
         let document = Self.document(base: extra, fields: shown, writesIncludeAll: false)
+         
+         
         guard !committedName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, Self.hasMembers(shown),
-              document != group?.document else { return }
+              !Self.hasNoType(shown.kind), document != group?.document else { return }
         do {
             try commit(document)
             error = nil
@@ -2865,13 +3217,23 @@ struct ClashMacRuleGroupEditor: View {
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("configuration-center.rule-editor.group.icon.echo")
                     }
-                    Picker(selection: $kind) {
-                        ForEach(kinds, id: \.self) { Text(verbatim: kindName($0)).tag($0) }
-                    } label: {
-                        Text(clash: .copy("Group Type"))
+                    if Self.hasNoType(kind) {
+                        unchosenType
+                    } else {
+                        Picker(selection: $kind) {
+                            ForEach(kinds, id: \.self) { Text(verbatim: kindName($0)).tag($0) }
+                        } label: {
+                            Text(clash: .copy("Group Type"))
+                        }
+                        .pickerStyle(.menu)
+                        .accessibilityIdentifier("configuration-center.rule-editor.group.type")
                     }
-                    .pickerStyle(.menu)
-                    .accessibilityIdentifier("configuration-center.rule-editor.group.type")
+                     
+                    if Self.hasNoType(kind) {
+                        Text(clash: .copy("Choose a type to use this group."))
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .accessibilityIdentifier("configuration-center.rule-editor.group.type-note")
+                    }
                      
                     ForEach(arranged.first { $0.section.id == "basic" }?.fields ?? [], id: \.path) { field in catalogRow(field) }
                 } footer: {
@@ -2980,7 +3342,8 @@ struct ClashMacRuleGroupEditor: View {
                         if let footer = entry.section.footer { Text(verbatim: footer) }
                     }
                 }
-                if let error {
+                 
+                if let error, presentation == .page {
                     Section {
                         Text(verbatim: error).foregroundStyle(.red)
                             .accessibilityIdentifier("configuration-center.rule-editor.group.error")
@@ -3019,11 +3382,95 @@ struct ClashMacRuleGroupEditor: View {
         }
     }
 
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    private var unchosenType: some View {
+        Menu {
+            ForEach(kinds, id: \.self) { choice in
+                Button { kind = choice } label: { Text(verbatim: kindName(choice)) }
+            }
+        } label: {
+            HStack(spacing: ClashTheme.Spacing.compact) {
+                Text(clash: .copy("Not chosen")).foregroundStyle(.secondary)
+                Image(systemName: ClashSymbol.chevronUpChevronDown.rawValue)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Text(clash: .copy("Group Type")))
+            .accessibilityValue(Text(clash: .copy("Not chosen")))
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .accessibilityIdentifier("configuration-center.rule-editor.group.type")
+        .clashSettingsMenuRow("Group Type")
+    }
+
     private func move(_ item: String, by offset: Int) {
         guard let index = selected.firstIndex(of: item) else { return }
         let target = index + offset
         guard selected.indices.contains(target) else { return }
         selected.swapAt(index, target)
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+final class ClashMacSheetFormLeaving {
+    private var held: (token: UUID, write: () -> Void)?
+
+     
+    func hold(_ write: (() -> Void)?, for token: UUID) {
+        if let write {
+            held = (token, write)
+        } else {
+            release(token)
+        }
+    }
+
+     
+    func release(_ token: UUID) {
+        if held?.token == token { held = nil }
+    }
+
+     
+     
+    private(set) var barOnceGone: ClashFeedbackCenter?
+
+     
+     
+    func pageLeft(saying feedback: ClashFeedbackCenter?) {
+        barOnceGone = feedback
+        let write = held?.write
+        held = nil
+        write?()
+    }
+
+     
+    func pageBack() {
+        barOnceGone = nil
+    }
+
+     
+     
+     
+     
+    @MainActor func sayIfGone(_ reason: String, id: String) {
+        barOnceGone?.sayWithoutCoveringAnUndo(ClashMacFeedbackSentences.couldNotSave(reason: reason, id: id), operation: id)
     }
 }
 
@@ -3539,6 +3986,26 @@ struct ClashMacMemberChecklist: View {
         .task(id: query) {
             await ClashMacTargetSearch.run(targetSearch, query: query, current: selected,
                                            searching: $searching, into: $searched)
+        }
+    }
+}
+
+
+ 
+ 
+private struct ClashMacReturnOpens: ViewModifier {
+    let open: (() -> Void)?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(macOS 14.0, *) {
+            content.onKeyPress(.return) {
+                guard let open else { return .ignored }
+                open()
+                return .handled
+            }
+        } else {
+            content
         }
     }
 }

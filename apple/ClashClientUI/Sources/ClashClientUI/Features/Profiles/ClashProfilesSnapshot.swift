@@ -144,7 +144,9 @@ public struct ClashProfileSnapshot:
     Sendable
 {
     public let id: Profile.ID
-    public let label: String
+     
+     
+    public var label: String
     public let source: ClashProfileSourceKind
     public var sourceSummary: ClashDisplayText
     public var subscription: ClashProfileSubscriptionSnapshot?

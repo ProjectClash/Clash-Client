@@ -31,6 +31,22 @@ enum ClashMacRulesPage {
      
      
      
+     
+     
+    @MainActor
+    static func schemeValue(profileID: String, of library: ClashMacConfigurationLibraryModel) -> ClashDisplayText? {
+        schemeValue(profileID: profileID, in: library.snapshot, isRead: library.snapshotLanded)
+    }
+
+    @MainActor
+    static func rulesGroupTitle(profileID: String, of library: ClashMacConfigurationLibraryModel) -> ClashDisplayText? {
+        rulesGroupTitle(profileID: profileID, in: library.snapshot, isRead: library.snapshotLanded)
+    }
+
+     
+     
+     
+     
     static func editsInPlace(profileID: String, in library: ConfigurationLibrarySnapshot) -> Bool {
         !ClashMacOriginalRules.keepsRules(profileID: profileID, in: library)
     }
@@ -106,7 +122,7 @@ struct ClashMacRulesPageLeadingHost: View {
     var body: some View {
         let profile = profiles.profiles.first { $0.id == profileID }
         ClashMacRulesPageLeading(
-            scheme: ClashMacRulesPage.schemeValue(profileID: profileID, in: library.snapshot, isRead: library.phase == .ready),
+            scheme: ClashMacRulesPage.schemeValue(profileID: profileID, of: library),
             schemePage: schemePage,
             customRules: customRules,
             customState: ClashMacRulesPage.customRules(of: profile),
@@ -167,7 +183,7 @@ struct ClashMacRulesPageEditHost: View {
         let isRecipe = snapshot.recipes.contains { $0.id == profileID }
         let profile = profiles.profiles.first { $0.id == profileID }
         let section = ClashMacRulesPageCustomRulesSection(actions: customRules, customState: ClashMacRulesPage.customRules(of: profile))
-        let title: ClashDisplayText? = ClashMacRulesPage.rulesGroupTitle(profileID: profileID, in: snapshot, isRead: library.phase == .ready)
+        let title: ClashDisplayText? = ClashMacRulesPage.rulesGroupTitle(profileID: profileID, of: library)
          
          
         var saveAs: (@MainActor (String) -> Void)?
@@ -175,6 +191,11 @@ struct ClashMacRulesPageEditHost: View {
         let restores: Bool = ClashMacRulesPage.offersRestore(profileID: profileID, in: snapshot)
         let page = ClashMacRuleEditorSheet.RulesPage(leading: AnyView(section), title: title, addRequests: commands.addRequests,
                                                      saveAsScheme: saveAs, schemeName: profile?.label ?? "", offersRestore: restores)
-        return ClashMacRuleEditorSheet(actions: actions, presentation: .page, rulesPage: page)
+         
+         
+         
+         
+        return ClashMacRuleEditorSheet(actions: actions, presentation: .page, rulesPage: page,
+                                       libraryGeneration: composed ? snapshot.generation : nil)
     }
 }

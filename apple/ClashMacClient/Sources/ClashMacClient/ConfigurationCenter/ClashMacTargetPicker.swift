@@ -60,6 +60,12 @@ struct ClashMacTargetPickerPage: View {
         ClashMacTargetSearch.merge(candidates.filtered(by: query), searched)
     }
 
+     
+     
+    static func stop(_ section: ConfigurationRuleTargetCandidates.Section, _ name: String) -> AnyHashable {
+        AnyHashable(section.id + "\n" + name)
+    }
+
     private func title(_ section: ConfigurationRuleTargetCandidates.Section) -> ClashDisplayText {
         switch section.kind {
         case .builtin: return .copy("Built-in")
@@ -85,6 +91,7 @@ struct ClashMacTargetPickerPage: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .accessibilityIdentifier("\(identifier).no-results")
             } else {
+                ScrollViewReader { scroller in
                 List {
                     ForEach(shown.sections) { section in
                         Section {
@@ -103,6 +110,12 @@ struct ClashMacTargetPickerPage: View {
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityIdentifier("\(identifier).pick.\(name)")
+                                 
+                                .clashKeyboardCursorRow(Self.stop(section, name)) {
+                                    targetSearch?.recordUse(name)
+                                    pick(name)
+                                }
+                                .id(Self.stop(section, name))
                             }
                         } header: {
                             Text(clash: title(section))
@@ -110,6 +123,12 @@ struct ClashMacTargetPickerPage: View {
                     }
                 }
                 .clashMacSettingsList(minRowHeight: ClashMacSettingsMetrics.listRowMinHeight)
+                 
+                 
+                .clashKeyboardCursor(order: {
+                    shown.sections.flatMap { section in section.names.map { Self.stop(section, $0) } }
+                }) { scroller.scrollTo($0) }
+                }
             }
              
              

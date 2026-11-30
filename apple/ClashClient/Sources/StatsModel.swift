@@ -2,7 +2,7 @@ import Combine
 import Foundation
 import NetworkExtension
 
-struct EgressLookupResult: Equatable {
+struct EgressLookupResult: Equatable, Sendable {
     let address: String
     let countryName: String
     let countryCode: String
@@ -131,7 +131,8 @@ final class StatsModel: ObservableObject {
 
      
      
-    private var tunnelRun: UInt64 = 0
+     
+    private(set) var tunnelRun: UInt64 = 0
 
      
      

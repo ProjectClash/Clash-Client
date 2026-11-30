@@ -140,6 +140,7 @@ public struct ClashMacOverrideLibraryPage<Detail: View>: View {
     }
 
     public var body: some View {
+        ScrollViewReader { scroller in
         List {
             Color.clear
                 .frame(height: ClashTheme.Spacing.standard)
@@ -149,6 +150,7 @@ public struct ClashMacOverrideLibraryPage<Detail: View>: View {
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                 ClashMacOverrideLibraryRowView(row: row, actions: actions, updating: updating,
                                                testRun: { id in Task { testResult = await actions.testRun(id) } }, detail: detail)
+                    .clashKeyboardCursorRow(row.id)
                     .clashMacGroupRow(first: index == 0, last: index == rows.count - 1, margin: 0)
             }
              
@@ -166,7 +168,10 @@ public struct ClashMacOverrideLibraryPage<Detail: View>: View {
         .environment(\.clashMacGroupedList, true)
         .modifier(ClashMacHardTopEdge())
         .clashListRetainsRowSelection()
+         
+        .clashKeyboardCursor(order: { rows.map { AnyHashable($0.id) } }) { scroller.scrollTo($0) }
         .accessibilityIdentifier("configuration-center.override-library")
+        }
          
          
         .task(id: reloads) {

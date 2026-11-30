@@ -113,6 +113,9 @@ struct ModuleExchangeServices {
      
      
     var http2Buffers = ModuleH2BufferBudget()
+     
+     
+    var http2AppLimits: ModuleH2Limits = .app
 }
 
 struct ModuleExchangeContext: Equatable {
@@ -279,6 +282,20 @@ final class ModuleExchange {
      
     private var collection: ModuleBodyCollection?
      
+     
+    private var bodyWait: ModuleBodyWait? {
+        didSet { bodyWait != nil ? waitBegan() : waitMayHaveEnded() }
+    }
+     
+    private var scriptWait: ModuleBodyWait? {
+        didSet { scriptWait != nil ? waitBegan() : waitMayHaveEnded() }
+    }
+     
+     
+     
+    private var waitingModule: String?
+    private var waitingSince: Date?
+     
     private var retryHold: ModuleHeldBody?
      
     private var budget = ModuleRequestBudget()
@@ -319,6 +336,8 @@ final class ModuleExchange {
      
     private(set) var endedOnLastAnswer = false
 
+
+
      
      
      
@@ -348,6 +367,11 @@ final class ModuleExchange {
     func close() {
         dispatchPrecondition(condition: .onQueue(services.queue))
         guard !ended else { return }
+         
+         
+        let wasWaiting = waitsForMemory
+
+
         ended = true
         endRequest()
         timer?.cancel()
@@ -358,6 +382,15 @@ final class ModuleExchange {
             self.collection = nil
             collection.discard()
         }
+        if wasWaiting, let since = waitingSince {
+            let waited = Int((services.now().timeIntervalSince(since) * 1_000).rounded())
+            services.metrics.update { $0.bodyMemoryWaitsEndedTotal += 1 }
+            services.metrics.noteEndedWhileWaiting(module: waitingModule ?? "", host: context.host, waitedMs: waited, at: services.now())
+        }
+        bodyWait?.cancel()
+        bodyWait = nil
+        scriptWait?.cancel()
+        scriptWait = nil
         retryHold?.release()
         retryHold = nil
         afterClientRead = nil
@@ -421,6 +454,8 @@ final class ModuleExchange {
         dispatchPrecondition(condition: .onQueue(services.queue))
         guard !ended, relay == nil else { return }
         windingDown = true
+
+
         if isIdle {
             say("the engine stopped for memory: the idle session for \(context.host) is closed")
             close()
@@ -489,6 +524,8 @@ final class ModuleExchange {
         if let newer = newest?() { services = newer }
         budget = ModuleRequestBudget(seconds: services.requestBudget)
         services.metrics.update { $0.requestsTotal += 1 }
+
+
         guard head.method != "CONNECT" else {
             say("refused CONNECT \(head.target) inside \(context.scheme)://\(context.host): a session names one origin")
             return answer(status: 405)
@@ -839,9 +876,19 @@ final class ModuleExchange {
         }
         let declared = (try? ModuleHTTPFraming.contentLength(head.headers)) ?? nil
         let limits = ModuleBodyPlan(steps: steps, script: script, phase: .request, limits: services.budget.limits)
-        switch services.budget.begin(declaredLength: declared, limit: limits.collect, workingSet: limits.workingSet) {
+         
+         
+        waitingModule = steps.first?.origin.moduleName ?? script?.origin.moduleName
+        waitingSince = nil
+        let beginning = services.budget.begin(declaredLength: declared, limit: limits.collect, cost: limits.cost) { [self] begun in
+        bodyWait = nil
+        guard !ended else {
+            if case .success(let collection) = begun { collection.discard() }
+            return
+        }
+        switch begun {
         case .failure(let why):
-            skip(why, urls: plan.urls, script: script, counted: true, steps: steps)
+            skip(why, urls: plan.urls, script: script, counted: true, steps: steps, bytes: declared)
             runRequestScript(headOnly, head: head, body: nil, route: route, plan: plan) { [self] head, _, route, plan, local in
                 if let local { return answerLocally(local, keepAlive: false, plan: plan) }
                 forward(head, .stream(framing), route: route, plan: plan)
@@ -854,7 +901,7 @@ final class ModuleExchange {
                 case .failed:
                     close()
                 case .overflow(let payload, let reader, let why):
-                    skip(why, urls: plan.urls, script: script, counted: true, steps: steps)
+                    skip(why, urls: plan.urls, script: script, counted: true, steps: steps, bytes: declared ?? Self.size(of: payload))
                     runRequestScript(headOnly, head: head, body: nil, route: route, plan: plan) { [self] head, _, route, plan, local in
                         if let local { return answerLocally(local, keepAlive: false, plan: plan) }
                         forward(head, .streamAfter(payload, reader, rechunk: framing == .chunked), route: route, plan: plan)
@@ -868,7 +915,9 @@ final class ModuleExchange {
                     let body = reading.isEmpty ? payload
                         : (rewriteBody(payload, steps: reading, phase: .request, urls: plan.urls, headers: &head.headers,
                                        memoryLeft: services.budget.jsonAllowance(held, bytes: payload.count)) ?? payload)
-                    runRequestScript(script, head: head, body: body, route: route, plan: plan) { [self] head, body, route, plan, local in
+                    runRequestScript(script, head: head, body: body, route: route, plan: plan, holdingABody: true) { [self] head, body, route, plan, local in
+                         
+                        held.ran()
                         if let local {
                             held.release()
                             return answerLocally(local, keepAlive: plan.keepsAlive, plan: plan)
@@ -878,6 +927,9 @@ final class ModuleExchange {
                 }
             }
         }
+        }
+         
+        if let beginning { bodyWait = beginning }
     }
 
      
@@ -914,24 +966,12 @@ final class ModuleExchange {
 
      
      
-     
-     
-     
-     
-    private func roomFor(_ match: ModuleScriptMatch, phase: ModuleRewritePhase, urls: ModuleRequestURLs) -> Bool {
-        guard let short = services.allowance.roomForScript() else { return true }
-        services.metrics.update { $0.scriptsSkippedTotal += 1 }
-        say(#"script \#(match.script.name) \#(phase.rawValue) \#(urls.primary) not run for memory (\#(match.origin.description)): \#(short.description)"#)
-        return false
-    }
-
-     
-     
     private func scriptLimit(_ match: ModuleScriptMatch, phase: ModuleRewritePhase) -> Int? {
         services.budget.limits.scriptLimit(match.writtenFor, maxSize: match.script.maxSize, phase: phase)
     }
 
     private func runRequestScript(_ match: ModuleScriptMatch?, head: ModuleHTTPRequestHead, body: Data?, route: Route, plan: Plan,
+                                  holdingABody: Bool = false,
                                   completion: @escaping (ModuleHTTPRequestHead, Data?, Route, Plan, ModuleScriptResponse?) -> Void) {
         guard let match else { return completion(head, body, route, plan, nil) }
         if match.script.requiresBody, let body, let maximum = scriptLimit(match, phase: .request), body.count > maximum {
@@ -939,53 +979,63 @@ final class ModuleExchange {
             say(#"script \#(match.script.name) request \#(plan.urls.primary) not run: its body is \#(body.count) bytes, past the \#(maximum) its module's App reads"#)
             return completion(head, body, route, plan, nil)
         }
-        guard roomFor(match, phase: .request, urls: plan.urls) else { return completion(head, body, route, plan, nil) }
-        let request = ModuleScriptRequest(id: plan.id, method: head.method, url: plan.url, headers: head.headers,
-                                           body: match.script.requiresBody ? body : nil)
-        let scripts = services.scripts
-        let label = "script \(match.script.name) request \(plan.urls.primary)"
-        callScript(match, label: label, run: { done in scripts.run(match, request: request, completion: done) },
-                   cancelRun: { scripts.cancel(request.id) }) { [self] outcome in
-            switch outcome {
-            case .request(let changed):
-                var next = head
-                var nextPlan = plan
-                if changed.method != head.method {
-                     
-                     
-                    if !changed.method.isEmpty, changed.method.allSatisfy(ModuleHTTPParser.isTokenCharacter), changed.method != "CONNECT" {
-                        next.method = changed.method
-                        nextPlan.method = changed.method
-                    } else {
-                        say("\(label): its method \(changed.method.debugDescription) cannot be sent; the request keeps \(head.method)")
+         
+         
+         
+        if !holdingABody {
+            waitingModule = match.origin.moduleName
+            waitingSince = nil
+        }
+        scriptWait = services.budget.whenScriptMayStart(holdingABody: holdingABody) { [self] in
+            scriptWait = nil
+            guard !ended else { return }
+            let request = ModuleScriptRequest(id: plan.id, method: head.method, url: plan.url, headers: head.headers,
+                                               body: match.script.requiresBody ? body : nil)
+            let scripts = services.scripts
+            let label = "script \(match.script.name) request \(plan.urls.primary)"
+            callScript(match, label: label, run: { done in scripts.run(match, request: request, completion: done) },
+                       cancelRun: { scripts.cancel(request.id) }) { [self] outcome in
+                switch outcome {
+                case .request(let changed):
+                    var next = head
+                    var nextPlan = plan
+                    if changed.method != head.method {
+                         
+                         
+                        if !changed.method.isEmpty, changed.method.allSatisfy(ModuleHTTPParser.isTokenCharacter), changed.method != "CONNECT" {
+                            next.method = changed.method
+                            nextPlan.method = changed.method
+                        } else {
+                            say("\(label): its method \(changed.method.debugDescription) cannot be sent; the request keeps \(head.method)")
+                        }
                     }
-                }
-                next.headers = Self.keepingProtected(changed.headers, from: head.headers)
-                var nextRoute = route
-                if changed.url != plan.url {
-                     
-                    if let moved = Route.to(changed.url, head: &next, hostFollows: false) {
-                        nextRoute = moved
-                        nextPlan.url = changed.url
+                    next.headers = Self.keepingProtected(changed.headers, from: head.headers)
+                    var nextRoute = route
+                    if changed.url != plan.url {
                          
-                         
-                         
-                        nextPlan.sent = .sent(changed.url)
-                        let readBody = plan.readsResponseBody
-                        matchResponse(&nextPlan)
-                        if nextPlan.readsResponseBody, !readBody { Self.narrowAcceptEncoding(&next.headers) }
-                    } else {
-                        say("\(label): its new URL \(changed.url) is not an http, https or ws address; the request goes where it was going")
+                        if let moved = Route.to(changed.url, head: &next, hostFollows: false) {
+                            nextRoute = moved
+                            nextPlan.url = changed.url
+                             
+                             
+                             
+                            nextPlan.sent = .sent(changed.url)
+                            let readBody = plan.readsResponseBody
+                            matchResponse(&nextPlan)
+                            if nextPlan.readsResponseBody, !readBody { Self.narrowAcceptEncoding(&next.headers) }
+                        } else {
+                            say("\(label): its new URL \(changed.url) is not an http, https or ws address; the request goes where it was going")
+                        }
                     }
+                     
+                    completion(next, body == nil ? nil : (changed.body ?? body), nextRoute, nextPlan, nil)
+                case .response(let local):
+                    completion(head, body, route, plan, local)
+                case .drop:
+                    close()
+                case .unchanged, .aborted, .timedOut, .unavailable:
+                    completion(head, body, route, plan, nil)
                 }
-                 
-                completion(next, body == nil ? nil : (changed.body ?? body), nextRoute, nextPlan, nil)
-            case .response(let local):
-                completion(head, body, route, plan, local)
-            case .drop:
-                close()
-            case .unchanged, .aborted, .timedOut, .unavailable:
-                completion(head, body, route, plan, nil)
             }
         }
     }
@@ -1290,28 +1340,48 @@ final class ModuleExchange {
                 passResponse(changed, framing, upstream, plan, keepAlive: keepAlive, reusable: reusable)
             }
         }
-        let passOn = { [self] (why: ModuleBodySkip, counted: Bool) in
-            skip(why, urls: plan.urls, script: script, counted: counted, steps: steps)
+        let passOn = { [self] (why: ModuleBodySkip, counted: Bool, bytes: Int64?) in
+            skip(why, urls: plan.urls, script: script, counted: counted, steps: steps, bytes: bytes)
             runResponseScript(head, body: nil, framing: framing, plan, only: headOnly) { [self] changed, _ in
                 passResponse(changed, framing, upstream, plan, keepAlive: keepAlive, reusable: reusable)
             }
         }
          
-        guard head.status != 206, !head.headers.contains("Content-Range") else { return passOn(.partialContent, false) }
+        guard head.status != 206, !head.headers.contains("Content-Range") else { return passOn(.partialContent, false, nil) }
         let transfer = head.headers.tokens("Transfer-Encoding")
         let codings = ModuleContentCoding.parse(head.headers.first("Content-Encoding"))
-        guard transfer.isEmpty || transfer == ["chunked"] else { return passOn(.notDecodable(transfer.joined(separator: ", ")), false) }
-        guard codings.count <= 1 else { return passOn(.notDecodable(head.headers.first("Content-Encoding") ?? ""), false) }
-        if case .unsupported(let name)? = codings.first { return passOn(.notDecodable(name), false) }
+        guard transfer.isEmpty || transfer == ["chunked"] else { return passOn(.notDecodable(transfer.joined(separator: ", ")), false, nil) }
+        guard codings.count <= 1 else { return passOn(.notDecodable(head.headers.first("Content-Encoding") ?? ""), false, nil) }
+        if case .unsupported(let name)? = codings.first { return passOn(.notDecodable(name), false, nil) }
         let declared = (try? ModuleHTTPFraming.contentLength(head.headers)) ?? nil
         let limits = ModuleBodyPlan(steps: steps, script: script, phase: .response, limits: services.budget.limits)
-        let collection: ModuleBodyCollection
-        switch services.budget.begin(declaredLength: declared, limit: limits.collect, workingSet: limits.workingSet) {
-        case .failure(let why):
-            return passOn(why, true)
-        case .success(let begun):
-            collection = begun
+         
+         
+        waitingModule = steps.first?.origin.moduleName ?? script?.origin.moduleName
+        waitingSince = nil
+        let beginning = services.budget.begin(declaredLength: declared, limit: limits.collect, cost: limits.cost) { [self] begun in
+            bodyWait = nil
+            switch begun {
+            case _ where ended:
+                if case .success(let collection) = begun { collection.discard() }
+            case .failure(let why):
+                passOn(why, true, declared)
+            case .success(let collection):
+                collectResponse(head, collection, upstream: upstream, framing: framing, plan, steps: steps, codings: codings,
+                                keepAlive: keepAlive, reusable: reusable, limits: limits, declared: declared)
+            }
         }
+         
+        if let beginning { bodyWait = beginning }
+    }
+
+     
+     
+    private func collectResponse(_ head: ModuleHTTPResponseHead, _ collection: ModuleBodyCollection, upstream: ModuleStreamReader,
+                                 framing: ModuleHTTPFraming, _ plan: Plan, steps: [ModuleBodyStep], codings: [ModuleContentCoding],
+                                 keepAlive: Bool, reusable: Bool, limits: ModuleBodyPlan, declared: Int64?) {
+        let script = plan.responseScript
+        let headOnly = script?.script.requiresBody == true ? nil : script
         services.allowance.noteActivity()
         self.collection = collection
         collect(from: upstream, framing: framing, limits: .response, into: collection) { [self] collected in
@@ -1320,7 +1390,7 @@ final class ModuleExchange {
             case .failed:
                 close()
             case .overflow(let payload, let reader, let why):
-                skip(why, urls: plan.urls, script: script, counted: true, steps: steps)
+                skip(why, urls: plan.urls, script: script, counted: true, steps: steps, bytes: declared ?? Self.size(of: payload))
                 runResponseScript(head, body: nil, framing: framing, plan, only: headOnly) { [self] changed, _ in
                     guard Self.answerCarriesBody(method: plan.appMethod, status: changed.status) else {
                          
@@ -1352,6 +1422,7 @@ final class ModuleExchange {
          
          
         let original = { [self] (head: ModuleHTTPResponseHead) in
+            held.ran()
             let carries = Self.answerCarriesBody(method: plan.appMethod, status: head.status)
             let out = carries ? head : Self.withoutBody(head, appMethod: plan.appMethod)
             guard let bytes = serialized(out) else { return held.release() }
@@ -1365,45 +1436,54 @@ final class ModuleExchange {
         }
         guard !payload.isEmpty else {
              
-            return runResponseScript(head, body: nil, framing: framing, plan, only: headOnly) { changed, _ in original(changed) }
+            return runResponseScript(head, body: nil, framing: framing, plan, only: headOnly, holdingABody: true) { changed, _ in original(changed) }
         }
          
          
          
         let cap = (coding == .identity ? limits.collect : limits.decodeCap) ?? Int.max
-        let decoded: Data
-        switch services.budget.decode(held, payload, coding: coding, cap: cap) {
-        case .failure(let why):
-            skip(why, urls: plan.urls, script: script, counted: true, steps: steps)
-            return runResponseScript(head, body: nil, framing: framing, plan, only: headOnly) { changed, _ in original(changed) }
-        case .success(let data):
-            decoded = data
-        }
-        budget.allow(bodyBytes: decoded.count)
-        var unused = ModuleHTTPHeaders()
-        let reading = readers(of: decoded.count, steps: steps, limits: limits, phase: .response, urls: plan.urls)
-        let rewritten = reading.isEmpty ? nil
-            : rewriteBody(decoded, steps: reading, phase: .response, urls: plan.urls, headers: &unused,
-                          memoryLeft: services.budget.jsonAllowance(held, bytes: decoded.count))
-        let body = rewritten ?? decoded
-        runResponseScript(head, body: body, framing: framing, plan) { [self] changed, changedBody in
-            guard rewritten != nil || changedBody != nil || changed != head else { return original(head) }
-            var out = changed
-            let final = changedBody ?? body
-            out.headers.remove("Content-Encoding")
-            out.headers.remove("Transfer-Encoding")
-            let carries = Self.answerCarriesBody(method: plan.appMethod, status: out.status)
-            if carries {
-                out.headers.writeFraming(.length(Int64(final.count)))
-            } else if plan.appMethod == "HEAD" {
-                out.headers.set("Content-Length", String(final.count))
-            } else {
-                out.headers.remove("Content-Length")
+        func rewriteDecoded(_ decoded: Data) {
+            budget.allow(bodyBytes: decoded.count)
+            var unused = ModuleHTTPHeaders()
+            let reading = readers(of: decoded.count, steps: steps, limits: limits, phase: .response, urls: plan.urls)
+            let rewritten = reading.isEmpty ? nil
+                : rewriteBody(decoded, steps: reading, phase: .response, urls: plan.urls, headers: &unused,
+                              memoryLeft: services.budget.jsonAllowance(held, bytes: decoded.count))
+            let body = rewritten ?? decoded
+            runResponseScript(head, body: body, framing: framing, plan, holdingABody: true) { [self] changed, changedBody in
+                 
+                held.ran()
+                guard rewritten != nil || changedBody != nil || changed != head else { return original(head) }
+                var out = changed
+                let final = changedBody ?? body
+                out.headers.remove("Content-Encoding")
+                out.headers.remove("Transfer-Encoding")
+                let carries = Self.answerCarriesBody(method: plan.appMethod, status: out.status)
+                if carries {
+                    out.headers.writeFraming(.length(Int64(final.count)))
+                } else if plan.appMethod == "HEAD" {
+                    out.headers.set("Content-Length", String(final.count))
+                } else {
+                    out.headers.remove("Content-Length")
+                }
+                guard let bytes = serialized(out) else { return held.release() }
+                send(ModuleWire.join(bytes, carries ? final : Data())) { [self] in
+                    held.release()
+                    finished(keepAlive: keepAlive, reusable: reusable)
+                }
             }
-            guard let bytes = serialized(out) else { return held.release() }
-            send(ModuleWire.join(bytes, carries ? final : Data())) { [self] in
-                held.release()
-                finished(keepAlive: keepAlive, reusable: reusable)
+        }
+         
+         
+        bodyWait = services.budget.decode(held, payload, coding: coding, cap: cap) { [self] result in
+            bodyWait = nil
+            guard !ended else { return held.release() }
+            switch result {
+            case .failure(let why):
+                skip(why, urls: plan.urls, script: script, counted: true, steps: steps, bytes: Int64(payload.count))
+                runResponseScript(head, body: nil, framing: framing, plan, only: headOnly, holdingABody: true) { changed, _ in original(changed) }
+            case .success(let decoded):
+                rewriteDecoded(decoded)
             }
         }
     }
@@ -1414,7 +1494,7 @@ final class ModuleExchange {
      
      
     private func runResponseScript(_ head: ModuleHTTPResponseHead, body: Data?, framing: ModuleHTTPFraming, _ plan: Plan,
-                                   only: ModuleScriptMatch?? = .none,
+                                   only: ModuleScriptMatch?? = .none, holdingABody: Bool = false,
                                    completion: @escaping (ModuleHTTPResponseHead, Data?) -> Void) {
         let chosen: ModuleScriptMatch?
         if case .some(let given) = only { chosen = given } else { chosen = plan.responseScript }
@@ -1432,34 +1512,44 @@ final class ModuleExchange {
             say(#"script \#(match.script.name) response \#(plan.urls.primary) not run: its body is \#(body.count) bytes, past the \#(maximum) its module's App reads"#)
             return completion(head, nil)
         }
-        guard roomFor(match, phase: .response, urls: plan.urls) else { return completion(head, nil) }
-        let request = ModuleScriptRequest(id: plan.id, method: plan.method, url: plan.url, headers: keptRequestHeaders ?? ModuleHTTPHeaders(),
-                                           body: nil)
-        let response = ModuleScriptResponse(status: head.status, headers: head.headers, body: match.script.requiresBody ? body : nil)
-        let scripts = services.scripts
-        let label = "script \(match.script.name) response \(plan.urls.primary)"
-        callScript(match, label: label, run: { done in scripts.run(match, request: request, response: response, completion: done) },
-                   cancelRun: { scripts.cancel(request.id) }) { [self] outcome in
-            switch outcome {
-            case .response(let changed) where changed.status == 101:
-                say("\(label): a 101 switches no protocol here: answered 502")
-                answer(status: 502)
-            case .response(let changed):
-                var out = head
-                if changed.status != head.status {
-                    if (200...599).contains(changed.status) {
-                        out.status = changed.status
-                        out.reason = Self.reason(changed.status)
-                    } else {
-                        say("\(label): status \(changed.status) is not a final one; the answer keeps \(head.status)")
+         
+         
+         
+        if !holdingABody {
+            waitingModule = match.origin.moduleName
+            waitingSince = nil
+        }
+        scriptWait = services.budget.whenScriptMayStart(holdingABody: holdingABody) { [self] in
+            scriptWait = nil
+            guard !ended else { return }
+            let request = ModuleScriptRequest(id: plan.id, method: plan.method, url: plan.url, headers: keptRequestHeaders ?? ModuleHTTPHeaders(),
+                                               body: nil)
+            let response = ModuleScriptResponse(status: head.status, headers: head.headers, body: match.script.requiresBody ? body : nil)
+            let scripts = services.scripts
+            let label = "script \(match.script.name) response \(plan.urls.primary)"
+            callScript(match, label: label, run: { done in scripts.run(match, request: request, response: response, completion: done) },
+                       cancelRun: { scripts.cancel(request.id) }) { [self] outcome in
+                switch outcome {
+                case .response(let changed) where changed.status == 101:
+                    say("\(label): a 101 switches no protocol here: answered 502")
+                    answer(status: 502)
+                case .response(let changed):
+                    var out = head
+                    if changed.status != head.status {
+                        if (200...599).contains(changed.status) {
+                            out.status = changed.status
+                            out.reason = Self.reason(changed.status)
+                        } else {
+                            say("\(label): status \(changed.status) is not a final one; the answer keeps \(head.status)")
+                        }
                     }
+                    out.headers = Self.keepingProtected(changed.headers, from: head.headers)
+                    completion(out, body == nil || framing == .none ? nil : changed.body)
+                case .drop:
+                    close()
+                case .unchanged, .request, .aborted, .timedOut, .unavailable:
+                    completion(head, nil)
                 }
-                out.headers = Self.keepingProtected(changed.headers, from: head.headers)
-                completion(out, body == nil || framing == .none ? nil : changed.body)
-            case .drop:
-                close()
-            case .unchanged, .request, .aborted, .timedOut, .unavailable:
-                completion(head, nil)
             }
         }
     }
@@ -1685,8 +1775,16 @@ final class ModuleExchange {
      
      
      
+     
+    private static func size(of collected: ModuleBodyCollected) -> Int64 {
+        switch collected {
+        case .memory(let data): return Int64(data.count)
+        case .spilled(let reader): return Int64(reader.count)
+        }
+    }
+
     private func skip(_ why: ModuleBodySkip, urls: ModuleRequestURLs, script: ModuleScriptMatch?, counted: Bool,
-                      steps: [ModuleBodyStep] = []) {
+                      steps: [ModuleBodyStep] = [], bytes: Int64? = nil) {
         let scriptSkipped = script?.script.requiresBody == true
         services.metrics.update {
             if !counted {
@@ -1696,13 +1794,19 @@ final class ModuleExchange {
             if scriptSkipped { $0.scriptsSkippedTotal += 1 }
         }
         var whose = ""
+        var size = ""
         if case .memory = why {
             var readers: [String] = []
             for origin in steps.map(\.origin.description) + (scriptSkipped ? [script?.origin.description ?? ""] : [])
                 where !readers.contains(origin) { readers.append(origin) }
             if !readers.isEmpty { whose = #" (\#(readers.joined(separator: ", ")))"# }
+             
+             
+            if let bytes { size = "; the body is \(bytes) bytes" }
+            let module = steps.first?.origin.moduleName ?? script?.origin.moduleName ?? ""
+            services.metrics.noteOversized(module: module, url: urls.primary, bytes: bytes ?? 0, at: services.now())
         }
-        say("body skipped \(urls.primary): \(why.description)\(whose)\(scriptSkipped ? "; script \(script?.script.name ?? "") not run" : "")")
+        say("body skipped \(urls.primary): \(why.description)\(size)\(whose)\(scriptSkipped ? "; script \(script?.script.name ?? "") not run" : "")")
     }
 
     private func arm(_ kind: Waiting) {
@@ -1720,6 +1824,8 @@ final class ModuleExchange {
             case .head:
                 self.say("no complete request head from \(self.context.host) within \(seconds) s: closed")
             }
+
+
             self.close()
         }
     }
@@ -1769,6 +1875,28 @@ final class ModuleExchange {
      
      
      
+     
+     
+    private var waitsForMemory: Bool {
+        bodyWait != nil || scriptWait != nil || collection?.waitsForRoom == true
+    }
+
+     
+     
+    private func watchWhileWaiting() {
+        if waitsForMemory { waitBegan() }
+    }
+
+    private func waitBegan() {
+        if waitingSince == nil { waitingSince = services.now() }
+        watchClient()
+    }
+
+     
+    private func waitMayHaveEnded() {
+        if !waitsForMemory { waitingSince = nil }
+    }
+
     private func watchClient() {
         guard !clientReading, !client.ended, client.buffer.isEmpty else { return }
         clientReading = true
@@ -1783,7 +1911,10 @@ final class ModuleExchange {
                 afterClientRead = nil
                 return next(error == nil)
             }
-            if error != nil || (client.ended && awaitingAnswer) {
+             
+             
+             
+            if error != nil || (client.ended && (awaitingAnswer || (waitsForMemory && client.buffer.isEmpty))) {
                 say("the app left \(current?.url ?? context.host) before its answer: its request ends")
                 close()
             }
@@ -1908,7 +2039,13 @@ final class ModuleExchange {
                 } catch {
                     return fail()
                 }
-                guard collection.append(consumed.payload) else {
+                 
+                 
+                guard collection.roomToAppend(consumed.payload.count, then: { _ in
+                    self.waitMayHaveEnded()
+                    step()
+                }) else { return watchWhileWaiting() }
+                guard collection.append(consumed.payload, admitted: collection.checksRoom) else {
                     let why = collection.refusal ?? .grewTooLarge(collection.limit ?? collection.count)
                     guard let taken = collection.giveWay() else { return done(.failed) }
                     return done(.overflow(taken, body, why))

@@ -48,7 +48,66 @@ struct ModuleLogLimiter {
  
 final class ModuleEngineMetrics {
     private(set) var counters = ModuleEngineCounters()
+     
+    private(set) var oversized: [ModuleEngineReport.OversizedResponse] = []
     var onChange: (() -> Void)?
+
+     
+     
+     
+     
+    func noteOversized(module: String, url: String, bytes: Int64, at: Date) {
+        if let index = oversized.firstIndex(where: { $0.module == module }) {
+            oversized[index].count += 1
+            oversized[index].lastURL = url
+            oversized[index].lastBytes = bytes
+            oversized[index].lastAt = at
+        } else {
+            oversized.append(.init(module: module, count: 1, lastURL: url, lastBytes: bytes, lastAt: at))
+            if oversized.count > ModuleEngineReport.oversizedModuleLimit,
+               let oldest = oversized.indices.min(by: { oversized[$0].lastAt < oversized[$1].lastAt }) {
+                oversized.remove(at: oldest)
+            }
+        }
+        onChange?()
+    }
+
+     
+    private(set) var endedWhileWaiting: [ModuleEngineReport.EndedWhileWaiting] = []
+
+     
+     
+     
+     
+    func noteEndedWhileWaiting(module: String, host: String, waitedMs: Int, at: Date) {
+        if let index = endedWhileWaiting.firstIndex(where: { $0.module == module && $0.host == host }) {
+            endedWhileWaiting[index].count += 1
+            endedWhileWaiting[index].longestMs = max(endedWhileWaiting[index].longestMs, waitedMs)
+            endedWhileWaiting[index].lastAt = at
+        } else {
+            endedWhileWaiting.append(.init(module: module, host: host, count: 1, longestMs: waitedMs, lastAt: at))
+            if endedWhileWaiting.count > ModuleEngineReport.oversizedModuleLimit,
+               let oldest = endedWhileWaiting.indices.min(by: { endedWhileWaiting[$0].lastAt < endedWhileWaiting[$1].lastAt }) {
+                endedWhileWaiting.remove(at: oldest)
+            }
+        }
+        onChange?()
+    }
+
+     
+    func carryEndedWhileWaiting(from before: [ModuleEngineReport.EndedWhileWaiting]) {
+        for earlier in before where !endedWhileWaiting.contains(where: { $0.module == earlier.module && $0.host == earlier.host }) {
+            endedWhileWaiting.append(earlier)
+        }
+    }
+
+     
+     
+    func carryOversized(from before: [ModuleEngineReport.OversizedResponse]) {
+        for earlier in before where !oversized.contains(where: { $0.module == earlier.module }) {
+            oversized.append(earlier)
+        }
+    }
 
     func update(_ change: (inout ModuleEngineCounters) -> Void) {
         change(&counters)

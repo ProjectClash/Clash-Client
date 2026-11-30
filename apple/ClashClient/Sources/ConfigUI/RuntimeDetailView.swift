@@ -95,6 +95,206 @@ enum RuntimePathPresentation {
  
  
  
+ 
+ 
+ 
+ 
+ 
+enum RuntimeModulesPresentation {
+    struct Oversized: Equatable, Identifiable, Sendable {
+        let module: String
+        let count: Int
+        let lastURL: String
+        let lastBytes: Int64
+        let lastAt: Date
+        var id: String { module }
+    }
+
+     
+     
+    struct Ended: Equatable, Identifiable, Sendable {
+        struct Host: Equatable, Identifiable, Sendable {
+            let host: String
+            let count: Int
+            let longestMs: Int
+            var id: String { host }
+        }
+        let module: String
+        let hosts: [Host]
+        var count: Int { hosts.reduce(0) { $0 + $1.count } }
+        var id: String { module }
+    }
+
+    struct Facts: Equatable, Sendable {
+         
+        let waits: Int
+        let longestWaitMs: Int
+        let oversized: [Oversized]
+        var ended: [Ended] = []
+    }
+
+     
+     
+     
+     
+    static func facts(_ report: ModuleEngineReport?, connected: Bool) -> Facts? {
+        guard connected, let report, report.runStartedAt != nil else { return nil }
+        let oversized = report.oversizedResponses.map {
+            Oversized(module: $0.module, count: $0.count, lastURL: $0.lastURL, lastBytes: $0.lastBytes, lastAt: $0.lastAt)
+        }
+         
+         
+        var ended: [Ended] = []
+        for entry in report.endedWhileWaiting {
+            let host = Ended.Host(host: entry.host, count: entry.count, longestMs: entry.longestMs)
+            if let index = ended.firstIndex(where: { $0.module == entry.module }) {
+                ended[index] = Ended(module: entry.module, hosts: ended[index].hosts + [host])
+            } else {
+                ended.append(Ended(module: entry.module, hosts: [host]))
+            }
+        }
+        let waits = report.counters.bodyMemoryWaitsTotal
+        guard waits > 0 || !oversized.isEmpty || !ended.isEmpty else { return nil }
+        return Facts(waits: waits, longestWaitMs: report.counters.bodyMemoryWaitMsPeak, oversized: oversized, ended: ended)
+    }
+
+     
+    private static func secondsValue(ms: Int, locale: Locale) -> String {
+        let tenths = max(1, (Double(ms) / 100).rounded())
+        return (tenths / 10).formatted(.number.precision(.fractionLength(1)).locale(locale))
+    }
+
+     
+     
+    static func waitsLine(_ facts: Facts, locale: Locale = .current) -> ClashDisplayText? {
+        guard facts.waits > 0 else { return nil }
+        let seconds = secondsValue(ms: facts.longestWaitMs, locale: locale)
+        return facts.waits == 1
+            ? .format("Memory was short: scripts queued once, for %@ s", [seconds])
+            : .format("Memory was short: scripts queued %@ times, the longest %@ s",
+                      [ClashCopy.count(facts.waits, locale: locale), seconds])
+    }
+
+     
+    static func seconds(ms: Int, locale: Locale = .current) -> ClashDisplayText {
+        .format("%@ s", [secondsValue(ms: ms, locale: locale)])
+    }
+
+     
+    static func endedLine(_ item: Ended, locale: Locale = .current) -> ClashDisplayText {
+        item.count == 1
+            ? .format("“%@” had a request disconnect before it was processed", [item.module])
+            : .format("“%@” had %@ requests disconnect before they were processed",
+                      [item.module, ClashCopy.count(item.count, locale: locale)])
+    }
+
+     
+    static func oversizedLine(_ item: Oversized, locale: Locale = .current) -> ClashDisplayText {
+        item.count == 1
+            ? .format("“%@” had a response too large to process this time", [item.module])
+            : .format("“%@” had %@ responses too large to process this time",
+                      [item.module, ClashCopy.count(item.count, locale: locale)])
+    }
+}
+
+ 
+ 
+ 
+ 
+struct RuntimeModulesSection: View {
+    let facts: RuntimeModulesPresentation.Facts
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        Section("Modules") {
+            if let line = RuntimeModulesPresentation.waitsLine(facts, locale: locale) {
+                Label { Text(clash: line) } icon: { Image(systemName: ClashSymbol.memorychip.name).accessibilityHidden(true) }
+                    .font(.subheadline)
+            }
+            ForEach(facts.oversized) { item in
+                ClashRoutedViewLink {
+                    RuntimeOversizedResponsePage(item: item)
+                } label: {
+                    moduleRow(RuntimeModulesPresentation.oversizedLine(item, locale: locale))
+                }
+            }
+            ForEach(facts.ended) { item in
+                ClashRoutedViewLink {
+                    RuntimeEndedWhileWaitingPage(item: item)
+                } label: {
+                    moduleRow(RuntimeModulesPresentation.endedLine(item, locale: locale))
+                }
+            }
+        }
+        .accessibilityIdentifier("runtime.modules")
+    }
+
+     
+     
+    private func moduleRow(_ line: ClashDisplayText) -> some View {
+        Label { Text(clash: line) } icon: { Image(systemName: ClashSymbol.shieldLefthalfFilled.name).accessibilityHidden(true) }
+            .font(.subheadline)
+    }
+}
+
+ 
+ 
+struct RuntimeEndedWhileWaitingPage: View {
+    let item: RuntimeModulesPresentation.Ended
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        Form {
+            Section {
+                Text(clash: RuntimeModulesPresentation.endedLine(item, locale: locale))
+            }
+            ForEach(item.hosts) { host in
+                Section {
+                    RuntimeMetricRow(title: "Domain", value: .verbatim(host.host), symbol: .globe)
+                    RuntimeMetricRow(title: "Requests", value: .verbatim(ClashCopy.count(host.count, locale: locale)),
+                                     symbol: .number)
+                    RuntimeMetricRow(title: "Longest wait", value: RuntimeModulesPresentation.seconds(ms: host.longestMs, locale: locale),
+                                     symbol: .clock)
+                }
+            }
+        }
+        .clashPageTitle(.verbatim(item.module), watchAs: "runtime-ended-while-waiting")
+    }
+}
+
+ 
+ 
+struct RuntimeOversizedResponsePage: View {
+    let item: RuntimeModulesPresentation.Oversized
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        Form {
+            Section {
+                Text(clash: RuntimeModulesPresentation.oversizedLine(item, locale: locale))
+            }
+            Section {
+                VStack(alignment: .leading, spacing: ClashTheme.Spacing.tight) {
+                    Text("URL")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: item.lastURL)
+                        .font(.footnote.monospaced())
+                        .textSelection(.enabled)
+                }
+                RuntimeMetricRow(title: "Response size", value: .verbatim(ByteCountFormatter.string(item.lastBytes)),
+                                 symbol: .memorychip)
+                RuntimeMetricRow(title: "Time", value: .verbatim(item.lastAt.formatted(Date.FormatStyle(date: .abbreviated, time: .standard).locale(locale))),
+                                 symbol: .clock)
+            }
+        }
+        .clashPageTitle(.verbatim(item.module), watchAs: "runtime-oversized-response")
+    }
+}
+
+ 
+ 
+ 
 struct RuntimeDetailView: View {
     @ObservedObject var command: ClashCommandClient
     @ObservedObject private var appCrashReport = AppGoCrashReportStore.shared
@@ -114,6 +314,9 @@ struct RuntimeDetailView: View {
 
     @State private var asksAboutRestart = false
     @State private var crashReportToShare: String?
+     
+     
+    @State private var moduleFacts: RuntimeModulesPresentation.Facts?
 
     private func memoryRow(_ row: RuntimeMemoryPresentation.Row) -> some View {
         RuntimeMetricRow(
@@ -127,6 +330,22 @@ struct RuntimeDetailView: View {
          
         content.onReceive(command.$memoryBytes) { bytes in
             if bytes != memoryBytes { memoryBytes = bytes }
+        }
+        .task { await readModulesWhileOpen() }
+    }
+
+     
+     
+    private func readModulesWhileOpen() async {
+        while !Task.isCancelled {
+            let connected = command.isConnected
+            let facts = await Task.detached(priority: .utility) { () -> RuntimeModulesPresentation.Facts? in
+                guard let container = ModulePageModel.productionContainer() else { return nil }
+                return RuntimeModulesPresentation.facts(ModuleEngineReport.load(ModuleEngineLocations(container: container)),
+                                                        connected: connected)
+            }.value
+            if facts != moduleFacts { moduleFacts = facts }
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
         }
     }
 
@@ -337,6 +556,11 @@ struct RuntimeDetailView: View {
                             symbol: .memorychip)
                     }
                 }
+            }
+
+             
+            if command.isConnected, let moduleFacts {
+                RuntimeModulesSection(facts: moduleFacts)
             }
 
             if let evidence = command.previousOOMEvidence {

@@ -96,6 +96,28 @@ public extension ConfigurationLibrarySnapshot {
         return base
     }
 
+     
+     
+     
+     
+    func customizingRulesStopsFollowing(ofRecipe id: String) -> Bool {
+        guard updateFollowing(ofRecipe: id) == .following,
+              let recipe = recipes.first(where: { $0.id == id }),
+              let scheme = rules.first(where: { $0.id == recipe.ruleSchemeID }),
+              scheme.isRetainedSnapshot != true else { return false }
+        let baseID = scheme.kind == .supplied ? scheme.id : scheme.rulesFromSchemeID
+        guard let baseID, let base = rules.first(where: { $0.id == baseID }), base.kind == .supplied,
+              base.isRetainedSnapshot != true, isLink(base.sourceID) else { return false }
+        return true
+    }
+
+     
+     
+     
+    func isLinkScheme(_ scheme: ConfigurationRuleScheme) -> Bool {
+        scheme.kind == .imported && scheme.isRetainedSnapshot != true && isLink(scheme.sourceID)
+    }
+
     private func isLink(_ sourceID: String) -> Bool {
         guard let record = sources.first(where: { $0.id == sourceID }), record.isRetainedSnapshot != true,
               case .subscription = record.origin else { return false }
@@ -199,8 +221,12 @@ public extension ConfigurationLibraryStore {
                 candidate.sources[index].registersSuppliedRules = true
                 let record = candidate.sources[index]
                 if !candidate.rules.contains(where: { $0.id == recipe.ruleSchemeID }) {
-                    candidate.rules.append(ConfigurationRuleScheme(id: recipe.ruleSchemeID, label: record.label,
-                                                                   kind: .supplied, sourceID: record.id))
+                    var scheme = ConfigurationRuleScheme(id: recipe.ruleSchemeID, label: record.label,
+                                                         kind: .supplied, sourceID: record.id)
+                     
+                    try scheme.takeLinksPage(fromJSON: payload(recipe.ruleSource).documentJSON,
+                                             settled: !candidate.composes(onScheme: scheme.id, besides: recipe.id))
+                    candidate.rules.append(scheme)
                 }
             }
             candidate.recipes[index] = recipe
@@ -227,6 +253,17 @@ public extension ConfigurationLibraryStore {
             candidate.recipes[index].droppedRules = composition.droppedRules.isEmpty ? nil : composition.droppedRules
         }
         return .init(recipe: candidate.recipes[index], composition: composition, candidate: candidate, payloads: payloads)
+    }
+
+     
+     
+     
+     
+    public static func removeRecipe(_ profileID: String, from candidate: inout ConfigurationLibrarySnapshot) {
+        let derivative = candidate.recipes.first { $0.id == profileID }
+            .flatMap { candidate.linkSchemeCustomized(by: $0) != nil ? $0.ruleSchemeID : nil }
+        candidate.recipes.removeAll { $0.id == profileID }
+        if let derivative { removeCustomizedCopyIfUnused(derivative, from: &candidate) }
     }
 
      

@@ -31,10 +31,14 @@
 "Address" = "Address";
 "Advanced metadata" = "Advanced metadata";
 "All" = "All";
+"All conditions" = "All conditions";
 "Allow VPN setup to connect." = "Allow VPN setup to connect.";
 "Already updating. Try again in a moment." = "Already updating. Try again in a moment.";
 "Always" = "Always";
 "Always use IPv6. May cause problems on networks without IPv6." = "Always use IPv6. May cause problems on networks without IPv6.";
+"Any condition" = "Any condition";
+"App signing ID" = "App signing ID";
+"App team ID" = "App team ID";
 "Apple TV cannot send files, so the log is read here." = "Apple TV cannot send files, so the log is read here.";
 "Apple TV didn't respond in time — try again" = "Apple TV didn't respond in time — try again";
 "Applies after you reconnect" = "Applies after you reconnect";
@@ -52,6 +56,9 @@
 "Bytes (MB/s)" = "Bytes (MB/s)";
 "Can't update right now — try again in a moment" = "Can't update right now — try again in a moment";
 "Cancel" = "Cancel";
+"Can’t reach iCloud right now. Try again later." = "Can’t reach iCloud right now. Try again later.";
+"Can’t reach iCloud right now. Try again later. (%@)" = "Can’t reach iCloud right now. Try again later. (%@)";
+"Cellular network type" = "Cellular network type";
 "Certificate Fingerprint" = "Certificate Fingerprint";
 "Changing this reconnects Clash" = "Changing this reconnects Clash";
 "Check that the profile URL is still reachable, then update it once from its own screen." = "Check that the profile URL is still reachable, then update it once from its own screen.";
@@ -81,6 +88,7 @@
 "Clash isn't available" = "Clash isn't available";
 "Clash reconnected meanwhile — try again" = "Clash reconnected meanwhile — try again";
 "Clash, followed by this Apple TV. Keep this unless your profile URL works better with another." = "Clash, followed by this Apple TV. Keep this unless your profile URL works better with another.";
+"Compatible (same as Direct)" = "Compatible (same as Direct)";
 "Configuration" = "Configuration";
 "Configuration is empty" = "Configuration is empty";
 "Configuration profile ID is invalid" = "Configuration profile ID is invalid";
@@ -119,14 +127,17 @@
 "Couldn’t Unfix “%@”" = "Couldn’t Unfix “%@”";
 "Couldn’t Update the Script for “%@”" = "Couldn’t Update the Script for “%@”";
 "Couldn’t Update “%@”" = "Couldn’t Update “%@”";
+"Current network" = "Current network";
 "Current status not confirmed" = "Current status not confirmed";
 "Currently in force: %@ · changing this takes effect immediately, without reconnecting" = "Currently in force: %@ · changing this takes effect immediately, without reconnecting";
 "DNS" = "DNS";
 "DNS mode" = "DNS mode";
 "DNS servers" = "DNS servers";
+"DSCP mark" = "DSCP mark";
 "Default Rules" = "Default Rules";
 "Default Rules and Lazy Rules use only the nodes from this URL. Profile's own rules run the configuration as written." = "Default Rules and Lazy Rules use only the nodes from this URL. Profile's own rules run the configuration as written.";
 "Destination" = "Destination";
+"Destination port" = "Destination port";
 "Devices that trusted the current fingerprint must confirm the new one before they can connect again." = "Devices that trusted the current fingerprint must confirm the new one before they can connect again.";
 "Diagnostics" = "Diagnostics";
 "Direct" = "Direct";
@@ -134,6 +145,10 @@
 "Disconnecting. Try again in a moment." = "Disconnecting. Try again in a moment.";
 "Disconnects Clash. The profile and the selected node stay as they are." = "Disconnects Clash. The profile and the selected node stay as they are.";
 "Domain" = "Domain";
+"Domain keyword" = "Domain keyword";
+"Domain pattern" = "Domain pattern";
+"Domain suffix" = "Domain suffix";
+"Domain wildcard" = "Domain wildcard";
 "Don't use IPv6." = "Don't use IPv6.";
 "Download" = "Download";
 "Download failed: %@" = "Download failed: %@";
@@ -149,6 +164,9 @@
 "Every rule in the profile, checked from the top down. Read-only on Apple TV." = "Every rule in the profile, checked from the top down. Read-only on Apple TV.";
 "External Controller" = "External Controller";
 "Failed" = "Failed";
+"Fastest, tested" = "Fastest, tested";
+"Final rule" = "Final rule";
+"First that works" = "First that works";
 "Follow Configuration" = "Follow Configuration";
 "From configuration" = "From configuration";
 "From configuration · Update unsuccessful" = "From configuration · Update unsuccessful";
@@ -170,13 +188,22 @@
 "IP Stack changed. Clash is reconnecting." = "IP Stack changed. Clash is reconnecting.";
 "IP Stack preferences could not be saved (%@), and the previous VPN settings could not be restored (%@). The VPN was not restarted." = "IP Stack preferences could not be saved (%@), and the previous VPN settings could not be restored (%@). The VPN was not restarted.";
 "IP Stack settings were saved, but Clash didn't reconnect. Connect again to apply them." = "IP Stack settings were saved, but Clash didn't reconnect. Connect again to apply them.";
+"IP location" = "IP location";
+"IP network (ASN)" = "IP network (ASN)";
+"IP range" = "IP range";
+"IP suffix" = "IP suffix";
 "IPv4 & IPv6" = "IPv4 & IPv6";
 "IPv4 Only" = "IPv4 Only";
 "IPv6" = "IPv6";
 "IPv6 Only (Use with Caution)" = "IPv6 Only (Use with Caution)";
+"IPv6 range" = "IPv6 range";
 "In force" = "In force";
 "In use" = "In use";
 "In use. Clash updates this profile from this link." = "In use. Clash updates this profile from this link.";
+"Inbound name" = "Inbound name";
+"Inbound port" = "Inbound port";
+"Inbound type" = "Inbound type";
+"Inbound user" = "Inbound user";
 "Join a Wi-Fi or wired network to be reached." = "Join a Wi-Fi or wired network to be reached.";
 "Just now" = "Just now";
 "Keep exactly one MATCH rule at the end." = "Keep exactly one MATCH rule at the end.";
@@ -192,6 +219,7 @@
 "Lets clash-cli on a Mac control Clash on this Apple TV over the local network." = "Lets clash-cli on a Mac control Clash on this Apple TV over the local network.";
 "Listening." = "Listening.";
 "Live" = "Live";
+"Load balance" = "Load balance";
 "Loading GLOBAL" = "Loading GLOBAL";
 "Loading Rules" = "Loading Rules";
 "Local Network" = "Local Network";
@@ -203,6 +231,7 @@
 "Make New Secret…" = "Make New Secret…";
 "Make a New Certificate?" = "Make a New Certificate?";
 "Make a New Secret?" = "Make a New Secret?";
+"Manual choice" = "Manual choice";
 "Manually" = "Manually";
 "Matches destination IPv4 addresses inside this network." = "Matches destination IPv4 addresses inside this network.";
 "Matches destination IPv6 addresses inside this network." = "Matches destination IPv6 addresses inside this network.";
@@ -272,6 +301,7 @@
 "Not loaded yet — try reconnecting" = "Not loaded yet — try reconnecting";
 "Not recording" = "Not recording";
 "Not sharing." = "Not sharing.";
+"Not the condition" = "Not the condition";
 "Not yet confirmed" = "Not yet confirmed";
 "Not yet updated" = "Not yet updated";
 "Nothing to restore yet. On your iPhone or Mac, open Clash, go to Backup & Restore, and turn on “Sync Profiles to Apple TV”." = "Nothing to restore yet. On your iPhone or Mac, open Clash, go to Backup & Restore, and turn on “Sync Profiles to Apple TV”.";
@@ -286,6 +316,8 @@
 "Outbound mode · %@" = "Outbound mode · %@";
 "Override script" = "Override script";
 "Overrides not applied — back up again on your iPhone" = "Overrides not applied — back up again on your iPhone";
+"Pass (leave this rule)" = "Pass (leave this rule)";
+"Pass (stay in sub-rules)" = "Pass (stay in sub-rules)";
 "Password" = "Password";
 "Point the other device's proxy at one of these addresses:" = "Point the other device's proxy at one of these addresses:";
 "Policy groups" = "Policy groups";
@@ -296,6 +328,12 @@
 "Prefer IPv4" = "Prefer IPv4";
 "Prefer IPv6" = "Prefer IPv6";
 "Preparing configuration…" = "Preparing configuration…";
+"Process name" = "Process name";
+"Process name pattern" = "Process name pattern";
+"Process name wildcard" = "Process name wildcard";
+"Process path" = "Process path";
+"Process path pattern" = "Process path pattern";
+"Process path wildcard" = "Process path wildcard";
 "Profile" = "Profile";
 "Profile URL" = "Profile URL";
 "Profile Unavailable" = "Profile Unavailable";
@@ -303,6 +341,7 @@
 "Profile's own rules" = "Profile's own rules";
 "Profiles" = "Profiles";
 "Programs using the current secret stop working until they get the new one." = "Programs using the current secret stop working until they get the new one.";
+"Protocol" = "Protocol";
 "Providers" = "Providers";
 "Proxied" = "Proxied";
 "Proxy chain" = "Proxy chain";
@@ -314,7 +353,10 @@
 "Recording" = "Recording";
 "Refused" = "Refused";
 "Reinstall VPN Profile" = "Reinstall VPN Profile";
+"Reject" = "Reject";
+"Reject silently" = "Reject silently";
 "Rejected" = "Rejected";
+"Rematch name" = "Rematch name";
 "Remembered but not in use. Press to use it instead, or to remove it." = "Remembered but not in use. Press to use it instead, or to remove it.";
 "Remove" = "Remove";
 "Remove this profile?" = "Remove this profile?";
@@ -332,6 +374,7 @@
 "Route traffic by the profile rules" = "Route traffic by the profile rules";
 "Rule" = "Rule";
 "Rule matches every connection against the configuration. Global sends everything to the selected node. Direct proxies nothing." = "Rule matches every connection against the configuration. Global sends everything to the selected node. Direct proxies nothing.";
+"Rule set" = "Rule set";
 "Rules" = "Rules";
 "Rules Can't Be Read Right Now" = "Rules Can't Be Read Right Now";
 "Rules · %@" = "Rules · %@";
@@ -355,6 +398,11 @@
 "Sign in to iCloud on this Apple TV to restore from your iPhone." = "Sign in to iCloud on this Apple TV to restore from your iPhone.";
 "Something still references this item. Change that reference before deleting it." = "Something still references this item. Change that reference before deleting it.";
 "Source" = "Source";
+"Source IP location" = "Source IP location";
+"Source IP network (ASN)" = "Source IP network (ASN)";
+"Source IP range" = "Source IP range";
+"Source IP suffix" = "Source IP suffix";
+"Source port" = "Source port";
 "Speed Unit" = "Speed Unit";
 "Start sharing" = "Start sharing";
 "Starting…" = "Starting…";
@@ -363,6 +411,7 @@
 "Stop sharing" = "Stop sharing";
 "Stopped" = "Stopped";
 "Stopping…" = "Stopping…";
+"Sub-rule" = "Sub-rule";
 "Switch Anyway" = "Switch Anyway";
 "Switch to Global Mode?" = "Switch to Global Mode?";
 "Switching Route" = "Switching Route";
@@ -390,6 +439,7 @@
 "The connection list was incomplete." = "The connection list was incomplete.";
 "The content is larger than this Apple TV accepts." = "The content is larger than this Apple TV accepts.";
 "The current runtime mode has not been confirmed." = "The current runtime mode has not been confirmed.";
+"The iCloud account on this Apple TV needs attention. Check it in Settings, then try again." = "The iCloud account on this Apple TV needs attention. Check it in Settings, then try again.";
 "The last change hasn't finished — try again in a moment" = "The last change hasn't finished — try again in a moment";
 "The last thing that went wrong since you opened Clash." = "The last thing that went wrong since you opened Clash.";
 "The mode wasn't switched, so the one before is still in use." = "The mode wasn't switched, so the one before is still in use.";
@@ -426,6 +476,9 @@
 "There is no External Controller setting." = "There is no External Controller setting.";
 "This URL is a node list, not a configuration. Choose Default Rules or Lazy Rules for this profile." = "This URL is a node list, not a configuration. Choose Default Rules or Lazy Rules for this profile.";
 "This address is already in the list, as “%@”." = "This address is already in the list, as “%@”.";
+"This backup can’t be read. In Clash on your iPhone or Mac, turn “Sync Profiles to Apple TV” off and on again, then try again." = "This backup can’t be read. In Clash on your iPhone or Mac, turn “Sync Profiles to Apple TV” off and on again, then try again.";
+"This backup comes from a newer version of Clash. Update Clash on this Apple TV first." = "This backup comes from a newer version of Clash. Update Clash on this Apple TV first.";
+"This backup is no longer in iCloud. In Clash on your iPhone or Mac, turn “Sync Profiles to Apple TV” off and on again, then try again." = "This backup is no longer in iCloud. In Clash on your iPhone or Mac, turn “Sync Profiles to Apple TV” off and on again, then try again.";
 "This configuration can’t be used: %@" = "This configuration can’t be used: %@";
 "This configuration is too large to run an override script." = "This configuration is too large to run an override script.";
 "This group picks its own member." = "This group picks its own member.";
@@ -441,6 +494,7 @@
 "Timed out — try again" = "Timed out — try again";
 "Timeout" = "Timeout";
 "Too many changes at once — try again in a moment" = "Too many changes at once — try again in a moment";
+"Traffic type" = "Traffic type";
 "Tunnel" = "Tunnel";
 "Two entries in one source share a name. Rename one of them." = "Two entries in one source share a name. Rename one of them.";
 "Two selected sources each have a node named “%@” that they pick by name, so rename it in one of them." = "Two selected sources each have a node named “%@” that they pick by name, so rename it in one of them.";
@@ -468,6 +522,7 @@
 "Use a port from 1024 to 65535." = "Use a port from 1024 to 65535.";
 "Use this profile" = "Use this profile";
 "Used to find the DNS servers above when they are given by name." = "Used to find the DNS servers above when they are given by name.";
+"User ID" = "User ID";
 "User-Agent" = "User-Agent";
 "Username" = "Username";
 "Uses %lld local resource files — not supported on Apple TV yet" = "Uses %lld local resource files — not supported on Apple TV yet";
@@ -483,6 +538,7 @@
 "Waiting" = "Waiting";
 "Waiting for runtime confirmation" = "Waiting for runtime confirmation";
 "Waiting for update · Last read %@" = "Waiting for update · Last read %@";
+"Website category" = "Website category";
 "What Clash logged, newest at the bottom." = "What Clash logged, newest at the bottom.";
 "What happens" = "What happens";
 "When off, this device isn't open to your local network." = "When off, this device isn't open to your local network.";
@@ -494,6 +550,7 @@
 "Your iPhone or Mac keeps profiles in iCloud: restore them here, or add one by its address." = "Your iPhone or Mac keeps profiles in iCloud: restore them here, or add one by its address.";
 "download failed: %@" = "download failed: %@";
 "easytier · Not supported" = "easytier · Not supported";
+"iCloud is restricted on this Apple TV. Lift the restriction, then try again." = "iCloud is restricted on this Apple TV. Lift the restriction, then try again.";
 "tvOS guarantees 500 KB of storage and may discard the rest. A profile URL survives that; a file does not." = "tvOS guarantees 500 KB of storage and may discard the rest. A profile URL survives that; a file does not.";
 "· No nodes" = "· No nodes";
 "“%@” Is Up to Date" = "“%@” Is Up to Date";

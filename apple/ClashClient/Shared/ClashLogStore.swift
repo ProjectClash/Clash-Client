@@ -901,6 +901,26 @@ public final class ClashLogStore: @unchecked Sendable {
      
      
      
+    public func pruneExpiredDays() {
+        let now = clock()
+        queue.sync {
+            for stream in ClashLogStream.allCases {
+                 
+                 
+                lastPruneKey[stream] = nil
+                pruneExpired(stream, now: now)
+            }
+        }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
      
      
      
@@ -928,6 +948,8 @@ public final class ClashLogStore: @unchecked Sendable {
      
     @discardableResult
     public func writeExport(to destination: URL, device: String = "") -> Bool {
+         
+        pruneExpiredDays()
         let fileManager = self.fileManager
         guard fileManager.createFile(atPath: destination.path, contents: nil) else {
             return false

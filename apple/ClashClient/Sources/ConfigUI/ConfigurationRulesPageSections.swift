@@ -79,6 +79,12 @@ struct ConfigurationRulesPageSnapshot: Equatable {
 
      
      
+    static func omittedRules(of profileID: String, in library: ConfigurationLibrarySnapshot) -> [String] {
+        library.recipes.first { $0.id == profileID }?.droppedRules ?? []
+    }
+
+     
+     
      
     static func addToRulesTitle(running: Running?) -> String? {
         switch running {
@@ -174,6 +180,9 @@ final class ConfigurationRulesPageContext: ObservableObject {
     var session: ConfigurationEditorSession { state.session }
      
     @Published private(set) var running: ConfigurationRulesPageSnapshot.Running?
+     
+     
+    @Published private(set) var omittedRules: [String] = []
      
      
      
@@ -277,6 +286,8 @@ final class ConfigurationRulesPageContext: ObservableObject {
                 guard !Task.isCancelled else { return }
                 let now = ConfigurationRulesPageSnapshot.Running.of(profileID, in: library)
                 if running != now { running = now }
+                let omitted = ConfigurationRulesPageSnapshot.omittedRules(of: profileID, in: library)
+                if omittedRules != omitted { omittedRules = omitted }
                 let keeps = RulesOverviewHost.keepsRulesInFile(of: profileID, in: library)
                 if keepsRulesInFile != keeps { keepsRulesInFile = keeps }
                 let page = ConfigurationRulesPageSnapshot.Running.form(now, profileID: profileID, in: library)
@@ -426,7 +437,12 @@ struct ConfigurationRulesPageContextHost<Content: View>: View {
 
     private var parts: RulesOverviewPageParts {
          
-        guard drawsSections else { return RulesOverviewPageParts(inPlaceEditing: inPlaceEditing) }
+         
+         
+         
+        guard drawsSections else {
+            return RulesOverviewPageParts(inPlaceEditing: inPlaceEditing, omittedRules: context.omittedRules)
+        }
         let snapshot = ConfigurationRulesPageSnapshot.make(profile: profile, running: context.running, page: nil)
         let context = context, model = model, libraryChanged = libraryChanged
          
@@ -453,7 +469,10 @@ struct ConfigurationRulesPageContextHost<Content: View>: View {
              
             editRulesDisabled: editsRules != true || !context.editReady,
              
-            showsActiveRules: model.activeProfileID == profile.id)
+            showsActiveRules: model.activeProfileID == profile.id,
+             
+             
+            omittedRules: context.omittedRules)
     }
 
      

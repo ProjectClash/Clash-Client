@@ -41,8 +41,11 @@ enum ConfigurationSchemeChangeNote {
             ?? library.recipes.first { $0.id == profileID }?.label ?? profileID
         switch ConfigurationRulesEditOutcome.of(profileID: profileID, in: library) {
         case .becomesOwn(let scheme)?:
-            return ClashCopy.format(becomesOwnKey, locale: locale,
-                                    ConfigurationRulesEditSnapshot.name(of: scheme, locale: locale), name)
+            let saved = ClashCopy.format(becomesOwnKey, locale: locale,
+                                         ConfigurationRulesEditSnapshot.name(of: scheme, locale: locale), name)
+             
+            guard library.customizingRulesStopsFollowing(ofRecipe: profileID) else { return saved }
+            return saved + "\n" + ClashCopy.format(stopsFollowingKey, locale: locale, name)
         case .changesInPlace(let ids)?:
             let others = profiles.filter { $0.id != profileID && ids.contains($0.id) }.map(\.name)
             guard ids.contains(profileID), !others.isEmpty else { return nil }

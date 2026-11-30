@@ -115,6 +115,12 @@ enum ClashMacStatusMenuBuilder {
             ClashCopy.string(key, locale: locale)
         }
 
+         
+         
+         
+        menu.addItem(row(copy("Open Clash"), actions.openApp))
+        menu.addItem(.separator())
+
         if snapshot.runsPreviousRevision {
             let notice = label(snapshot.runningPreviousProfileName.map {
                 ClashCopy.format("Still running %@", locale: locale, $0)
@@ -189,6 +195,8 @@ enum ClashMacStatusMenuBuilder {
                     menu.addItem(item)
                     continue
                 }
+                 
+                item.nodeSourceLabels = group.nodeSourceLabels
                 setGroupTrailing(
                     member: group.checked, reading: group.checked.map(group.orderReading(of:)), on: item,
                     reserving: reservedTrailingWidth(group, live: actions.currentMember(group.name)))
@@ -248,7 +256,6 @@ enum ClashMacStatusMenuBuilder {
          
         menu.addItem(.separator())
         menu.addItem(row(copy("Settings…"), identifier: "menu-bar.settings", actions.openSettings))
-        menu.addItem(row(copy("Open Clash"), actions.openApp))
 
          
         menu.addItem(.separator())
@@ -304,6 +311,7 @@ enum ClashMacStatusMenuBuilder {
      
      
      
+     
     static func reservedTrailingWidth(_ group: ClashMacMenuProxyCatalog.Group, live: String? = nil) -> CGFloat {
         let held = group.latency.values.compactMap { state -> Int? in
             if case .measured(let milliseconds) = state { return milliseconds } else { return nil }
@@ -316,7 +324,7 @@ enum ClashMacStatusMenuBuilder {
         let members = group.pinsOnRepick ? group.members + picked : picked
         var widest: CGFloat = 0
         for member in members {
-            widest = max(widest, width(member))
+            widest = max(widest, width(group.title(of: member)))
             if widest + reading >= ClashMacMenuRowMetrics.menuWidthCap { break }
         }
         return widest == 0 ? 0 : widest + reading
@@ -330,6 +338,8 @@ enum ClashMacStatusMenuBuilder {
         row.compose()
     }
 
+     
+     
      
      
      
@@ -847,7 +857,18 @@ final class ClashMacTrailingMenuItem: NSMenuItem {
     let spokenName: String
     var name: NSAttributedString
     var plain: String?
+     
+     
     var member: String?
+     
+     
+    var nodeSourceLabels: [String: String] = [:]
+     
+     
+     
+    var memberTitle: String? {
+        member.map { ClashMacMenuProxyCatalog.title(of: $0, sourceLabels: nodeSourceLabels) }
+    }
     var reading: ClashProxyLatencyState?
      
     var reserved: CGFloat = 0
@@ -872,7 +893,7 @@ final class ClashMacTrailingMenuItem: NSMenuItem {
     var trailingText: String {
         if let plain { return plain }
         let room = stop - ClashMacMenuRowMetrics.trailingGap - name.size().width
-        return ClashMacStatusMenuBuilder.trailingText(member: member, reading: reading, room: room)
+        return ClashMacStatusMenuBuilder.trailingText(member: memberTitle, reading: reading, room: room)
     }
 
     func compose(rewriting: Bool = false) {
@@ -883,7 +904,7 @@ final class ClashMacTrailingMenuItem: NSMenuItem {
         }
         let text = trailingText
          
-        let spokenTrailing = plain ?? ((member ?? "") + ClashMacStatusMenuBuilder.readingSuffix(reading))
+        let spokenTrailing = plain ?? ((memberTitle ?? "") + ClashMacStatusMenuBuilder.readingSuffix(reading))
         setAccessibilityTitle(spokenTrailing.isEmpty ? spokenName : "\(spokenName), \(spokenTrailing)")
          
         if !rewriting, attributedTitle?.string == name.string + (text.isEmpty ? "" : "\t" + text) { return }

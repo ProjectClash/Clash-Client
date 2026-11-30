@@ -51,6 +51,16 @@ enum ClashMacValueWords {
      
      
      
+     
+    static func groupKind(_ type: String, names: [String: String], locale: Locale) -> String {
+        if type.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return ClashCopy.string(for: .copy("No type"), locale: locale) }
+        return names[type.lowercased()] ?? type
+    }
+
+     
+     
+     
+     
     static func placeholder(_ field: ConfigurationField?, locale: Locale,
                             copy: ConfigurationFieldCopy = .shared) -> String? {
         ConfigurationValueWords.defaultPrompt(for: field, locale: locale, copy: copy)

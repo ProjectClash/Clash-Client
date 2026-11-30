@@ -553,6 +553,15 @@ struct OnDemandRefusalPause: Equatable, Sendable {
 
      
      
+     
+     
+     
+    static let memoryStartRow = "Couldn’t connect: not enough memory"
+    static let memoryStartReason = "The VPN didn't connect. Clash used more memory than iOS allows it, and the system stopped it."
+    static let memoryStartNote = "Connect On Demand is paused so the VPN doesn't keep trying to connect. It resumes the next time you connect."
+
+     
+     
     let profileID: String
     let revision: String
     var cause: Cause = .configuration

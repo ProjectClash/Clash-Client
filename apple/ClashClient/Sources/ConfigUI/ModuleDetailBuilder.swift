@@ -156,7 +156,9 @@ enum ModuleDetailBuilder {
             source = .unknown
             failure = row.failure.map { _ in "Update failed" }
         }
-        var sections = ir.map { self.sections($0, written: lines, waiting: decryption.waiting, scriptFile: scriptFile) } ?? []
+        var sections = ir.map {
+            self.sections($0, written: lines, waiting: decryption.waiting, scriptFile: scriptFile, onModuleText: record.scriptsOnModuleText)
+        } ?? []
          
          
          
@@ -510,10 +512,13 @@ enum ModuleDetailBuilder {
      
      
      
+     
+     
     static func sections(_ ir: ModuleIR, written: [Substring]?, waiting waits: ClashDisplayText?,
-                         scriptFile: ((String) -> URL)? = nil) -> [Section] {
+                         scriptFile: ((String) -> URL)? = nil, onModuleText: Set<String> = []) -> [Section] {
         func source(_ name: String, _ link: String, _ body: String?) -> ClashModuleScriptSource {
-            ClashModuleScriptSource(name: name, link: link, file: body.flatMap { body in scriptFile.map { $0(body) } })
+            ClashModuleScriptSource(name: name, link: link, file: body.flatMap { body in scriptFile.map { $0(body) } },
+                                    runsIncludedScript: !link.isEmpty && onModuleText.contains(link))
         }
         let numbered = ir.manifest.format != .stash
         let files = fileAddresses(ir)
@@ -1144,7 +1149,14 @@ extension ModuleDetailBuilder {
             kind = facts.1
         }
         guard let name, !name.isEmpty else { return .failure(.noName) }
-        guard let since else { return .failure(.noDate) }
+        guard let since else {
+             
+            if case .script = item.resource, record.scriptsOnModuleText.contains(item.address) {
+                return .success(NotUpdatedLine(name: name, sentence: ClashCopy.string(for: .format(notUpdatedOnModuleText, [name]),
+                                                                                      locale: locale)))
+            }
+            return .failure(.noDate)
+        }
         guard let kind, let why = Self.reason(kind) else { return .failure(.noReason) }
          
          
@@ -1153,6 +1165,8 @@ extension ModuleDetailBuilder {
     }
 
     static let notUpdatedResult = "“%@” wasn’t updated; the version from %@ is still in use. "
+     
+    static let notUpdatedOnModuleText = "“%@”: the link can't be downloaded right now, so the script included in the module is used."
     static let notUpdatedOne = "%@: “%@” wasn’t updated"
     static let notUpdatedSeveral = "%@: “%@” and %@ more weren’t updated"
     static let notUpdatedTitle: ClashDisplayText = "Not Updated This Time"

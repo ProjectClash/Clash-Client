@@ -384,6 +384,9 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
             && p.membersOnTop == q.membersOnTop
              
              
+            && p.nodeSourceLabels == q.nodeSourceLabels
+             
+             
              
              
              
@@ -509,10 +512,6 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
      
      
     private let latencyPulseSnapshot: (() -> ClashLatencyPulse)?
-     
-     
-     
-    private let nodeSourcesPage: (() -> AnyView)?
     private let icon: (ClashSymbol) -> Icon
 
      
@@ -620,10 +619,8 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
         showsDismissControl: Bool = true,
         latencyPulse: AnyPublisher<ClashLatencyPulse, Never>? = nil,
         latencyPulseSnapshot: (() -> ClashLatencyPulse)? = nil,
-        nodeSourcesPage: (() -> AnyView)? = nil,
         @ViewBuilder icon: @escaping (ClashSymbol) -> Icon
     ) {
-        self.nodeSourcesPage = nodeSourcesPage
         self.snapshot = snapshot
         self.actions = actions
         self.presentationClass = presentationClass
@@ -1085,7 +1082,6 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
                 },
                 latencyPulse: latencyPulseSource,
                 latencyPulseSnapshot: latencyPulseSnapshot,
-                nodeSourcesPage: nodeSourcesPage,
                 density: ClashProxiesRowDensity.from(preferences),
                 showsIconImages: preferences.groupIconImages,
                 icon: icon,
@@ -1301,7 +1297,6 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
 
     @ViewBuilder
     private var browserSections: some View {
-        nodeSourcesCard
         if !failedProviders.isEmpty {
             failedProvidersCard
         }
@@ -1328,35 +1323,6 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
 
         if !snapshot.proxies.providers.isEmpty {
             providersCard
-        }
-    }
-
-     
-     
-     
-     
-     
-    @ViewBuilder
-    private var nodeSourcesCard: some View {
-        if !isSearching, let names = snapshot.proxies.configurationPage?.nodeSourceNames, let nodeSourcesPage {
-            ClashProxiesRowCard(fill: palette.card, separator: palette.separator) {
-                ClashRoutedViewLink {
-                    nodeSourcesPage()
-                } label: {
-                    HStack(spacing: ClashTheme.Spacing.row) {
-                        Text(ClashCopy.key("Node Sources"))
-                        Spacer(minLength: 8)
-                         
-                         
-                        Text(clash: ClashProfileSourcesSummary.value(names))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .accessibilityIdentifier("proxies.nodeSources")
-            }
         }
     }
 
@@ -1469,7 +1435,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
                 VStack(alignment: .leading, spacing: ClashTheme.Spacing.compact) {
                     ForEach(failedProviders, id: \.name) { provider in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: provider.name)
+                            Text(verbatim: provider.title)
                                 .font(.subheadline.weight(.semibold))
                             Text(verbatim: provider.loadFailure ?? "")
                                 .font(.caption)
@@ -1486,7 +1452,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
                         failedProviders.count == 1
                             ? "%@ source could not be read: %@"
                             : "%@ sources could not be read: %@",
-                        [String(failedProviders.count), failedProviders.map(\.name).joined(separator: ", ")]
+                        [String(failedProviders.count), failedProviders.map(\.title).joined(separator: ", ")]
                     ))
                     .font(.subheadline)
                     .foregroundStyle(.primary)
@@ -1666,7 +1632,8 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
                                               showsUnpin: shows.showsUnpin,
                                               page: snapshot.proxies.configurationPage),
             onMenu: { item in groupMenu(item, group: group) },
-            onLocate: { locate(group) }
+            onLocate: { locate(group) },
+            nodeSourceLabels: snapshot.proxies.nodeSourceLabels
         )
         .equatable()
     }
@@ -1873,7 +1840,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else if let current = selection {
-                        ClashRegionalFlag.label("→ \(current)", pointSize: 12, relativeTo: .caption)
+                        ClashRegionalFlag.label("→ \(snapshot.proxies.displayName(of: current))", pointSize: 12, relativeTo: .caption)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
@@ -2066,6 +2033,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
          
          
          
+         
         if snapshot.proxies.configurationPage?.offersNodeRemoval == true {
              
              
@@ -2095,6 +2063,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
                     }
                 }
         } else if onTop(of: member, in: group) != nil {
+             
             plainMemberCard(member, in: group)
                 .contextMenu { onTopButton(member, in: group) }
         } else {
@@ -2102,6 +2071,8 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
         }
     }
 
+     
+     
     private func onTop(of member: ClashProxyMemberSnapshot, in group: ClashProxyGroupSnapshot?) -> Bool? {
         group.flatMap { snapshot.proxies.isOnTop(member, in: $0) }
     }
@@ -2178,6 +2149,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
             inspect: ClashProxyBrowsing.inspects(member)
                 ? { send(.inspectMember(name: member.name)) }
                 : nil,
+            nodeSourceLabels: snapshot.proxies.nodeSourceLabels,
             pulse: empty ? nil : latencyPulse,
             gate: activePulseGate
         )
@@ -2554,10 +2526,45 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                emptyAddNodes
+                    .padding(.top, ClashTheme.Spacing.compact)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, ClashTheme.Spacing.section)
             .padding(.horizontal, ClashTheme.Spacing.standard)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("proxies.state.empty")
+    }
+
+     
+     
+     
+     
+     
+    @ViewBuilder
+    private var emptyAddNodes: some View {
+        switch ClashProxiesEmptyAdd.offer(for: snapshot.proxies.configurationPage) {
+         
+        case .plusMenu(let items):
+            Menu {
+                ForEach(items, id: \.self) { item in
+                    Button { send(.add(item)) } label: { Text(clash: item.title) }
+                }
+            } label: {
+                Text(ClashCopy.key("Add Nodes"))
+            }
+            .buttonStyle(.bordered)
+            .fixedSize()
+            .accessibilityIdentifier("proxies.state.empty.add")
+        case .addCard:
+            Button { send(.addNodes) } label: {
+                Text(ClashCopy.key("Add Nodes"))
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("proxies.state.empty.add")
+        case .none:
+            EmptyView()
         }
     }
 
@@ -2840,7 +2847,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
         guard member.isGroup, let route = memberRouteForDisplay(member) else {
             return kind
         }
-        return "\(kind) → \(route)"
+        return "\(kind) → \(snapshot.proxies.displayName(of: route))"
     }
 
      
@@ -2997,6 +3004,7 @@ struct ClashProxyMemberCard: View, Equatable {
             && a.fill == b.fill
             && (a.inspect == nil) == (b.inspect == nil)
             && (a.onTest == nil) == (b.onTest == nil)
+            && a.nodeSourceLabels == b.nodeSourceLabels
     }
 
      
@@ -3037,6 +3045,18 @@ struct ClashProxyMemberCard: View, Equatable {
      
      
     var inspect: (() -> Void)?
+     
+     
+     
+     
+    var nodeSourceLabels: [String: String] = [:]
+
+     
+    private var shownName: String { shown(member.name) }
+
+    private func shown(_ node: String) -> String {
+        ClashProxiesSnapshot.displayName(of: node, sourceLabels: nodeSourceLabels)
+    }
 
      
      
@@ -3222,7 +3242,7 @@ struct ClashProxyMemberCard: View, Equatable {
                  
                  
                  
-                ClashRegionalFlag.label("\(entry) → \(member.name)", pointSize: 11, relativeTo: .caption2)
+                ClashRegionalFlag.label("\(shown(entry)) → \(shownName)", pointSize: 11, relativeTo: .caption2)
                     .font(.caption2)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -3230,7 +3250,7 @@ struct ClashProxyMemberCard: View, Equatable {
             .foregroundStyle(.secondary)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(ClashCopy.key("Enters through"))
-            .accessibilityValue(entry)
+            .accessibilityValue(shown(entry))
         }
     }
 
@@ -3255,7 +3275,7 @@ struct ClashProxyMemberCard: View, Equatable {
             alignment: .leading,
             spacing: ClashTheme.Spacing.compact
         ) {
-            ClashRegionalFlag.label(member.name, pointSize: 15, relativeTo: .subheadline)
+            ClashRegionalFlag.label(shownName, pointSize: 15, relativeTo: .subheadline)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                 .fixedSize(horizontal: false, vertical: true)
@@ -3283,7 +3303,7 @@ struct ClashProxyMemberCard: View, Equatable {
     private var standardContent: some View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 6) {
-                ClashRegionalFlag.label(member.name, pointSize: 15, relativeTo: .subheadline)
+                ClashRegionalFlag.label(shownName, pointSize: 15, relativeTo: .subheadline)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                     .lineLimit(2)
@@ -3321,7 +3341,7 @@ struct ClashProxyMemberCard: View, Equatable {
     private var compactContent: some View {
         HStack(alignment: .top, spacing: 6) {
             VStack(alignment: .leading, spacing: 3) {
-                ClashRegionalFlag.label(member.name, pointSize: 13, relativeTo: .footnote)
+                ClashRegionalFlag.label(shownName, pointSize: 13, relativeTo: .footnote)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                     .lineLimit(1)
@@ -3353,7 +3373,7 @@ struct ClashProxyMemberCard: View, Equatable {
 
     private var minimalContent: some View {
         HStack(spacing: 4) {
-            ClashRegionalFlag.label(member.name, pointSize: 12, relativeTo: .caption)
+            ClashRegionalFlag.label(shownName, pointSize: 12, relativeTo: .caption)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                 .lineLimit(1)
@@ -3628,6 +3648,14 @@ private struct ClashProxyGroupHeader<Icon: View>: View, Equatable {
     let onLocate: () -> String?
      
      
+    var nodeSourceLabels: [String: String] = [:]
+
+     
+    private func shown(_ name: String) -> String {
+        ClashProxiesSnapshot.displayName(of: name, sourceLabels: nodeSourceLabels)
+    }
+     
+     
      
     @Environment(\.clashScrollToID) private var scrollToID
     @State private var live: ClashLatencyGroupFace?
@@ -3661,6 +3689,7 @@ private struct ClashProxyGroupHeader<Icon: View>: View, Equatable {
             && a.showsIconImages == b.showsIconImages
             && (a.onInfo == nil) == (b.onInfo == nil)
             && a.menu == b.menu
+            && a.nodeSourceLabels == b.nodeSourceLabels
     }
 
      
@@ -3894,7 +3923,7 @@ private struct ClashProxyGroupHeader<Icon: View>: View, Equatable {
                         Text("→")
                             .font(.caption)
                             .foregroundStyle(.tertiary)
-                        ClashRegionalFlag.label(current, pointSize: 12, relativeTo: .caption)
+                        ClashRegionalFlag.label(shown(current), pointSize: 12, relativeTo: .caption)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
@@ -4417,6 +4446,8 @@ struct ProxyDerivedIndex: Equatable {
         for proxies: ClashProxiesSnapshot,
         sortedBy sort: ClashProxiesDisplayPreferences.Sort
     ) -> [ClashProxyMemberSnapshot] {
+         
+         
         proxies.liftingMembersOnTop(sortedRenderingMembers(in: group, for: proxies, sortedBy: sort), in: group)
     }
 
@@ -4591,7 +4622,7 @@ struct ProxyDerivedIndex: Equatable {
               let route = proxies.resolvedDisplayRoute(for: member) else {
             return member.type
         }
-        return "\(member.type) → \(route)"
+        return "\(member.type) → \(proxies.displayName(of: route))"
     }
 }
 
@@ -4716,6 +4747,7 @@ private struct ClashProxiesPageScrollReader: View {
     }
 }
 
+ 
  
  
  

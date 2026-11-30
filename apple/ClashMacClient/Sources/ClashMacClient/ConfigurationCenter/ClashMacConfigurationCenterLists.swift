@@ -1,5 +1,6 @@
 import ClashClientKit
 import ClashClientUI
+import Combine
 import SwiftUI
 
  
@@ -120,6 +121,29 @@ public struct ClashMacConfigurationCenterListActions {
     public var modulesPage: (@MainActor () -> AnyView)? = nil
      
     public var modulesValue: ClashDisplayText = "Off"
+     
+     
+     
+    public var libraryPage: (@MainActor (ClashMacConfigurationCenterSegment) -> AnyView)? = nil
+     
+     
+    public var overrideScriptCount: (@MainActor () async -> Int)? = nil
+    public var overrideScriptChanges: [Notification.Name] = []
+     
+     
+     
+     
+    public var listReadFailure: ClashDisplayText? = nil
+    public var retryListRead: @MainActor () -> Void = {}
+     
+     
+    public var addCardLeads = false
+     
+     
+     
+     
+     
+    public var adoptsListPush: (@MainActor (@escaping @MainActor (ClashMacConfigurationCenterSegment?, ClashMacConfigurationCenterItem?) -> Void) -> Void)? = nil
     public var activate: @MainActor (Profile.ID) -> Void
     public var delete: @MainActor (ClashMacConfigurationCenterItem) -> Void
      
@@ -198,6 +222,10 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
      
      
     @Binding private var pendingModules: Bool
+     
+     
+     
+    @Binding private var pendingLibrary: ClashMacConfigurationCenterSegment?
     @Environment(\.clashPushRoute) private var pushRoute
 
     public init(
@@ -207,6 +235,7 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
         pendingDelete: Binding<ClashMacConfigurationCenterItem?> = .constant(nil),
         pendingPush: Binding<ClashMacConfigurationCenterItem?> = .constant(nil),
         pendingModules: Binding<Bool> = .constant(false),
+        pendingLibrary: Binding<ClashMacConfigurationCenterSegment?> = .constant(nil),
         actions: ClashMacConfigurationCenterListActions,
         quickAdd: ((ClashMacConfigurationCenterSegment) -> AnyView)? = nil,
         @ViewBuilder detail: @escaping (ClashMacConfigurationCenterItem) -> Detail
@@ -217,14 +246,64 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
         _pendingDelete = pendingDelete
         _pendingPush = pendingPush
         _pendingModules = pendingModules
+        _pendingLibrary = pendingLibrary
         self.actions = actions
         self.quickAdd = quickAdd
         self.detail = detail
     }
 
      
+     
+     
+    private func pushFromTheWindow(_ library: ClashMacConfigurationCenterSegment?, _ item: ClashMacConfigurationCenterItem?) {
+        guard let pushRoute else { return }
+        let detail = self.detail
+        let pushItem = {
+            guard let item else { return }
+            let token = UUID()
+            ClashViewRouteRegistry.set(token, ownership: .oneShot, onReturn: {}) { AnyView(detail(item)) }
+            pushRoute(ClashViewRoute(id: token))
+        }
+        guard let library, library != .configurations, let libraryPage = actions.libraryPage else { return pushItem() }
+        let token = UUID()
+        ClashViewRouteRegistry.set(token, ownership: .oneShot, onReturn: {}) { libraryPage(library) }
+        pushRoute(ClashViewRoute(id: token))
+        DispatchQueue.main.async { MainActor.assumeIsolated { pushItem() } }
+    }
+
+     
+     
+     
+     
+     
+    private func pushPendingSoon() {
+        DispatchQueue.main.async { MainActor.assumeIsolated { pushPending() } }
+    }
+
+     
     private func pushPending() {
         pushPendingModules()
+        if pushPendingLibrary() {
+             
+             
+             
+             
+             
+             
+             
+            libraryPushInFlight = true
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    libraryPushInFlight = false
+                    pushPendingItem()
+                }
+            }
+        } else if !libraryPushInFlight {
+            pushPendingItem()
+        }
+    }
+
+    private func pushPendingItem() {
         guard let item = pendingPush, let pushRoute else { return }
         pendingPush = nil
         let token = UUID()
@@ -244,6 +323,17 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
     }
 
      
+    private func pushPendingLibrary() -> Bool {
+        guard let library = pendingLibrary, segment == .configurations, let pushRoute else { return false }
+        pendingLibrary = nil
+        guard library != .configurations, let libraryPage = actions.libraryPage else { return false }
+        let token = UUID()
+        ClashViewRouteRegistry.set(token, ownership: .oneShot, onReturn: {}) { libraryPage(library) }
+        pushRoute(ClashViewRoute(id: token))
+        return true
+    }
+
+     
      
     private var rowsShownAtOnce: Int { 24 }
     @State private var expandedShelves: Set<String> = []
@@ -252,6 +342,11 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
      
      
     @State private var duplicating = false
+     
+    @State private var overrideScripts = 0
+     
+     
+    @State private var libraryPushInFlight = false
     @Environment(\.locale) private var locale
     @Environment(\.clashFeedback) private var feedback
 
@@ -272,8 +367,11 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
                     .clashMacPlainRow()
                 switch segment {
                 case .configurations: configurationRows
-                case .nodes: sourceRows
-                case .rules: schemeRows
+                 
+                 
+                 
+                case .nodes: if let failure = model.readFailure { readFailureRow(failure) } else { sourceRows }
+                case .rules: if let failure = model.readFailure { readFailureRow(failure) } else { schemeRows }
                  
                  
                  
@@ -298,6 +396,9 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
              
              
             .clashListRetainsRowSelection()
+             
+             
+            .clashKeyboardCursor(order: { cursorOrder }) { scroller.scrollTo(Self.cursorRow(of: $0)) }
              
              
              
@@ -334,9 +435,13 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
          
          
          
-        .onAppear { pushPending() }
-        .onChange(of: pendingPush) { _ in pushPending() }
-        .onChange(of: pendingModules) { _ in pushPending() }
+        .onAppear {
+            if segment == .configurations { actions.adoptsListPush?(pushFromTheWindow) }
+            pushPendingSoon()
+        }
+        .onChange(of: pendingPush) { _ in pushPendingSoon() }
+        .onChange(of: pendingModules) { _ in pushPendingSoon() }
+        .onChange(of: pendingLibrary) { _ in pushPendingSoon() }
     }
 
      
@@ -592,8 +697,38 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
      
      
      
+     
+     
+     
     @ViewBuilder
     private var configurationRows: some View {
+        if let failure = actions.listReadFailure {
+             
+             
+             
+            ClashConfigurationReadFailureView(reason: failure) { actions.retryListRead() }
+                .clashMacPlainRow()
+            dataRows
+        } else {
+            if actions.addCardLeads, let quickAdd { quickAdd(.configurations) }
+             
+             
+            if !profiles.isEmpty || quickAdd == nil { configurationList }
+             
+             
+             
+            updateStatusLines
+            modulesRows
+            libraryRows
+            if !actions.addCardLeads, let quickAdd { quickAdd(.configurations) }
+            dataRows
+        }
+    }
+
+     
+     
+    @ViewBuilder
+    private var configurationList: some View {
          
         let now = Date()
         ForEach(Array(profiles.enumerated()), id: \.element.id) { index, profile in
@@ -661,6 +796,7 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
                  
                  
                 .accessibilityElement(children: .contain)
+                .clashKeyboardCursorRow(AnyHashable(profile.id))
                 .clashMacGroupRow(first: index == 0, last: index == profiles.count - 1, margin: 0)
         }
          
@@ -669,15 +805,14 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
             Text(clash: .copy("None")).foregroundStyle(.secondary)
                 .clashMacGroupRow(first: true, last: true, margin: 0)
         }
-        if let quickAdd { quickAdd(.configurations) }
-         
-         
-         
-        updateStatusLines
-         
-         
-         
-         
+    }
+
+     
+     
+     
+     
+    @ViewBuilder
+    private var modulesRows: some View {
         if let modulesPage = actions.modulesPage {
             Text(clash: .copy("Modules"))
                 .clashMacGroupHeader(margin: 0)
@@ -688,8 +823,83 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .accessibilityIdentifier("configuration-center.configurations.modules")
+            .clashKeyboardCursorRow(Self.modulesStop)
+            .id(Self.modulesStop)
             .clashMacGroupRow(first: true, last: true, margin: 0)
+             
+            libraryNote(.copy("Modules you turn on apply to every configuration."),
+                        identifier: "configuration-center.configurations.modules.footer")
         }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+    @ViewBuilder
+    private var libraryRows: some View {
+        if let libraryPage = actions.libraryPage {
+             
+             
+            Color.clear.frame(height: ClashMacGroupMetrics.groupGap).clashMacPlainRow()
+            if let failure = model.readFailure {
+                readFailureRow(failure)
+            } else {
+                libraryRow(.nodes, page: libraryPage, first: true, last: false)
+                libraryRow(.rules, page: libraryPage, first: false, last: false)
+            }
+            libraryRow(.scripts, page: libraryPage, first: model.readFailure != nil, last: true)
+                .task { await countOverrideScripts() }
+                .onReceive(overrideScriptChanges) { _ in Task { await countOverrideScripts() } }
+        }
+    }
+
+    private func libraryRow(_ library: ClashMacConfigurationCenterSegment,
+                            page: @escaping @MainActor (ClashMacConfigurationCenterSegment) -> AnyView,
+                            first: Bool, last: Bool) -> some View {
+        ClashRoutedViewLink {
+            page(library)
+        } label: {
+            HStack(spacing: ClashTheme.Spacing.compact) {
+                Text(clash: .copy(library.title))
+                Spacer(minLength: ClashTheme.Spacing.compact)
+                Text(clash: libraryValue(library)).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityIdentifier("configuration-center.library.\(library.identifier)")
+        .clashKeyboardCursorRow(Self.libraryStop(library))
+        .id(Self.libraryStop(library))
+        .clashMacGroupRow(first: first, last: last, margin: 0)
+    }
+
+     
+     
+    private func libraryValue(_ library: ClashMacConfigurationCenterSegment) -> ClashDisplayText {
+        switch library {
+        case .nodes: .format("%@ in the Node Library", ["\(model.snapshot.availableSources.filter(\.suppliesNodes).count)"])
+        case .rules: .format("%@ in the Rule Library", ["\(model.snapshot.visibleRuleSchemes.count)"])
+        case .scripts, .configurations: .format("%@ in the Override Library", ["\(overrideScripts)"])
+        }
+    }
+
+    private func countOverrideScripts() async {
+        guard let count = actions.overrideScriptCount else { return }
+        overrideScripts = await count()
+    }
+
+     
+    private var overrideScriptChanges: AnyPublisher<Notification, Never> {
+        Publishers.MergeMany(actions.overrideScriptChanges.map { NotificationCenter.default.publisher(for: $0) })
+            .receive(on: DispatchQueue.main)
+            .eraseToAnyPublisher()
+    }
+
+    @ViewBuilder
+    private var dataRows: some View {
         if let backupPage = actions.backupPage {
             Text(clash: .copy("Data"))
                 .clashMacGroupHeader(margin: 0)
@@ -700,6 +910,8 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .accessibilityIdentifier("configuration-center.configurations.backup")
+            .clashKeyboardCursorRow(Self.backupStop)
+            .id(Self.backupStop)
             .clashMacGroupRow(first: true, last: true, margin: 0)
         }
     }
@@ -733,10 +945,115 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
     }
 
      
+
+    static var modulesStop: AnyHashable { "cursor.modules" }
+    static var backupStop: AnyHashable { "cursor.backup" }
+    static var nodesUpdateAllStop: AnyHashable { "cursor.nodes.update-all" }
+    static var nodesCreateStop: AnyHashable { "cursor.nodes.create" }
+    static var nodesChainStop: AnyHashable { "cursor.nodes.chain" }
+    static var rulesUpdateAllStop: AnyHashable { "cursor.rules.update-all" }
+     
+    static var nodesButtonsRow: AnyHashable { "cursor.nodes.buttons" }
+
+     
+    static func cursorRow(of stop: AnyHashable) -> AnyHashable {
+        [nodesUpdateAllStop, nodesCreateStop, nodesChainStop].contains(stop) ? nodesButtonsRow : stop
+    }
+    static func libraryStop(_ library: ClashMacConfigurationCenterSegment) -> AnyHashable {
+        "cursor.library." + library.identifier
+    }
+
+     
+     
+     
+     
+    private var cursorOrder: [AnyHashable] {
+        switch segment {
+        case .configurations:
+            var order: [AnyHashable] = []
+            if actions.listReadFailure == nil {
+                if !profiles.isEmpty || quickAdd == nil { order += profiles.map { AnyHashable($0.id) } }
+                if actions.modulesPage != nil { order.append(Self.modulesStop) }
+                if actions.libraryPage != nil {
+                    if model.readFailure == nil { order += [Self.libraryStop(.nodes), Self.libraryStop(.rules)] }
+                    order.append(Self.libraryStop(.scripts))
+                }
+            }
+            if actions.backupPage != nil { order.append(Self.backupStop) }
+            return order
+        case .nodes:
+            guard model.readFailure == nil else { return [] }
+            let nodeSets = collectionsBySource(.nodes)
+            var order: [AnyHashable] = []
+            for shelf in model.nodeShelves {
+                let showsAll = expandedShelves.contains(shelf.id) || shelf.sources.count <= rowsShownAtOnce
+                let shown = showsAll ? shelf.sources : Array(shelf.sources.prefix(rowsShownAtOnce))
+                order += Self.nodeEntries(shown, nodeSets: nodeSets, expanded: expandedNodeSets,
+                                          shelf: shelf.id, more: !showsAll).map { AnyHashable($0.id) }
+            }
+            if model.hasLinkedNodes { order.append(Self.nodesUpdateAllStop) }
+            return order + [Self.nodesCreateStop, Self.nodesChainStop]
+        case .rules:
+            guard model.readFailure == nil else { return [] }
+            let ruleSets = collectionsBySource(.rules)
+            let sections = ClashMacConfigurationLibraryModel.ruleLibrarySections(
+                model.snapshot, shelves: model.ruleShelves, collections: model.collections)
+            var order: [AnyHashable] = sections.flatMap {
+                Self.ruleEntries($0, ruleSets: ruleSets, expanded: expandedRuleSets).map { AnyHashable($0.id) }
+            }
+            if model.hasLinkedRuleSets { order.append(Self.rulesUpdateAllStop) }
+            return order
+        case .scripts:
+            return []
+        }
+    }
+
+     
+    private func keyboardOpen(_ entry: NodeEntry) -> (() -> Void)? {
+        guard case .allSources(let shelf) = entry else { return nil }
+        return { expandedShelves.insert(shelf) }
+    }
+
+     
+    private func keyboardFold(_ entry: NodeEntry) -> ((Bool) -> Void)? {
+        guard case .source(let source, true) = entry else { return nil }
+        let expanded = expansion($expandedNodeSets, source.id)
+        return { expanded.wrappedValue = $0 }
+    }
+
+     
+    private func keyboardOpen(_ entry: RuleEntry) -> (() -> Void)? {
+        guard case .ruleSetSource(let source) = entry else { return nil }
+        let expanded = expansion($expandedRuleSets, source.id)
+        return { expanded.wrappedValue.toggle() }
+    }
+
+    private func keyboardFold(_ entry: RuleEntry) -> ((Bool) -> Void)? {
+        let id: String
+        switch entry {
+        case .scheme(let scheme, true): id = scheme.id
+        case .ruleSetSource(let source): id = source.id
+        default: return nil
+        }
+        let expanded = expansion($expandedRuleSets, id)
+        return { expanded.wrappedValue = $0 }
+    }
+
+     
+    private func readFailureRow(_ reason: ClashDisplayText) -> some View {
+        ClashConfigurationReadFailureView(reason: reason) { Task { await model.reload() } }
+            .clashMacPlainRow()
+    }
+
+     
      
     @ViewBuilder
     private var sourceRows: some View {
         let nodeSets = collectionsBySource(.nodes)
+         
+         
+        let configurations = profiles.map { LibraryUsage.Configuration(id: $0.id.rawValue, name: $0.label) }
+        let now = Date()
         ForEach(Array(model.nodeShelves.enumerated()), id: \.element.id) { shelfIndex, shelf in
             let showsAll = expandedShelves.contains(shelf.id) || shelf.sources.count <= rowsShownAtOnce
             let shown = showsAll ? shelf.sources : Array(shelf.sources.prefix(rowsShownAtOnce))
@@ -744,7 +1061,8 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
             Text(clash: .copy(shelf.group.title))
                 .clashMacGroupHeader(first: shelfIndex == 0, margin: 0)
             ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                nodeRow(entry)
+                nodeRow(entry, configurations: configurations, now: now)
+                    .clashKeyboardCursorRow(entry.id, open: keyboardOpen(entry), fold: keyboardFold(entry))
                     .clashMacGroupRow(first: index == 0, last: index == entries.count - 1, margin: 0)
             }
         }
@@ -765,6 +1083,7 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
                 Button { Task { await model.updateAllSources() } } label: { Text(clash: .copy("Update All")) }
                     .disabled(updatesAreBusy)
                     .accessibilityIdentifier("configuration-center.nodes.update-all")
+                    .clashKeyboardCursorRow(Self.nodesUpdateAllStop, open: updatesAreBusy ? {} : { Task { await model.updateAllSources() } })
             }
              
              
@@ -776,19 +1095,23 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
              
              
             Button { actions.createNode() } label: {
-                Text(clash: .opens("Create Nodes", locale: locale))
+                 
+                Text(clash: .copy("New Node…"))
             }
             .fixedSize()
             .accessibilityIdentifier("configuration-center.nodes.create")
+            .clashKeyboardCursorRow(Self.nodesCreateStop, open: { actions.createNode() })
             Button { actions.addChain() } label: {
-                Text(clash: .opens("Proxy Chain", locale: locale))
+                Text(clash: .copy("New Proxy Chain…"))
             }
             .fixedSize()
             .accessibilityIdentifier("configuration-center.nodes.chain")
+            .clashKeyboardCursorRow(Self.nodesChainStop, open: { actions.addChain() })
         }
         .clashMacFormActionChrome()
         .padding(.top, ClashTheme.Spacing.row)
         .clashMacPlainRow()
+        .id(Self.nodesButtonsRow)
         if let quickAdd { quickAdd(.nodes) }
          
          
@@ -805,7 +1128,7 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
     }
 
     @ViewBuilder
-    private func nodeRow(_ entry: NodeEntry) -> some View {
+    private func nodeRow(_ entry: NodeEntry, configurations: [LibraryUsage.Configuration], now: Date) -> some View {
         switch entry {
         case .source(let source, let folds):
             HStack(spacing: 0) {
@@ -817,8 +1140,10 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
                  
                  
                 let linked = ClashMacConfigurationLibraryModel.link(of: source) != nil
+                let usage = model.snapshot.usage(ofSource: source.id, profiles: configurations)
                 ClashMacNodeSourceRow(
-                    source: source, isUpdating: model.updatingSourceIDs.contains(source.id), detail: detail,
+                    source: source, usage: usage, now: now,
+                    isUpdating: model.updatingSourceIDs.contains(source.id), detail: detail,
                     update: linked && source.isRetainedSnapshot != true ? { Task { _ = await model.updateSourceSaying(source.id) } } : nil,
                     copyLink: linked ? actions.copySourceLink.map { copy in { copy(source.id) } } : nil
                 ) {
@@ -833,13 +1158,6 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
                 .buttonStyle(.link)
                 .accessibilityIdentifier("configuration-center.nodes.show-all")
         }
-    }
-
-     
-    private struct RuleRowWords {
-        let builtIn: String
-        let usedBy: (one: String, other: String)
-        let rules: (one: String, other: String)
     }
 
      
@@ -886,13 +1204,12 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
          
          
         let linked = linkedSourceIDs
-        let ruleCounts = Dictionary(model.snapshot.sources.map { ($0.id, $0.ruleCount) }, uniquingKeysWith: { first, _ in first })
         let ruleSets = collectionsBySource(.rules)
-        let words = RuleRowWords(
-            builtIn: ClashCopy.string("Built-in", locale: locale),
-            usedBy: (one: ClashCopy.string("Used by %@ profile", locale: locale), other: ClashCopy.string("Used by %@ profiles", locale: locale)),
-            rules: (one: ClashCopy.string("%@ rule", locale: locale), other: ClashCopy.string("%@ rules", locale: locale))
-        )
+         
+         
+         
+        let names = Dictionary(profiles.map { ($0.id.rawValue, $0.label) }, uniquingKeysWith: { first, _ in first })
+        let records = Dictionary(model.snapshot.sources.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let sections = ClashMacConfigurationLibraryModel.ruleLibrarySections(
             model.snapshot, shelves: model.ruleShelves, collections: model.collections)
         ForEach(Array(sections.enumerated()), id: \.element.id) { shelfIndex, shelf in
@@ -900,7 +1217,8 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
             Text(clash: .copy(shelf.section.title))
                 .clashMacGroupHeader(first: shelfIndex == 0, margin: 0)
             ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                ruleRow(entry, linked: linked, ruleCounts: ruleCounts, ruleSets: ruleSets, words: words)
+                ruleRow(entry, linked: linked, names: names, records: records, ruleSets: ruleSets)
+                    .clashKeyboardCursorRow(entry.id, open: keyboardOpen(entry), fold: keyboardFold(entry))
                     .clashMacGroupRow(first: index == 0, last: index == entries.count - 1, margin: 0)
             }
         }
@@ -913,10 +1231,12 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
                 Button { Task { await model.updateAllRuleSets() } } label: { Text(clash: .copy("Update All")) }
                     .disabled(updatesAreBusy)
                     .accessibilityIdentifier("configuration-center.rules.update-all")
+                    .clashKeyboardCursorRow(Self.rulesUpdateAllStop, open: updatesAreBusy ? {} : { Task { await model.updateAllRuleSets() } })
             }
             .clashMacFormActionChrome()
             .padding(.top, ClashTheme.Spacing.row)
             .clashMacPlainRow()
+            .id(Self.rulesUpdateAllStop)
         }
         if let quickAdd { quickAdd(.rules) }
         libraryNote(
@@ -927,8 +1247,9 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
     }
 
     @ViewBuilder
-    private func ruleRow(_ entry: RuleEntry, linked: Set<String>, ruleCounts: [String: Int],
-                         ruleSets: [String: [ConfigurationCollectionEntry]], words: RuleRowWords) -> some View {
+    private func ruleRow(_ entry: RuleEntry, linked: Set<String>, names: [String: String],
+                         records: [String: ConfigurationSourceRecord],
+                         ruleSets: [String: [ConfigurationCollectionEntry]]) -> some View {
         switch entry {
         case .scheme(let scheme, let folds):
             HStack(spacing: 0) {
@@ -937,7 +1258,10 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
                         .accessibilityIdentifier("configuration-center.rules.rule-sets.\(scheme.id)")
                 }
                 ClashMacSchemeRow(
-                    scheme: scheme, status: schemeStatus(scheme, ruleCounts: ruleCounts, words: words),
+                    scheme: scheme,
+                    status: ClashMacRuleLibraryRowWords.line(
+                        ClashMacRuleLibraryRowWords.record(of: scheme, records: records),
+                        usage: LibraryUsage(names: (model.schemeReaders[scheme.id] ?? []).compactMap { names[$0] }), locale: locale),
                     isUpdating: model.updatingSourceIDs.contains(scheme.sourceID), detail: detail
                 ) {
                     schemeMenu(scheme, linked: linked)
@@ -988,26 +1312,6 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
             Divider()
             Button(role: .destructive) { pendingDelete = .scheme(scheme.id) } label: { Text(clash: .copy("Delete")) }
         }
-    }
-
-     
-     
-     
-    private func schemeStatus(
-        _ scheme: ConfigurationRuleScheme, ruleCounts: [String: Int], words: RuleRowWords
-    ) -> ClashDisplayText {
-        var parts: [String] = []
-        if scheme.kind == .builtin {
-            parts.append(words.builtIn)
-        } else {
-            let usage = model.usageCount(ofScheme: scheme.id)
-            parts.append((usage == 1 ? words.usedBy.one : words.usedBy.other).replacingOccurrences(of: "%@", with: ClashCopy.count(usage, locale: locale)))
-        }
-        if let ruleCount = ruleCounts[scheme.sourceID], ruleCount > 0 {
-             
-            parts.append((ruleCount == 1 ? words.rules.one : words.rules.other).replacingOccurrences(of: "%@", with: ClashCopy.count(ruleCount, locale: locale)))
-        }
-        return .verbatim(parts.joined(separator: " · "))
     }
 
      
@@ -1090,20 +1394,124 @@ public struct ClashMacObservedLibraryPage<Content: View>: View {
  
  
  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+public struct ClashMacFollowsLibraryPage<Others: Publisher, Content: View>: View where Others.Failure == Never {
+    private let others: Others
+    private let content: () -> Content
+    @State private var generation = 0
+    @State private var libraryChanges: AnyPublisher<Void, Never>
+
+     
+     
+    public init(library: ClashMacConfigurationLibraryModel, and others: Others, @ViewBuilder content: @escaping () -> Content) {
+        self.others = others
+        self.content = content
+        _libraryChanges = State(initialValue: Self.changes(of: library))
+    }
+
+    public var body: some View {
+        let _ = generation
+        content()
+            .onReceive(others.dropFirst()) { _ in generation &+= 1 }
+            .onReceive(libraryChanges) { generation &+= 1 }
+    }
+
+     
+    static func changes(of library: ClashMacConfigurationLibraryModel) -> AnyPublisher<Void, Never> {
+        Publishers.MergeMany(
+            library.$snapshot.map(\.generation).removeDuplicates().dropFirst().map { _ in () }.eraseToAnyPublisher(),
+            library.$collections.removeDuplicates().dropFirst().map { _ in () }.eraseToAnyPublisher(),
+            library.$collectionsRead.removeDuplicates().dropFirst().map { _ in () }.eraseToAnyPublisher(),
+            library.$phase.removeDuplicates().dropFirst().map { _ in () }.eraseToAnyPublisher(),
+            library.$updatingSourceIDs.removeDuplicates().dropFirst().map { _ in () }.eraseToAnyPublisher(),
+            library.$updateFailures.removeDuplicates().dropFirst().map { _ in () }.eraseToAnyPublisher()
+        )
+        .eraseToAnyPublisher()
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 struct ClashMacPopsWhenGone: ViewModifier {
     let gone: Bool
+     
+    let read: Bool?
+     
+     
+    var kind = ""
     @StateObject private var dismiss = ClashDismissHandle()
+
+     
+    @MainActor private static var lastLeft: [String: ContinuousClock.Instant] = [:]
+     
+     
+    private static let rebuildWindow: Duration = .milliseconds(400)
 
     func body(content: Content) -> some View {
         content
             .clashCapturesDismiss(dismiss)
-            .onChange(of: gone) { value in if value { dismiss() } }
+             
+             
+             
+             
+            .onChange(of: read.map { gone && $0 } ?? gone) { leaves in if leaves { leave() } }
+            .onAppear {
+                guard gone, read == true else { return }
+                if let left = Self.lastLeft[kind], ContinuousClock.now - left < Self.rebuildWindow { return }
+                leave()
+            }
+    }
+
+    @MainActor private func leave() {
+        Self.lastLeft[kind] = ContinuousClock.now
+        dismiss()
     }
 }
 
 public extension View {
-    func clashMacPopsWhenGone(_ gone: Bool) -> some View {
-        modifier(ClashMacPopsWhenGone(gone: gone))
+     
+     
+     
+     
+    func clashMacPopsWhenGone(_ gone: Bool, read: Bool? = nil, kind: String = "") -> some View {
+        modifier(ClashMacPopsWhenGone(gone: gone, read: read, kind: kind))
     }
 }
 
@@ -1114,24 +1522,40 @@ public extension View {
  
  
  
-public struct ClashMacItemPage<Item, Content: View>: View {
-    private let item: Item?
-    private let content: (Item) -> Content
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+public struct ClashMacItemPage<Content: View>: View {
+    private let isGone: Bool
+    private let content: Content?
+     
+     
+    private let read: Bool
+     
+     
+    private let kind: String
 
-    public init(_ item: Item?, @ViewBuilder content: @escaping (Item) -> Content) {
-        self.item = item
-        self.content = content
+    public init<Item>(_ item: Item?, read: Bool = true, @ViewBuilder content: (Item) -> Content) {
+        isGone = item == nil
+        self.read = read
+        kind = String(reflecting: Item.self)
+        self.content = item.map(content)
     }
 
     public var body: some View {
         ZStack {
-            if let item {
-                content(item)
+            if let content {
+                content
             } else {
                 Color.clear
             }
         }
-        .clashMacPopsWhenGone(item == nil)
+        .clashMacPopsWhenGone(isGone, read: read, kind: kind)
     }
 }
 
@@ -1208,7 +1632,9 @@ struct ClashMacLibraryRowLabel: View {
                      
                      
                      
-                    Text(clash: title).lineLimit(1).layoutPriority(1)
+                     
+                     
+                    Text(clash: title).lineLimit(1).truncationMode(.middle).layoutPriority(1)
                     ForEach(Array(badges.enumerated()), id: \.offset) { _, badge in
                         ClashMacRowBadge(text: badge).fixedSize()
                     }
@@ -1261,13 +1687,67 @@ struct ClashMacListRow<Content: View>: View {
  
  
  
+ 
+enum ClashMacNodeLibraryRowWords {
+    static func line(_ source: ConfigurationSourceRecord, usage: LibraryUsage, locale: Locale, now: Date) -> ClashDisplayText {
+         
+        guard source.isRetainedSnapshot != true else { return .copy("Saved Copy") }
+        return .verbatim([
+            ClashCopy.string(for: ClashLibraryUsageCopy.text(usage), locale: locale),
+            ClashCopy.string(for: .count(source.nodeCount, one: "%@ node", other: "%@ nodes"), locale: locale),
+            ClashConfigurationSourceCopy.lastUpdated(source, locale: locale, now: now),
+        ].joined(separator: " · "))
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+enum ClashMacRuleLibraryRowWords {
+     
+     
+     
+    static func record(of scheme: ConfigurationRuleScheme, in snapshot: ConfigurationLibrarySnapshot) -> ConfigurationSourceRecord? {
+        record(of: scheme, records: Dictionary(snapshot.sources.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }))
+    }
+
+     
+    static func record(of scheme: ConfigurationRuleScheme, records: [String: ConfigurationSourceRecord]) -> ConfigurationSourceRecord? {
+        if ConfigurationBuiltins.isNative(scheme.id) {
+            return ConfigurationBuiltins.records.first { $0.id == scheme.sourceID }
+        }
+        return records[scheme.sourceID] ?? ConfigurationBuiltins.records.first { $0.id == scheme.sourceID }
+    }
+
+    static func line(_ record: ConfigurationSourceRecord?, usage: LibraryUsage, locale: Locale) -> ClashDisplayText {
+        let rules = record?.ruleCount ?? 0, sets = record?.ruleProviderCount ?? 0
+        func counted(_ count: Int, _ one: String, _ other: String) -> String {
+            ClashCopy.string(count == 1 ? one : other, locale: locale).replacingOccurrences(of: "%@", with: ClashCopy.count(count, locale: locale))
+        }
+        var parts = [ClashCopy.string(for: ClashLibraryUsageCopy.text(usage), locale: locale)]
+        if sets == 0 || rules > 0 { parts.append(counted(rules, "%@ rule", "%@ rules")) }
+        if sets > 0 { parts.append(counted(sets, "%@ collection", "%@ collections")) }
+        return .verbatim(parts.joined(separator: " · "))
+    }
+}
+
+ 
+ 
+ 
 struct ClashMacNodeSourceRow<Detail: View>: View {
     let source: ConfigurationSourceRecord
+     
+    let usage: LibraryUsage
+    let now: Date
     let isUpdating: Bool
     let detail: (ClashMacConfigurationCenterItem) -> Detail
     let update: (() -> Void)?
     let copyLink: (() -> Void)?
     let delete: () -> Void
+    @Environment(\.locale) private var locale
 
     var body: some View {
         ClashMacListRow {
@@ -1276,8 +1756,7 @@ struct ClashMacNodeSourceRow<Detail: View>: View {
             } label: {
                 ClashMacLibraryRowLabel(
                     title: ClashConfigurationSourceCopy.name(source),
-                     
-                    subtitle: source.isRetainedSnapshot == true ? .copy("Saved Copy") : .count(source.nodeCount, one: "%@ node", other: "%@ nodes"),
+                    subtitle: ClashMacNodeLibraryRowWords.line(source, usage: usage, locale: locale, now: now),
                     usage: source.subscriptionUsage,
                     busy: isUpdating
                 )
@@ -1326,14 +1805,20 @@ struct ClashMacNodeCollectionRow<Detail: View>: View {
  
  
  
-struct ClashMacFoldButton: View {
+public struct ClashMacFoldButton: View {
     @Binding var isExpanded: Bool
     let title: String
 
      
     static let indent: CGFloat = 16
 
-    var body: some View {
+     
+    public init(isExpanded: Binding<Bool>, title: String) {
+        _isExpanded = isExpanded
+        self.title = title
+    }
+
+    public var body: some View {
         Button {
             withAnimation(.easeInOut(duration: 0.15)) { isExpanded.toggle() }
         } label: {

@@ -67,6 +67,16 @@ enum ModuleTLSFailure: Error, Equatable, Sendable {
  
  
 enum ModuleLoopbackHop {
+#if false || MODULES_ENGINE_TESTS
+
+     
+     
+     
+    static var onListenerMade: ((NWListener) -> Void)?
+#endif
+
+
+
     enum Verdict: Equatable, Sendable {
         case ours
         case stranger
@@ -289,6 +299,17 @@ final class ModuleTLSFront {
             client.cancel()
             return completion(.failure(.listener("\(error)")))
         }
+#if false || MODULES_ENGINE_TESTS
+
+        ModuleLoopbackHop.onListenerMade?(listener)
+#endif
+
+
+         
+         
+         
+         
+        var oneShot: NWListener? = listener
         var finish: ((Result<ModuleTLSFront, ModuleTLSFailure>) -> Void)? = completion
         var splice: ModuleRelay?
         let spliceEnd = ModuleTLSFront.SpliceEnd()
@@ -307,9 +328,10 @@ final class ModuleTLSFront {
             grace?.cancel()
             deadline = nil
             grace = nil
-            listener.newConnectionHandler = nil
-            listener.stateUpdateHandler = nil
-            listener.cancel()
+            oneShot?.newConnectionHandler = nil
+            oneShot?.stateUpdateHandler = nil
+            oneShot?.cancel()
+            oneShot = nil
             accepted?.stateUpdateHandler = nil
             if case .failure = result {
                 accepted?.cancel()
@@ -742,6 +764,16 @@ final class ModuleUpstreamConnector {
             toKernel.cancel()
             return completion(.failure(.unreachable("no loopback listener for the upstream hop")))
         }
+#if false || MODULES_ENGINE_TESTS
+
+        ModuleLoopbackHop.onListenerMade?(listener)
+#endif
+
+
+         
+         
+         
+        var oneShot: NWListener? = listener
         let queue = self.queue
         let trust = self.trust
         let ownCAFingerprint = self.ownCAFingerprint
@@ -763,9 +795,10 @@ final class ModuleUpstreamConnector {
             finish = nil
             deadline?.cancel()
             deadline = nil
-            listener.newConnectionHandler = nil
-            listener.stateUpdateHandler = nil
-            listener.cancel()
+            oneShot?.newConnectionHandler = nil
+            oneShot?.stateUpdateHandler = nil
+            oneShot?.cancel()
+            oneShot = nil
             client?.stateUpdateHandler = nil
             if case .failure = result {
                 client?.cancel()

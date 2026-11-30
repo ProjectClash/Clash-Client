@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
  
  
@@ -75,6 +76,7 @@ struct ClashTVRulesScreen: View {
                     .frame(maxWidth: 520)
                 rules(shelves.lines[shownCategory] ?? [], count: shelves.counts[shownCategory] ?? 0)
             }
+            .onAppear(perform: openStagedCategory)
         }
     }
 
@@ -183,10 +185,11 @@ struct ClashTVRulesScreen: View {
         return HStack(spacing: 20) {
              
              
-            Text(rule.type)
-                .font(.caption.monospaced())
+            Text(Self.kindLabel(for: rule))
+                .font(.caption)
                 .foregroundStyle(inert ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
-                .frame(minWidth: 220, alignment: .leading)
+                .lineLimit(1)
+                .frame(width: Self.kindColumnWidth, alignment: .leading)
             Text(rule.payload.isEmpty ? "—" : rule.payload)
                 .font(.body)
                 .lineLimit(1)
@@ -239,8 +242,44 @@ struct ClashTVRulesScreen: View {
 
      
      
+     
+    private func openStagedCategory() {
+
+
+    }
+
+     
+     
+     
+     
+     
+     
+     
+    static let kindColumnWidth: CGFloat = kindColumnWidth(
+        for: ClashTVRuleKindName.names.keys.compactMap(ClashTVRuleKindName.name(for:))
+    )
+
+     
+     
+    static func kindColumnWidth(for names: [String]) -> CGFloat {
+        let font = UIFont.preferredFont(forTextStyle: .caption1)
+        let widest = names.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        return max(220, ceil(widest))
+    }
+
+     
+     
+     
+    static func kindLabel(for rule: ClashRuleLineSnapshot) -> String {
+        ClashTVRuleKindName.name(for: rule.type) ?? rule.type
+    }
+
+     
+     
+     
     static func trailing(for rule: ClashRuleLineSnapshot) -> String {
-        neverMatches(rule.type) ? String(localized: "Never matches") : rule.target
+        if neverMatches(rule.type) { return String(localized: "Never matches") }
+        return ClashTVRuleTargetName.name(for: rule.target) ?? rule.target
     }
 
      
@@ -274,5 +313,96 @@ struct ClashTVRulesScreen: View {
             return String(localized: "This rule matches the app that made the connection. Apple TV doesn't say which app that is, so this rule never matches here and the next rule decides.")
         }
         return ClashStructuredRule.Action(rawValue: rule.type)?.summary.localizedForTelevision ?? rule.raw
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+enum ClashTVRuleKindName {
+     
+    static let names: [String: String] = [
+        "DOMAIN": "Domain",
+        "DOMAIN-SUFFIX": "Domain suffix",
+        "DOMAIN-KEYWORD": "Domain keyword",
+        "DOMAIN-REGEX": "Domain pattern",
+        "DOMAIN-WILDCARD": "Domain wildcard",
+        "GEOSITE": "Website category",
+        "GEOIP": "IP location",
+        "SRC-GEOIP": "Source IP location",
+        "IP-ASN": "IP network (ASN)",
+        "SRC-IP-ASN": "Source IP network (ASN)",
+        "IP-CIDR": "IP range",
+        "IP-CIDR6": "IPv6 range",
+        "SRC-IP-CIDR": "Source IP range",
+        "IP-SUFFIX": "IP suffix",
+        "SRC-IP-SUFFIX": "Source IP suffix",
+        "SRC-PORT": "Source port",
+        "DST-PORT": "Destination port",
+        "IN-PORT": "Inbound port",
+        "DSCP": "DSCP mark",
+        "PROCESS-NAME": "Process name",
+        "PROCESS-PATH": "Process path",
+        "PROCESS-NAME-REGEX": "Process name pattern",
+        "PROCESS-PATH-REGEX": "Process path pattern",
+        "PROCESS-NAME-WILDCARD": "Process name wildcard",
+        "PROCESS-PATH-WILDCARD": "Process path wildcard",
+        "NETWORK": "Protocol",
+        "PROTOCOL": "Traffic type",
+        "SUBNET": "Current network",
+        "CELLULAR-RADIO": "Cellular network type",
+        "UID": "User ID",
+        "SOURCE-APP-SIGNING-ID": "App signing ID",
+        "SOURCE-APP-TEAM-ID": "App team ID",
+        "IN-TYPE": "Inbound type",
+        "IN-USER": "Inbound user",
+        "IN-NAME": "Inbound name",
+        "REMATCH-NAME": "Rematch name",
+        "SUB-RULE": "Sub-rule",
+        "AND": "All conditions",
+        "OR": "Any condition",
+        "NOT": "Not the condition",
+        "RULE-SET": "Rule set",
+        "MATCH": "Final rule",
+    ]
+
+     
+     
+    static func name(for kind: String) -> String? {
+        names[kind.uppercased()]?.localizedForTelevision
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+enum ClashTVRuleTargetName {
+     
+    static let names: [String: String] = [
+        "DIRECT": "Direct",
+        "REJECT": "Reject",
+        "REJECT-DROP": "Reject silently",
+        "COMPATIBLE": "Compatible (same as Direct)",
+        "PASS": "Pass (leave this rule)",
+        "PASS-RULE": "Pass (stay in sub-rules)",
+        "GLOBAL": "Global",
+    ]
+
+     
+     
+    static func name(for target: String) -> String? {
+        names[target]?.localizedForTelevision
     }
 }

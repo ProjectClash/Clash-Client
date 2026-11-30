@@ -275,6 +275,12 @@ struct UnrequestedStopAccount: Equatable {
      
      
     var footprintSentence: ClashDisplayText? {
-        footprintBytes.map { .format("It was using %@ before it was stopped.", [ClashStartupExplanation.megabytes($0)]) }
+        Self.footprintSentence(footprintBytes)
+    }
+
+     
+     
+    static func footprintSentence(_ bytes: Int64?) -> ClashDisplayText? {
+        bytes.map { .format("It was using %@ before it was stopped.", [ClashStartupExplanation.megabytes($0)]) }
     }
 }

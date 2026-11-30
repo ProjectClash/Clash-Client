@@ -596,18 +596,20 @@ public struct ClashProxyProviderSnapshot:
  
  
  
+ 
+ 
 public struct ClashProxiesConfigurationPage: Codable, Equatable, Sendable {
      
     public let configurationName: String
-     
-     
-    public let nodeSourceNames: [String]?
      
      
      
     public let isCurrentConfiguration: Bool
      
     public var offersAddNodes: Bool
+     
+     
+    public var addItems: [ClashProxiesAddItem] = []
      
     public var offersNodeSourcesUpdate: Bool
      
@@ -637,10 +639,14 @@ public struct ClashProxiesConfigurationPage: Codable, Equatable, Sendable {
      
      
     public var removableNodes: [String] = []
+     
+     
+     
+     
+    public var nodeSourceLabels: [String: String] = [:]
 
     public init(
         configurationName: String,
-        nodeSourceNames: [String]?,
         isCurrentConfiguration: Bool,
         offersAddNodes: Bool = false,
         offersNodeSourcesUpdate: Bool = false,
@@ -650,7 +656,6 @@ public struct ClashProxiesConfigurationPage: Codable, Equatable, Sendable {
         offersGroupReorder: Bool = false
     ) {
         self.configurationName = configurationName
-        self.nodeSourceNames = nodeSourceNames
         self.isCurrentConfiguration = isCurrentConfiguration
         self.offersAddNodes = offersAddNodes
         self.offersNodeSourcesUpdate = offersNodeSourcesUpdate
@@ -664,7 +669,6 @@ public struct ClashProxiesConfigurationPage: Codable, Equatable, Sendable {
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         configurationName = try values.decode(String.self, forKey: .configurationName)
-        nodeSourceNames = try values.decodeIfPresent([String].self, forKey: .nodeSourceNames)
         isCurrentConfiguration = try values.decode(Bool.self, forKey: .isCurrentConfiguration)
         offersAddNodes = try values.decode(Bool.self, forKey: .offersAddNodes)
         offersNodeSourcesUpdate = try values.decode(Bool.self, forKey: .offersNodeSourcesUpdate)
@@ -672,11 +676,13 @@ public struct ClashProxiesConfigurationPage: Codable, Equatable, Sendable {
         offersGroupDetails = try values.decodeIfPresent(Bool.self, forKey: .offersGroupDetails) ?? false
         offersNewGroup = try values.decodeIfPresent(Bool.self, forKey: .offersNewGroup) ?? false
         offersGroupReorder = try values.decodeIfPresent(Bool.self, forKey: .offersGroupReorder) ?? false
+        addItems = try values.decodeIfPresent([ClashProxiesAddItem].self, forKey: .addItems) ?? []
         quotesConfigurationName = try values.decodeIfPresent(Bool.self, forKey: .quotesConfigurationName) ?? true
         offersGroupDeletion = try values.decodeIfPresent(Bool.self, forKey: .offersGroupDeletion) ?? false
         offersNodeRemoval = try values.decodeIfPresent(Bool.self, forKey: .offersNodeRemoval) ?? false
         selfBuiltNodes = try values.decodeIfPresent([String].self, forKey: .selfBuiltNodes) ?? []
         removableNodes = try values.decodeIfPresent([String].self, forKey: .removableNodes) ?? []
+        nodeSourceLabels = try values.decodeIfPresent([String: String].self, forKey: .nodeSourceLabels) ?? [:]
     }
 
      
@@ -825,6 +831,20 @@ public struct ClashProxiesSnapshot: Codable, Equatable, Sendable {
      
      
     public var offersProviderUpdates: Bool { configurationPage?.isCurrentConfiguration ?? true }
+
+     
+     
+    public var nodeSourceLabels: [String: String] { configurationPage?.nodeSourceLabels ?? [:] }
+
+     
+    public func displayName(of name: String) -> String {
+        Self.displayName(of: name, sourceLabels: nodeSourceLabels)
+    }
+
+     
+    public static func displayName(of name: String, sourceLabels: [String: String]) -> String {
+        ConfigurationComposer.displayName(forComposedName: name, sourceLabels: sourceLabels)
+    }
 
      
     public func canEdit(_ member: ClashProxyMemberSnapshot) -> Bool {

@@ -455,20 +455,33 @@ public struct ConfigurationRuleGroupSnapshot: Identifiable, Equatable, Sendable 
                 guard case .string(let value) = group.topLevelValue(key) else { return nil }
                 return value
             }
+             
+             
+            let named = string("name")
+            let refusal: ConfigurationRuleGroupError = named.map { .unreadable($0) } ?? .unreadableAt(index + 1)
             func strings(_ key: String, lenient: Bool = false) throws -> [String] {
                 guard let value = group.topLevelValue(key) else { return [] }
-                guard case .array(let items) = value else { throw ConfigurationLibraryError.unreadable }
+                guard case .array(let items) = value else { throw refusal }
                 return try items.compactMap {
                     guard case .string(let value) = $0 else {
                          
                          
                         if lenient { return nil }
-                        throw ConfigurationLibraryError.unreadable
+                        throw refusal
                     }
                     return value
                 }
             }
-            guard let name = string("name"), let type = string("type") else { throw ConfigurationLibraryError.unreadable }
+            guard let name = named else { throw refusal }
+             
+             
+             
+            let type: String
+            switch group.topLevelValue("type") {
+            case nil, .scalar("null")?: type = ""
+            case .string(let value)?: type = value
+            default: throw refusal
+            }
             return Self(id: index, name: name, type: type, members: try strings("proxies"),
                 providers: try strings("use", lenient: true), includesAll: group.topLevelValue("include-all") == .scalar("true"),
                 includesAllProxies: group.topLevelValue("include-all-proxies") == .scalar("true"),
@@ -482,12 +495,22 @@ public enum ConfigurationRuleGroupError: LocalizedError, Equatable {
     case duplicate(String)
     case cycle(String)
     case inUse(String)
+     
+    case typeRequired
+     
+    case unreadable(String)
+     
+     
+    case unreadableAt(Int)
     public var errorDescription: String? {
         switch self {
         case .nameRequired: "Group name is required."
         case .duplicate(let name): "Group name is already in use: \(name)"
         case .cycle(let name): "Groups cannot refer back to themselves: \(name)"
         case .inUse(let name): "Change references to this group before deleting it: \(name)"
+        case .typeRequired: "Choose a type to use this group."
+        case .unreadable(let name): "The group “\(name)” can’t be read. Its contents were left unchanged."
+        case .unreadableAt(let place): "Group \(place) can’t be read. Its contents were left unchanged."
         }
     }
 }
@@ -498,12 +521,25 @@ public extension ConfigurationRuleDraft {
         var candidate = self
         guard case .string(let name) = document.topLevelValue("name"),
               !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw ConfigurationRuleGroupError.nameRequired }
+         
+         
+         
+        guard case .string(let type) = document.topLevelValue("type"),
+              !type.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw ConfigurationRuleGroupError.typeRequired }
+        _ = try ConfigurationRuleGroupSnapshot.read(.object([("proxy-groups", .array([document]))]))
         if let groupID {
             guard let index = candidate.groups.firstIndex(where: { $0.id == groupID }) else { throw ConfigurationLibraryError.staleGeneration }
             let old = candidate.groups[index].name
             candidate.groups[index].document = document
             if name != old { candidate.rewriteReferences(from: old, to: name) }
         } else { candidate.groups.append(.init(id: UUID(), document: document)) }
+         
+         
+         
+         
+        if name == "GLOBAL", groups.first(where: { $0.id == groupID })?.name != name {
+            throw ConfigurationRuleGroupError.duplicate(name)
+        }
         try candidate.validateGroupNamesAndCycles()
         self = candidate
     }
@@ -527,7 +563,9 @@ public extension ConfigurationRuleDraft {
         groups.insert(contentsOf: moving, at: index)
     }
     private func validateGroupNamesAndCycles() throws {
-        var names: Set<String> = ["DIRECT", "REJECT", "REJECT-DROP", "PASS", "PASS-RULE", "COMPATIBLE", "GLOBAL"]
+         
+         
+        var names: Set<String> = ["DIRECT", "REJECT", "REJECT-DROP", "PASS", "PASS-RULE", "COMPATIBLE"]
          
          
         names.formUnion(ConfigurationRuleDocument.nodeNames(in: originalDocument))

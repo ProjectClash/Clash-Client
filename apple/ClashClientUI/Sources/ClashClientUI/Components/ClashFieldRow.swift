@@ -17,6 +17,10 @@ public struct ClashFieldRow: View {
      
      
     private let onEditingEnded: (() -> Void)?
+     
+     
+     
+    private let spaced: Bool
     @FocusState private var focused: Bool
      
      
@@ -50,6 +54,7 @@ public struct ClashFieldRow: View {
         compactValue: Bool = false,
         identifier: String? = nil,
         subtitle: ClashDisplayText? = nil,
+        spaced: Bool = false,
         onEditingEnded: (() -> Void)? = nil
     ) {
         self.title = title
@@ -60,6 +65,7 @@ public struct ClashFieldRow: View {
         self.compactValue = compactValue
         self.identifier = identifier
         self.subtitle = subtitle
+        self.spaced = spaced
         self.onEditingEnded = onEditingEnded
     }
 
@@ -225,7 +231,8 @@ public struct ClashFieldRow: View {
             hint: hint,
             label: title,
             bordered: ClashPlatformLayout.pageUsesSystemSettingsIdiom,
-            text: text
+            text: text,
+            typingSpaces: spaced && focused
         )
         .font(monospaced ? .body.monospaced() : .body)
         .focused($focused)

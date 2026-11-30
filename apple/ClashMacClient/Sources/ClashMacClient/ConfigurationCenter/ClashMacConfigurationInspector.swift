@@ -55,6 +55,12 @@ public struct ClashMacConfigurationInspectorActions {
      
      
     public var saveLibraryInterval: (@MainActor (Int) async throws -> Void)? = nil
+     
+     
+     
+     
+     
+    public var checkDialers: (@MainActor ([String]) async -> ConfigurationDialerReach.Missing?)? = nil
     public var stripCredentials: @MainActor () -> Void
     public var adoptHeldBack: @MainActor (String) -> Void
     public var dismissHeldBack: @MainActor () -> Void
@@ -1297,12 +1303,55 @@ struct ClashMacConfigurationSourcesPage: View {
      
      
     @State private var writtenScopes: [String: ConfigurationNodeScope?] = [:]
+     
+    @StateObject private var dialers = ClashMacDialerQuestion()
     @Environment(\.configurationFieldCopy) private var copy
     @Environment(\.locale) private var locale
 
     private func scope(of id: String) -> ConfigurationNodeScope? {
         if let written = writtenScopes[id] { return written }
         return recipe?.nodeScopes?[id]
+    }
+
+     
+     
+     
+     
+    private func tick(_ id: String) {
+        let on = !chosen.contains(id)
+        toggle(id)
+        askAboutDialers(after: id, on: on)
+    }
+
+     
+     
+     
+    private func askAboutDialers(after id: String, on: Bool) {
+        guard let read = actions.checkDialers else { return }
+        let picked = sources.map(\.id).filter { $0 == id ? on : chosen.contains($0) }
+        dialers.askLatest({
+            guard let found = await read(picked), sourceName(found.sourceID) != nil else { return nil }
+            return found
+        }, again: !on)
+    }
+
+     
+    private func sourceName(_ id: String) -> String? {
+        sources.first { $0.id == id }?.displayLabel(locale: locale)
+    }
+
+     
+    private var dialerQuestionText: ClashDisplayText {
+        guard let question = dialers.missing, let source = sourceName(question.sourceID) else { return .verbatim("") }
+        return .format("“%@” only works through a node in “%@”. Add the nodes from “%@” too?",
+                       [question.node, source, source])
+    }
+
+     
+     
+    private func answerDialers(_ question: ConfigurationDialerReach.Missing, adding: Bool) {
+        guard let source = dialers.answer(question, adding: adding), !chosen.contains(source) else { return }
+        tick(source)
     }
 
     private var shown: [ConfigurationSourceRecord] {
@@ -1420,7 +1469,7 @@ struct ClashMacConfigurationSourcesPage: View {
                     ForEach(shelf.sources) { source in
                         ClashMacConfigurationSourceRow(
                             source: source, chosen: chosen.contains(source.id),
-                            toggle: { toggle(source.id) },
+                            toggle: { tick(source.id) },
                             inspect: { scopeSource = ClashMacScopeRequest(source: source, chosen: chosen.contains(source.id)) }
                         )
                     }
@@ -1486,6 +1535,16 @@ struct ClashMacConfigurationSourcesPage: View {
                 scopeSource = nil
             }, back: { scopeSource = nil })
         }
+         
+        .alert(Text(clash: dialerQuestionText), isPresented: Binding(
+            get: { dialers.missing != nil }, set: { if !$0 { dialers.dismiss() } }),
+            presenting: dialers.missing) { question in
+            Button { answerDialers(question, adding: true) } label: { Text(clash: .copy("Add Its Nodes")) }
+                .keyboardShortcut(.defaultAction)
+                .accessibilityIdentifier("configuration-center.dialer.add")
+            Button { answerDialers(question, adding: false) } label: { Text(clash: .copy("Don’t Add Its Nodes")) }
+                .accessibilityIdentifier("configuration-center.dialer.skip")
+        }
     }
 }
 
@@ -1540,6 +1599,10 @@ struct ClashMacProfileURLSettingsPage: View {
     @State private var interval: Int
     @State private var saving = false
     @State private var failure: String?
+     
+    @Environment(\.clashFeedback) private var feedback
+     
+    @State private var left = ClashMacLeftPage()
     @State private var copied = false
     @State private var confirmsCredentialRemoval = false
 
@@ -1563,7 +1626,7 @@ struct ClashMacProfileURLSettingsPage: View {
                     .disabled(saving)
                     .onSubmit { commitLink(save) }
                     .onChange(of: linkIsFocused) { focused in if !focused { commitLink(save) } }
-                    .onDisappear { commitLink(save) }
+                    .onDisappear { left.hasLeft = true; commitLink(save, leaving: true) }
                     .accessibilityIdentifier("configuration-center.config-url.link")
                 } else if let profileURL {
                     LabeledContent {
@@ -1684,23 +1747,58 @@ struct ClashMacProfileURLSettingsPage: View {
 
      
      
-    private func commitLink(_ save: @escaping @MainActor (String) async throws -> Void) {
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    private func commitLink(_ save: @escaping @MainActor (String) async throws -> Void, leaving: Bool = false) {
         let typed = linkDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !saving, typed != (profileURL ?? "") else { return }
+        guard typed != (profileURL ?? "") else { return }
         guard !typed.isEmpty else {
             linkDraft = profileURL ?? ""
             return
         }
+        let mark = left
+        guard !saving else {
+            if leaving { mark.afterSave = typed }
+            return
+        }
         saving = true
+        let feedback = feedback, locale = locale
         Task { @MainActor in
             defer { saving = false }
-            do {
-                try await save(typed)
-                failure = nil
-            } catch is CancellationError {
-            } catch {
-                failure = ClashErrorCopy.message(error, locale: locale)
+            var value = typed
+            while true {
+                do {
+                    try await save(value)
+                    failure = nil
+                } catch is CancellationError {
+                } catch {
+                    if leaving || mark.hasLeft {
+                        feedback?.sayWithoutCoveringAnUndo(ClashMacFeedbackSentences.couldNotSave(reason: ClashErrorCopy.message(error, locale: locale),
+                                                                                                  id: "configuration.link"),
+                                                           operation: "configuration.link")
+                    }
+                    failure = ClashErrorCopy.message(error, locale: locale)
+                }
+                 
+                guard mark.hasLeft, let next = mark.afterSave, next != value else { break }
+                mark.afterSave = nil
+                value = next
             }
         }
     }
+}
+
+ 
+ 
+@MainActor
+final class ClashMacLeftPage {
+    var hasLeft = false
+    var afterSave: String?
 }

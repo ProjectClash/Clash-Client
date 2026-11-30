@@ -247,6 +247,7 @@ final class ClashTVConfigPipeline {
         if let setupCore { try setupCore(container) }
         else { try AppCoreSetup.ensure(container: container, settings: settings) }
         try BundledGeodataProvisioner.seedAllMissing(into: working)
+        BundledGeodataProvisioner.refreshOutdatedInBackground(into: working)
     }
 
      

@@ -90,7 +90,7 @@ public struct ClashMacConfigurationLibraryActions {
      
      
      
-    public var saveSourceDetails: @MainActor (String, String, ConfigurationSourceSettingsDraft?, UInt64) async throws -> ConfigurationLibrarySnapshot = { _, _, _, _ in
+    public var saveSourceDetails: @MainActor (String, String?, ConfigurationSourceSettingsDraft?, UInt64) async throws -> ConfigurationLibrarySnapshot = { _, _, _, _ in
         throw ConfigurationLibraryError.unreadable
     }
      
@@ -215,6 +215,10 @@ public final class ClashMacConfigurationLibraryModel: ObservableObject {
      
      
      
+    public private(set) var snapshotRevision: UInt64 = 0
+     
+     
+     
      
     public var locale: Locale = .current
      
@@ -226,7 +230,13 @@ public final class ClashMacConfigurationLibraryModel: ObservableObject {
      
     @Published public private(set) var schemeUsage: [String: Int] = [:]
      
+     
+    @Published public private(set) var schemeReaders: [String: [String]] = [:]
+     
     @Published public private(set) var collections: [ConfigurationCollectionEntry] = []
+     
+     
+    @Published public private(set) var collectionsRead = false
     private var collectionsGeneration: UInt64?
      
      
@@ -238,6 +248,38 @@ public final class ClashMacConfigurationLibraryModel: ObservableObject {
     private var libraryReadTicket = 0
     private var countTicket = 0
     @Published public private(set) var phase: Phase = .idle
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    public private(set) var snapshotLanded = false
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    public var snapshotRead: Bool {
+        if snapshotLanded { return true }
+        if case .failed = phase { return true }
+        return false
+    }
      
     @Published public private(set) var isBusy = false
      
@@ -273,11 +315,22 @@ public final class ClashMacConfigurationLibraryModel: ObservableObject {
         self.actions = actions
     }
 
+     
+     
+     
+     
+     
+    public var readFailure: ClashDisplayText? {
+        guard !snapshotLanded, case .failed(let message) = phase else { return nil }
+        return .verbatim(message)
+    }
+
     public func reload() async {
         if phase != .ready { phase = .loading }
         do {
             let loaded = try await actions.load()
             _ = apply(loaded)
+            snapshotLanded = true
             phase = .ready
         } catch {
             phase = .failed(ClashErrorCopy.message(error, locale: locale))
@@ -290,9 +343,14 @@ public final class ClashMacConfigurationLibraryModel: ObservableObject {
         guard next.generation >= snapshot.generation else { return false }
         guard next != snapshot || phase != .ready else { return true }
         snapshot = next
+        snapshotRevision &+= 1
+         
+         
+        snapshotLanded = true
         nodeShelves = Self.nodeShelves(next)
         ruleShelves = Self.ruleShelves(next)
-        schemeUsage = Self.schemeUsage(next)
+        schemeReaders = Self.schemeReaders(next)
+        schemeUsage = schemeReaders.mapValues(\.count)
         refreshCollections(next)
         return true
     }
@@ -325,8 +383,10 @@ public final class ClashMacConfigurationLibraryModel: ObservableObject {
      
      
      
+     
+     
     public func rereadCollections() {
-        guard phase == .ready else { return }
+        guard snapshotLanded else { return }
         collectionsGeneration = nil
         refreshCollections(snapshot)
     }
@@ -359,6 +419,7 @@ public final class ClashMacConfigurationLibraryModel: ObservableObject {
                       self.collectionsGeneration == next.generation else { return }
                 let owed = self.countTicket != asked
                 self.libraryCollections = loaded
+                if !self.collectionsRead { self.collectionsRead = true }
                 self.countTicket &+= 1
                 if self.collections != counted { self.collections = counted }
                 if owed { self.reloadCollections() }
@@ -379,8 +440,34 @@ public final class ClashMacConfigurationLibraryModel: ObservableObject {
      
      
     @discardableResult
-    public func saveSourceDetails(_ id: String, label: String, settings: ConfigurationSourceSettingsDraft?) async -> Bool {
-        await write { [actions] generation in try await actions.saveSourceDetails(id, label, settings, generation) }
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    public func saveSourceFields(_ id: String, _ change: ClashMacSourceFieldChange) async -> Bool {
+        guard change.label != nil || change.url != nil || change.intervalHours != nil else { return true }
+        return await write { [actions, weak self] generation in
+            guard let self else { throw ConfigurationLibraryError.unreadable }
+            guard let record = self.snapshot.sources.first(where: { $0.id == id }) else { return self.snapshot }
+            let current = ConfigurationSourceSettingsDraft(source: record)
+            let label = change.label == record.label ? nil : change.label
+            let url = change.url == current.url ? nil : change.url
+            let hours = change.intervalHours == current.intervalHours ? nil : change.intervalHours
+            guard label != nil || url != nil || hours != nil else { return self.snapshot }
+            var settings: ConfigurationSourceSettingsDraft?
+            if url != nil || hours != nil {
+                var draft = current
+                if let url { draft.url = url }
+                if let hours { draft.intervalHours = hours }
+                settings = draft
+            }
+            return try await actions.saveSourceDetails(id, label, settings, generation)
+        }
     }
 
     public func clearError() { lastError = nil }
@@ -395,12 +482,21 @@ public final class ClashMacConfigurationLibraryModel: ObservableObject {
      
      
      
+     
+     
+     
+     
+     
+     
+     
     @discardableResult
     public func updateSourceSaying(_ id: String, replacingRules: Bool = false, label named: String? = nil) async -> Bool {
-         
-        let label = named ?? snapshot.sources.first { $0.id == id }?.label ?? id
+        let pressed = snapshot.sources.first { $0.id == id }?.label ?? id
         let before = snapshot.sources.first { $0.id == id }?.version
         let ok = await updateSource(id, replacingRules: replacingRules)
+        let now = snapshot.sources.first { $0.id == id }
+         
+        let label = named ?? now?.label ?? pressed
         let operation = "source.update." + id
         if ok, let putBack = actions.putBack?(id) {
              
@@ -412,13 +508,12 @@ public final class ClashMacConfigurationLibraryModel: ObservableObject {
                 feedback?.say(ClashMacFeedbackSentences.putBack(putBack.title, id: "source.update"), operation: operation)
             }
         } else if ok {
-            let after = snapshot.sources.first { $0.id == id }?.version
-            feedback?.say(after == before
+            feedback?.sayWithoutCoveringAnUndo(now?.version == before
                 ? ClashMacFeedbackSentences.upToDate(label, id: "source.update")
                 : ClashMacFeedbackSentences.updated(label, id: "source.update"), operation: operation)
-        } else if ruleConflictSourceID != id, let reason = lastError {
-            feedback?.say(ClashMacFeedbackSentences.couldNotUpdate(label, reason: reason, id: "source.update"),
-                           operation: operation)
+        } else if ruleConflictSourceID != id, now != nil, let reason = lastError {
+            feedback?.sayWithoutCoveringAnUndo(ClashMacFeedbackSentences.couldNotUpdate(label, reason: reason, id: "source.update"),
+                                               operation: operation)
         }
         return ok
     }
@@ -766,14 +861,45 @@ public final class ClashMacConfigurationLibraryModel: ObservableObject {
 
      
      
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
     @discardableResult
     public func updateSource(_ id: String, replacingRules: Bool = false) async -> Bool {
         guard !updatingSourceIDs.contains(id) else { return false }
         updatingSourceIDs.insert(id)
-        lastError = nil
         updateFailures[id] = nil
         ruleConflictSourceID = nil
         defer { updatingSourceIDs.remove(id) }
+        if isBusy {
+            await acquire()
+            release()
+        }
+        lastError = nil
         do {
             if replacingRules {
                 let version = snapshot.sources.first { $0.id == id }?.version
@@ -787,7 +913,11 @@ public final class ClashMacConfigurationLibraryModel: ObservableObject {
             if error is ConfigurationRuleReplay.Conflict {
                 ruleConflictSourceID = id
             } else {
-                updateFailures[id] = ClashConfigurationUpdateCopy.message(error, locale: locale)
+                 
+                 
+                if snapshot.sources.contains(where: { $0.id == id }) {
+                    updateFailures[id] = ClashConfigurationUpdateCopy.message(error, locale: locale)
+                }
                 lastError = ClashErrorCopy.message(error, locale: locale)
             }
             return false
@@ -978,13 +1108,20 @@ public final class ClashMacConfigurationLibraryModel: ObservableObject {
      
      
     nonisolated static func schemeUsage(_ snapshot: ConfigurationLibrarySnapshot) -> [String: Int] {
+        schemeReaders(snapshot).mapValues(\.count)
+    }
+
+     
+     
+     
+    nonisolated static func schemeReaders(_ snapshot: ConfigurationLibrarySnapshot) -> [String: [String]] {
         let ids = Set(snapshot.rules.map(\.id) + snapshot.recipes.map(\.ruleSchemeID) + ConfigurationBuiltins.schemes.map(\.id))
-        var counts: [String: Int] = [:]
+        var readers: [String: [String]] = [:]
         for id in ids {
-            let count = readers(ofScheme: id, in: snapshot).count
-            if count > 0 { counts[id] = count }
+            let running = Self.readers(ofScheme: id, in: snapshot)
+            if !running.isEmpty { readers[id] = running }
         }
-        return counts
+        return readers
     }
 
      

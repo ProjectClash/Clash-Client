@@ -155,12 +155,14 @@ struct BackupRestoreView: View {
                     Task {
                         defer { exporting = false }
                         do {
-                            let archive = try await Task.detached(priority: .userInitiated) {
-                                try BackupArchive.collect(workingDir: workingDir, sourceDevice: device)
+                            let result = await Task.detached(priority: .userInitiated) {
+                                BackupFileExport.run(workingDir: workingDir, sourceDevice: device,
+                                                     failureFormat: "Export failed: %@", locale: locale)
                             }.value
-                            exportDocument = BackupDocument(archive: archive)
-                        } catch {
-                            status = .failure("Export failed: %@", error, locale: locale)
+                            switch result {
+                            case .success(let archive): exportDocument = BackupDocument(archive: archive)
+                            case .failure(let failure): status = .init(failure.text, .error)
+                            }
                         }
                     }
                 } label: {
@@ -298,6 +300,8 @@ struct BackupRestoreView: View {
             Text("iCloud storage is full.")
         case .failed(let sentence)?:
             Text(verbatim: sentence)
+        case .failedText(let text)?:
+            Text(clash: text)
         case nil:
             if let date = autoBackup.lastExportedAt {
                 Text(clash: .format("This device's copy updated %@", [Self.relativeTime(date)]))
@@ -485,15 +489,20 @@ struct BackupRestoreView: View {
         icloudBusy = true
         status = .init(.copy("Backing up to iCloud…"), .information)
         Task {
-            do {
-                _ = try await Task.detached {
-                    try store.backUp(
-                        try BackupArchive.collect(workingDir: workingDir)
-                    )
-                }.value
-                status = .init(.copy("Backed up to iCloud"), .success)
-            } catch {
-                status = .failure("iCloud failed: %@", error, locale: locale)
+            let collected = await Task.detached {
+                BackupFileExport.run(workingDir: workingDir, sourceDevice: BackupArchive.localDeviceName(),
+                                     failureFormat: "iCloud failed: %@", locale: locale)
+            }.value
+            switch collected {
+            case .failure(let failure):
+                status = .init(failure.text, .error)
+            case .success(let archive):
+                do {
+                    _ = try await Task.detached { try store.backUp(archive) }.value
+                    status = .init(.copy("Backed up to iCloud"), .success)
+                } catch {
+                    status = .failure("iCloud failed: %@", error, locale: locale)
+                }
             }
             icloudEntries = await Task.detached { store.list() }.value
             icloudBusy = false
@@ -681,7 +690,7 @@ private struct BackupRestorePreviewSheet: View {
                 Section("Restore Options") {
                     Picker("Data", selection: $scopeRaw) {
                         ForEach(BackupRestoreScope.allCases) { item in
-                            Text(item.title).tag(item.rawValue)
+                            Text(clash: item.pickerText).tag(item.rawValue)
                         }
                     }
                         .accessibilityIdentifier("backup.restore.scope")
@@ -787,6 +796,13 @@ private struct BackupRestorePreviewSheet: View {
         }
 
         Section {
+            if preview.profileListUnreadable {
+                ClashStatusMessage(
+                    text: .copy(BackupRestorePreview.unreadableListNoticeKey),
+                    kind: .warning
+                )
+                .accessibilityIdentifier("backup.preview.list-unreadable")
+            }
             if preview.removedCount > 0 {
                 ClashStatusMessage(
                     text: .format("Restoring will remove %@ local profile(s); if it cannot finish, Clash keeps your current data.", [String(preview.removedCount)]),
@@ -797,13 +813,14 @@ private struct BackupRestorePreviewSheet: View {
                     .font(ClashPlatformLayout.pageUsesSystemSettingsIdiom ? ClashMacSettingsType.value : .caption)
                     .foregroundStyle(.secondary)
             }
-            Button(role: preview.removedCount > 0 ? .destructive : nil) {
+            Button(role: preview.removedCount > 0 || preview.profileListUnreadable ? .destructive : nil) {
                 onRestore(scope)
             } label: {
-                Label(
-                    "Restore \(scope.title)",
-                    systemImage: ClashSymbol.arrowUturnBackward.name
-                )
+                Label {
+                    Text(clash: .copy(scope.restoreButtonKey))
+                } icon: {
+                    Image(systemName: ClashSymbol.arrowUturnBackward.name)
+                }
                 .frame(maxWidth: .infinity)
             }
             .clashPrimaryActionButtonStyle()
@@ -846,6 +863,27 @@ struct BackupDocument: FileDocument {
     }
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         FileWrapper(regularFileWithContents: try archive.encoded())
+    }
+}
+
+ 
+struct BackupExportFailure: Error {
+    let text: ClashDisplayText
+}
+
+ 
+ 
+ 
+enum BackupFileExport {
+    static func run(
+        workingDir: URL, sourceDevice: String, failureFormat: String, locale: Locale
+    ) -> Result<BackupArchive, BackupExportFailure> {
+        do {
+            return .success(try BackupArchive.collect(workingDir: workingDir, sourceDevice: sourceDevice))
+        } catch {
+            return .failure(BackupExportFailure(
+                text: .format(failureFormat, [ClashErrorCopy.message(error, locale: locale)])))
+        }
     }
 }
 

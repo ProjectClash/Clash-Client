@@ -11,16 +11,14 @@ public struct ClashMacSourcePaneActions {
      
      
      
-     
-     
-    public var save: @MainActor (_ label: String, _ settings: ConfigurationSourceSettingsDraft?) async -> String?
+    public var save: @MainActor (_ change: ClashMacSourceFieldChange) async -> String?
     public var update: @MainActor () -> Void
     public var delete: @MainActor () -> Void
      
     public var editSource: (@MainActor () -> Void)?
 
     public init(
-        save: @escaping @MainActor (String, ConfigurationSourceSettingsDraft?) async -> String?,
+        save: @escaping @MainActor (ClashMacSourceFieldChange) async -> String?,
         update: @escaping @MainActor () -> Void,
         delete: @escaping @MainActor () -> Void,
         editSource: (@MainActor () -> Void)? = nil
@@ -29,7 +27,16 @@ public struct ClashMacSourcePaneActions {
         self.editSource = editSource
     }
 
-    public static var unavailable: Self { Self(save: { _, _ in nil }, update: {}, delete: {}) }
+    public static var unavailable: Self { Self(save: { _ in nil }, update: {}, delete: {}) }
+}
+
+ 
+ 
+ 
+ 
+public enum ClashMacSchemeDeletion: Equatable, Sendable {
+    case allowed(note: String?)
+    case refused(reason: String)
 }
 
  
@@ -63,6 +70,11 @@ public struct ClashMacSchemePaneActions {
      
      
     public var waitForUpdateAll: (@MainActor (_ waiting: @escaping @MainActor () -> Void) async -> Void)? = nil
+     
+    public var copyLink: (@MainActor () -> Void)? = nil
+     
+     
+    public var loadDeletion: (@MainActor () async -> ClashMacSchemeDeletion?)? = nil
 
     public init(
         edit: @escaping @MainActor () -> Void,
@@ -98,11 +110,24 @@ public struct ClashMacSchemePaneActions {
  
  
  
+ 
+ 
+ 
+ 
 public struct ClashMacSchemePane: View {
     private let scheme: ConfigurationRuleScheme
     private let source: ConfigurationSourceRecord?
     private let usedBy: [ClashProfileSnapshot]
     private let actions: ClashMacSchemePaneActions
+     
+    private let ruleSets: [ConfigurationCollectionEntry]
+    private let collectionPage: (ConfigurationCollectionEntry) -> AnyView
+     
+    private let configurationPage: (String) -> AnyView
+     
+     
+    private let deletion: ClashMacSchemeDeletion?
+    private let libraryGeneration: UInt64
      
     public var updateError: String?
     @Environment(\.clashPushRoute) private var pushRoute
@@ -111,14 +136,29 @@ public struct ClashMacSchemePane: View {
      
     @State private var status: ClashDisplayText?
     @State private var failure: String?
-    @State private var renaming = false
      
     @State private var waitingForUpdateAll = false
+     
+    @State private var name: String?
+     
+    @State private var fieldError: String?
+     
+    @State private var loadedDeletion: ClashMacSchemeDeletion?
+    @Environment(\.configurationFieldCopy) private var copy
+     
+    @Environment(\.clashFeedback) private var feedback
 
-    public init(scheme: ConfigurationRuleScheme, source: ConfigurationSourceRecord?, usedBy: [ClashProfileSnapshot], actions: ClashMacSchemePaneActions) {
+    public init(scheme: ConfigurationRuleScheme, source: ConfigurationSourceRecord?, usedBy: [ClashProfileSnapshot],
+                ruleSets: [ConfigurationCollectionEntry] = [],
+                collectionPage: @escaping (ConfigurationCollectionEntry) -> AnyView = { _ in AnyView(EmptyView()) },
+                configurationPage: @escaping (String) -> AnyView = { _ in AnyView(EmptyView()) },
+                deletion: ClashMacSchemeDeletion? = nil, libraryGeneration: UInt64 = 0,
+                actions: ClashMacSchemePaneActions) {
         self.scheme = scheme
         self.source = source
         self.usedBy = usedBy
+        self.ruleSets = ruleSets; self.collectionPage = collectionPage; self.configurationPage = configurationPage
+        self.deletion = deletion; self.libraryGeneration = libraryGeneration
         self.actions = actions
     }
 
@@ -188,40 +228,173 @@ public struct ClashMacSchemePane: View {
                     }
                 }
             }
-            Section {
-                if usedBy.isEmpty {
-                    Text(clash: .copy("None")).foregroundStyle(.secondary)
-                } else {
-                     
-                    ForEach(usedBy) { profile in
-                        Text(verbatim: profile.label)
-                            .accessibilityIdentifier("configuration-center.scheme.used-by.\(profile.id.rawValue)")
-                    }
-                }
-            } header: {
-                Text(clash: .copy("Used by Profiles"))
-            }
+            if !ruleSets.isEmpty { ruleSetsSection }
+            usesSection
+            identitySection
+            deletionSection
         }
         .formStyle(.grouped)
         .accessibilityIdentifier("configuration-center.scheme")
-        .sheet(isPresented: $renaming) {
-            ClashMacNamePrompt(
-                title: .copy("Rename…"),
-                 
-                 
-                 
-                 
-                 
-                initial: scheme.labelAsRead(locale: locale),
-                nameIdentifier: "configuration-center.scheme.rename.name",
-                cancelIdentifier: "configuration-center.scheme.rename.cancel",
-                saveIdentifier: "configuration-center.scheme.rename.save",
-                commit: { typed in
-                    if let name = scheme.newName(typed: typed, locale: locale) { try await actions.rename?(name) }
-                    renaming = false
-                },
-                close: { renaming = false }
-            )
+        .task(id: libraryGeneration) { loadedDeletion = await actions.loadDeletion?() }
+         
+        .onChange(of: scheme) { _ in settleName() }
+        .onDisappear { if name != nil { commitName(leaving: true) } }
+    }
+
+     
+
+     
+     
+    private var ruleSetsSection: some View {
+        Section {
+            ForEach(ruleSets) { entry in
+                ClashRoutedViewLink {
+                    collectionPage(entry)
+                } label: {
+                    LabeledContent {
+                         
+                        Text(clash: entry.memberCount.map { .count($0, one: "%@ rule", other: "%@ rules") }
+                             ?? .verbatim(ClashMacValueWords.valueName(entry.collection.type, path: "rule-providers.*.type", copy: copy, locale: locale)))
+                    } label: {
+                        Text(verbatim: entry.collection.name)
+                    }
+                }
+                .accessibilityIdentifier("configuration-center.scheme.rule-set.\(entry.collection.name)")
+            }
+        } header: {
+            Text(clash: .copy("Rule Sets"))
+        }
+    }
+
+     
+     
+    private var usesSection: some View {
+        Section {
+            if usedBy.isEmpty {
+                Text(clash: .copy("No configuration uses it")).foregroundStyle(.secondary)
+            } else {
+                ForEach(usedBy) { profile in
+                    ClashRoutedViewLink {
+                        configurationPage(profile.id.rawValue)
+                    } label: {
+                        Text(verbatim: profile.label).lineLimit(1)
+                    }
+                    .accessibilityIdentifier("configuration-center.scheme.used-by.\(profile.id.rawValue)")
+                }
+            }
+        } header: {
+            Text(clash: .copy("Configurations Using It"))
+        }
+    }
+
+     
+     
+    private var canRename: Bool { actions.rename != nil && ClashTowerRulesLibraryView.canRename(scheme) }
+
+     
+     
+     
+    private var nameField: Binding<String> {
+        Binding(get: { name ?? scheme.labelAsRead(locale: locale) }, set: { name = $0 })
+    }
+
+     
+     
+    @ViewBuilder
+    private var identitySection: some View {
+        if canRename || actions.copyLink != nil {
+            Section {
+                if canRename {
+                    TextField(text: nameField) { Text(clash: .copy("Name")) }
+                        .onSubmit { commitName() }
+                        .disabled(busy)
+                        .accessibilityIdentifier("configuration-center.scheme.name")
+                }
+                if let fieldError {
+                    Text(verbatim: fieldError)
+                        .foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                        .accessibilityIdentifier("configuration-center.scheme.error")
+                }
+                if let copyLink = actions.copyLink {
+                    Button { copyLink() } label: { Text(clash: .copy("Copy Link")) }
+                        .accessibilityIdentifier("configuration-center.scheme.copy-link")
+                }
+            }
+        }
+    }
+
+     
+     
+     
+     
+     
+    private func commitName(leaving: Bool = false) {
+        guard canRename else { return }
+        guard let typed = scheme.newName(typed: nameField.wrappedValue, locale: locale) else {
+            settleName()
+            return
+        }
+        let feedback = feedback, locale = locale, operation = "scheme.name." + scheme.id
+        Task { @MainActor in
+            do {
+                try await actions.rename?(typed)
+                fieldError = nil
+                name = nil
+            } catch {
+                if leaving {
+                    feedback?.sayWithoutCoveringAnUndo(ClashMacFeedbackSentences.couldNotSave(reason: ClashErrorCopy.message(error, locale: locale),
+                                                                                              id: "scheme.name"), operation: operation)
+                } else {
+                    fieldError = ClashErrorCopy.message(error, locale: locale)
+                }
+            }
+        }
+    }
+
+    private func settleName() {
+        if scheme.newName(typed: nameField.wrappedValue, locale: locale) == nil {
+            name = nil
+            fieldError = nil
+        }
+    }
+
+    private static func refuses(_ deletion: ClashMacSchemeDeletion?) -> Bool {
+        if case .refused? = deletion { return true }
+        return false
+    }
+
+     
+     
+     
+     
+    @ViewBuilder
+    private var deletionSection: some View {
+        let shown = loadedDeletion ?? deletion
+        if scheme.canBeDeleted {
+            Section {
+                Button(role: .destructive) { actions.delete() } label: {
+                     
+                    Text(clash: .copy("Delete Rule Scheme")).clashMacDestructiveLabel()
+                }
+                .disabled(busy || Self.refuses(shown))
+                .accessibilityIdentifier("configuration-center.scheme.delete")
+            } footer: {
+                switch shown {
+                case .allowed(let note?)?, .refused(let note)?:
+                    Text(verbatim: note).accessibilityIdentifier("configuration-center.scheme.delete-note")
+                default:
+                    EmptyView()
+                }
+            }
+        } else if case .refused(let refusal)? = shown {
+             
+             
+            Section {
+                Text(verbatim: refusal).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("configuration-center.scheme.delete-note")
+            }
         }
     }
 
@@ -235,6 +408,7 @@ public struct ClashMacSchemePane: View {
      
      
      
+     
     private var header: some View {
         Section {
             LabeledContent {
@@ -242,40 +416,22 @@ public struct ClashMacSchemePane: View {
                     if busy || waitingForUpdateAll { ProgressView().controlSize(.small) }
                      
                      
-                     
-                     
                     if isEditable {
                         Button { actions.edit() } label: { Text(clash: .copy("Edit")) }
                             .disabled(busy)
                             .accessibilityIdentifier("configuration-center.scheme.edit")
                     }
-                    Menu {
-                        Button { perform { let id = try await actions.duplicate(); open(id) } } label: { Text(clash: .copy("Copy Rule Scheme")) }
-                            .accessibilityIdentifier("configuration-center.scheme.duplicate")
-                        if actions.rename != nil, ClashTowerRulesLibraryView.canRename(scheme) {
-                            Button { renaming = true } label: { Text(clash: .copy("Rename…")) }
-                                .accessibilityIdentifier("configuration-center.scheme.rename")
-                        }
-                        if comesFromLink {
-                            Button { updateScheme() } label: { Text(clash: .copy("Update")) }
-                                .disabled(waitingForUpdateAll)
-                                .accessibilityIdentifier("configuration-center.scheme.update")
-                        }
-                        if scheme.canBeDeleted {
-                            Divider()
-                             
-                             
-                            Button(role: .destructive) { actions.delete() } label: {
-                                Text(clash: .copy("Delete"))
-                            }
-                            .accessibilityIdentifier("configuration-center.scheme.delete")
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
+                     
+                     
+                     
+                    Button { perform { let id = try await actions.duplicate(); open(id) } } label: { Text(clash: .copy("Copy Rule Scheme")) }
+                        .disabled(busy)
+                        .accessibilityIdentifier("configuration-center.scheme.duplicate")
+                    if comesFromLink {
+                        Button { updateScheme() } label: { Text(clash: .copy("Update")) }
+                            .disabled(busy || waitingForUpdateAll)
+                            .accessibilityIdentifier("configuration-center.scheme.update")
                     }
-                    .fixedSize()
-                    .disabled(busy)
-                    .accessibilityIdentifier("configuration-center.scheme.more")
                 }
             } label: {
                 Text(clash: kind)
@@ -403,7 +559,7 @@ struct ClashMacRuleBrowsePage: View {
                                  
                                 Button { isOpen(group.id).wrappedValue.toggle() } label: {
                                     LabeledContent {
-                                        Text(verbatim: typeNames[group.type.lowercased()] ?? group.type)
+                                        Text(verbatim: ClashMacValueWords.groupKind(group.type, names: typeNames, locale: locale))
                                     } label: { Text(verbatim: group.name) }
                                         .contentShape(Rectangle())
                                 }
@@ -451,7 +607,7 @@ struct ClashMacRuleBrowsePage: View {
         let typeNames = ClashMacValueWords.valueNames(path: "proxy-groups[*].type", copy: copy, locale: locale)
         return state.draft.groups.filter {
             $0.name.lowercased().contains(needle) || $0.type.lowercased().contains(needle)
-                || (typeNames[$0.type.lowercased()]?.lowercased().contains(needle) ?? false)
+                || ClashMacValueWords.groupKind($0.type, names: typeNames, locale: locale).lowercased().contains(needle)
         }
     }
 
@@ -781,9 +937,12 @@ public struct ClashMacCollectionPane: View {
                 } label: { Text(clash: .copy("Format")) }
             }
             if let behavior {
+                 
+                 
+                 
                 LabeledContent {
                     Text(verbatim: ClashMacValueWords.valueName(behavior, path: base + "behavior", copy: copy, locale: locale))
-                } label: { Text(clash: .copy("Behavior")) }
+                } label: { Text(clash: .copy("Rule Type")) }
             }
             if let location = collection.location {
                 Text(verbatim: location).foregroundStyle(.secondary).textSelection(.enabled)

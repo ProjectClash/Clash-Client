@@ -159,9 +159,12 @@ struct ClashTVSubscriptionStore: @unchecked Sendable {
      
      
     private var chosenID: ClashTVSubscription.ID?
+     
+    private let pickRecordDefaults: UserDefaults?
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, pickRecordDefaults: UserDefaults? = nil) {
         self.defaults = defaults
+        self.pickRecordDefaults = pickRecordDefaults
         if let data = defaults.data(forKey: Self.key),
            let decoded = try? JSONDecoder().decode([ClashTVSubscription].self, from: data) {
              
@@ -423,6 +426,22 @@ struct ClashTVSubscriptionStore: @unchecked Sendable {
     private func persist() {
         if let data = try? JSONEncoder().encode(subscriptions) {
             defaults.set(data, forKey: Self.key)
+        }
+         
+         
+         
+         
+        if let pickRecordDefaults {
+            let rows = Set(subscriptions.map(ClashTVConfigPipeline.profileID(for:)))
+            if case .read(var record) = ClashTVPickRecord.read(from: pickRecordDefaults) {
+                let before = record
+                record.keep(only: rows)
+                if record != before { record.write(to: pickRecordDefaults) }
+            }
+            var marks = ClashTVPickRecord.Marks.load(from: pickRecordDefaults)
+            let before = marks
+            marks.keep(only: rows)
+            if marks != before { marks.write(to: pickRecordDefaults) }
         }
         if let chosenID {
             defaults.set(chosenID.absoluteString, forKey: Self.currentKey)

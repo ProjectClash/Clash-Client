@@ -289,6 +289,7 @@
 "A domain listed here resolves to the address you give it, before any resolver is asked." = "在此列出的網域會解析到你指定的網址，先於任何解析器。";
 "A file this module needs is missing, so nothing was changed." = "模組缺少檔案，沒有改動。";
 "A frequent app-wide runtime decision." = "高頻的全域執行階段決策。";
+"A group isn’t complete — often it has no type. Check it in Rules." = "有策略群組沒寫完整（常見是沒選類型），到規則裡看看。";
 "A link is added whole and updates as the library sets it to. To take single nodes, use Proxies." = "連結整條加入，依節點庫的設定自動更新。只要其中幾個節點，到「出站代理」裡選。";
 "A load-balance group spreads connections across its members, so it has no single route to pin." = "負載平衡群組會把連線分散到各成員，因此沒有可固定的單一線路。";
 "A local file copied into the protected store" = "複製進受保護儲存的本機檔案";
@@ -381,6 +382,7 @@
 "Add Entry" = "新增項目";
 "Add Group" = "新增群組";
 "Add Header" = "新增請求頭";
+"Add Its Nodes" = "加進來";
 "Add Listener" = "新增自訂入站";
 "Add Mapping" = "新增對映";
 "Add Members…" = "新增成員…";
@@ -393,6 +395,7 @@
 "Add Policy Group" = "新增策略群組";
 "Add Profile" = "加入設定檔";
 "Add Profile URL" = "加入設定檔網址";
+"Add Profile…" = "加入設定檔…";
 "Add Provider" = "新增代理集合";
 "Add Proxy Chain" = "新增代理鏈";
 "Add Proxy Provider" = "新增節點集";
@@ -761,6 +764,7 @@
 "Choose a rule set" = "選擇規則集";
 "Choose a supported GeoSite matcher, or use the profile default." = "選擇受支援的 GeoSite 符合器，或使用設定檔預設值。";
 "Choose a supported group type. Proxy chaining is configured with dialer-proxy on each proxy." = "選擇受支援的群組類型。代理串聯透過每個代理上的 dialer-proxy 設定。";
+"Choose a type to use this group." = "選一個類型，這個策略群組才能使用。";
 "Choose an entry node and an exit node." = "請選擇前置節點和出口節點。";
 "Choose different entry and exit nodes." = "前置節點和出口節點要不同。";
 "Choose from the List" = "從清單中選擇";
@@ -905,7 +909,6 @@
 "Configuration Details" = "設定檔詳情";
 "Configuration Duplicated" = "已複製設定檔";
 "Configuration Files" = "設定檔";
-"Configuration Library" = "設定檔庫";
 "Configuration Override" = "設定檔覆寫";
 "Configuration Preview" = "設定檔預覽";
 "Configuration Says" = "設定檔裡寫的是";
@@ -950,6 +953,7 @@
 "Connect From Another Device" = "從其他裝置連線";
 "Connect If Needed" = "需要時連線";
 "Connect On Demand is paused so the VPN doesn't keep disconnecting. It resumes the next time you connect." = "隨選連線已暫停，免得反覆中斷；下次連線時恢復。";
+"Connect On Demand is paused so the VPN doesn't keep trying to connect. It resumes the next time you connect." = "隨選連線已暫停，免得反覆重新連線；下次連線時恢復。";
 "Connect On Demand is paused. It resumes the next time you connect." = "隨選連線已暫停，下次連線時恢復。";
 "Connect before testing latency" = "連線後才能測試延遲";
 "Connect directly" = "直接連線";
@@ -1050,6 +1054,7 @@
 "Couldn’t Close the Connections" = "沒能關閉連線";
 "Couldn’t Delete “%@”" = "沒能刪除「%@」";
 "Couldn’t Make a Certificate" = "沒能生成憑證";
+"Couldn’t Read Your Configurations" = "沒能讀出你的設定檔";
 "Couldn’t Save" = "沒能儲存";
 "Couldn’t Switch to “%@”" = "沒能切換到「%@」";
 "Couldn’t Undo" = "沒能還原";
@@ -1080,6 +1085,8 @@
 "Create Nodes 1/2" = "建立節點 1/2";
 "Create Profile" = "建立設定檔";
 "Create Rules" = "建立規則";
+"Create Rules…" = "建立規則…";
+"Create a policy group with that name and they take effect." = "新增同名策略群組即可生效。";
 "Create an empty source, then add nodes and rules." = "建立空白來源，再新增節點和規則。";
 "Create and install the certificate so your modules work fully." = "產生並裝好憑證，模組才能完整生效。";
 "Created" = "建立時間";
@@ -1279,6 +1286,7 @@
 "Domains matching a configured pattern" = "命中已設定模式的網域";
 "Don't Add" = "不新增";
 "Done" = "完成";
+"Don’t Add Its Nodes" = "不用";
 "Download" = "下載";
 "Download Again" = "重新下載";
 "Download Identity" = "下載身份";
@@ -1316,7 +1324,6 @@
 "Each item is a web address." = "每一項是一個網址。";
 "Each item is an IP address." = "每一項是一個 IP 位址。";
 "Each item is an IP range." = "每一項是一個 IP 網段。";
-"Each of these rules names a node that none of this configuration's node sources includes. A rule is left out and its traffic follows the rules below it; a final MATCH rule sends traffic directly instead. Add that node's source to this configuration, or route the rule to a policy group." = "這些規則指向的節點不在這份設定檔所選的節點來源中。一般規則會被略去，其流量依後面的規則比對；作為備援的 MATCH 規則則改為直連。把該節點的來源加入這份設定檔，或把規則的出口改為策略群組。";
 "Each of these rules uses a policy, rule set or sub-rule this configuration does not have, so it is left out and its traffic follows the rules below it. Change the rule to use one this configuration has." = "這些規則用到了本設定檔沒有的策略、規則集或子規則，因此被略去，其流量按後面的規則處理。請把規則改成本設定檔裡有的。";
 "Each personal rule must be unique." = "每條個人規則必須唯一。";
 "Each traffic-recognition port must be between 1 and 65535, optionally written as a valid range." = "每個流量識別連接埠須在 1 到 65535 之間，也可寫成有效區間。";
@@ -1647,6 +1654,7 @@
 "Got It" = "知道了";
 "Green" = "綠色";
 "Group" = "群組";
+"Group %@ can’t be read. Its contents were left unchanged." = "第 %@ 個策略群組無法讀取，內容未變更。";
 "Group Name" = "策略群組名稱";
 "Group Type" = "組類型";
 "Group name is already in use: %@" = "組名已被使用：%@";
@@ -1985,12 +1993,14 @@
 "Log Settings is set to “%@”, which runs over this." = "記錄設定選了「%@」，暫時蓋過這裡。";
 "Log batches dropped" = "丟棄的記錄批次";
 "Log level" = "記錄等級";
+"Logging is off, so the export won't include recent activity." = "記錄沒開啟，匯出裡不會有最近的記錄。";
 "Logic" = "邏輯";
 "Logs" = "記錄";
 "Long-press a node on the Proxies page to run" = "在代理頁長按節點執行";
+"Longest wait" = "最長等待";
 "Look up a name and clear the DNS cache" = "查詢網域，清除 DNS 快取";
-"Loopback Addresses" = "環回網址";
-"Loopback addresses must be valid IPv4 or IPv6 addresses without a prefix length." = "環回網址必須是不帶前綴長度的有效 IPv4 或 IPv6 網址。";
+"Loopback Addresses" = "迴路位址";
+"Loopback addresses must be valid IPv4 or IPv6 addresses without a prefix length." = "迴路位址必須是不帶前綴長度的有效 IPv4 或 IPv6 位址。";
 "Loose" = "寬鬆";
 "Los Angeles 03" = "Los Angeles 03";
 "Low Bandwidth" = "低頻寬模式";
@@ -2104,6 +2114,8 @@
 "Memory pressure" = "記憶體壓力";
 "Memory released" = "記憶體已釋放";
 "Memory used" = "記憶體佔用";
+"Memory was short: scripts queued %@ times, the longest %@ s" = "記憶體緊張，指令碼排隊等過 %@ 次，最長 %@ 秒";
+"Memory was short: scripts queued once, for %@ s" = "記憶體緊張，指令碼排隊等過 1 次，最長 %@ 秒";
 "Metadata" = "元資料";
 "Metered" = "計費網路";
 "Metered Network" = "計費網路";
@@ -2309,6 +2321,7 @@
 "No sub-rules yet. A sub-rule is a named list of rules a rule can hand traffic to." = "還沒有子規則。子規則是一組有名字的規則，規則可以把流量交給它。";
 "No traffic in the last 30 seconds" = "最近 30 秒無流量";
 "No tunnels yet. A tunnel forwards a port on this device to an address, through a proxy." = "還沒有流量通道。流量通道把本機的一個埠經代理轉送到一個位址。";
+"No type" = "未選類型";
 "No usable Wi-Fi or Personal Hotspot address is available." = "沒有可用的 Wi-Fi 或個人熱點網址。";
 "No valid active or last-known-good configuration is available" = "沒有可用的目前設定檔，也沒有上一次正常的設定檔";
 "Node" = "節點";
@@ -2361,6 +2374,7 @@
 "Not applied: the configuration changed while it updated. Update again." = "未生效：更新期間設定檔發生了變化，請再更新一次。";
 "Not available on %@" = "%@ 上沒有這項功能";
 "Not available yet" = "暫不可用";
+"Not chosen" = "未選";
 "Not condition" = "NOT 條件";
 "Not connected — showing the last known status" = "未連線，顯示的是上次的狀態";
 "Not connected, so the rules in use can't be read. Connect, then click Refresh." = "未連線，讀不到正在用的規則。連線後點「重新整理」。";
@@ -2513,6 +2527,7 @@
 "Other Providers" = "其他外部資源";
 "Other Scripts" = "其他指令碼";
 "Other devices sign in with the configuration's proxy account." = "其他裝置用設定檔裡的代理帳號登入。";
+"Other traffic goes direct." = "其餘流量改走直連。";
 "Out of range." = "超出範圍。";
 "Outbound" = "出站";
 "Outbound Mode" = "出站模式";
@@ -2934,6 +2949,7 @@
 "Resources could not be read from this profile. The previous configuration remains unchanged." = "無法從本設定檔讀取資源。先前的設定檔保持不變。";
 "Resources updated" = "已更新資源";
 "Respect rules needs at least one proxy-server nameserver." = "開啟「遵循規則」前，至少需要一個 proxy-server nameserver。";
+"Response size" = "回應大小";
 "Restart" = "重新啟動";
 "Restart After" = "重新啟動間隔 (restart-after)";
 "Restart Core" = "重新連線";
@@ -2941,12 +2957,14 @@
 "Restart VPN Core" = "重新啟動 VPN 核心";
 "Restart VPN Core?" = "重新啟動 VPN 核心？";
 "Restore All" = "回復全部";
+"Restore All Data" = "回復全部資料";
 "Restore Initial Rules" = "回復初始規則";
 "Restore Initial Rules?" = "回復初始規則？";
 "Restore Initial Rules…" = "回復初始規則…";
 "Restore Last Known Good" = "回復上一個可用版本";
 "Restore Options" = "回復選項";
 "Restore Preview" = "回復預覽";
+"Restore Profiles Only" = "只回復設定檔";
 "Restore failed and the previous local state could not be fully recovered." = "回復失敗，且先前的本機狀態未能完全找回。";
 "Restore failed; local data was rolled back: %@" = "回復失敗，本機資料保持原樣：%@";
 "Restore profile values" = "全部改回設定檔值";
@@ -3037,7 +3055,8 @@
 "Rules (%@)" = "規則（%@）";
 "Rules Changed" = "規則已變化";
 "Rules From" = "規則來源";
-"Rules Not in Effect as Written" = "未按原樣生效的規則";
+"Rules Not in Effect" = "沒有生效的規則";
+"Rules Not in Effect (%@)" = "沒有生效的規則（%@）";
 "Rules Unavailable" = "規則不可用";
 "Rules appear here once they match traffic." = "規則符合到流量後會顯示在這裡。";
 "Rules could not be saved. The previous configuration is still available." = "規則無法儲存。先前的設定檔仍然可用。";
@@ -3118,6 +3137,7 @@
 "Scheme Name" = "方案名稱";
 "Script" = "指令碼";
 "Script URL" = "指令碼 URL";
+"Script included in the module" = "指令碼寫在模組裡";
 "Script name" = "指令碼名稱";
 "Scripts" = "指令碼";
 "Scripts are imported over http or https. This address uses %@." = "指令碼只能透過 http 或 https 匯入，而這個網址用的是 %@。";
@@ -3494,6 +3514,7 @@
 "The VPN connection failed." = "VPN 連線失敗。";
 "The VPN could not connect because its configuration is invalid." = "VPN 設定無效，無法連線。";
 "The VPN could not start. Check the configuration and try again." = "VPN 無法啟動。請檢查設定檔後重試。";
+"The VPN didn't connect. Clash used more memory than iOS allows it, and the system stopped it." = "VPN 沒連上。Clash 用的記憶體超過了 iOS 給它的上限，被系統停掉了。";
 "The VPN disconnected after an unrecoverable network change." = "網路發生不可恢復的變化後，VPN 已中斷連線。";
 "The VPN disconnected after the device slept for an extended period." = "裝置長時間休眠後，VPN 已中斷連線。";
 "The VPN disconnected because the system reported an error." = "系統報告錯誤，VPN 已中斷連線。";
@@ -3622,6 +3643,7 @@
 "The geo resource could not be downloaded or staged. The existing file was kept." = "Geo 資料沒能更新，繼續使用現有資料";
 "The group %@ isn’t set up correctly." = "群組「%@」寫錯了";
 "The group %@ uses %@, which doesn’t exist." = "群組「%@」用到的「%@」不存在";
+"The group “%@” can’t be read. Its contents were left unchanged." = "策略群組「%@」無法讀取，內容未變更。";
 "The groups cannot be read right now; they appear once you connect." = "分組暫時讀不到，連線後會顯示。";
 "The handshake timeout cannot be negative." = "握手逾時不能是負數。";
 "The implicit GLOBAL group can select an internal hop, so changing that proxy would affect routes outside this relay." = "隱式 GLOBAL 群組可能選取鏈內的中間跳，修改該代理會影響此中繼之外的路由。";
@@ -3637,6 +3659,7 @@
 "The last update changed %@ setting(s) that your app-wide settings override. Each is shown with the new value; adopt it or keep yours." = "上次更新改了 %@ 項設定，但被你的App 設定壓住了。下面逐項列出新值；可以採用，也可以保留你的。";
 "The library removes its own unused data whenever it is written." = "節點與規則庫在每次寫入時自動回收未使用的資料。";
 "The line this traffic took does not carry UDP. HTTP and HTTPS proxies have no UDP transport at all, and Shadowsocks or Trojan lines can have it switched off. Pick a UDP-capable outbound and test again." = "這次走的線路不帶 UDP。HTTP 與 HTTPS 代理根本沒有 UDP 通道，Shadowsocks 或 Trojan 線路也可能把它關掉了。換一條支援 UDP 的出站再測。";
+"The link can't be downloaded right now, so the script included in the module is used." = "連結暫時下載不了，先用模組裡寫的指令碼";
 "The link didn't open; the last copy is still in use." = "連結打不開，仍在用上一次的。";
 "The link no longer opens (HTTP %@). Check it, or ask the provider for a new one." = "連結打不開了（HTTP %@）。檢查連結，或者向提供方要一個新連結。";
 "The link no longer opens (HTTP %@). Wait for the module’s author to update it, or use another module." = "連結打不開了（HTTP %@）。可以等模組作者更新，或者換一個模組。";
@@ -3663,6 +3686,7 @@
 "The node connection closed during the URL test." = "URL 測試期間節點連線被關閉。";
 "The node library can't be read." = "讀不到節點庫。";
 "The node library has no nodes yet." = "節點庫裡還沒有節點。";
+"The node or policy group they point to doesn’t exist." = "指向的節點或策略群組不存在。";
 "The node server is unreachable on the current network." = "目前網路無法存取該節點伺服器。";
 "The node server refused the connection." = "節點伺服器拒絕了連線。";
 "The nodes are at a link. Use Update Source to download and view them." = "節點內容儲存在連結中，點一下「更新來源」下載並檢視。";
@@ -3700,6 +3724,7 @@
 "The profile library could not be read. Its contents were left unchanged." = "設定檔庫讀取失敗，內容未變更。";
 "The profile library is busy. Try again." = "設定檔庫忙碌中，請再試一次。";
 "The profile list could not be read, so it was left untouched. Restore from a backup, or remove the app's data to start over." = "設定檔列表無法讀取，已原樣保留未做改動。請從備份回復，或刪除 App 資料重新開始。";
+"The profile list on this device could not be read. Restoring replaces it with the backup; profiles on this device that are not in the backup will be removed." = "這台裝置上的設定檔列表讀不出來，回復會用備份裡的列表取代它，本機上不在備份裡的設定檔會被清掉。";
 "The profile was not deleted." = "設定檔沒有刪除。";
 "The profile's own rules remain in effect. Add only the exception you need." = "設定檔自帶的規則仍然生效。只新增你需要的例外。";
 "The profile's saved selection could not be cleared." = "無法清除設定檔裡儲存的選擇。";
@@ -3713,7 +3738,6 @@
 "The reply carried no address." = "回應未攜帶網址。";
 "The reply carried no address. Names cannot be resolved with these settings on this network." = "回應中不含網址。在目前網路下，用這些設定無法解析網域。";
 "The resource exceeded Clash’s safety limit and was not saved." = "該資源超出 Clash 的安全上限，未儲存。";
-"The resource was validated and saved atomically." = "資源已驗證並原子儲存。";
 "The response was not a usable configuration resource." = "回應不是可用的設定檔資源。";
 "The rewrites, scripts and some rules of “%@” weren't loaded: the modules that are on need more memory together than is available. Turn a few others off and it will load." = "「%@」的重寫、指令碼和部分規則沒有載入：開著的模組加起來超出了可用記憶體。關掉幾個別的模組，它就能載入。";
 "The rewrites, scripts and some rules of “%@” weren't loaded: this module alone needs more memory than is available." = "「%@」的重寫、指令碼和部分規則沒有載入：這個模組太大，單它一個就超出了可用記憶體。";
@@ -3808,6 +3832,7 @@
 "The upstream proxy kernel Clash is built on. Every rule, protocol and DNS decision is its work." = "Clash 所基於的上游代理核心。每一條規則、每一種協定、每一次 DNS 決策都出自它。";
 "The userspace TCP/IP stack every connection is carried by." = "承載每一條連線的使用者態 TCP/IP 協定堆疊。";
 "The validated source was saved." = "已儲存驗證通過的來源。";
+"The web dashboard opens only with Use Configuration." = "網頁面板只在「使用設定檔」時能開啟。";
 "The whole proxy provider is used; its nodes change when it updates." = "整個代理集合一起用，集合更新時裡面的節點跟著變。";
 "Their nodes join the group." = "這些集合裡的節點會加入這個組。";
 "Theme" = "主題";
@@ -4538,6 +4563,10 @@
 "“%@” connects through “%@”, which neither the node library nor this configuration has." = "「%@」要經過的「%@」，節點庫和這份設定檔裡都沒有。";
 "“%@” didn't pass this group's test just now, so the group is using “%@” instead." = "「%@」剛才沒通過這個群組的測速，已改用「%@」。";
 "“%@” didn't pass this group's test just now, so the group isn't pinned to it." = "「%@」剛才沒通過這個群組的測速，這個群組沒有固定在它上面。";
+"“%@” had %@ requests disconnect before they were processed" = "「%@」有 %@ 個請求沒等到處理就中斷了";
+"“%@” had %@ responses too large to process this time" = "「%@」有 %@ 個回應太大，這次沒處理";
+"“%@” had a request disconnect before it was processed" = "「%@」有 1 個請求沒等到處理就中斷了";
+"“%@” had a response too large to process this time" = "「%@」有 1 個回應太大，這次沒處理";
 "“%@” has %d node sources; this only works with one." = "「%@」有 %d 個節點來源，只有 1 個時才能用。";
 "“%@” has a type the core doesn't know: %@." = "「%@」的類型「%@」無法識別";
 "“%@” has no members. Add a node or a proxy provider, or turn on Include Everything." = "「%@」還沒有成員。請加入節點或代理集合，或開啟「包含全部」。";
@@ -4545,8 +4574,11 @@
 "“%@” is a relay group, which the core no longer has. Set Connect Through on its nodes instead." = "「%@」是中繼組，已不再支援。請改在節點上設定「前置代理」";
 "“%@” is downloaded — applies once Clash reconnects" = "「%@」已下載，Clash 重新連線後生效";
 "“%@” is not a value the core takes." = "「%@」不是有效的值";
+"“%@” is now used by “%@”." = "「%@」已用於「%@」。";
 "“%@” lists “%@”, which isn't in this configuration." = "「%@」裡的「%@」在這份設定檔裡不存在。";
+"“%@” only works through a node in “%@”. Add the nodes from “%@” too?" = "「%@」要經過「%@」裡的節點才能用。把「%@」的節點也加進來？";
 "“%@” uses it" = "「%@」在用";
+"“%@” uses the dialer proxy “%@”, which isn’t in this profile." = "「%@」的前置代理「%@」不在這份設定檔裡。";
 "“%@” uses the proxy provider “%@”, which isn't in this configuration." = "「%@」用到的代理集合「%@」在這份設定檔裡不存在。";
 "“%@” was added to the Node Library." = "「%@」已新增到節點庫。";
 "“%@” was just changed elsewhere; open it again." = "「%@」剛在別處改過，請重新開啟。";
@@ -4555,5 +4587,6 @@
 "“%@”: Only Matching Nodes is written in a form the core can't read." = "「%@」的「篩選節點」寫法有誤";
 "“%@”: When Empty names the group “%@”, and it can only name a node." = "「%@」的「空群組時使用」填了群組「%@」，這裡只能填節點。";
 "“%@”: When Empty names “%@”, which doesn't exist, and it can only name a node." = "「%@」的「空群組時使用」填的「%@」不存在，這裡只能填節點。";
+"“%@”: the link can't be downloaded right now, so the script included in the module is used." = "「%@」的連結暫時下載不了，先用模組裡寫的指令碼";
 "↑%@ · ↓%@" = "↑%1$@ · ↓%2$@";
 "≈ figures are estimates: entry count × a measured slope, or the staged file's size on disk." = "≈ 為估算值：按條數估算，或按檔案在磁碟上的大小";

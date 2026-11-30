@@ -141,8 +141,28 @@ struct ConfigurationCreationAdapter: View {
                 manageSources: { showsSourceLibrary = true },
                 manageRules: { showsRuleLibrary = true },
                 completionNodes: { value in AnyView(completionContents(draft: value, nodes: true)) },
-                completionRules: { value in AnyView(completionContents(draft: value, nodes: false)) })
+                completionRules: { value in AnyView(completionContents(draft: value, nodes: false)) },
+                checkDialers: { value in await dialerMissing(value) })
         }
+    }
+
+     
+     
+     
+     
+     
+    private func dialerMissing(_ value: ConfigurationCreationDraft) async -> ConfigurationDialerReach.Missing? {
+        guard let store = model.configurationLibraryStore else { return nil }
+        let added = Dictionary(value.newSources.map { ($0.record.id, $0.documentJSON) }, uniquingKeysWith: { first, _ in first })
+        let records = Dictionary(library.sources.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let others = library.sources.filter { $0.suppliesNodes && $0.isListedInLibrary }.map(\.id)
+        let selected = value.selectedSourceIDs
+        let scoped = Set(value.nodeScopes?.keys.map { $0 } ?? [])
+        return await Task.detached(priority: .userInitiated) {
+            ConfigurationDialerReach.firstMissing(selected: selected, library: others, skipping: scoped) { id in
+                added[id] ?? records[id].flatMap { try? store.payload(.init($0)).documentJSON }
+            }
+        }.value
     }
 
      
@@ -414,6 +434,16 @@ struct ConfigurationNodeSourceAdapter: View {
  
 @MainActor
 enum ConfigurationSourceUpdate {
+     
+    final class Written: @unchecked Sendable { var library: ConfigurationLibrarySnapshot? }
+
+     
+     
+     
+    static func label(of id: String, in written: ConfigurationLibrarySnapshot?, else label: String, locale: Locale) -> String {
+        written?.sources.first(where: { $0.id == id })?.displayLabel(locale: locale) ?? label
+    }
+
     static func run(_ source: ConfigurationSourceRecord, replacingRules: Bool, model: ProfilesViewModel, locale: Locale,
                     changed: @escaping (ConfigurationLibrarySnapshot) -> Void,
                     status: @escaping (String?) -> Void) async throws -> (failures: [String], changed: Bool) {
@@ -691,10 +721,10 @@ struct ConfigurationSourceImportAdapter: View {
                 }
             } else {
                 AddProfileView(initialTab: activeKind == .file ? .file : .link, purpose: purpose, dismissAfterSave: purpose != .source,
-                    availableTabs: choosesKind ? [.link, .file] : [.link, .file, .blank],
+                    availableTabs: choosesKind ? [.link, .file] : (Self.offersBlank(purpose: purpose) ? [.link, .file, .blank] : [.link, .file]),
                     tabHeader: externalTabHeader ?? (choosesKind ? { dirty in AnyView(kindTabs(dirty: dirty)) } : nil),
                     sourceKind: (choosesKind || externalTabHeader != nil) ? activeKind : nil,
-                    blankFileEntry: choosesKind, isFirstConfigurationStep: isFirstConfigurationStep,
+                    blankFileEntry: choosesKind && Self.offersBlank(purpose: purpose), isFirstConfigurationStep: isFirstConfigurationStep,
                     registerSuppliedRules: nil, importRuleCollection: importRuleCollection,
                     importRuleSet: importRuleSet,
                     createEmpty: {}, saveAsync: { label, source, raw, resources, nodesOnly, rules in
@@ -743,6 +773,16 @@ struct ConfigurationSourceImportAdapter: View {
         }
         return try ConfigurationCenterSourceBridge.payload(label: label.isEmpty ? "Configuration" : label,
             origin: .file("Configuration.yaml"), original: Data(yaml.utf8), yaml: yaml, resources: resources)
+    }
+
+     
+     
+     
+     
+     
+     
+    static func offersBlank(purpose: AddProfilePurpose) -> Bool {
+        purpose != .source
     }
 
      
@@ -1000,6 +1040,11 @@ struct ConfigurationSourceLibraryAdapter: View {
     @State private var conflictSourceID: String?
      
     @State private var useOffer: NodeLibraryUseOffer?
+#if os(iOS)
+     
+     
+    @StateObject private var dialers = ConfigurationUseForDialers()
+#endif
 
      
     private var configurations: [LibraryUsage.Configuration] {
@@ -1146,6 +1191,9 @@ struct ConfigurationSourceLibraryAdapter: View {
             } message: { offer in
                 Text(clash: offer.message)
             }
+#if os(iOS)
+            .configurationUseForDialersAlert(dialers, free: useOffer == nil && importKind == nil && !showsNewNode && !showsNewChain && inspectedSourceID == nil && inspectedCollection == nil && conflictSourceID == nil && !quickAdd.showsImporter && !quickAdd.showsQRCapture && !quickAdd.showsQRPhotoPicker)
+#endif
             .clashProductModal(isPresented: Binding(get: { inspectedSourceID != nil },
                 set: { if !$0 { inspectedSourceID = nil } }), role: .page) {
 #if os(iOS)
@@ -1201,15 +1249,18 @@ struct ConfigurationSourceLibraryAdapter: View {
      
      
      
+     
+     
+     
     private func use(_ offer: NodeLibraryUseOffer) {
         useOffer = nil
 #if os(iOS)
-        let sources = ConfigurationNodeSourcesModel(model: model, profileID: offer.profileID,
-                                                    libraryChanged: { updated in library = updated; changed(updated) })
-        Task { @MainActor in
-            await sources.set(offer.sourceID, on: true)
-            if let failure = sources.failure { errorMessage = failure }
-        }
+        dialers.turnOn([offer.sourceID], door: .init(
+            profileID: offer.profileID,
+            check: ConfigurationUseForDialers.check(model, profileID: offer.profileID, locale: locale),
+            write: ConfigurationUseForDialers.write(model, profileID: offer.profileID,
+                                                    libraryChanged: { updated in library = updated; changed(updated) }),
+            finished: { said in if let said { errorMessage = said } }))
 #endif
     }
 
@@ -1311,6 +1362,7 @@ struct ConfigurationSourceLibraryAdapter: View {
         let feedback = feedback
         let locale = locale
         let label = source.displayLabel(locale: locale)
+        let written = ConfigurationSourceUpdate.Written()
         let operation = #"configuration.library.source.update"#
         let step = { (said: String?) -> ClashFeedbackPresentation in
             .loading(title: ClashFeedbackCopy.updating, message: .verbatim(said ?? label),
@@ -1320,17 +1372,19 @@ struct ConfigurationSourceLibraryAdapter: View {
                                               accessibilityIdentifier: ConfigurationSourceUpdate.resultIdentifier),
                                      operation: operation)
         guard let run = model.updateConfigurationSource(source, replacingRules: replacingRules, locale: locale,
-            changed: { updated in library = updated; changed(updated) },
+            changed: { updated in written.library = updated; library = updated; changed(updated) },
             status: { said in if let running { feedback?.update(running, to: step(said)) } })
         else { if let running { feedback?.dismiss(running) }; return }
         Task { @MainActor in
             do {
                 let outcome = try await run.value
-                feedback?.answer(running, with: ConfigurationSourceUpdate.result(outcome, label: label,
+                feedback?.answer(running, with: ConfigurationSourceUpdate.result(outcome,
+                    label: ConfigurationSourceUpdate.label(of: id, in: written.library, else: label, locale: locale),
                     putBack: model.wasPutBack(source.id)), operation: operation)
             } catch {
-                feedback?.answer(running, with: ConfigurationSourceUpdate.failure(error, label: label, locale: locale),
-                                 operation: operation)
+                feedback?.answer(running, with: ConfigurationSourceUpdate.failure(error,
+                    label: ConfigurationSourceUpdate.label(of: id, in: written.library, else: label, locale: locale),
+                    locale: locale), operation: operation)
                 if error is ConfigurationRuleReplay.Conflict { conflictSourceID = id }
             }
             refusals = model.sourceRefusals()
@@ -1809,8 +1863,6 @@ struct ConfigurationRuleLibraryAdapter: View {
                                                                                     unconfirmed: run.unconfirmed, failures: run.failures)
                 } ?? false,
                  
-                 
-                 
                 dismissUpdate: ruleRun.flatMap { run in run.finished ? { model.acknowledgeRuleCollectionUpdate(run.id) } : nil }
                     ?? dismissSchemeRefresh,
                 refreshingSchemes: refreshingSchemeIDs,
@@ -2277,7 +2329,7 @@ struct ConfigurationTowerRuleCustomizationAdapter: View {
                         .environment(\.clashGroupIconImages, ClashProxiesDisplayPreferences.load().groupIconImages)
                         .environment(\.clashRuleTargetSearch, targetSearchHook)
                 } else if let errorMessage {
-                    Form { Text(verbatim: errorMessage); Button("Retry") { Task { await load() } }; Button("Close", action: close) }
+                    Form { Text(verbatim: errorMessage); Button("Retry") { Task { await retry() } }; Button("Close", action: close) }
                 } else { ClashOpeningProgress() }
             }
             .task {
@@ -2429,6 +2481,12 @@ struct ConfigurationTowerRuleCustomizationAdapter: View {
         }
         var seen = Set<String>()
         return names.filter { seen.insert($0).inserted }
+    }
+     
+     
+    private func retry() async {
+        errorMessage = nil
+        await load()
     }
     private func load() async {
         do {
@@ -4036,29 +4094,6 @@ extension ConfigurationCreationAdapter {
         draft.nodeNameservers = recipe.nodeNameservers
         draft.customDNSJSON = recipe.customDNSJSON
         return draft
-    }
-}
-
- 
- 
- 
- 
- 
-enum QuickRulePlan: Equatable {
-    case reuse(String)
-    case copy(base: String)
-
-    static func make(activeSchemeID: String?, schemes: [ConfigurationRuleScheme], myRulesLabel: String) -> QuickRulePlan {
-         
-         
-         
-        if let activeSchemeID, schemes.contains(where: { $0.id == activeSchemeID && $0.kind == .custom && $0.collectionKey == nil }) {
-            return .reuse(activeSchemeID)
-        }
-        if let mine = schemes.first(where: { $0.kind == .custom && $0.collectionKey == nil && $0.label == myRulesLabel }) {
-            return .reuse(mine.id)
-        }
-        return .copy(base: activeSchemeID ?? ConfigurationBuiltins.basicRuleID)
     }
 }
 

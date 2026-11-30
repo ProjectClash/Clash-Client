@@ -219,6 +219,15 @@ public final class ClashFeedbackCenter: ObservableObject {
     }
 
      
+     
+     
+    public func movePage(to screen: String) {
+        if let previous = currentScreen, previous != screen { state.leavePage(previous) }
+        currentScreen = screen
+        settle(announcing: nil)
+    }
+
+     
     public func leaveScreen(_ screen: String) {
         state.leaveScreen(screen)
         settle(announcing: nil)
@@ -260,6 +269,27 @@ public final class ClashFeedbackCenter: ObservableObject {
 
 private struct ClashFeedbackCenterKey: EnvironmentKey {
     static let defaultValue: ClashFeedbackCenter? = nil
+}
+
+ 
+private struct ClashFeedbackPageModifier: ViewModifier {
+    let page: String
+    @Environment(\.clashFeedback) private var center
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { center?.movePage(to: page) }
+            .onChange(of: page) { center?.movePage(to: $0) }
+    }
+}
+
+public extension View {
+     
+     
+     
+    func clashFeedbackPage(_ page: String) -> some View {
+        modifier(ClashFeedbackPageModifier(page: page))
+    }
 }
 
 public extension EnvironmentValues {

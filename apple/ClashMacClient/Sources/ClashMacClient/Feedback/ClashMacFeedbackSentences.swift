@@ -67,6 +67,18 @@ public enum ClashMacFeedbackSentences {
         .success(title: ClashFeedbackCopy.added(name), accessibilityIdentifier: "feedback.\(id).added")
     }
 
+     
+     
+     
+    public static func used(_ source: String, by configuration: String, id: String) -> ClashFeedbackPresentation {
+        .success(title: .format("“%@” is now used by “%@”.", [source, configuration]), accessibilityIdentifier: "feedback.\(id).used")
+    }
+
+     
+    public static func saving(id: String) -> ClashFeedbackPresentation {
+        .loading(title: .copy("Saving…"), accessibilityIdentifier: "feedback.\(id).saving")
+    }
+
     public static func saved(id: String) -> ClashFeedbackPresentation {
         .success(title: ClashFeedbackCopy.saved, accessibilityIdentifier: "feedback.\(id).saved")
     }
@@ -101,5 +113,45 @@ public enum ClashMacFeedbackSentences {
         return updated == 0
             ? .information(title: title, isBatchSummary: true, accessibilityIdentifier: "feedback.\(id).summary")
             : .success(title: title, isBatchSummary: true, accessibilityIdentifier: "feedback.\(id).summary")
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+@MainActor
+public struct ClashMacUseForSaying {
+    public static let operation = "nodes.use-offer"
+    private let center: ClashFeedbackCenter?
+    private let saving: Int?
+
+     
+    public init(on center: ClashFeedbackCenter?) {
+        self.center = center
+        saving = center?.say(ClashMacFeedbackSentences.saving(id: Self.operation), operation: Self.operation)
+    }
+
+     
+     
+     
+     
+     
+     
+     
+    public func written(changed: Bool, source: String, configuration: String) {
+        guard changed, let center, let saving else { return refused() }
+        center.update(saving, to: ClashMacFeedbackSentences.used(source, by: configuration, id: Self.operation))
+    }
+
+     
+     
+    public func refused() {
+        if let saving { center?.dismiss(saving) }
     }
 }

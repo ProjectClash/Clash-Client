@@ -70,6 +70,61 @@ final class ConfigurationNodeSourcesModel: ObservableObject {
      
     @Published private(set) var pressed = ClashPressedSwitches<String>()
      
+     
+     
+    @Published private(set) var dialerQuestion: ConfigurationDialerReach.Missing?
+
+     
+     
+    func answerDialerQuestion(_ question: ConfigurationDialerReach.Missing, add: Bool) async {
+        dialerQuestion = nil
+        guard add else { return }
+        await set(question.sourceID, on: true)
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    private func askAboutDialers(after ticket: Int) async {
+        guard edits == ticket, let store = model.configurationLibraryStore else { return }
+        let profileID = profileID
+        let missing = await Task.detached(priority: .userInitiated) { () -> ConfigurationDialerReach.Missing? in
+            guard let snapshot = try? store.snapshot() else { return nil }
+            return ConfigurationNodeSourcesModel.firstMissing(in: snapshot, store: store, profileID: profileID)
+        }.value
+        guard edits == ticket else { return }
+        dialerQuestion = missing.flatMap { record(of: $0.sourceID) == nil ? nil : $0 }
+    }
+
+     
+     
+     
+     
+    nonisolated static func firstMissing(in snapshot: ConfigurationLibrarySnapshot, store: ConfigurationLibraryStore,
+                                         profileID: String, adding: [String] = []) -> ConfigurationDialerReach.Missing? {
+        guard let recipe = snapshot.recipes.first(where: { $0.id == profileID }) else { return nil }
+        let pinned = Dictionary(recipe.sources.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let listed = Dictionary(snapshot.sources.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let others = snapshot.sources.filter { $0.suppliesNodes && $0.isListedInLibrary }.map(\.id)
+         
+         
+        var selected = adding
+        for id in recipe.sources.map(\.id) where !selected.contains(id) { selected.append(id) }
+        return ConfigurationDialerReach.firstMissing(selected: selected, library: others,
+                                                     skipping: Set(recipe.nodeScopes?.keys.map { $0 } ?? [])) { id in
+            let reference = pinned[id] ?? listed[id].map { ConfigurationSourceVersion($0) }
+            return reference.flatMap { try? store.payload($0).documentJSON }
+        }
+    }
+     
     private(set) var library = ConfigurationLibrarySnapshot()
      
      
@@ -78,7 +133,14 @@ final class ConfigurationNodeSourcesModel: ObservableObject {
     let profileID: String
     var libraryChanged: ((ConfigurationLibrarySnapshot) -> Void)?
 
-    init(model: ProfilesViewModel, profileID: String, libraryChanged: ((ConfigurationLibrarySnapshot) -> Void)? = nil) {
+     
+     
+     
+    let asksAboutDialers: Bool
+
+    init(model: ProfilesViewModel, profileID: String, libraryChanged: ((ConfigurationLibrarySnapshot) -> Void)? = nil,
+         asksAboutDialers: Bool = false) {
+        self.asksAboutDialers = asksAboutDialers
         self.model = model
         self.profileID = profileID
         self.libraryChanged = libraryChanged
@@ -228,13 +290,33 @@ final class ConfigurationNodeSourcesModel: ObservableObject {
     private func set(_ id: String, on: Bool, press: Int) async {
          
         defer { pressed.settle(id, press: press) }
+         
+        let ticket = edits &+ 1
         if on, let payload = legacy[id] {
             await edit { draft in Self.accept(payload, into: &draft) }
+            if asksAboutDialers { await askAboutDialers(after: ticket) }
             return
         }
         await edit { draft in
             if on { if !draft.selectedSourceIDs.contains(id) { draft.selectedSourceIDs.append(id) } }
             else { draft.selectedSourceIDs.removeAll { $0 == id } }
+        }
+         
+         
+         
+        if on && asksAboutDialers { await askAboutDialers(after: ticket) }
+    }
+
+     
+     
+     
+     
+    func switchOn(_ ids: [String]) async {
+        await edit { [legacy = self.legacy] draft in
+            for id in ids {
+                if let payload = legacy[id] { Self.accept(payload, into: &draft) }
+                else if !draft.selectedSourceIDs.contains(id) { draft.selectedSourceIDs.append(id) }
+            }
         }
     }
 
@@ -263,6 +345,7 @@ final class ConfigurationNodeSourcesModel: ObservableObject {
      
      
     private func edit(_ change: @escaping Change) async {
+        edits &+= 1
         await withCheckedContinuation { answer in
             waiting.append((change, answer))
             guard !writing else { return }
@@ -311,6 +394,8 @@ final class ConfigurationNodeSourcesModel: ObservableObject {
      
     private var writing = false { didSet { busy = writing } }
     private var waiting: [(change: Change, answer: CheckedContinuation<Void, Never>)] = []
+     
+    private var edits = 0
     private var idle: [CheckedContinuation<Void, Never>] = []
 
      
@@ -351,6 +436,190 @@ final class ConfigurationNodeSourcesModel: ObservableObject {
 }
 
  
+ 
+ 
+ 
+ 
+ 
+@MainActor
+final class ConfigurationUseForDialers: ObservableObject {
+     
+    typealias Found = (missing: ConfigurationDialerReach.Missing, sourceName: String)
+
+     
+    struct Question: Identifiable, Equatable {
+        let profileID: String
+         
+        let pending: [String]
+        let missing: ConfigurationDialerReach.Missing
+         
+        let sourceName: String
+        var id: String { [profileID, missing.node, missing.sourceID].joined(separator: "\u{1F}") }
+    }
+
+     
+     
+    struct Door {
+        let profileID: String
+        let check: @MainActor ([String]) async -> Found?
+        let write: @MainActor ([String]) async -> String?
+        let finished: @MainActor (String?) -> Void
+    }
+
+    @Published private(set) var question: Question?
+
+     
+    private var door: Door?
+     
+    private var busy = false
+     
+     
+    @Published private(set) var reading = false
+     
+     
+    @Published private var waiting: [(pending: [String], door: Door)] = []
+
+     
+     
+     
+    func turnOn(_ pending: [String], door: Door) {
+        guard question == nil, !busy else { return waiting.append((pending, door)) }
+        ask(pending, door)
+    }
+
+     
+     
+     
+     
+    private func ask(_ pending: [String], _ door: Door, afterAnAnswer: Bool = false) {
+        busy = true
+        reading = true
+        Task { @MainActor in
+            let found = await door.check(pending)
+            if found != nil, afterAnAnswer { try? await Task.sleep(nanoseconds: 500_000_000) }
+            self.reading = false
+            if let found {
+                self.door = door
+                self.question = Question(profileID: door.profileID, pending: pending,
+                                         missing: found.missing, sourceName: found.sourceName)
+                self.busy = false
+                return
+            }
+            var said: String?
+            if !pending.isEmpty { said = await door.write(pending) }
+            self.end(door, said, answered: afterAnAnswer)
+        }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+    func answer(_ question: Question, adding: Bool) {
+        guard self.question == question, let door else { return }
+        self.question = nil
+        self.door = nil
+        if adding { return ask(question.pending + [question.missing.sourceID], door, afterAnAnswer: true) }
+        busy = true
+        Task { @MainActor in
+            var said: String?
+            if !question.pending.isEmpty { said = await door.write(question.pending) }
+            self.end(door, said, answered: true)
+        }
+    }
+
+     
+     
+     
+     
+    private func end(_ door: Door, _ said: String?, answered: Bool = false) {
+        busy = false
+        if question == nil, !waiting.isEmpty {
+            let (pending, next) = waiting.removeFirst()
+            ask(pending, next, afterAnAnswer: answered)
+        }
+        door.finished(said)
+    }
+
+     
+    var isIdle: Bool { question == nil && !busy && waiting.isEmpty }
+     
+     
+    var holdsItsHost: Bool { question != nil || reading || !waiting.isEmpty }
+
+     
+     
+     
+     
+    static func check(_ model: ProfilesViewModel, profileID: String, locale: Locale) -> @MainActor ([String]) async -> Found? {
+        let store = model.configurationLibraryStore
+        return { adding in
+            guard let store else { return nil }
+            return await Task.detached(priority: .userInitiated) { () -> Found? in
+                guard let snapshot = try? store.snapshot(),
+                      snapshot.recipes.first(where: { $0.id == profileID })?.preservesOriginal != true,
+                      let missing = ConfigurationNodeSourcesModel.firstMissing(in: snapshot, store: store,
+                                                                              profileID: profileID, adding: adding),
+                      let name = snapshot.sources.first(where: { $0.id == missing.sourceID })?.displayLabel(locale: locale)
+                else { return nil }
+                return (missing, name)
+            }.value
+        }
+    }
+
+     
+     
+    static func write(_ model: ProfilesViewModel, profileID: String,
+                      libraryChanged: ((ConfigurationLibrarySnapshot) -> Void)? = nil) -> @MainActor ([String]) async -> String? {
+        { ids in
+            let sources = ConfigurationNodeSourcesModel(model: model, profileID: profileID, libraryChanged: libraryChanged)
+            await sources.switchOn(ids)
+            return sources.failure
+        }
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+struct ConfigurationUseForDialersAlert: ViewModifier {
+    @ObservedObject var dialers: ConfigurationUseForDialers
+    let free: Bool
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content.alert(Text(clash: text), isPresented: Binding(
+            get: { dialers.question != nil && free && scenePhase == .active }, set: { _ in }),
+            presenting: dialers.question) { question in
+            Button(ClashCopy.key("Add Its Nodes")) { dialers.answer(question, adding: true) }
+                .keyboardShortcut(.defaultAction)
+                .accessibilityIdentifier("configuration.dialer.add")
+            Button(ClashCopy.key("Don’t Add Its Nodes")) { dialers.answer(question, adding: false) }
+                .accessibilityIdentifier("configuration.dialer.skip")
+        }
+    }
+
+    private var text: ClashDisplayText {
+        guard let question = dialers.question else { return .verbatim("") }
+        return .format("“%@” only works through a node in “%@”. Add the nodes from “%@” too?",
+                       [question.missing.node, question.sourceName, question.sourceName])
+    }
+}
+
+extension View {
+     
+    func configurationUseForDialersAlert(_ dialers: ConfigurationUseForDialers, free: Bool = true) -> some View {
+        modifier(ConfigurationUseForDialersAlert(dialers: dialers, free: free))
+    }
+}
+
+ 
 enum ConfigurationNodeSourcesCopy {
      
     static func title(_ configuration: String) -> ClashDisplayText { .format("Node Sources of “%@”", [configuration]) }
@@ -362,6 +631,7 @@ enum ConfigurationNodeSourcesCopy {
     }
 }
 
+ 
  
  
  
@@ -390,7 +660,8 @@ struct ConfigurationNodeSourcesPage: View {
         self.model = model
         self.section = section
         _sources = StateObject(wrappedValue: ConfigurationNodeSourcesModel(model: model, profileID: profileID,
-                                                                           libraryChanged: libraryChanged))
+                                                                           libraryChanged: libraryChanged,
+                                                                           asksAboutDialers: true))
         _quickAdd = StateObject(wrappedValue: ProfileQuickAddController(model: model, target: .source))
         _original = StateObject(wrappedValue: ConfigurationEditorSession(profileID: profileID, model: model))
     }
@@ -446,6 +717,17 @@ struct ConfigurationNodeSourcesPage: View {
         .onChange(of: model.libraryContentEpoch) { _ in Task { await sources.load() } }
         .onReceive(model.$savedConfigurationGeneration.dropFirst()) { _ in Task { await sources.load() } }
         .profileQuickAddPresenters(quickAdd)
+         
+        .alert(Text(clash: sources.dialerQuestion.map { dialerQuestion($0) } ?? .verbatim("")), isPresented: Binding(
+            get: { sources.dialerQuestion.map { sourceName($0.sourceID) != nil } ?? false },
+            set: { if !$0, let question = sources.dialerQuestion { Task { await sources.answerDialerQuestion(question, add: false) } } }),
+            presenting: sources.dialerQuestion) { question in
+            Button(ClashCopy.key("Add Its Nodes")) { Task { await sources.answerDialerQuestion(question, add: true) } }
+                .keyboardShortcut(.defaultAction)
+                .accessibilityIdentifier("configuration.sources.dialer.add")
+            Button(ClashCopy.key("Don’t Add Its Nodes")) { Task { await sources.answerDialerQuestion(question, add: false) } }
+                .accessibilityIdentifier("configuration.sources.dialer.skip")
+        }
         .onAppear { quickAdd.onNodeSourceAdded = { switchOn($0.id) } }
         .clashProductModal(isPresented: $showsNewNode, role: .page) {
             ConfigurationNewNodeAdapter(model: model, library: nil, changed: { _ in }, close: { showsNewNode = false },
@@ -544,6 +826,18 @@ struct ConfigurationNodeSourcesPage: View {
             await sources.load()
             sources.pressSource(id, on: true)
         }
+    }
+
+     
+    private func sourceName(_ id: String) -> String? {
+        sources.record(of: id)?.displayLabel(locale: locale)
+    }
+
+     
+    private func dialerQuestion(_ question: ConfigurationDialerReach.Missing) -> ClashDisplayText {
+        let source = sourceName(question.sourceID) ?? ""
+        return .format("“%@” only works through a node in “%@”. Add the nodes from “%@” too?",
+                       [question.node, source, source])
     }
 }
 

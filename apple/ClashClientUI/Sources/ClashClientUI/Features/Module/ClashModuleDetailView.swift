@@ -25,6 +25,9 @@ public struct ClashModuleDetailView: View {
      
      
     @FocusState private var nameIsFocused: Bool
+     
+     
+    @FocusState private var typingName: Bool
 #if os(macOS)
      
      
@@ -253,7 +256,8 @@ public struct ClashModuleDetailView: View {
                           prompt: Text(verbatim: ownName)) {
                     Text("Name")
                 }
-                .multilineTextAlignment(.trailing)
+                .focused($typingName)
+                .clashSpacedValueAlignment(typing: typingName)
                 .submitLabel(.done)
                 .onSubmit { saveName() }
                 .accessibilityIdentifier("modules.detail.name")

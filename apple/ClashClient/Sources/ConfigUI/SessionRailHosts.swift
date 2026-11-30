@@ -74,6 +74,10 @@ struct ProxiesOverviewHost: View {
      
     var macNodeSourcesPage: ((String) -> AnyView)? = nil
      
+     
+     
+    var macAdd: ((ClashProxiesAddItem) -> Void)? = nil
+     
     var macGroupPages: ProxiesMacGroupPages? = nil
      
      
@@ -341,6 +345,8 @@ struct ProxiesOverviewHost: View {
              
              
             unpinGroup: wiring.unpinGroup,
+             
+             
             membersOnTop: (profiles.profiles.first { $0.id == profile.id } ?? profile).membersOnTop ?? [:],
             setMemberOnTop: { group, member, isOnTop in
                 do {
@@ -376,8 +382,8 @@ struct ProxiesOverviewHost: View {
             readerFoldedAll: current && nodes.readerFoldedAllGroups,
             ownsNavigationContainer: ownsNavigationContainer,
             configurationPage: shownConfigurationPage,
-            nodeSourcesPage: shownNodeSourcesPage,
             addNodes: shownAddNodes,
+            addItem: shownAddItem,
             updateNodeSources: shownNodeSourcesUpdate,
             inspectGroup: shownInspectGroup,
             newGroup: shownNewGroup,
@@ -734,6 +740,8 @@ struct SessionProxiesRailRoot: View {
      
     var macNodeSourcesPage: ((String) -> AnyView)? = nil
      
+    var macAdd: ((ClashProxiesAddItem) -> Void)? = nil
+     
     var macGroupPages: ProxiesMacGroupPages? = nil
 
     @State private var preparedModel: ProxiesOverviewModel?
@@ -776,9 +784,11 @@ struct SessionProxiesRailRoot: View {
         stagedGroup: Binding<String?>,
         stagedOpening: Binding<ProxyBrowsingVisibility.Opening> = .constant(.browsing),
         macNodeSourcesPage: ((String) -> AnyView)? = nil,
+        macAdd: ((ClashProxiesAddItem) -> Void)? = nil,
         macGroupPages: ProxiesMacGroupPages? = nil
     ) {
         self.macNodeSourcesPage = macNodeSourcesPage
+        self.macAdd = macAdd
         self.macGroupPages = macGroupPages
         self.vpn = vpn
         self.command = command
@@ -884,6 +894,7 @@ struct SessionProxiesRailRoot: View {
                         ownsNavigationContainer: false,
                         opening: opening,
                         macNodeSourcesPage: macNodeSourcesPage,
+                        macAdd: macAdd,
                         macGroupPages: macGroupPages
                     )
                 } else {
@@ -1338,12 +1349,25 @@ enum HomeProfileResolution {
  
  
  
+extension ProxiesOverviewHost {
+     
+     
+     
+     
+     
+     
+     
+     
+    static func rendersTheSame(_ a: Profile, as b: Profile) -> Bool {
+        a.id == b.id && a.activeRevision == b.activeRevision && a.proxyNodeOverrides == b.proxyNodeOverrides
+    }
+}
+
 extension ProxiesOverviewHost: @MainActor Equatable {
     static func == (a: Self, b: Self) -> Bool {
         let equal = a.isConnected == b.isConnected
             && a.mode == b.mode
-            && a.profile.id == b.profile.id
-            && a.profile.activeRevision == b.profile.activeRevision
+            && rendersTheSame(a.profile, as: b.profile)
              
              
              
@@ -1482,6 +1506,10 @@ extension ProxiesOverviewHost {
          
         let again = reprepare
         var sheet = made
+         
+         
+        sheet.shownName = ConfigurationComposer.displayName(forComposedName: inspection.name,
+                                                            sourceLabels: shownConfiguration.nodeSourceLabels)
 #if os(iOS)
         sheet.library = ProxyNodeLibraryContext(configurationName: shownName, reprepare: { again?() })
 #else
@@ -1713,13 +1741,7 @@ extension ProxiesOverviewHost {
     fileprivate var shownConfigurationPage: ClashProxiesConfigurationPage? { shownConfiguration.page() }
 
      
-     
-    fileprivate var shownNodeSourcesPage: (() -> AnyView)? {
-        guard shownConfiguration.sourceNames != nil else { return nil }
-        let profiles = profiles
-        let id = profile.id
-        return { AnyView(Self.nodeSourcesPage(model: profiles, profileID: id)) }
-    }
+    fileprivate var shownAddItem: ((ClashProxiesAddItem) -> Void)? { nil }
 
      
      
@@ -1742,13 +1764,6 @@ extension ProxiesOverviewHost {
     fileprivate var shownDeleteGroup: ((String) -> Void)? { nil }
      
     fileprivate var shownNodeActions: ProxiesNodeActions? { nil }
-
-
-     
-    @MainActor
-    static func nodeSourcesPage(model: ProfilesViewModel, profileID: String) -> ConfigurationNodeSourcesPage {
-        ConfigurationNodeSourcesPage(model: model, profileID: profileID, section: .proxies)
-    }
 
 #else
      
@@ -1824,14 +1839,10 @@ extension ProxiesOverviewHost {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
     }
-     
-     
-    fileprivate var shownNodeSourcesPage: (() -> AnyView)? {
-        guard shownConfiguration.sourceNames != nil, let macNodeSourcesPage else { return nil }
-        let id = profile.id
-        return { macNodeSourcesPage(id) }
-    }
     fileprivate var shownAddNodes: (() -> Void)? { nil }
+     
+     
+    fileprivate var shownAddItem: ((ClashProxiesAddItem) -> Void)? { macAdd }
      
      
     fileprivate var shownInspectGroup: ((String) -> Void)? { macGroupPages.map { pages in { name in push(pages.group(profile.id, name)) } } }

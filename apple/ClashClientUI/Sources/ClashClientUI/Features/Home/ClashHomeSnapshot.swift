@@ -48,19 +48,25 @@ public struct ClashHomeEgressSnapshot: Codable, Equatable, Sendable {
     public let detail: String
     public let canRefresh: Bool
     public let isChecking: Bool
+     
+     
+     
+    public let opensRoutes: Bool
 
     public init(
         address: String? = nil,
         flag: String = "",
         detail: String = "",
         canRefresh: Bool = false,
-        isChecking: Bool = false
+        isChecking: Bool = false,
+        opensRoutes: Bool = false
     ) {
         self.address = address.map { String($0.prefix(128)) }
         self.flag = String(flag.prefix(16))
         self.detail = String(detail.prefix(256))
         self.canRefresh = canRefresh
         self.isChecking = isChecking
+        self.opensRoutes = opensRoutes
     }
 
     public static let unavailable = ClashHomeEgressSnapshot()
@@ -792,5 +798,7 @@ public enum ClashHomeCommand: Codable, Equatable, Sendable {
     case setCards([ClashHomeCard])
     case setTrafficScope(ClashHomeTrafficScope)
     case refreshExternalIP
+     
+    case openExternalIPRoutes
     case refreshLANIP
 }

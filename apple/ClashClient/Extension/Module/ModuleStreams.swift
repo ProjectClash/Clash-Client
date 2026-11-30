@@ -135,6 +135,10 @@ final class ModuleMemoryPipe {
         private(set) var finished = false
          
         private(set) var sent = Data()
+         
+         
+         
+        var endsWithLastBytes = false
 
         fileprivate init(queue: DispatchQueue) {
             self.queue = queue
@@ -177,7 +181,8 @@ final class ModuleMemoryPipe {
                 waiting = nil
                 let chunk = Data(inbound.prefix(maximum))
                 inbound.removeFirst(chunk.count)
-                return queue.async { completion(chunk, false, nil) }
+                let ends = endsWithLastBytes && peerFinished && inbound.isEmpty
+                return queue.async { completion(chunk, ends, nil) }
             }
             if cancelled {
                 waiting = nil
@@ -344,6 +349,8 @@ final class ModuleStreamReader {
      
     private(set) var growths = 0
 
+
+
      
      
     init(_ stream: ModuleStream, buffered: Data = Data(), ended: Bool = false) {
@@ -360,6 +367,8 @@ final class ModuleStreamReader {
             guard let self else { return }
             if let data, !data.isEmpty { self.append(data) }
             if isComplete { self.ended = true }
+
+
             completion(error)
         }
     }

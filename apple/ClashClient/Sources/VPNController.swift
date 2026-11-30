@@ -529,6 +529,11 @@ final class VPNController: ObservableObject {
     private(set) var onDemandPausedForRefusal: OnDemandRefusalPause?
      
      
+     
+     
+    @Published private(set) var memoryPausedStart: OnDemandRefusalPause?
+     
+     
     private var onDemandWrites: UInt64 = 0
      
      
@@ -904,9 +909,11 @@ final class VPNController: ObservableObject {
      
      
     func onDemandMemoryPauseNoteForTheReasonSheet(saysMemory: Bool) -> ClashDisplayText? {
-        guard saysMemory, onDemandPausedForRefusal?.cause == .memory, manager?.isOnDemandEnabled == false
+        guard saysMemory, let pause = onDemandPausedForRefusal, pause.cause == .memory, manager?.isOnDemandEnabled == false
         else { return nil }
-        return .copy(OnDemandRefusalPause.memoryNote)
+         
+         
+        return .copy(pause.stoppedWhileUp ? OnDemandRefusalPause.memoryNote : OnDemandRefusalPause.memoryStartNote)
     }
 
      
@@ -1359,6 +1366,13 @@ final class VPNController: ObservableObject {
             ClashLogStore.shared.append("stage phase  \(name)  +\(Int(Date().timeIntervalSince(stageBegan) * 1_000))ms", stream: .app, level: .info)
         }
         try BundledGeodataProvisioner.seedAllMissing(into: working)
+         
+         
+         
+         
+         
+         
+        BundledGeodataProvisioner.refreshOutdatedInBackground(into: working)
          
          
         try await Task.detached(priority: .userInitiated) {
@@ -3665,6 +3679,9 @@ final class VPNController: ObservableObject {
                 unrequestedStop = UnrequestedStopAccount(cause: .memory(footprintBytes: pause.footprintBytes),
                                                          seenDownAt: onDemandPauseNow())
             }
+             
+             
+            if !pause.stoppedWhileUp { memoryPausedStart = pause }
             return
         }
          
@@ -3685,6 +3702,7 @@ final class VPNController: ObservableObject {
 
     private func sayTheRefusalOfThePause(_ refusal: CoreStartRefusal?) {
         if refusalOfThePause != refusal { refusalOfThePause = refusal }
+        if memoryPausedStart != nil { memoryPausedStart = nil }
     }
 
      

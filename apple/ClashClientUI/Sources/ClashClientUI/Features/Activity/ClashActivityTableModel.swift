@@ -1,3 +1,4 @@
+import ClashClientKit
 import Foundation
 
  
@@ -25,6 +26,9 @@ public struct ClashActivityTableRow: Identifiable, Equatable, Sendable {
     public let status: Status
      
     public let time: Date?
+     
+     
+    public var nodeSourceLabels: [String: String] = [:]
 
     public init(
         id: String,
@@ -73,10 +77,32 @@ public struct ClashActivityTableRow: Identifiable, Equatable, Sendable {
     }
 
      
+    public func named(by nodeSourceLabels: [String: String]) -> Self {
+        var row = self
+        row.nodeSourceLabels = nodeSourceLabels
+        return row
+    }
+
+     
+     
+    public var outbound: String { connection.chains.first ?? connection.route }
+
+     
+    public var shownChains: [String] { connection.chains.map { Self.shown($0, nodeSourceLabels) } }
+
+     
+     
+     
+     
+    public static func shown(_ hop: String, _ nodeSourceLabels: [String: String]) -> String {
+        ConfigurationComposer.displayName(forComposedName: hop, sourceLabels: nodeSourceLabels)
+    }
+
+     
      
      
     public var proxy: String {
-        connection.chains.first ?? connection.route
+        connection.chains.first.map { Self.shown($0, nodeSourceLabels) } ?? connection.route
     }
 
      
@@ -84,13 +110,13 @@ public struct ClashActivityTableRow: Identifiable, Equatable, Sendable {
     public var proxyPath: String {
         connection.chains.isEmpty
             ? connection.route
-            : connection.chains.joined(separator: " → ")
+            : shownChains.joined(separator: " → ")
     }
 
      
      
     public var isRejected: Bool {
-        proxy.uppercased().hasPrefix("REJECT")
+        outbound.uppercased().hasPrefix("REJECT")
     }
 
      
@@ -140,6 +166,14 @@ extension ClashActivityTableRow {
         "Process": "PROCESS-NAME", "ProcessPath": "PROCESS-PATH",
         "RuleSet": "RULE-SET", "Match": "MATCH", "DSCP": "DSCP",
     ]
+}
+
+extension ClashActivityChainSummary {
+     
+     
+    public func shownChains(_ nodeSourceLabels: [String: String]) -> [String] {
+        chains.map { ClashActivityTableRow.shown($0, nodeSourceLabels) }
+    }
 }
 
 public enum ClashActivityTrafficProtocol: Equatable, Sendable {
@@ -336,7 +370,7 @@ public enum ClashActivityTableColumn: String, CaseIterable, Sendable {
         case .host: return a.destination != b.destination
         case .process: return a.process != b.process || a.processPath != b.processPath
         case .rule: return a.rule != b.rule || a.rulePayload != b.rulePayload
-        case .proxy: return a.chains != b.chains || a.route != b.route
+        case .proxy: return a.chains != b.chains || a.route != b.route || old.nodeSourceLabels != new.nodeSourceLabels
         case .network: return old.trafficProtocol != new.trafficProtocol
         case .download: return a.download != b.download
         case .upload: return a.upload != b.upload
@@ -369,7 +403,7 @@ public enum ClashActivityTableColumn: String, CaseIterable, Sendable {
         case .host: return text(a.destination, b.destination)
         case .process: return text(a.process, b.process)
         case .rule: return text(a.ruleDescription, b.ruleDescription)
-        case .proxy: return text(lhs.proxy, rhs.proxy)
+        case .proxy: return text(lhs.outbound, rhs.outbound)
         case .network: return text(lhs.trafficProtocol.label, rhs.trafficProtocol.label)
         case .download: return compare(a.download, b.download)
         case .upload: return compare(a.upload, b.upload)

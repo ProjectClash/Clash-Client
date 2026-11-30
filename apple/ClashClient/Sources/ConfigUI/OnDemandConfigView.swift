@@ -22,7 +22,6 @@ struct OnDemandConfigView: View {
      
      
     @State private var newRule: OnDemandRuleSpec?
-    @State private var showingNewRule = false
     let usesRegularDetailLayout: Bool
 
     var body: some View {
@@ -241,7 +240,6 @@ struct OnDemandConfigView: View {
                 ForEach(OnDemandRulePreset.platformCases) { preset in
                     Button {
                         newRule = preset.rule
-                        showingNewRule = true
                     } label: {
                         Text(clash: .copy(preset.title))
                     }
@@ -268,7 +266,15 @@ struct OnDemandConfigView: View {
     @ViewBuilder
     private var newRuleDestination: some View {
         if !ClashPlatformLayout.pageUsesSystemSettingsIdiom {
-            ClashRoutedViewDestination(isPresented: $showingNewRule) {
+             
+             
+             
+             
+             
+            ClashRoutedViewDestination(isPresented: Binding(
+                get: { newRule != nil },
+                set: { if !$0 { newRule = nil } }
+            )) { [newRule] in
                 if let newRule {
                     ClashLazyView {
                         OnDemandRuleEditor(rule: newRule, usesRegularDetailLayout: usesRegularDetailLayout) { edited in

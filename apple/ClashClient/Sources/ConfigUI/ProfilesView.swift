@@ -208,6 +208,36 @@ final class ProfilesViewModel: ObservableObject {
      
      
      
+     
+     
+     
+    @PublishedWhenChanged private(set) var listReadFailure: ClashDisplayText? = nil
+     
+     
+     
+     
+     
+     
+    @PublishedWhenChanged private(set) var libraryReadFailure: ClashDisplayText? = nil
+     
+     
+    private var libraryReadsBegun = 0
+     
+     
+     
+     
+     
+     
+    var lastFailureIsSaidInPlace: Bool { lastFailure != nil && isSaidInPlace(failureSerial: failureSerial) }
+     
+     
+    func isSaidInPlace(failureSerial serial: Int) -> Bool { saidInPlaceFailureSerial == serial }
+     
+     
+    private var saidInPlaceFailureSerial: Int?
+     
+     
+     
     @PublishedWhenChanged private(set) var activationAppliesToTunnel: Bool? = nil
      
      
@@ -747,7 +777,6 @@ final class ProfilesViewModel: ObservableObject {
         return task
     }
 
-     
      
      
     func acknowledgeRuleCollectionUpdate(_ id: UUID) {
@@ -2141,7 +2170,19 @@ final class ProfilesViewModel: ObservableObject {
                     await self?.reconcilePendingRenames()
                     try await self?.registerLegacyConfigurationSources()
                 }
-                catch { self?.recordFailure(error,context:.localImport,operation:nil,preservesLastKnownGood:true) }
+                catch {
+                     
+                     
+                     
+                     
+                     
+                     
+                    guard let self, !self.isSaidAsAReadFailure(error) else { return }
+                     
+                     
+                    self.recordFailure(error,context:.localImport,operation:nil,preservesLastKnownGood:true,
+                                       saidInPlace: Self.isAnUnreadableProfileList(error))
+                }
             }
              
              
@@ -2176,6 +2217,12 @@ final class ProfilesViewModel: ObservableObject {
         derivedModeGeneration &+= 1
         observeStoreReplacement()
         guard let profileStore else {
+             
+             
+            listReadFailure = ClashDisplayText.copy("App Group container unavailable")
+             
+             
+            libraryReadFailure = nil
             hasLoadedProfiles = true
             return
         }
@@ -2218,14 +2265,33 @@ final class ProfilesViewModel: ObservableObject {
                     RuleProviderCompileProbe.runIfRequested(documents: documents)
                 }
             } catch {
+                 
+                 
+                 
+                 
                 recordFailure(error, context: .localImport, operation: nil,
-                              preservesLastKnownGood: false)
+                              preservesLastKnownGood: false,
+                              saidInPlace: Self.isAnUnreadableProfileList(error))
             }
         }
          
          
          
-        let loaded = profileStore.load().sorted {
+         
+        var stored: [Profile] = []
+        switch profileStore.state() {
+        case .readable(let read):
+            stored = read
+            listReadFailure = nil
+        case .missing:
+            listReadFailure = nil
+        case .unreadable:
+            listReadFailure = ClashErrorCopy.text(ProfileStore.StoreError.unreadableStore)
+        }
+         
+         
+         
+        let loaded = stored.sorted {
             ($0.order, $0.id) < ($1.order, $1.id)
         }
          
@@ -2295,9 +2361,15 @@ final class ProfilesViewModel: ObservableObject {
          
         let listed = Set(sanitized.map(\.id))
         if !hasNotedLibraryFetchability || listed != notedProfileIDs {
+             
+             
+             
+             
             hasNotedLibraryFetchability = true
             notedProfileIDs = listed
-            noteLibraryFetchability((try? configurationLibraryStore?.snapshot()) ?? nil)
+            noteLibraryFetchability(configurationLibraryStore.flatMap { store in
+                noteLibraryRead { try ConfigurationListRead.library(store) }
+            })
         }
         if let workingDir { RecoveryRebuilds.forget(allBut: listed, workingDir: workingDir) }
         restageOwedRebuild()
@@ -2348,6 +2420,71 @@ final class ProfilesViewModel: ObservableObject {
         return ConfigurationLibraryStore(directory:directory,beginAccess:ConfigStoreSuspensionShield.beginLibraryAccess)
 #else
         return ConfigurationLibraryStore(directory:directory)
+#endif
+    }
+
+     
+     
+     
+    func configurationLibraryForList() async -> ConfigurationLibrarySnapshot? {
+        guard let store = configurationLibraryStore else { return nil }
+        libraryReadsBegun &+= 1
+        let begun = libraryReadsBegun
+        let read = await Task.detached(operation: { Result { try ConfigurationListRead.library(store) } }).value
+        return noteLibraryRead(read, begun: begun)
+    }
+
+     
+     
+     
+    func retryListRead() {
+        hasNotedLibraryFetchability = false
+        load()
+    }
+
+     
+     
+    private func noteLibraryRead(_ read: () throws -> ConfigurationLibrarySnapshot) -> ConfigurationLibrarySnapshot? {
+        libraryReadsBegun &+= 1
+        return noteLibraryRead(Result(catching: read), begun: libraryReadsBegun)
+    }
+
+     
+     
+     
+     
+    private func noteLibraryRead(_ read: Result<ConfigurationLibrarySnapshot, Error>, begun: Int) -> ConfigurationLibrarySnapshot? {
+        switch read {
+        case .success(let snapshot):
+            if begun == libraryReadsBegun { libraryReadFailure = nil }
+            return snapshot
+        case .failure(let error):
+            if begun == libraryReadsBegun { libraryReadFailure = ClashErrorCopy.text(error) }
+            return nil
+        }
+    }
+
+     
+     
+     
+    private static func isAnUnreadableProfileList(_ error: Error) -> Bool {
+        (error as? ProfileStore.StoreError) == .unreadableStore
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+    private func isSaidAsAReadFailure(_ error: Error) -> Bool {
+#if os(iOS)
+        guard case .unreadable? = error as? ConfigurationLibraryError else { return false }
+        return container == nil || libraryReadFailure != nil
+#else
+        return false
 #endif
     }
 
@@ -3975,20 +4112,39 @@ final class ProfilesViewModel: ObservableObject {
 
      
      
+    nonisolated static func movedWhatTheCentreSays(_ recipes: some Sequence<String>, from before: ConfigurationLibrarySnapshot,
+                                                   to after: ConfigurationLibrarySnapshot) -> Bool {
+        recipes.contains { id in
+            before.recipes.first { $0.id == id }?.ruleSchemeID != after.recipes.first { $0.id == id }?.ruleSchemeID
+                || before.updateFollowing(ofRecipe: id) != after.updateFollowing(ofRecipe: id)
+        }
+    }
+
+     
+     
     func saveConfigurationRuleCustomization(_ draft: ConfigurationRuleDraft, profileID: String? = nil,
                                             generation: UInt64) async throws -> ConfigurationLibrarySnapshot {
         await settleLibraryHousekeeping()
         guard !changingConfigurationLibrary, let store = configurationLibraryStore else { throw ConfigurationLibraryError.busy }
         changingConfigurationLibrary = true
         defer { changingConfigurationLibrary = false }
-        let prepared = try await Task.detached {
+        let (prepared, before) = try await Task.detached {
+            let before = try store.snapshot()
             let value = try store.prepareRuleCustomization(draft, profileID: profileID, expectedGeneration: generation,
                 resolveInput: ConfigurationCenterSourceBridge.boundInput)
             for payload in value.payloads { try ConfigTransforms.validateSource(payload.documentJSON) }
-            return value
+            return (value, before)
         }.value
         try await saveConfigurationPlan(candidate: prepared.candidate, payloads: prepared.payloads,
             compositions: prepared.compositions, generation: generation)
+         
+         
+         
+         
+         
+        if Self.movedWhatTheCentreSays(prepared.compositions.keys, from: before, to: prepared.candidate) {
+            libraryContentEpoch &+= 1
+        }
         return try await Task.detached { try store.snapshot() }.value
     }
 
@@ -4490,26 +4646,33 @@ final class ProfilesViewModel: ObservableObject {
      
      
      
+     
+     
+     
+     
+     
+     
+     
+     
     @discardableResult
     func refreshConfigurationSource(_ id: String, replaceEditedRules: Bool = false,
                                     expectedVersion: String? = nil,
                                     restagingConfigurationInUse: Bool = true) async throws -> ConfigurationSourceRefreshResult {
-        let serial = failureSerial
-        defer { if failureSerial != serial, lastFailure != nil { sourceRefreshRefusalSerial = failureSerial } }
+        var serial: Int?
+        defer { if let serial, failureSerial != serial, lastFailure != nil { sourceRefreshRefusalSerial = failureSerial } }
         await settleLibraryHousekeeping()
-        guard !changingConfigurationLibrary else { throw ConfigurationLibraryError.busy }
         guard let library = configurationLibraryStore else { throw ConfigurationLibraryError.unreadable }
-        changingConfigurationLibrary = true
-        defer { changingConfigurationLibrary = false }
-        let current = try await Task.detached { try library.snapshot() }.value
-        guard let source = current.availableSources.first(where: { $0.id == id }),
-              case .subscription(let url) = source.origin else {
+        let asked = try await Task.detached { try library.snapshot() }.value
+        guard let linked = asked.availableSources.first(where: { $0.id == id }),
+              case .subscription(let url) = linked.origin else {
             throw ConfigurationLibraryError.missingDependency(id)
         }
-        if let expectedVersion, source.version != expectedVersion { throw ConfigurationLibraryError.staleGeneration }
+        if let expectedVersion, linked.version != expectedVersion { throw ConfigurationLibraryError.staleGeneration }
+        sourceDownloadsBegun += 1
+        let begun = sourceDownloadsBegun
         let fetched: ConfigurationSourcePayload
         do {
-            fetched = try await ConfigurationCenterSourceBridge.fetch(url: url, label: source.label,
+            fetched = try await ConfigurationCenterSourceBridge.fetch(url: url, label: linked.label,
                 credentials: credentials, downloader: downloader)
         } catch {
             ConfigurationSourceRefusals.note(error, sourceID: id, in: runtimeDefaults)
@@ -4517,12 +4680,44 @@ final class ProfilesViewModel: ObservableObject {
         }
          
          
+        await settleLibraryHousekeeping()
+        var waited = 0
+        while changingConfigurationLibrary, waited < 100 {
+            try await Task.sleep(nanoseconds: 50_000_000); waited += 1
+        }
+        guard !changingConfigurationLibrary else { throw ConfigurationLibraryError.busy }
+        changingConfigurationLibrary = true
+        defer { changingConfigurationLibrary = false }
          
          
-        return try await applyFetchedSource(ConfigurationCenterSourceBridge.adopting(source, fetched: fetched),
+        serial = failureSerial
+         
+         
+         
+        let current = try await Task.detached { try library.snapshot() }.value
+        guard let source = current.availableSources.first(where: { $0.id == id }) else {
+            throw ConfigurationLibraryError.missingDependency(id)
+        }
+        guard source.origin == linked.origin else { throw ConfigurationLibraryError.staleGeneration }
+        if let expectedVersion, source.version != expectedVersion { throw ConfigurationLibraryError.staleGeneration }
+         
+         
+        if let written = sourceDownloadsWritten[id], written > begun { return .nothingNew }
+         
+         
+         
+         
+        let result = try await applyFetchedSource(ConfigurationCenterSourceBridge.adopting(source, fetched: fetched),
             replacing: source, in: current, library: library, replaceEditedRules: replaceEditedRules,
             restagingConfigurationInUse: restagingConfigurationInUse)
+        sourceDownloadsWritten[id] = begun
+        return result
     }
+
+     
+     
+    private var sourceDownloadsBegun = 0
+    private var sourceDownloadsWritten: [String: Int] = [:]
 
      
     func sourceRefusals() -> [String: String] { ConfigurationSourceRefusals.all(in: runtimeDefaults) }
@@ -7318,6 +7513,8 @@ final class ProfilesViewModel: ObservableObject {
         }
     }
 
+     
+     
     func setMember(_ member: String, onTop isOnTop: Bool, in group: String, profileID: String) throws {
         guard let profileStore,
               let updated = try profileStore.updateIfPresent(id: profileID, {
@@ -11174,7 +11371,8 @@ final class ProfilesViewModel: ObservableObject {
         _ error: Error,
         context: ConfigurationFailureContext,
         operation: FailedOperation?,
-        preservesLastKnownGood: Bool = true
+        preservesLastKnownGood: Bool = true,
+        saidInPlace: Bool = false
     ) {
         guard let failure = ConfigurationFailureClassifier.classify(
             error,
@@ -11196,6 +11394,7 @@ final class ProfilesViewModel: ObservableObject {
         }
         lastFailure = failure
         failedOperation = operation
+        saidInPlaceFailureSerial = saidInPlace ? failureSerial &+ 1 : nil
         failureSerial &+= 1
         statusMessage = .copy(failure.title)
     }
@@ -11336,5 +11535,29 @@ struct ConfigurationRulesKeptByConfiguration: LocalizedError {
     var locale: Locale = .current
     var errorDescription: String? {
         ClashCopy.format("This link’s rules are kept in “%@”, so they were not added again.", locale: locale, configuration)
+    }
+}
+
+ 
+ 
+ 
+enum HomeProfilesUnavailableReason {
+     
+     
+     
+     
+     
+     
+     
+    static func text(listIsEmpty: Bool, lastFailure: String?, saidInPlace: Bool,
+                     listReadFailure: ClashDisplayText?, locale: Locale) -> String? {
+        guard listIsEmpty else { return nil }
+        return saidInPlace ? listReadFailure.map { ClashCopy.string(for: $0, locale: locale) } : lastFailure
+    }
+
+    @MainActor
+    static func text(of profiles: ProfilesViewModel, locale: Locale) -> String? {
+        text(listIsEmpty: profiles.profiles.isEmpty, lastFailure: profiles.lastFailure?.message,
+             saidInPlace: profiles.lastFailureIsSaidInPlace, listReadFailure: profiles.listReadFailure, locale: locale)
     }
 }

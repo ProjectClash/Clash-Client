@@ -550,7 +550,7 @@ public struct ClashConnectionsView<Icon: View>: View {
                              
                              
                             HStack(spacing: ClashActivityRowColumns.spacing) {
-                                Text(summary.path)
+                                Text(summary.shownChains(nodeSourceLabels).joined(separator: " → "))
                                     .lineLimit(1)
                                     .truncationMode(.middle)
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -574,7 +574,7 @@ public struct ClashConnectionsView<Icon: View>: View {
                             + Text(verbatim: " · ↓ \(ClashActivityByteFormatter.count(summary.download))"))
                             .font(.caption.monospacedDigit())
                             .foregroundColor(ClashActivityBadgeStyle.detailInk)
-                        let route = ClashActivityRouteText.text(chains: summary.chains, route: summary.path)
+                        let route = ClashActivityRouteText.text(chains: summary.chains, route: summary.path, labels: nodeSourceLabels)
                             .font(.subheadline)
                         if layout.isAccessibilityText {
                              
@@ -713,10 +713,11 @@ public struct ClashConnectionsView<Icon: View>: View {
             ClashActivityMacFilterBar(
                 summaries: preparedBarSummaries,
                 total: preparedBarTotal,
-                keywords: $keywords
+                keywords: $keywords,
+                nodeSourceLabels: nodeSourceLabels
             )
             if !chainSummaries.isEmpty {
-                ClashActivityMacChainTotals(summaries: chainSummaries, palette: palette) { outbound in
+                ClashActivityMacChainTotals(summaries: chainSummaries, palette: palette, nodeSourceLabels: nodeSourceLabels) { outbound in
                     keywords.insert(outbound)
                 }
             }
@@ -726,7 +727,7 @@ public struct ClashConnectionsView<Icon: View>: View {
                 ClashActivityTableCard(palette: palette) {
                 ClashActivityTable(
                     kind: .connections,
-                    rows: preparedConnections.map(ClashActivityTableRow.init(connection:)),
+                    rows: preparedConnections.map { ClashActivityTableRow(connection: $0).named(by: nodeSourceLabels) },
                     locale: locale,
                     canClose: snapshot.activity.canManageConnections
                         && !snapshot.activity.isClosingAll,
@@ -758,7 +759,7 @@ public struct ClashConnectionsView<Icon: View>: View {
         let snapshot = snapshot
         ClashViewRouteRegistry.set(token, ownership: .oneShot, onReturn: {}) {
             AnyView(ClashActivityMacConnectionDetail(
-                connection: connection, title: title, palette: palette
+                connection: connection, title: title, palette: palette, nodeSourceLabels: snapshot.activity.nodeSourceLabels
             ) { text in
                 Task { @MainActor in
                     try? await actions.perform(.activity(.copyText(text)), allowedBy: snapshot)
@@ -772,6 +773,9 @@ public struct ClashConnectionsView<Icon: View>: View {
     private var visibleConnections:
         [ClashActivityConnectionRowModel]
     { prepared }
+
+     
+    private var nodeSourceLabels: [String: String] { snapshot.activity.nodeSourceLabels }
 
     private struct ConnectionsPreparationKey: Equatable {
         let count: Int
@@ -915,7 +919,7 @@ public struct ClashConnectionsView<Icon: View>: View {
                     ForEach(keywords.sorted(), id: \.self) {
                         keyword in
                         ClashActivityKeywordButton(
-                            title: .verbatim(keyword)
+                            title: .verbatim(ClashActivityTableRow.shown(keyword, nodeSourceLabels))
                         ) {
                             keywords.remove(keyword)
                         }
@@ -1228,7 +1232,7 @@ public struct ClashRequestsView<Icon: View>: View {
                                 id: \.self
                             ) { keyword in
                                 ClashActivityKeywordButton(
-                                    title: .verbatim(keyword)
+                                    title: .verbatim(ClashActivityTableRow.shown(keyword, nodeSourceLabels))
                                 ) {
                                     keywords.remove(
                                         keyword
@@ -1393,7 +1397,7 @@ public struct ClashRequestsView<Icon: View>: View {
                     retry: { send(.refresh) }
                 )
             }
-            ClashActivityMacFilterBar(summaries: [], total: entries.count, keywords: $keywords)
+            ClashActivityMacFilterBar(summaries: [], total: entries.count, keywords: $keywords, nodeSourceLabels: nodeSourceLabels)
             if entries.isEmpty {
                 ScrollView {
                     ClashEmptyState(
@@ -1409,7 +1413,7 @@ public struct ClashRequestsView<Icon: View>: View {
                 ClashActivityTableCard(palette: palette) {
                 ClashActivityTable(
                     kind: .requests,
-                    rows: entries.map(ClashActivityTableRow.init(request:)),
+                    rows: entries.map { ClashActivityTableRow(request: $0).named(by: nodeSourceLabels) },
                     locale: rowLocale,
                     canClose: false,
                     followsNewest: !isPaused,
@@ -1438,7 +1442,7 @@ public struct ClashRequestsView<Icon: View>: View {
         let snapshot = snapshot
         ClashViewRouteRegistry.set(token, ownership: .oneShot, onReturn: {}) {
             AnyView(ClashActivityMacConnectionDetail(
-                connection: connection, title: "Request Details", palette: palette
+                connection: connection, title: "Request Details", palette: palette, nodeSourceLabels: snapshot.activity.nodeSourceLabels
             ) { text in
                 Task { @MainActor in
                     try? await actions.perform(.activity(.copyText(text)), allowedBy: snapshot)
@@ -1464,6 +1468,9 @@ public struct ClashRequestsView<Icon: View>: View {
     private var shownRequests: [ClashActivityRequestSnapshot] {
         pause.rows(live: snapshot.activity.requests)
     }
+
+     
+    private var nodeSourceLabels: [String: String] { snapshot.activity.nodeSourceLabels }
 
     private func send(_ command: ClashActivityCommand) {
         Task { @MainActor in
@@ -2155,7 +2162,7 @@ private struct ClashActivityProxyCell: View {
                 .truncationMode(.middle)
         } else if !row.proxy.isEmpty {
             Button {
-                onKeyword(row.proxy)
+                onKeyword(row.outbound)
             } label: {
                  
                  
@@ -2201,7 +2208,7 @@ private struct ClashActivityConnectionRow: View {
     let onClose: () -> Void
 
     var body: some View {
-        let row = ClashActivityTableRow(connection: connection)
+        let row = ClashActivityTableRow(connection: connection).named(by: snapshot.activity.nodeSourceLabels)
         let network = ClashActivityTableColumn.network.badge(of: row)
         if isRegular {
             HStack(spacing: ClashActivityRowColumns.spacing) {
@@ -2317,7 +2324,7 @@ private struct ClashActivityRequestRow: View {
 
     var body: some View {
         let connection = entry.connection
-        let row = ClashActivityTableRow(request: entry)
+        let row = ClashActivityTableRow(request: entry).named(by: snapshot.activity.nodeSourceLabels)
         let network = ClashActivityTableColumn.network.badge(of: row)
         if isRegular {
             HStack(spacing: ClashActivityRowColumns.spacing) {
@@ -2477,7 +2484,7 @@ struct ClashActivityRouteText: View {
         if row.isRejected {
             ClashActivityBadge(text: row.proxy, badge: .refused)
         } else {
-            Self.text(chains: row.connection.chains, route: row.proxy)
+            Self.text(chains: row.connection.chains, route: row.proxy, labels: row.nodeSourceLabels)
                 .font(.footnote)
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -2485,14 +2492,17 @@ struct ClashActivityRouteText: View {
     }
 
      
-    static func parts(chains: [String], route: String) -> (group: String?, node: String) {
+     
+     
+    static func parts(chains: [String], route: String, labels: [String: String] = [:]) -> (group: String?, node: String) {
         guard let node = chains.first else { return (nil, route) }
-        guard chains.count > 1, let group = chains.last, group != node else { return (nil, node) }
-        return (group, node)
+        let shown = { ClashActivityTableRow.shown($0, labels) }
+        guard chains.count > 1, let group = chains.last, group != node else { return (nil, shown(node)) }
+        return (shown(group), shown(node))
     }
 
-    static func text(chains: [String], route: String) -> Text {
-        let parts = parts(chains: chains, route: route)
+    static func text(chains: [String], route: String, labels: [String: String] = [:]) -> Text {
+        let parts = parts(chains: chains, route: route, labels: labels)
          
          
         let node = Text(verbatim: parts.node).fontWeight(.semibold)
@@ -2510,7 +2520,7 @@ private struct ClashActivityFilterButton: View {
     var body: some View {
         if !row.isRejected, !row.connection.chains.isEmpty, !row.proxy.isEmpty {
             Button {
-                onKeyword(row.proxy)
+                onKeyword(row.outbound)
             } label: {
                 Label {
                     Text(clash: .format("Filter by %@", [row.proxy]))
@@ -2747,7 +2757,7 @@ private struct ClashActivityConnectionDetailView: View {
                         Array(connection.chains.enumerated()),
                         id: \.offset
                     ) { _, chain in
-                        detailRow("Proxy", chain)
+                        detailRow("Proxy", ClashActivityTableRow.shown(chain, snapshot.activity.nodeSourceLabels))
                     }
                 }
             }
@@ -2776,7 +2786,7 @@ private struct ClashActivityConnectionDetailView: View {
                 detailRow("DNS mode", connection.dnsMode)
                 detailRow(
                     "Special proxy",
-                    connection.specialProxy
+                    ClashActivityTableRow.shown(connection.specialProxy, snapshot.activity.nodeSourceLabels)
                 )
                 detailRow(
                     "Special rules",

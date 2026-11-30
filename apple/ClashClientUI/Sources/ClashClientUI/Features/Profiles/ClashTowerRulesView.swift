@@ -859,6 +859,7 @@ public struct ClashTowerRuleCustomizationView: View {
     @State private var renaming = false
     @State private var renameText = ""
     @Environment(\.locale) private var locale
+    @Environment(\.configurationFieldCopy) private var fieldCopy
     @State private var deletingLocal: ConfigurationLocalRuleSet?
     @State private var confirmsLeave = false
      
@@ -1695,8 +1696,7 @@ public struct ClashTowerRuleCustomizationView: View {
         return emoji(trimmed) == nil ? trimmed : String(trimmed.dropFirst()).trimmingCharacters(in: .whitespaces)
     }
      
-     
-    private func summary(_ group: ConfigurationRuleDraft.Group) -> ClashDisplayText { if case .array(let values) = group.document.topLevelValue("proxies"), case .string(let value) = values.first { return .verbatim(value) }; return .copy(group.type == "url-test" ? "Chosen automatically" : "Matching Nodes") }
+    private func summary(_ group: ConfigurationRuleDraft.Group) -> ClashDisplayText { .verbatim(ClashTowerGroupKindWords.words(type: group.type, copy: fieldCopy, locale: locale)) }
     private func route(_ value: ConfigurationRuleCatalogDefaultRoute) -> String { ClashCopy.string(value == .direct ? "Direct" : value == .reject ? "Block" : "Proxy", locale: locale) }
      
      
@@ -2804,8 +2804,6 @@ extension ClashRulePolicyBuiltIns {
  
  
  
- 
- 
 struct ClashLibraryUpdateBar: View {
     let progress: String?
     let status: String?
@@ -2894,5 +2892,20 @@ private struct ClashRuleSetRowUpdate: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+enum ClashTowerGroupKindWords {
+    static func words(type: String, copy: ConfigurationFieldCopy = .shared, locale: Locale) -> String {
+         
+        if type.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return ClashCopy.string(for: .copy("No type"), locale: locale) }
+        let presets = copy.entry(forPath: "proxy-groups[*].type", language: ConfigurationFieldCopy.Language(locale: locale))?.presets ?? []
+        let kind = type.lowercased()
+        return presets.first { $0.value.lowercased() == kind }?.label ?? type
     }
 }

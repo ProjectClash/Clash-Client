@@ -173,7 +173,9 @@ struct ClashTVHomePresentation: Equatable {
         }
         if state.outboundMode == .direct { return (String(localized: "Node"), "DIRECT") }
         if state.nodeName.isEmpty { return (String(localized: "Node"), "—") }
-        return (state.nodeName, state.nodeGroup)
+         
+         
+        return (ClashTVComposedProfile.shownName(state.nodeName), ClashTVComposedProfile.shownName(state.nodeGroup))
     }
 
      

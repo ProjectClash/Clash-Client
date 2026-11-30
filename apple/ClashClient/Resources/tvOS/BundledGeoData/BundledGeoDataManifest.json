@@ -15,7 +15,21 @@
       "bundledSHA256": "81de262952b23837a5dd4574bb6615807439c3f3f6bbcfdec66b157e2ee4a55a",
       "downloadURL": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat",
       "size": 4349121,
-      "sha256": "55c0ff0bb7a75de661de7a30984ece344d9c7840a37a92893b59af9f4baed280"
+      "sha256": "55c0ff0bb7a75de661de7a30984ece344d9c7840a37a92893b59af9f4baed280",
+      "previous": [
+        {
+          "size": 4228935,
+          "sha256": "878a0706c2fd3efe2aead9c2872c677b5cb268a544748871b8c6f0df8a8e9758"
+        },
+        {
+          "size": 4246414,
+          "sha256": "e501fa4171f5b382f9b2b0e47ebdcd81f8bf052b32f682eaa16783830597507f"
+        },
+        {
+          "size": 4244510,
+          "sha256": "03e53e166f2ecbde04b00e38a8b587aab5bed64a739a6d13c3ef11cb7bf304a4"
+        }
+      ]
     },
     {
       "kind": "mmdb",
@@ -26,7 +40,21 @@
       "bundledSHA256": "d7cc730682ad0c58806a41fa45a39848a9e8d64386b0047d2e7d8ec937121393",
       "downloadURL": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb",
       "size": 8434612,
-      "sha256": "41bce1c35748f2748433739e0f3d3093db2fbabe244c159e2d9fa5f5566b1bbf"
+      "sha256": "41bce1c35748f2748433739e0f3d3093db2fbabe244c159e2d9fa5f5566b1bbf",
+      "previous": [
+        {
+          "size": 8768889,
+          "sha256": "4ace3e3bccdc4ca03ddcb1f4f24865155c7c1b250a69754d6a3e4dfb08d92bad"
+        },
+        {
+          "size": 8593535,
+          "sha256": "9d500c84613994153b531de7153b3602f2b9adde253a28307c74dba1bea1a957"
+        },
+        {
+          "size": 8510129,
+          "sha256": "1b237ecc416bb79443c8f386f5e6f9d3395771e745b8e0ce412ed009fc29619e"
+        }
+      ]
     },
     {
       "kind": "geoip",
@@ -37,7 +65,21 @@
       "bundledSHA256": "ea2b43d41bb0662b066c8e17f90bc346b49af4579f7368885e1878c5728f8c94",
       "downloadURL": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat",
       "size": 16503149,
-      "sha256": "d4ec4c5e5d5a38c1399964ea9fd8c94288426a3b31b483904b67819fc07f4466"
+      "sha256": "d4ec4c5e5d5a38c1399964ea9fd8c94288426a3b31b483904b67819fc07f4466",
+      "previous": [
+        {
+          "size": 17784520,
+          "sha256": "07afbae04519eb7ca07fed75bd39b48a5c74d6b4c0fbcccb0e671df9ff54e6f8"
+        },
+        {
+          "size": 17185495,
+          "sha256": "8ebcb11333f7deed4bf2740f2ce3249aa8997ef03d437150c7ae373c011cd72a"
+        },
+        {
+          "size": 16907278,
+          "sha256": "f3370cf391831bb01e1e662df88596164d136e7d9f81a91c00bae26587e02d72"
+        }
+      ]
     },
     {
       "kind": "asn",
@@ -48,7 +90,21 @@
       "bundledSHA256": "d30a8e77ada8b7509bc82c4c94a9c9131c608f731e80f5e1d4a303125205a312",
       "downloadURL": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb",
       "size": 9072814,
-      "sha256": "ba7c4964c71b51d28dc23eefd5e4376801bf90472d26f766648aae003af9388e"
+      "sha256": "ba7c4964c71b51d28dc23eefd5e4376801bf90472d26f766648aae003af9388e",
+      "previous": [
+        {
+          "size": 12133458,
+          "sha256": "08ee4281c0a53f4ea84adf556a183a9deb72c7721c8f0f10cb2662171c082ae1"
+        },
+        {
+          "size": 12061149,
+          "sha256": "82abcabdf4d0ecb34da45e4f0f9bc30bf933cfbfec446b89a2215fae5b1fdbdc"
+        },
+        {
+          "size": 12103050,
+          "sha256": "7dcc428e82ef1e9514de68e7413afbf58cccfa56de760448a69768a0b08f5950"
+        }
+      ]
     }
   ]
 }

@@ -1040,6 +1040,14 @@ struct ModuleEngineCounters: Codable, Equatable, Sendable {
     var bodyCollectBytesPeak = 0
     var bodyLimitExceeded = 0
     var bodySkippedTotal = 0
+     
+     
+     
+    var bodyMemoryWaitsTotal = 0
+    var bodyMemoryWaitMsPeak = 0
+     
+     
+    var bodyMemoryWaitsEndedTotal = 0
     var mitmSessions = 0
     var mitmSessionsTotal = 0
     var mitmSessionsPeak = 0
@@ -1121,6 +1129,9 @@ struct ModuleEngineCounters: Codable, Equatable, Sendable {
         case bodyCollectBytesPeak = "body_collect_bytes_peak"
         case bodyLimitExceeded = "body_limit_exceeded"
         case bodySkippedTotal = "body_skipped_total"
+        case bodyMemoryWaitsTotal = "body_memory_waits_total"
+        case bodyMemoryWaitMsPeak = "body_memory_wait_ms_peak"
+        case bodyMemoryWaitsEndedTotal = "body_memory_waits_ended_total"
         case mitmSessions = "mitm_sessions"
         case mitmSessionsTotal = "mitm_sessions_total"
         case mitmSessionsPeak = "mitm_sessions_peak"
@@ -1184,6 +1195,9 @@ extension ModuleEngineCounters {
         (.bodyCollectBytesPeak, \.bodyCollectBytesPeak),
         (.bodyLimitExceeded, \.bodyLimitExceeded),
         (.bodySkippedTotal, \.bodySkippedTotal),
+        (.bodyMemoryWaitsTotal, \.bodyMemoryWaitsTotal),
+        (.bodyMemoryWaitMsPeak, \.bodyMemoryWaitMsPeak),
+        (.bodyMemoryWaitsEndedTotal, \.bodyMemoryWaitsEndedTotal),
         (.mitmSessions, \.mitmSessions),
         (.mitmSessionsTotal, \.mitmSessionsTotal),
         (.mitmSessionsPeak, \.mitmSessionsPeak),
@@ -1393,6 +1407,39 @@ struct ModuleEngineReport: Codable, Equatable, Sendable {
      
      
     var omittedModules: [OmittedModule]
+     
+     
+     
+     
+     
+    var oversizedResponses: [OversizedResponse] = []
+     
+     
+    var runStartedAt: Date? = nil
+
+    struct OversizedResponse: Codable, Equatable, Sendable {
+        var module: String
+        var count: Int
+        var lastURL: String
+        var lastBytes: Int64
+        var lastAt: Date
+    }
+
+    static let oversizedModuleLimit = 16
+
+     
+     
+     
+     
+    var endedWhileWaiting: [EndedWhileWaiting] = []
+
+    struct EndedWhileWaiting: Codable, Equatable, Sendable {
+        var module: String
+        var host: String
+        var count: Int
+        var longestMs: Int
+        var lastAt: Date
+    }
 
     static func initial(startedAt: Date, carrying previous: ModuleEngineReport?) -> ModuleEngineReport {
         ModuleEngineReport(
@@ -1425,7 +1472,7 @@ extension ModuleEngineReport {
     private enum Keys: String, CodingKey {
         case schemaVersion, processStartedAt, updatedAt, revision, ports, state, failure, rung, rungCause, rungAt
         case lastMemoryStopAt, footprintBytes, headroomBytes, counters, pinnedHosts, certificateServedAt, identityFailedAt
-        case identityRetriedAt, omittedModules
+        case identityRetriedAt, omittedModules, oversizedResponses, runStartedAt, endedWhileWaiting
     }
 
     init(from decoder: Decoder) throws {
@@ -1450,7 +1497,10 @@ extension ModuleEngineReport {
             certificateServedAt: try c.decodeIfPresent([String: Date].self, forKey: .certificateServedAt) ?? [:],
             identityFailedAt: try c.decodeIfPresent([String: Date].self, forKey: .identityFailedAt) ?? [:],
             identityRetriedAt: try c.decodeIfPresent([String: Date].self, forKey: .identityRetriedAt) ?? [:],
-            omittedModules: try c.decodeIfPresent([OmittedModule].self, forKey: .omittedModules) ?? [])
+            omittedModules: try c.decodeIfPresent([OmittedModule].self, forKey: .omittedModules) ?? [],
+            oversizedResponses: try c.decodeIfPresent([OversizedResponse].self, forKey: .oversizedResponses) ?? [],
+            runStartedAt: try c.decodeIfPresent(Date.self, forKey: .runStartedAt),
+            endedWhileWaiting: try c.decodeIfPresent([EndedWhileWaiting].self, forKey: .endedWhileWaiting) ?? [])
     }
 
     private struct SpelledKey: CodingKey {

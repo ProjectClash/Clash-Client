@@ -183,7 +183,7 @@ struct ClashTVNodesScreen: View {
                          
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                Text(group.name)
+                                Text(Self.groupTitle(group))
                                     .lineLimit(1)
                                 Spacer(minLength: 0)
                                 Text(Self.groupRowValue(for: group, state: state))
@@ -365,7 +365,7 @@ struct ClashTVNodesScreen: View {
                      
                      
                      
-                    Text(member.name)
+                    Text(Self.memberTitle(member))
                         .font(Self.nameFont)
                         .lineLimit(Self.nameLineLimit)
                         .minimumScaleFactor(Self.nameMinimumScale)
@@ -562,8 +562,8 @@ struct ClashTVNodesScreen: View {
 
     private static func header(for group: ClashProxyGroupSnapshot, count: Int) -> String {
         count == 1
-            ? String(localized: "\(group.name) · 1 node · \(group.type)")
-            : String(localized: "\(group.name) · \(count) nodes · \(group.type)")
+            ? String(localized: "\(groupTitle(group)) · 1 node · \(kindWord(group.type))")
+            : String(localized: "\(groupTitle(group)) · \(count) nodes · \(kindWord(group.type))")
     }
 
      
@@ -665,15 +665,28 @@ struct ClashTVNodesScreen: View {
      
      
      
+     
     static func groupRowTypeLead(for group: ClashProxyGroupSnapshot) -> String {
-        if group.isEmpty { return "\(group.type) \(noNodes)" }
-        return group.currentSelection == nil ? group.type : "\(group.type) · "
+        let kind = kindWord(group.type)
+        if group.isEmpty { return "\(kind) \(noNodes)" }
+        return group.currentSelection == nil ? kind : "\(kind) · "
     }
 
      
      
     static func groupRowSelection(for group: ClashProxyGroupSnapshot) -> String? {
-        group.isEmpty ? nil : group.currentSelection
+        group.isEmpty ? nil : group.currentSelection.map(ClashTVComposedProfile.shownName)
+    }
+
+     
+     
+    static func memberTitle(_ member: ClashProxyMemberSnapshot) -> String {
+        ClashTVComposedProfile.shownName(member.name)
+    }
+
+     
+    static func groupTitle(_ group: ClashProxyGroupSnapshot) -> String {
+        ClashTVComposedProfile.shownName(group.name)
     }
 
      
@@ -706,14 +719,22 @@ struct ClashTVNodesScreen: View {
      
      
      
+     
     static func typeLabel(for member: ClashProxyMemberSnapshot, state: ClashTVProductState) -> String {
         if state.easyTierNodeNames.contains(member.name) {
             return String(localized: "easytier · Not supported")
         }
         if isEmptyGroup(member, state: state) {
-            return "\(member.type) \(noNodes)"
+            return "\(kindWord(member.type)) \(noNodes)"
         }
-        return member.type
+        return kindWord(member.type)
+    }
+
+     
+     
+     
+    static func kindWord(_ type: String) -> String {
+        ClashTVGroupKindName.name(for: type) ?? type
     }
 
      
@@ -882,6 +903,47 @@ struct ClashTVNodesScreen: View {
                     )
                 )
             )
+        }
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+enum ClashTVGroupKindName {
+     
+     
+     
+    static let spellings: [String: String] = [
+        "select": "select", "selector": "select",
+        "urltest": "url-test",
+        "fallback": "fallback",
+        "loadbalance": "load-balance",
+    ]
+
+     
+    static func fileSpelling(of type: String) -> String? {
+        spellings[type.lowercased().filter { $0 != "-" && $0 != "_" && $0 != " " }]
+    }
+
+     
+    static func name(for type: String) -> String? {
+        switch fileSpelling(of: type) {
+        case "select": String(localized: "Manual choice")
+        case "url-test": String(localized: "Fastest, tested")
+        case "fallback": String(localized: "First that works")
+        case "load-balance": String(localized: "Load balance")
+        default: nil
         }
     }
 }

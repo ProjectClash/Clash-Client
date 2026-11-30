@@ -27,6 +27,10 @@ struct LogExportDeviceFacts: Equatable {
      
      
     var logBatchesDropped: UInt64? = nil
+     
+     
+     
+    var recording: Bool? = nil
 
     static func current(now: Date = Date()) -> LogExportDeviceFacts {
         let info = Bundle.main.infoDictionary ?? [:]
@@ -67,6 +71,9 @@ struct LogExportDeviceFacts: Equatable {
         }
         if let logBatchesDropped {
             lines.append("log-batches-dropped: \(logBatchesDropped)")
+        }
+        if let recording {
+            lines.append("recording: \(recording ? "on" : "off")")
         }
          
          

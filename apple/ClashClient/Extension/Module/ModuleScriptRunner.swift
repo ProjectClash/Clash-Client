@@ -36,6 +36,8 @@ final class ModuleScriptRunner: ModuleScriptRunning, @unchecked Sendable {
 
     var isAvailable: Bool { host.availability == .available }
 
+    var hasVirtualMachine: Bool { host.hasVirtualMachine }
+
      
      
     func attach(_ sink: ModuleScriptSink) {
@@ -74,6 +76,10 @@ final class ModuleScriptRunner: ModuleScriptRunning, @unchecked Sendable {
      
     func relieve() {
         host.trim()
+    }
+
+    func relieve(keepingTheVM: Bool) {
+        host.trim(keepingTheVM: keepingTheVM)
     }
 
     private func start(

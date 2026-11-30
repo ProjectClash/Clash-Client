@@ -152,11 +152,30 @@ extension ConfigurationLibraryStore {
             }
         }
         guard let ruleID = draft.selectedRuleID,
-              let scheme = schemes.first(where: { $0.id == ruleID }),
+              var scheme = schemes.first(where: { $0.id == ruleID }),
               let currentRuleRecord = available.first(where: { $0.id == scheme.sourceID }) else {
             throw ConfigurationLibraryError.missingDependency("rule scheme")
         }
         let ruleRecord = try pinnedRule.map { try payload($0).record } ?? currentRuleRecord
+         
+         
+         
+         
+         
+         
+         
+        if scheme.owesItsLinksPage, let index = schemes.firstIndex(where: { $0.id == scheme.id }) {
+            if let held = candidate.rules.first(where: { $0.id == scheme.id }), held.kind == .supplied, held.pageFollowsSource == true {
+                scheme.pageJSON = held.pageJSON
+                scheme.pageFollowsSource = true
+            } else {
+                let source = try staged.first { $0.record.id == currentRuleRecord.id && $0.record.version == currentRuleRecord.version }
+                    ?? payload(.init(currentRuleRecord))
+                try scheme.takeLinksPage(fromJSON: source.documentJSON,
+                                         settled: !candidate.composes(onScheme: scheme.id, besides: profileID))
+            }
+            schemes[index] = scheme
+        }
         func record(_ id: String) throws -> ConfigurationSourceRecord {
             if let pin = pinnedNodes.first(where: { $0.id == id }) { return try payload(pin).record }
             guard let value = available.first(where: { $0.id == id }) else {
@@ -368,7 +387,7 @@ extension ConfigurationLibraryStore {
          
          
         let followers = candidate.rules.indices.filter { candidate.rules[$0].takesPage(fromSource: replacement.record.id) }
-        let incomingDocument = followers.isEmpty ? nil : try OrderedJSON.parse(replacement.documentJSON)
+        let incomingJSON = replacement.documentJSON
         var pageRefusals: [String: String] = [:]
         let previous = try payload(.init(candidate.sources[index]))
         if let baseline = previous.ruleBaselineJSON, !replaceEditedRules {
@@ -417,11 +436,15 @@ extension ConfigurationLibraryStore {
          
          
          
-        if let incomingDocument {
-            let rulesDocument = try OrderedJSON.parse(replacement.documentJSON)
+        if !followers.isEmpty {
              
              
-            switch Result(catching: { try ConfigurationSchemePage.imported(from: incomingDocument, rules: rulesDocument) }) {
+             
+            let incoming = try ConfigurationSchemePage.pageMembers(ofJSON: incomingJSON,
+                rulesJSON: replacement.documentJSON == incomingJSON ? nil : replacement.documentJSON)
+             
+             
+            switch Result(catching: { try ConfigurationSchemePage.imported(from: incoming.document, rules: incoming.rules) }) {
             case .success(let incomingPage):
                 for i in followers {
                     candidate.rules[i].pageJSON = incomingPage?.serialized()
@@ -513,6 +536,7 @@ extension ConfigurationLibraryStore {
      
      
      
+     
     public func prepareImportedPageBackfill(sourceID: String, expectedGeneration: UInt64,
         resolveInput: (ConfigurationSourcePayload) throws -> ConfigurationInput = {
             .init(id: $0.record.id, document: try OrderedJSON.parse($0.documentJSON))
@@ -524,15 +548,13 @@ extension ConfigurationLibraryStore {
         }
         let owed = candidate.rules.indices.filter {
             let scheme = candidate.rules[$0]
-            return scheme.sourceID == sourceID && scheme.kind == .imported && scheme.isRetainedSnapshot != true
-                && scheme.rulesFromSchemeID == nil && scheme.collectionKey == nil
-                && scheme.pageJSON == nil && scheme.pageFollowsSource != true
+            return scheme.sourceID == sourceID && scheme.owesItsLinksPageBackfill
         }
         guard !owed.isEmpty else { return nil }
         guard candidate.pendingPublications?.isEmpty ?? true else { throw ConfigurationLibraryError.busy }
         do {
-            let document = try OrderedJSON.parse(payload(.init(record)).documentJSON)
-            let page = try ConfigurationSchemePage.imported(from: document)
+            let read = try ConfigurationSchemePage.pageMembers(ofJSON: payload(.init(record)).documentJSON)
+            let page = try ConfigurationSchemePage.imported(from: read.document, rules: read.rules)
             for i in owed {
                 candidate.rules[i].pageJSON = page?.serialized()
                 candidate.rules[i].pageFollowsSource = true
@@ -1063,7 +1085,7 @@ extension ConfigurationLibraryStore {
         guard recipe.preservesOriginal != true else { throw ConfigurationLibraryError.readOnlyRuleScheme }
          
          
-        guard let target = (takingOwnView ? candidate.ownView(of: schemeID, for: profileID) : nil)
+        guard var target = (takingOwnView ? candidate.ownView(of: schemeID, for: profileID) : nil)
                 ?? candidate.rules.first(where: { $0.id == schemeID })
                 ?? ConfigurationBuiltins.schemes.first(where: { $0.id == schemeID }) else {
             throw ConfigurationLibraryError.missingDependency(schemeID)
@@ -1090,6 +1112,15 @@ extension ConfigurationLibraryStore {
                 throw ConfigurationLibraryError.missingDependency(target.sourceID)
             }
             ruleRecord = record
+             
+             
+             
+             
+            if target.owesItsLinksPage, let i = candidate.rules.firstIndex(where: { $0.id == target.id }) {
+                try target.takeLinksPage(fromJSON: payload(.init(record)).documentJSON,
+                                         settled: !candidate.composes(onScheme: target.id, besides: profileID))
+                candidate.rules[i] = target
+            }
         }
         func input(_ reference: ConfigurationSourceVersion) throws -> ConfigurationInput {
             let source = try payloads.first { ConfigurationSourceVersion($0.record) == reference } ?? payload(reference)
@@ -2053,7 +2084,15 @@ public extension ConfigurationLibraryStore {
          
         let kept = scheme.isRetainedSnapshot == true
         guard !kept || profileID != nil else { throw ConfigurationLibraryError.retainedSnapshot }
-        if !kept, scheme.collectionKey == nil && scheme.rulesFromSchemeID == nil && (scheme.kind == .custom || scheme.kind == .imported) {
+         
+         
+         
+         
+         
+         
+        let opened = current.rules.first { $0.id == draft.schemeID }
+        let followsLink = current.isLinkScheme(scheme) || opened.map(current.isLinkScheme) == true
+        if !kept, !followsLink, scheme.collectionKey == nil && scheme.rulesFromSchemeID == nil && (scheme.kind == .custom || scheme.kind == .imported) {
             let prepared = try prepareRuleEditing(draft, expectedGeneration: expectedGeneration, localRuleSets: localRuleSets,
                                                   resolveInput: resolveInput)
             var candidate = prepared.candidate
@@ -2098,7 +2137,12 @@ public extension ConfigurationLibraryStore {
         if !turnsView { customized.baseSchemeID = scheme.id }
         customized.rulesCustomizedFromSchemeID = turnsView ? scheme.rulesFromSchemeID : scheme.id
         customized.initialDocumentJSON = previous.documentJSON
-        customized.pageJSON = scheme.pageJSON
+         
+         
+         
+        var base = scheme
+        if base.owesItsLinksPage { try base.takeLinksPage(fromJSON: previous.documentJSON, settled: false) }
+        customized.pageJSON = base.pageJSON
         customized.generatedRuleGroups = draft.generatedRuleGroups
          
          

@@ -385,6 +385,13 @@ enum ModuleStashParser {
 
      
      
+     
+    private static func payload(_ provider: [(key: String, value: OrderedJSON)]) -> String? {
+        scalar(provider.first { $0.key == "payload" }?.value).flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+     
+     
     static func scalar(_ value: OrderedJSON?) -> String? {
         switch value {
         case .string(let text): return text
@@ -581,8 +588,10 @@ enum ModuleStashParser {
             panel.updateInterval = field("interval").flatMap { Int($0) }.flatMap { $0 > 0 ? $0 : nil }
             var provider: [(key: String, value: OrderedJSON)] = []
             if case .object(let found)? = providers.first(where: { $0.key == name })?.value { provider = found }
-            if let path = scalar(provider.first { $0.key == "url" }?.value) {
-                var parameters: [(key: String, value: String)] = [(key: "type", value: "generic"), (key: "script-path", value: path)]
+            let path = scalar(provider.first { $0.key == "url" }?.value)
+            let inline = payload(provider)
+            if path != nil || inline != nil {
+                var parameters: [(key: String, value: String)] = [(key: "type", value: "generic"), (key: "script-path", value: path ?? "")]
                 for key in ["timeout", "argument"] {
                     if let value = field(key) { parameters.append((key: key, value: value)) }
                 }
@@ -590,7 +599,7 @@ enum ModuleStashParser {
                     parameters.append((key: "script-update-interval", value: interval))
                 }
                 if unfilled == nil {
-                    switch ModuleLineSyntax.script(name: name, parameters: parameters, origin: origin) {
+                    switch ModuleLineSyntax.script(name: name, parameters: parameters, origin: origin, inlineBody: inline) {
                     case .success(.app(let script)):
                         ir.appScripts.append(script)
                         panel.scriptName = name
@@ -615,6 +624,8 @@ enum ModuleStashParser {
         }
     }
 
+     
+     
      
      
      
@@ -662,7 +673,8 @@ enum ModuleStashParser {
                 ir.ignored.append(ModuleIgnoredEntry(text: scalar(field("match")) ?? name, reason: unfilled, origin: origin))
                 continue
             }
-            switch ModuleLineSyntax.script(name: name, parameters: filled, origin: origin) {
+             
+            switch ModuleLineSyntax.script(name: name, parameters: filled, origin: origin, inlineBody: payload(provider)) {
             case .success(.http(let script)) where !scheduled: ir.scripts.append(script)
             case .success(.app(let script)) where scheduled: ir.appScripts.append(script)
             case .success:

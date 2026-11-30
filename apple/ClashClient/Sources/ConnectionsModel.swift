@@ -482,6 +482,10 @@ final class ConnectionsModel: ObservableObject {
     @Published private(set) var closingAll = false
      
     @Published private(set) var requestLog: [ConnectionHistory.Entry] = []
+     
+     
+     
+    @Published var nodeSourceLabels: [String: String] = [:]
 
      
      

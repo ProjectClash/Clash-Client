@@ -186,7 +186,8 @@ struct RulesOverviewAdapter<ActiveRules: View>: View {
                 rowsBeforeActiveRules: page.rowsBeforeActiveRules,
                 pushesWithPageLinks: page.pushesWithPageLinks,
                 editRulesDisabled: page.editRulesDisabled,
-                showsActiveRules: page.showsActiveRules
+                showsActiveRules: page.showsActiveRules,
+                omittedRules: page.omittedRules
             ) { symbol in
                 ClashSymbolImage(symbol: symbol)
             } activeRulesDestination: {
@@ -281,13 +282,18 @@ struct RulesOverviewPageParts {
     var editRulesDisabled = false
      
     var showsActiveRules = true
+     
+     
+     
+    var omittedRules: [String] = []
 
      
      
     var signature: Signature {
         Signature(title: title, rulesGroupTitle: rulesGroupTitle, addToRules: addToRules?.title,
                   parts: [leadingSections != nil, rowsBeforeActiveRules != nil, inPlaceEditing != nil, addRule != nil,
-                          pushesWithPageLinks, editRulesDisabled, showsActiveRules])
+                          pushesWithPageLinks, editRulesDisabled, showsActiveRules],
+                  omittedRules: omittedRules)
     }
 
     struct Signature: Equatable {
@@ -296,6 +302,8 @@ struct RulesOverviewPageParts {
          
         let addToRules: ClashDisplayText?
         let parts: [Bool]
+         
+        let omittedRules: [String]
     }
 }
 

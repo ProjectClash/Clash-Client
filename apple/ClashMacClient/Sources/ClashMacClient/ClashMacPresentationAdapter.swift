@@ -8,6 +8,42 @@ public enum ClashMacPlatformPresentation {
         NSApplication.shared.keyWindow?.makeFirstResponder(nil)
     }
 
+     
+     
+    @MainActor
+    static func eventIsKeyPress() -> Bool {
+        NSApplication.shared.currentEvent?.type == .keyDown
+    }
+
+     
+     
+    @MainActor
+    static func editingText() -> Bool {
+        NSApplication.shared.keyWindow?.firstResponder is NSText
+    }
+
+     
+     
+     
+     
+    @MainActor
+    static func userEventCount() -> UInt64 {
+        if userEventMonitor == nil {
+             
+            userEventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown]) { event in
+                MainActor.assumeIsolated { userEvents &+= 1 }
+                return event
+            }
+        }
+        return userEvents
+    }
+
+    @MainActor private static var userEvents: UInt64 = 0
+    @MainActor private static var userEventMonitor: Any?
+
+     
+    static let keyboardFocusColor = Color(nsColor: .keyboardFocusIndicatorColor)
+
     @MainActor
     static var fullWidthSegmentedPickerAdapter:
         ClashFullWidthSegmentedPickerAdapter?
@@ -269,8 +305,12 @@ struct ClashSymbolImage: View {
                 Group {
                      
                      
-                    if let image = ClashMacSymbolImageCache.image(for: symbol) {
-                        rendered(Image(nsImage: image))
+                     
+                     
+                     
+                     
+                    if ClashMacSymbolImageCache.image(for: symbol) != nil {
+                        rendered(symbol.customImage(bundle: .module))
                     } else {
                         rendered(Image(systemName: symbol.macSystemFallbackName))
                     }

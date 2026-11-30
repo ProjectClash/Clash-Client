@@ -1254,6 +1254,17 @@ final class ExtensionProvider: NSObject {
 
 
 
+#if os(tvOS)
+         
+         
+         
+        let pickCacheGone = Self.persistentCacheGone()
+        if pickCacheGone {
+            var marks = ClashTVPickRecord.Marks.load(from: UserDefaults(suiteName: appGroupID))
+            marks.forgetAll()
+            marks.write(to: UserDefaults(suiteName: appGroupID))
+        }
+#endif
         guard let service = ClashNewService(StartupPlatformInterface(
             provider: self, samplingToken: samplingToken, settingsGeneration: settingsGeneration
         ), &error) else {
@@ -1372,6 +1383,15 @@ final class ExtensionProvider: NSObject {
             "tunnel started  core=\(ClashVersion()) status=\(service.status())",
             stream: .app
         )
+#if os(tvOS)
+         
+         
+        if let storedConfiguration {
+            scheduleRecordedPickRestore(profileID: storedConfiguration.profileID,
+                                        revision: storedConfiguration.revision, reason: "start", cacheGone: pickCacheGone,
+                                        storesSelections: ClashTVPickRecord.storesSelections(in: yaml))
+        }
+#endif
     }
 
      
@@ -2178,6 +2198,182 @@ final class ExtensionProvider: NSObject {
      
      
      
+#if os(tvOS)
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    private static let pickRestoreRetries: [TimeInterval] = [5, 15, 45]
+
+    private static var persistentCachePath: String { NSHomeDirectory() + "/Library/Caches/cache.db" }
+
+    private static func persistentCacheGone() -> Bool {
+        let size = (try? FileManager.default.attributesOfItem(atPath: persistentCachePath)[.size] as? NSNumber)?.intValue ?? 0
+        return size == 0
+    }
+
+     
+    private struct PickPass {
+        let everything: Bool
+        let cache: String?
+    }
+
+    private func scheduleRecordedPickRestore(profileID: String, revision: String, reason: String, cacheGone: Bool = false,
+                                             storesSelections: Bool, attempt: Int = 0, pass: PickPass? = nil,
+                                             groups: Set<String>? = nil) {
+        let delay = attempt == 0 ? 0 : Self.pickRestoreRetries[attempt - 1]
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + delay) { [weak self] in
+            self?.restoreRecordedPicks(profileID: profileID, revision: revision, reason: reason, cacheGone: cacheGone,
+                                       storesSelections: storesSelections, attempt: attempt, pass: pass, groups: groups)
+        }
+    }
+
+    private func restoreRecordedPicks(profileID: String, revision: String, reason: String, cacheGone: Bool,
+                                      storesSelections: Bool, attempt: Int, pass: PickPass?, groups: Set<String>?) {
+        let name = String(profileID.prefix(8))
+        func runs() -> Bool {
+            withStateLock { runningConfiguration }.map { $0.profileID == profileID && $0.revision == revision } ?? false
+        }
+        func recorded(_ group: String) -> ClashTVPickRecord.Entry? {
+            ClashTVPickRecord.load(from: UserDefaults(suiteName: appGroupID)).entries(for: profileID)[group]
+        }
+        func stillRecorded(_ action: ClashTVPickRecord.Action) -> Bool {
+            let now = recorded(action.group)
+            return now != nil && now?.member == action.member
+        }
+        guard runs() else { return }
+        let defaults = UserDefaults(suiteName: appGroupID)
+         
+         
+        let decided: PickPass
+        if let pass {
+            decided = pass
+        } else {
+            let cache = ClashTVPickRecord.cacheGeneration(at: Self.persistentCachePath)
+            var marks = ClashTVPickRecord.Marks.load(from: defaults)
+            let before = marks
+            let everything = marks.begin(profile: profileID, cacheGone: cacheGone,
+                                         storesSelections: storesSelections, cache: cache)
+            if marks != before { marks.write(to: defaults) }
+            decided = PickPass(everything: everything, cache: cache)
+        }
+        let everything = decided.everything
+         
+        func finished() {
+            guard everything else { return }
+            reloadRecordLock.lock()
+            defer { reloadRecordLock.unlock() }
+            guard runs() else { return }
+            var marks = ClashTVPickRecord.Marks.load(from: defaults)
+            marks.sentEverything(profile: profileID, cache: decided.cache)
+            marks.write(to: defaults)
+        }
+        let record: ClashTVPickRecord
+        switch ClashTVPickRecord.read(from: defaults) {
+        case .absent:
+            finished()
+            return
+        case .unreadable:
+            ClashLogStore.shared.append("tv picks not restored  reason=\(reason) profile=\(name) why=record unreadable",
+                                        stream: .app, level: .warning)
+            return
+        case .read(let read): record = read
+        }
+        var entries = record.entries(for: profileID)
+        if let groups { entries = entries.filter { groups.contains($0.key) } }
+        guard everything || entries.values.contains(where: \.pending) else { return }
+        let report = ClashTVPickRecord.run(
+            entries, summaryJSON: ClashProxiesSummaryJSON(), everything: everything,
+            send: { action in
+                var error: NSError?
+                switch action.kind {
+                case .select, .unfix:
+                    self.reloadRecordLock.lock()
+                    defer { self.reloadRecordLock.unlock() }
+                    guard runs() else { return .notRunning }
+                    guard stillRecorded(action) else { return .changed }
+                    if action.kind == .unfix {
+                        _ = ClashUnfixProxy(action.group, &error)
+                    } else {
+                        _ = ClashSelectProxy(action.group, action.member, &error)
+                    }
+                case .selectOutsideLock:
+                    self.reloadRecordLock.lock()
+                    let ready = runs(), unchanged = stillRecorded(action)
+                    self.reloadRecordLock.unlock()
+                    guard ready else { return .notRunning }
+                    guard unchanged else { return .changed }
+                    _ = ClashSelectProxy(action.group, action.member, &error)
+                    self.reloadRecordLock.lock()
+                    let after = runs()
+                     
+                     
+                    let correction = after
+                        ? ClashTVPickRecord.correction(
+                            for: action, in: ClashTVPickRecord.read(from: UserDefaults(suiteName: appGroupID)), profile: profileID)
+                        : nil
+                    self.reloadRecordLock.unlock()
+                    guard after else {
+                        ClashLogStore.shared.append("tv pick may have landed on the next configuration group=\(action.group)",
+                                                    stream: .app, level: .warning)
+                        return .notRunning
+                    }
+                    if let correction {
+                        var again: NSError?
+                        if correction.kind == .unfix {
+                            _ = ClashUnfixProxy(correction.group, &again)
+                        } else {
+                            _ = ClashSelectProxy(correction.group, correction.member, &again)
+                        }
+                        ClashLogStore.shared.append(
+                            "tv pick gave way to a newer one group=\(correction.group) member=\(correction.member ?? "(release)")"
+                                + (again.map { " error=\($0.localizedDescription)" } ?? ""),
+                            stream: .app)
+                        return .changed
+                    }
+                }
+                return error.map { .refused($0.localizedDescription) } ?? .taken
+            })
+        for skip in report.skipped {
+            ClashLogStore.shared.append("tv pick not restored  group=\(skip.group) member=\(skip.member ?? "(release)") why=\(skip.why)",
+                                        stream: .app, level: .warning)
+        }
+        var retrying = ""
+        if !report.stopped, !report.retry.isEmpty {
+            if attempt < Self.pickRestoreRetries.count {
+                retrying = " retry-in=\(Int(Self.pickRestoreRetries[attempt]))s"
+                scheduleRecordedPickRestore(profileID: profileID, revision: revision, reason: reason,
+                                            storesSelections: storesSelections, attempt: attempt + 1, pass: decided,
+                                            groups: Set(report.retry.map(\.group)))
+            } else {
+                for pick in report.retry {
+                    ClashLogStore.shared.append("tv pick not restored  group=\(pick.group) member=\(pick.member ?? "(release)") why=not listed after retries",
+                                                stream: .app, level: .warning)
+                }
+                finished()
+            }
+        } else if report.ranThrough {
+            finished()
+        }
+        ClashLogStore.shared.append(
+            "tv picks restored  reason=\(reason) attempt=\(attempt) profile=\(name) all=\(everything) sent=\(report.sent.count) "
+                + "kept=\(report.held.count) skipped=\(report.skipped.count) pending=\(report.retry.count)"
+                + (report.stopped ? " stopped=not-running" : "") + retrying,
+            stream: .app)
+    }
+#endif
+
     private func reloadThroughCore(
         _ service: ClashBoxService, stored: StoredConfiguration, yaml published: String
     ) -> () -> ProviderReloadEnvelope.Verdict {
@@ -2200,6 +2396,12 @@ final class ExtensionProvider: NSObject {
              
              
             self.urlTestSweep.stop()
+             
+             
+            var pickMarks = ClashTVPickRecord.Marks.load(from: UserDefaults(suiteName: appGroupID))
+            let pickMarksBefore = pickMarks
+            pickMarks.keep(only: [stored.profileID])
+            if pickMarks != pickMarksBefore { pickMarks.write(to: UserDefaults(suiteName: appGroupID)) }
 #endif
 #if os(iOS) || os(macOS)
              
@@ -2221,6 +2423,13 @@ final class ExtensionProvider: NSObject {
                 message: outcome?.message ?? "clash: ReloadClassified returned nothing"
             )
             self.recordReload(verdict, requested: requested)
+#if os(tvOS)
+             
+            if verdict.errorClass.isEmpty || verdict.errorClass == ClashCoreOutcomeCommitted {
+                self.scheduleRecordedPickRestore(profileID: stored.profileID, revision: stored.revision, reason: "reload",
+                                                 storesSelections: ClashTVPickRecord.storesSelections(in: published))
+            }
+#endif
 #if os(iOS) || os(macOS)
              
             self.modulesHooks?.didRun(self.withStateLock { self.runningConfiguration }

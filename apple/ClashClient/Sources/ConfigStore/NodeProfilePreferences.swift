@@ -7,6 +7,7 @@ struct ActiveNodeProfileState: Equatable {
     let unfoldedGroups: Set<String>?
      
     var globalPickedByReader = false
+     
     var membersOnTop: [String: [String]] = [:]
 }
 
@@ -158,6 +159,9 @@ extension Notification.Name {
 }
 
 extension Profile {
+     
+     
+     
     mutating func setMember(_ member: String, onTop isOnTop: Bool, in group: String) {
         var pinned = membersOnTop ?? [:]
         var members = pinned[group] ?? []

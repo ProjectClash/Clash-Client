@@ -120,6 +120,7 @@ public enum ClashFeedbackCopy {
         case .retry: return .copy("Try Again")
         case .undo: return .copy("Undo")
         case .reveal: return .copy("Show in Finder")
+        case .use: return .copy("Use")
         }
     }
 
@@ -130,7 +131,7 @@ public enum ClashFeedbackCopy {
         "Added “%@”", "Deleted “%@”", "Couldn’t Delete “%@”", "Restored “%@”", "Delete “%@”", "Remove “%@”", "Couldn’t Undo",
         "Saved", "Couldn’t Save", "Exported “%@”", "Removed Saved Credentials from the Link",
         "Switched to “%@”", "Couldn’t Switch to “%@”", "Outbound Mode Not Changed", "Couldn’t Check the External IP",
-        "Details", "Try Again", "Undo", "Show in Finder",
+        "Details", "Try Again", "Undo", "Show in Finder", "Use",
     ]
 
      

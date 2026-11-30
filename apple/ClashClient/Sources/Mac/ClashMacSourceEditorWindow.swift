@@ -178,7 +178,8 @@ struct ClashMacNodeSourceEditorWindow: View {
                         order: 0, lastUpdatedAt: nil
                     ),
                     rawYAML: loaded.yaml,
-                    editorTitle: "Edit Nodes Source"
+                    editorTitle: "Edit Nodes Source",
+                    title: ClashConfigurationSourceCopy.name(loaded.record)
                 ) { _, text, files, _ in
                     guard let text else { return }
                     guard files.isEmpty else { throw CocoaError(.featureUnsupported) }

@@ -866,14 +866,14 @@ struct ConfigurationPageActions: View {
                     .accessibilityIdentifier("configuration-editor.action.view-source")
                 } else {
                     Button { state.editingSource = true } label: {
-                        Label { Text(clash: .copy("Edit Source")) } icon: { Image(systemName: ClashSymbol.curlybraces.name) }
+                        Label { Text(clash: .copy("Edit Source")) } icon: { Image(systemName: ClashSymbol.docText.name) }
                     }
                     .accessibilityIdentifier("configuration-editor.action.edit-source")
                 }
 #else
                 Button { state.editingSource = true } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Label { Text(clash: .copy("Edit Source")) } icon: { Image(systemName: ClashSymbol.curlybraces.name) }
+                        Label { Text(clash: .copy("Edit Source")) } icon: { Image(systemName: ClashSymbol.docText.name) }
                         if keepsRules {
                             Text(clash: .copy("These rules are too many to edit one by one here. They run as written in the configuration's file."))
                                 .font(.footnote)

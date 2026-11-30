@@ -38,8 +38,16 @@ struct BundledGeodataManifest: Decodable, Equatable {
          
         var bundledSize: Int? = nil
         var bundledSHA256: String? = nil
+         
+         
+        var previous: [Shipped]? = nil
 
         var isCompressed: Bool { encoding == "xz" }
+    }
+
+    struct Shipped: Decodable, Equatable {
+        let size: Int
+        let sha256: String
     }
 
     let schemaVersion: Int
@@ -88,8 +96,13 @@ enum BundledGeodataProvisioningError: LocalizedError, Equatable {
  
  
  
+ 
 enum BundledGeodataProvisioner {
     static let manifestName = "BundledGeoDataManifest"
+     
+     
+    static let freeSpaceMargin: Int64 = 64 << 20
+    private static let refreshQueue = DispatchQueue(label: "network.clash.bundled-geodata.refresh", qos: .utility)
 
     static func manifest(in bundle: Bundle = .main) throws -> BundledGeodataManifest {
         guard let url = bundle.url(forResource: manifestName, withExtension: "json") else {
@@ -189,46 +202,139 @@ enum BundledGeodataProvisioner {
             if FileManager.default.fileExists(atPath: destination.path) {
                 continue
             }
-            guard let source = resourceURL(resource) else {
-                throw BundledGeodataProvisioningError.missingResource(resource.fileName)
-            }
-            try verify(resource, at: source)
-
-            let temporary = homeDirectory.appendingPathComponent(
-                ".\(resource.fileName).\(UUID().uuidString).tmp"
-            )
-            do {
-                if resource.isCompressed {
-                     
-                     
-                    do {
-                        try LZMAFileDecoder.decode(
-                            from: source, to: temporary, maximumBytes: resource.size
-                        )
-                    } catch let failure as LZMAFileDecoder.Failure {
-                        throw BundledGeodataProvisioningError.decodeFailed(
-                            file: resource.fileName, reason: failure.description
-                        )
-                    }
-                    try check(temporary, size: resource.size, sha256: resource.sha256,
-                              file: resource.fileName)
-                } else {
-                    try FileManager.default.copyItem(at: source, to: temporary)
-                }
-                try FileManager.default.setAttributes(
-                    [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
-                    ofItemAtPath: temporary.path
-                )
-                if FileManager.default.fileExists(atPath: destination.path) {
-                    try FileManager.default.removeItem(at: temporary)
-                } else {
+            try placeStagedCopy(of: resource, in: homeDirectory, resourceURL: resourceURL) { temporary in
+                if !FileManager.default.fileExists(atPath: destination.path) {
                     try FileManager.default.moveItem(at: temporary, to: destination)
                 }
-            } catch {
-                try? FileManager.default.removeItem(at: temporary)
-                throw error
             }
         }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    static func refreshOutdated(
+        _ resources: [BundledGeodataManifest.Resource],
+        into homeDirectory: URL,
+        resourceURL: (BundledGeodataManifest.Resource) -> URL?,
+        freeSpace: (URL) -> Int64? = availableCapacity(of:),
+        log: (String, ClashLogLevel) -> Void = { ClashLogStore.shared.append($0, stream: .app, level: $1) }
+    ) {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: homeDirectory.path)) ?? []
+        let stale = Date().addingTimeInterval(-10 * 60)
+        for resource in resources {
+            for name in names where name.hasPrefix(".\(resource.fileName).") && name.hasSuffix(".tmp") {
+                let orphan = homeDirectory.appendingPathComponent(name)
+                if let modified = stamp(orphan)?.modified, modified < stale {
+                    try? FileManager.default.removeItem(at: orphan)
+                }
+            }
+            let destination = homeDirectory.appendingPathComponent(resource.fileName)
+            guard let found = stamp(destination),
+                  resource.previous?.contains(where: { $0.size == found.size }) == true,
+                  let sha = try? digest(of: destination), sha != resource.sha256.lowercased(),
+                  resource.previous?.contains(.init(size: found.size, sha256: sha)) == true
+            else { continue }
+            var kept: String?
+            let free = freeSpace(homeDirectory)
+            if let free, free >= Int64(resource.size) + freeSpaceMargin {
+                do {
+                    try placeStagedCopy(of: resource, in: homeDirectory, resourceURL: resourceURL) { temporary in
+                         
+                        if stamp(destination) != found {
+                            kept = "changed-while-staging"
+                        } else if rename(temporary.path, destination.path) != 0 {
+                            kept = String(cString: strerror(errno))
+                        }
+                    }
+                } catch {
+                    kept = error.localizedDescription
+                }
+            } else {
+                kept = "\(free.map(String.init) ?? "unknown") bytes free, under its \(resource.size) "
+                    + "and \(freeSpaceMargin) to spare"
+            }
+            log(
+                "bundled geodata \(resource.fileName): an earlier version's copy "
+                    + (kept.map { "kept  reason=\($0)" } ?? "replaced  by=\(resource.sha256.prefix(8))"),
+                kept == nil ? .info : .warning
+            )
+        }
+    }
+
+     
+     
+     
+    static func refreshOutdatedInBackground(into homeDirectory: URL, fileNames: Set<String>? = nil) {
+        refreshQueue.async {
+            let manifest: BundledGeodataManifest
+            do { manifest = try Self.manifest(in: .main) } catch {
+                ClashLogStore.shared.append(
+                    "bundled geodata: earlier versions' copies not looked for  reason=\(error.localizedDescription)",
+                    stream: .app, level: .warning
+                )
+                return
+            }
+            refreshOutdated(manifest.resources.filter { fileNames?.contains($0.fileName) ?? true },
+                            into: homeDirectory, resourceURL: { bundleURL(for: $0.sourceAsset, in: .main) })
+        }
+    }
+
+     
+     
+     
+    private static func placeStagedCopy(
+        of resource: BundledGeodataManifest.Resource,
+        in homeDirectory: URL,
+        resourceURL: (BundledGeodataManifest.Resource) -> URL?,
+        _ place: (URL) throws -> Void
+    ) throws {
+        guard let source = resourceURL(resource) else {
+            throw BundledGeodataProvisioningError.missingResource(resource.fileName)
+        }
+        try verify(resource, at: source)
+
+        let temporary = homeDirectory.appendingPathComponent(
+            ".\(resource.fileName).\(UUID().uuidString).tmp"
+        )
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        if resource.isCompressed {
+             
+             
+            do {
+                try LZMAFileDecoder.decode(
+                    from: source, to: temporary, maximumBytes: resource.size
+                )
+            } catch let failure as LZMAFileDecoder.Failure {
+                throw BundledGeodataProvisioningError.decodeFailed(
+                    file: resource.fileName, reason: failure.description
+                )
+            }
+        } else {
+            try FileManager.default.copyItem(at: source, to: temporary)
+        }
+         
+         
+         
+         
+         
+        let written = try FileHandle(forWritingTo: temporary)
+        defer { try? written.close() }
+        try written.synchronize()
+        try check(temporary, size: resource.size, sha256: resource.sha256, file: resource.fileName)
+        try FileManager.default.setAttributes(
+            [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+            ofItemAtPath: temporary.path
+        )
+        try place(temporary)
     }
 
      
@@ -256,13 +362,48 @@ enum BundledGeodataProvisioner {
                 actual: actualSize
             )
         }
-        let data = try Data(contentsOf: url, options: .mappedIfSafe)
-        let digest = SHA256.hash(data: data)
-            .map { String(format: "%02x", $0) }
-            .joined()
-        guard digest == sha256.lowercased() else {
+        guard try digest(of: url) == sha256.lowercased() else {
             throw BundledGeodataProvisioningError.checksumMismatch(file: file)
         }
+    }
+
+     
+    private static func digest(of url: URL) throws -> String {
+        SHA256.hash(data: try Data(contentsOf: url, options: .mappedIfSafe))
+            .map { String(format: "%02x", $0) }
+            .joined()
+    }
+
+    private struct Stamp: Equatable { let size: Int, modified: Date?, inode: UInt64? }
+
+     
+     
+     
+     
+     
+     
+     
+    static func availableCapacity(of directory: URL) -> Int64? {
+        let fresh = URL(fileURLWithPath: directory.path, isDirectory: true)
+        let plain = (try? fresh.resourceValues(forKeys: [.volumeAvailableCapacityKey]))?
+            .volumeAvailableCapacity.map(Int64.init)
+        #if os(tvOS)
+        return plain
+        #else
+        let important = (try? fresh.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
+            .volumeAvailableCapacityForImportantUsage
+        switch (important, plain) {
+        case let (important?, plain?): return min(important, plain)
+        default: return important ?? plain
+        }
+        #endif
+    }
+
+    private static func stamp(_ url: URL) -> Stamp? {
+        guard let found = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let size = (found[.size] as? NSNumber)?.intValue else { return nil }
+        return Stamp(size: size, modified: found[.modificationDate] as? Date,
+                     inode: (found[.systemFileNumber] as? NSNumber)?.uint64Value)
     }
 
     private static func validate(_ manifest: BundledGeodataManifest) throws {
@@ -289,6 +430,9 @@ enum BundledGeodataProvisioner {
                 && resource.size > 0
                 && resource.sha256.range(of: hex, options: .regularExpression) != nil
                 && (resource.encoding == nil || resource.encoding == "xz")
+                && (resource.previous ?? []).allSatisfy({
+                    $0.size > 0 && $0.sha256.range(of: hex, options: .regularExpression) != nil
+                })
                 && (!resource.isCompressed
                     || (resource.sourceAsset.hasSuffix(".xz")
                         && (resource.bundledSize ?? 0) > 0
@@ -357,8 +501,8 @@ enum LZMAFileDecoder {
         while true {
             if stream.src_size == 0 && !atEnd {
                  
-                autoreleasepool {
-                    let piece = input.readData(ofLength: chunk)
+                try autoreleasepool {
+                    let piece = try input.read(upToCount: chunk) ?? Data()
                     if piece.isEmpty {
                         atEnd = true
                     } else {
@@ -377,7 +521,9 @@ enum LZMAFileDecoder {
             if produced > 0 {
                 written += produced
                 guard written <= maximumBytes else { throw Failure.exceedsExpectedSize(maximumBytes) }
-                output.write(Data(bytes: outBuffer, count: produced))
+                 
+                 
+                try output.write(contentsOf: Data(bytes: outBuffer, count: produced))
             }
             if status == COMPRESSION_STATUS_END { return }
             guard status == COMPRESSION_STATUS_OK else { throw Failure.corrupt(status.rawValue) }

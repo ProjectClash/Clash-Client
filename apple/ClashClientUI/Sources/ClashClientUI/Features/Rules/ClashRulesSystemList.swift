@@ -69,6 +69,9 @@ struct ClashRulesSystemOverview<Icon: View>: View {
     var rowsBeforeActiveRules: AnyView? = nil
      
     var showsActiveRules = true
+     
+     
+    var omittedRules: [String] = []
 
      
      
@@ -147,6 +150,12 @@ struct ClashRulesSystemOverview<Icon: View>: View {
                     ClashRuleBucketListRow(row: row, page: bucketPage.map { page in { page(row.target) } })
                         .equatable()
                 }
+                 
+                 
+                ForEach(overview.groupFallback.map(ClashRuleFrozenRow.init)) { row in
+                    ClashRuleListRow(row: row, palette: palette, saysFallback: true)
+                        .equatable()
+                }
                 if overview.inapplicableCount > 0 {
                      
                      
@@ -172,6 +181,16 @@ struct ClashRulesSystemOverview<Icon: View>: View {
         }
          
          
+        if !omittedRules.isEmpty {
+            Section {
+                ClashOmittedRulesBody(rules: omittedRules)
+            } header: {
+                Text(clash: .format(ClashOmittedRulesCopy.titleKey,
+                                    [ClashCopy.count(omittedRules.count, locale: locale)]))
+            }
+        }
+         
+         
         if let rowsBeforeActiveRules {
             Section {
                 rowsBeforeActiveRules
@@ -189,9 +208,10 @@ struct ClashRulesSystemOverview<Icon: View>: View {
                 Text(clash: .format("Rule Sets (%@)", [String(overview.ruleSets.count)]))
             }
         }
-        if !overview.fallback.isEmpty {
+        let standaloneFallback = overview.standaloneFallback
+        if !standaloneFallback.isEmpty {
             Section {
-                ForEach(overview.fallback.map(ClashRuleFrozenRow.init)) { row in
+                ForEach(standaloneFallback.map(ClashRuleFrozenRow.init)) { row in
                     ClashRuleListRow(row: row, palette: palette)
                         .equatable()
                 }
@@ -208,7 +228,7 @@ struct ClashRulesSystemOverview<Icon: View>: View {
                     title: "No Rules",
                     message: "This profile does not declare routing rules or rule providers."
                 ) {
-                    icon(.listBulletRectangle)
+                    icon(.ruleDomain)
                 }
             }
         }
@@ -303,7 +323,7 @@ struct ClashRuleBucketListRow: View, Equatable {
  
  
 struct ClashRuleListRow: View, Equatable {
-    nonisolated static func == (a: Self, b: Self) -> Bool { a.row == b.row }
+    nonisolated static func == (a: Self, b: Self) -> Bool { a.row == b.row && a.saysFallback == b.saysFallback }
 
      
      
@@ -318,6 +338,9 @@ struct ClashRuleListRow: View, Equatable {
 
     let row: ClashRuleFrozenRow
     let palette: ClashProductPalette
+     
+     
+    var saysFallback = false
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -331,6 +354,11 @@ struct ClashRuleListRow: View, Equatable {
                 if ClashRuleRowLayout.showsTypeLine(payload: row.payload) {
                      
                     Text(clash: .verbatim(row.typeLine(locale: locale)))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                if saysFallback {
+                    Text("Traffic that matches nothing above.")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }

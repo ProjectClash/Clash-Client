@@ -1,8 +1,8 @@
-#if os(iOS)
 import ClashClientKit
 import ClashClientUI
 import Combine
 import SwiftUI
+#if os(iOS)
 
  
  
@@ -312,6 +312,12 @@ final class NodeSourceUse: ObservableObject {
     }
 }
 
+#endif
+
+ 
+
+ 
+ 
  
 
  
@@ -461,6 +467,7 @@ struct NodeSourceDetailFacts {
     }
 }
 
+#if os(iOS)
  
 
  
@@ -487,6 +494,8 @@ struct NodeSourceDetailPage: View {
     @State private var use: NodeSourceUse?
     @State private var search = ""
     @State private var name = ""
+     
+    @FocusState private var typingName: Bool
     @State private var link = ""
     @State private var interval = 0
     @State private var busy = false
@@ -764,7 +773,8 @@ struct NodeSourceDetailPage: View {
         Section {
             NodeSourceValueRow(combinesForAccessibility: false) {
                 TextField(text: $name) { Text(clash: .copy("Name")) }
-                    .multilineTextAlignment(.trailing)
+                    .focused($typingName)
+                    .clashSpacedValueAlignment(typing: typingName)
                     .onSubmit { rename() }
                     .disabled(busy || facts.record.isRetainedSnapshot == true)
                     .accessibilityIdentifier("node-source.name")

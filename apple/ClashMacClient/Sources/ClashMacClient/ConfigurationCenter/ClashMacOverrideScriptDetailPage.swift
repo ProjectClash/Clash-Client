@@ -163,6 +163,14 @@ public struct ClashMacOverrideScriptDetailPage<ConfigurationPage: View>: View {
      
     @State private var sentName: String?
     @State private var renameFailure: String?
+     
+     
+     
+     
+     
+    @State private var refusedAsFocusLeft: String?
+     
+    @Environment(\.clashFeedback) private var feedback
     @State private var testResult: ClashMacScriptTestRun?
      
      
@@ -190,6 +198,7 @@ public struct ClashMacOverrideScriptDetailPage<ConfigurationPage: View>: View {
     }
 
     public var body: some View {
+        ScrollViewReader { scroller in
         List {
             if let detail {
                  
@@ -203,7 +212,13 @@ public struct ClashMacOverrideScriptDetailPage<ConfigurationPage: View>: View {
         }
         .listStyle(.inset)
         .clashListRetainsRowSelection()
+         
+         
+        .clashKeyboardCursor(order: { cursorOrder }) { stop in
+            scroller.scrollTo([Self.editStop, Self.updateStop, Self.testRunStop].contains(stop) ? Self.actionsRow : stop)
+        }
         .accessibilityIdentifier("configuration-center.override-script")
+        }
         .navigationTitle(Text(verbatim: detail?.name ?? ""))
         .clashMacPopsWhenGone(loaded && detail == nil)
          
@@ -215,20 +230,44 @@ public struct ClashMacOverrideScriptDetailPage<ConfigurationPage: View>: View {
     }
 
      
+
+    static var editStop: AnyHashable { "cursor.edit" }
+    static var updateStop: AnyHashable { "cursor.update" }
+    static var testRunStop: AnyHashable { "cursor.test-run" }
+    static var nameStop: AnyHashable { "cursor.name" }
+    static var deleteStop: AnyHashable { "cursor.delete" }
+     
+    static var actionsRow: AnyHashable { "cursor.actions" }
+
+     
+    private var cursorOrder: [AnyHashable] {
+        guard let detail else { return [] }
+        var order: [AnyHashable] = [Self.editStop]
+        if detail.isLinked { order.append(Self.updateStop) }
+        order += [Self.testRunStop, Self.nameStop]
+        order += detail.usedBy.map { AnyHashable($0.id) }
+        return order + [Self.deleteStop]
+    }
+
+     
     private func actionsSection(_ detail: ClashMacOverrideScriptDetail) -> some View {
         Section {
             HStack(spacing: ClashTheme.Spacing.compact) {
                 Button { actions.edit(detail.id) } label: { Text(clash: .copy("Edit…")) }
                     .accessibilityIdentifier("configuration-center.override-script.edit")
+                    .clashKeyboardCursorRow(Self.editStop) { actions.edit(detail.id) }
                 if detail.isLinked {
                     Button { actions.update(detail.id) } label: { Text(clash: .copy("Update")) }
                         .disabled(updating)
                         .accessibilityIdentifier("configuration-center.override-script.update")
+                        .clashKeyboardCursorRow(Self.updateStop) { if !updating { actions.update(detail.id) } }
                 }
                 Button { Task { testResult = await actions.testRun(detail.id) } } label: { Text(clash: .copy("Test Run")) }
                     .accessibilityIdentifier("configuration-center.override-script.test-run")
+                    .clashKeyboardCursorRow(Self.testRunStop) { Task { testResult = await actions.testRun(detail.id) } }
                 Spacer()
             }
+            .id(Self.actionsRow)
         }
     }
 
@@ -237,14 +276,35 @@ public struct ClashMacOverrideScriptDetailPage<ConfigurationPage: View>: View {
             TextField(text: $name) { Text(clash: .copy("Name")) }
                 .accessibilityIdentifier("configuration-center.override-script.name")
                 .focused($nameIsFocused)
+                .clashKeyboardCursorRow(Self.nameStop) { nameIsFocused = true }
+                .id(Self.nameStop)
                  
                  
                 .onSubmit { commitName() }
                 .onChange(of: nameIsFocused) { focused in
                     if !focused { commitName() }
-                    if focused { sentName = nil }
+                    if focused { sentName = nil; refusedAsFocusLeft = nil }
                 }
-                .onDisappear { commitName() }
+                .onDisappear { commitName(leaving: true) }
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay {
+                    if !nameIsFocused {
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture { nameIsFocused = true }
+                            .accessibilityHidden(true)
+                    }
+                }
             if let renameFailure {
                 Text(verbatim: renameFailure)
                     .foregroundStyle(.red)
@@ -281,6 +341,7 @@ public struct ClashMacOverrideScriptDetailPage<ConfigurationPage: View>: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .accessibilityIdentifier("configuration-center.override-script.used-by.\(configuration.id)")
+                    .clashKeyboardCursorRow(configuration.id)
                 }
             }
         } header: {
@@ -296,6 +357,8 @@ public struct ClashMacOverrideScriptDetailPage<ConfigurationPage: View>: View {
                 Text(clash: .copy("Delete Override Script")).clashMacDestructiveLabel()
             }
             .accessibilityIdentifier("configuration-center.override-script.delete")
+            .clashKeyboardCursorRow(Self.deleteStop) { actions.delete(detail.id) }
+            .id(Self.deleteStop)
         } footer: {
             Text(clash: ClashMacOverrideScriptDeletion.note(detail.deletionNote, locale: locale))
                 .accessibilityIdentifier("configuration-center.override-script.delete-note")
@@ -314,22 +377,52 @@ public struct ClashMacOverrideScriptDetailPage<ConfigurationPage: View>: View {
         }
     }
 
-    private func commitName() {
+     
+     
+     
+     
+     
+     
+    private func commitName(leaving: Bool = false) {
         guard let detail else { return }
+        var refusalOnLeaving = leaving ? refusedAsFocusLeft : nil
+        if leaving { refusedAsFocusLeft = nil }
         switch ClashMacScriptNameCommit.decide(typed: name, stored: detail.name, lastSent: sentName,
                                                refused: renameFailure != nil, focused: nameIsFocused) {
         case .nothing: break
-        case .restore: name = detail.name
+        case .restore:
+             
+             
+             
+             
+            name = detail.name
+            if leaving {
+                refusalOnLeaving = refusalOnLeaving ?? renameFailure
+            } else if !nameIsFocused {
+                refusedAsFocusLeft = renameFailure
+            }
         case .send(let typed):
             sentName = typed
             do {
                 try actions.rename(detail.id, typed)
                 renameFailure = nil
+                refusedAsFocusLeft = nil
+                refusalOnLeaving = nil
             } catch {
                  
+                let reason = ClashErrorCopy.message(error, locale: locale)
+                if leaving {
+                    refusalOnLeaving = reason
+                } else if !nameIsFocused {
+                    refusedAsFocusLeft = reason
+                }
                 renameFailure = ClashErrorCopy.message(error, locale: locale)
                 if !nameIsFocused { name = detail.name }
             }
+        }
+        if let refusalOnLeaving {
+            feedback?.sayWithoutCoveringAnUndo(ClashMacFeedbackSentences.couldNotSave(reason: refusalOnLeaving, id: "override-script.name"),
+                                               operation: "override-script.name." + detail.id)
         }
     }
 }

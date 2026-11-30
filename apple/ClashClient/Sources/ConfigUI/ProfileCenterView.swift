@@ -275,7 +275,10 @@ struct ProfileCenterAdapter: View {
          
          
          
-        .onChange(of: model.libraryContentEpoch) { _ in rereadCenterLibrary() }
+         
+         
+         
+        .onReceive(model.$libraryContentEpoch.dropFirst()) { _ in rereadCenterLibrary() }
         .task(id: activeRevisionKey) {
             await loadAdaptationNoticeCount()
         }
@@ -298,8 +301,7 @@ struct ProfileCenterAdapter: View {
      
      
     private func rereadCentreLibrary() async {
-        guard let store = model.configurationLibraryStore,
-              let updated = try? await Task.detached(operation: { try store.snapshot() }).value,
+        guard let updated = await model.configurationLibraryForList(),
               updated.generation >= configurationLibrary.generation else { return }
         applyCenterLibrary(updated)
     }
@@ -334,8 +336,7 @@ struct ProfileCenterAdapter: View {
              
              
             guard asked == centerLibraryReadsAsked else { return }
-            guard let store = model.configurationLibraryStore else { return }
-            if let snapshot = try? await Task.detached(operation: { try store.snapshot() }).value {
+            if let snapshot = await model.configurationLibraryForList() {
                 guard snapshot.generation >= configurationLibrary.generation else { return }
                 let composed = Set(snapshot.recipes.filter { $0.preservesOriginal != true }.map(\.id))
                 if composed != composedProfileIDs { composedProfileIDs = composed }
@@ -449,6 +450,7 @@ struct ProfileCenterAdapter: View {
                 quickAddLeads: !ProfileCenterPolicy.hasUserProfile(model.profiles),
                 configurationPage: configurationPage,
                 libraries: centreLibraries,
+                readFailure: centreReadFailure,
                 capabilityInterceptor: capabilityInterceptor,
                 icon: { symbol in
                     ClashSymbolImage(symbol: symbol)
@@ -533,6 +535,24 @@ struct ProfileCenterAdapter: View {
         }
     }
 #endif
+
+     
+     
+     
+     
+     
+     
+    private var centreReadFailure: ClashConfigurationCentreReadFailure? {
+#if os(iOS)
+        let model = model
+        return ClashConfigurationCentreReadFailure(list: model.listReadFailure, library: model.libraryReadFailure) {
+            model.retryListRead()
+            rereadCenterLibrary()
+        }
+#else
+        nil
+#endif
+    }
 
     private var initialProfileID: ClashClientKit.Profile.ID? {
         guard case .profileDetail(let rawID) = initialDestination else {
@@ -2276,20 +2296,35 @@ enum ProfilesFailureSaying: Equatable {
         return nil
     }
 
+     
+     
+     
     static func sayings(failures: AnyPublisher<ConfigurationFailure?, Never>,
-                        serials: AnyPublisher<Int, Never>) -> AnyPublisher<ProfilesFailureSaying, Never> {
+                        serials: AnyPublisher<Int, Never>,
+                        saidInPlace: @escaping (Int) -> Bool = { _ in false }) -> AnyPublisher<ProfilesFailureSaying, Never> {
         failures.combineLatest(serials)
             .map { Record(failure: $0, serial: $1) }
             .scan((record: Record?.none, saying: ProfilesFailureSaying?.none)) { state, now in
-                (now, next(after: state.record, now))
+                (now, next(after: state.record, now).map { heard($0, saidInPlace: saidInPlace(now.serial)) })
             }
             .compactMap(\.saying)
             .eraseToAnyPublisher()
     }
 
+     
+     
+     
+     
+    static func heard(_ saying: ProfilesFailureSaying, saidInPlace: Bool) -> ProfilesFailureSaying {
+        if case .say = saying, saidInPlace { return .dismiss }
+        return saying
+    }
+
     @MainActor
     static func sayings(of model: ProfilesViewModel) -> AnyPublisher<ProfilesFailureSaying, Never> {
-        sayings(failures: model.$lastFailure, serials: model.$failureSerial)
+         
+        sayings(failures: model.$lastFailure, serials: model.$failureSerial,
+                saidInPlace: { [weak model] serial in model?.isSaidInPlace(failureSerial: serial) == true })
     }
 }
 
@@ -2314,6 +2349,11 @@ final class ProfileCenterFacts: ObservableObject {
          
          
          
+        var listReadFailure: ClashDisplayText?
+        var libraryReadFailure: ClashDisplayText?
+         
+         
+         
         var editableSourceIDs: Set<String>
 
         @MainActor init(_ model: ProfilesViewModel) {
@@ -2326,6 +2366,8 @@ final class ProfileCenterFacts: ObservableObject {
             libraryHasFetchableSource = model.libraryHasFetchableSource
             lastFailure = model.lastFailure
             isNodeLibraryHeld = model.isNodeLibraryHeld
+            listReadFailure = model.listReadFailure
+            libraryReadFailure = model.libraryReadFailure
             editableSourceIDs = Set(model.profiles.filter { model.hasEditableSource(for: $0) }.map(\.id))
         }
     }

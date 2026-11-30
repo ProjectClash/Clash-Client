@@ -109,13 +109,20 @@ final class ModuleCertificateProfileServer: @unchecked Sendable {
 
      
      
+     
+     
+     
     var pageURL: URL? {
-        queue.sync { port.flatMap { ended == nil ? URL(string: "http://127.0.0.1:\($0)/\(token)/") : nil } }
+        queue.sync { port.flatMap { ended == nil ? Self.loopbackURL(port: $0, path: "/\(token)/") : nil } }
+    }
+
+    static func loopbackURL(port: UInt16, path: String) -> URL? {
+        URL(string: "http://localhost:\(port)" + path)
     }
 
      
     var profileURL: URL? {
-        queue.sync { port.flatMap { ended == nil ? URL(string: "http://127.0.0.1:\($0)" + Self.profilePath(token: token)) : nil } }
+        queue.sync { port.flatMap { ended == nil ? Self.loopbackURL(port: $0, path: Self.profilePath(token: token)) : nil } }
     }
 
     var isListening: Bool { queue.sync { listener != nil && ended == nil } }
@@ -160,7 +167,7 @@ final class ModuleCertificateProfileServer: @unchecked Sendable {
                         self.port = port
                         self.armLimits()
                         self.log(#"modules: the certificate's profile is served on 127.0.0.1:\#(port) for one install"#)
-                        continuation.resume(returning: URL(string: "http://127.0.0.1:\(port)/\(self.token)/")!)
+                        continuation.resume(returning: Self.loopbackURL(port: port, path: "/\(self.token)/")!)
                     case .failed(let error):
                         self.finish(.failed("\(error)"))
                         if !answered {

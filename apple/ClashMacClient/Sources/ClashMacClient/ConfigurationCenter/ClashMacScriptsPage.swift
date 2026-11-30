@@ -325,17 +325,27 @@ public struct ClashMacScriptsPage: View {
      
      
     private func scriptRow(_ script: ClashMacScriptEntry, _ choice: Binding<String?>) -> some View {
-        radioRow(script.id, identifier: "configuration-center.scripts.row.\(script.id)", choice) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: script.label)
-                let detail = Self.detail(of: script)
-                if !detail.isEmpty {
-                    Text(verbatim: detail.map { ClashCopy.string(for: $0, locale: locale) }.joined(separator: " · "))
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+         
+         
+         
+         
+         
+        HStack(spacing: 0) {
+            radioRow(script.id, identifier: "configuration-center.scripts.row.\(script.id)", choice) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: script.label)
+                    let detail = Self.detail(of: script)
+                    if !detail.isEmpty {
+                        Text(verbatim: detail.map { ClashCopy.string(for: $0, locale: locale) }.joined(separator: " · "))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
         }
+         
+         
+        .listRowInsets(EdgeInsets())
          
          
         .contextMenu {
@@ -352,6 +362,10 @@ public struct ClashMacScriptsPage: View {
         }
          
         .disabled(busy)
+         
+         
+        .clashKeyboardCursorRow(script.id) { tap(script.id) }
+        .id(script.id)
     }
 
     public var body: some View {
@@ -369,12 +383,15 @@ public struct ClashMacScriptsPage: View {
         let chosen = state.scripts.first { $0.id == state.selectedID }
         let others = state.scripts.filter { $0.id != state.selectedID }
         let choice = Binding<String?>(get: { chosen?.id }, set: { tap($0) })
+        ScrollViewReader { scroller in
         List {
             if !state.scripts.isEmpty {
                 Section {
                      
                     radioRow(nil, identifier: "configuration-center.scripts.none", choice) { Text(clash: .copy("None")) }
                         .disabled(busy)
+                        .clashKeyboardCursorRow(Self.noneStop) { tap(nil) }
+                        .id(Self.noneStop)
                     if let chosen { scriptRow(chosen, choice) }
                 } header: {
                     Text(clash: .copy("Script"))
@@ -417,6 +434,7 @@ public struct ClashMacScriptsPage: View {
                             } label: { Text(clash: .copy("Update All")) }
                             .disabled(busy)
                             .accessibilityIdentifier("configuration-center.scripts.update-all")
+                            .clashKeyboardCursorRow(Self.updateAllStop) { if !busy { runUpdate(nil) { try await updateAll() } } }
                         }
                         Spacer()
                          
@@ -427,6 +445,7 @@ public struct ClashMacScriptsPage: View {
                         Button { adding = true } label: { Text(clash: .opens("New Script", locale: locale)) }
                             .disabled(busy)
                             .accessibilityIdentifier("configuration-center.scripts.add")
+                            .clashKeyboardCursorRow(Self.newScriptStop) { if !busy { adding = true } }
                     }
                     if let feedback {
                         ClashMacFeedbackSlot(center: feedback, operations: [Self.updateOperation])
@@ -434,6 +453,7 @@ public struct ClashMacScriptsPage: View {
                 }
                  
                 .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                .id(Self.buttonsRow)
             }
              
              
@@ -444,6 +464,8 @@ public struct ClashMacScriptsPage: View {
                     Button(action: manage) { Text(clash: .copy("Manage Override Scripts")) }
                         .buttonStyle(.link)
                         .accessibilityIdentifier("configuration-center.scripts.manage")
+                        .clashKeyboardCursorRow(Self.manageStop, open: manage)
+                        .id(Self.manageStop)
                 }
             }
              
@@ -457,6 +479,11 @@ public struct ClashMacScriptsPage: View {
             }
         }
         .listStyle(.inset)
+         
+         
+        .clashKeyboardCursor(order: { cursorOrder }) { stop in
+            scroller.scrollTo([Self.updateAllStop, Self.newScriptStop].contains(stop) ? Self.buttonsRow : stop)
+        }
         .task {
             guard !loaded else { return }
             loaded = true
@@ -491,6 +518,31 @@ public struct ClashMacScriptsPage: View {
         }
         .clashFrameWatch("configuration-scripts")
         .accessibilityIdentifier("configuration-center.scripts")
+        }
+    }
+
+     
+
+    static var noneStop: AnyHashable { "cursor.none" }
+    static var updateAllStop: AnyHashable { "cursor.update-all" }
+    static var newScriptStop: AnyHashable { "cursor.new-script" }
+    static var manageStop: AnyHashable { "cursor.manage" }
+     
+    static var buttonsRow: AnyHashable { "cursor.buttons" }
+
+     
+     
+    private var cursorOrder: [AnyHashable] {
+        var order: [AnyHashable] = []
+        if !state.scripts.isEmpty {
+            order.append(Self.noneStop)
+            if let chosen = state.scripts.first(where: { $0.id == state.selectedID }) { order.append(chosen.id) }
+            order += state.scripts.filter { $0.id != state.selectedID }.map { AnyHashable($0.id) }
+        }
+        if actions.updateAll != nil, Self.offersUpdateAll(state) { order.append(Self.updateAllStop) }
+        order.append(Self.newScriptStop)
+        if actions.manageInLibrary != nil { order.append(Self.manageStop) }
+        return order
     }
 
      

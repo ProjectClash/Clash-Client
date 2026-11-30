@@ -504,6 +504,62 @@ enum ClashTVKernelSnapshots {
      
      
      
+     
+     
+     
+    static func overlaying(_ groups: [ClashProxyGroupSnapshot], hidden: [ClashProxyGroupSnapshot],
+                            entries: [String: ClashTVPickRecord.Entry]) -> [ClashProxyGroupSnapshot] {
+        guard !entries.isEmpty else { return groups }
+        var picked = Set<String>(), released = Set<String>()
+        var selections: [String: String] = [:]
+        for group in hidden + groups {
+            if let now = group.runtimeSelection { selections[group.name] = now }
+        }
+        for group in groups {
+            guard let entry = entries[group.name], group.allowsMemberChoice else { continue }
+            guard let member = entry.member else {
+                if group.canBeUnpinned { released.insert(group.name) }
+                continue
+            }
+            guard group.membership(of: member) != .notMember else { continue }
+            selections[group.name] = member
+            picked.insert(group.name)
+        }
+        guard !picked.isEmpty || !released.isEmpty else { return groups }
+         
+         
+        func route(from name: String) -> (leaf: String, touched: Bool) {
+            var current = name, touched = false, visited = Set<String>()
+            while let next = selections[current], visited.insert(current).inserted {
+                touched = touched || picked.contains(current)
+                current = next
+            }
+            return (current, touched)
+        }
+        return groups.map { group in
+            let (leaf, touched) = route(from: group.name)
+            let mine = picked.contains(group.name)
+            guard touched || released.contains(group.name) else { return group }
+            let pin: String? = released.contains(group.name) ? nil
+                : (mine && group.canBeUnpinned ? selections[group.name] : group.configuredSelection)
+            return ClashProxyGroupSnapshot(
+                name: group.name,
+                type: group.type,
+                members: group.members,
+                configuredSelection: pin,
+                runtimeSelection: selections[group.name],
+                resolvedRuntimeRoute: touched ? leaf : group.resolvedRuntimeRoute,
+                icon: group.icon,
+                emptyFallback: group.emptyFallback,
+                memberTotal: group.memberTotal
+            )
+        }
+    }
+
+     
+     
+     
+     
     static func proxies(summary: Summary, members: [String: [Member]], groupOrder: [String]) -> Proxies {
         let entries = summary.groups
         func isGroup(_ name: String) -> Bool { entries[name] != nil }

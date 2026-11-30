@@ -105,6 +105,10 @@ struct ModuleRecord: Equatable, Identifiable, Sendable {
      
      
      
+    var scriptsOnModuleText: Set<String> = []
+     
+     
+     
      
      
      
@@ -287,7 +291,7 @@ extension ModuleRecord: Codable {
     private enum CodingKeys: String, CodingKey {
         case id, origin, enabled, name, label, updateInterval, lastCheckedAt, lastUpdatedAt, lastFailure
         case scriptFetchedAt, sourceSHA256, scriptAttemptedAt, scriptFailureCount, linkFailureCount, fileStates, appScriptAddresses
-        case argumentValues, storedValues, heldScriptBodies, scriptValidators, scriptMisses
+        case argumentValues, storedValues, heldScriptBodies, scriptValidators, scriptMisses, scriptsOnModuleText
         case countedWithoutSizeCaps
         case schemaVersion
     }
@@ -326,6 +330,7 @@ extension ModuleRecord: Codable {
         linkFailureCount = try c.decodeIfPresent(Int.self, forKey: .linkFailureCount) ?? 0
         fileStates = (try? c.decodeIfPresent([String: ModuleFileState].self, forKey: .fileStates)) ?? [:]
         appScriptAddresses = Set(try c.decodeIfPresent([String].self, forKey: .appScriptAddresses) ?? [])
+        scriptsOnModuleText = Set((try? c.decodeIfPresent([String].self, forKey: .scriptsOnModuleText)) ?? [])
         argumentValues = try c.decodeIfPresent([String: String].self, forKey: .argumentValues) ?? [:]
         storedValues = try c.decodeIfPresent([String: String].self, forKey: .storedValues) ?? [:]
         heldScriptBodies = (try? c.decodeIfPresent([String: ModuleHeldScriptBody].self, forKey: .heldScriptBodies)) ?? [:]
@@ -370,6 +375,7 @@ extension ModuleRecord: Codable {
         if !fileStates.isEmpty { try c.encode(fileStates, forKey: .fileStates) }
          
         if !appScriptAddresses.isEmpty { try c.encode(appScriptAddresses.sorted(), forKey: .appScriptAddresses) }
+        if !scriptsOnModuleText.isEmpty { try c.encode(scriptsOnModuleText.sorted(), forKey: .scriptsOnModuleText) }
          
          
          
@@ -387,7 +393,7 @@ extension ModuleRecord: Codable {
                                               "lastFailure", "scriptFetchedAt", "sourceSHA256", "scriptAttemptedAt",
                                               "scriptFailureCount", "linkFailureCount", "fileStates", "appScriptAddresses",
                                               "argumentValues", "storedValues", "heldScriptBodies", "scriptValidators",
-                                              "scriptMisses", "countedWithoutSizeCaps", "schemaVersion"])
+                                              "scriptMisses", "scriptsOnModuleText", "countedWithoutSizeCaps", "schemaVersion"])
 }
 
 extension ModuleRecord {
@@ -418,6 +424,7 @@ extension ModuleRecord {
         linkFailureCount = other.linkFailureCount
         fileStates = other.fileStates
         appScriptAddresses = other.appScriptAddresses
+        scriptsOnModuleText = other.scriptsOnModuleText
         heldScriptBodies = other.heldScriptBodies
         scriptValidators = other.scriptValidators
         scriptMisses = other.scriptMisses
@@ -445,6 +452,7 @@ extension ModuleRecord {
         fileStates = prepared.fileStates
         appScriptAddresses = prepared.appScriptAddresses
         heldScriptBodies = prepared.heldScriptBodies
+        scriptsOnModuleText = prepared.scriptsOnModuleText
     }
 }
 
@@ -919,16 +927,40 @@ actor ModuleStore {
         let scripts: [ModuleLineSyntax.DeclaredScript] = ir.scripts.map { .http($0) } + ir.appScripts.map { .app($0) }
         ir.scripts = []
         ir.appScripts = []
+        func keep(_ script: ModuleLineSyntax.DeclaredScript) {
+            switch script {
+            case .http(let kept): ir.scripts.append(kept)
+            case .app(let kept): ir.appScripts.append(kept)
+            }
+        }
+         
+        func earlierBody(_ address: String) -> String? {
+            guard let sha = earlier?.scripts.first(where: { $0.scriptURL == address && $0.bodySHA256 != nil })?.bodySHA256
+                ?? earlier?.appScripts.first(where: { $0.scriptURL == address && $0.bodySHA256 != nil })?.bodySHA256,
+                FileManager.default.fileExists(atPath: locations.script(record.id, sha256: sha).path) else { return nil }
+            return sha
+        }
+         
+         
+        func writtenText(_ body: (sha256: String, data: Data)) -> String? {
+            let file = locations.script(record.id, sha256: body.sha256)
+            if FileManager.default.fileExists(atPath: file.path) { return body.sha256 }
+            return (try? write(body.data, to: file)) != nil ? body.sha256 : nil
+        }
         for var script in scripts {
             let address = script.scriptURL
-            if let sha = earlier?.scripts.first(where: { $0.scriptURL == address && $0.bodySHA256 != nil })?.bodySHA256
-                ?? earlier?.appScripts.first(where: { $0.scriptURL == address && $0.bodySHA256 != nil })?.bodySHA256,
-               FileManager.default.fileExists(atPath: locations.script(record.id, sha256: sha).path) {
+            let inline = script.inlineBody.flatMap(Self.inlineScriptBody)
+            script.inlineBody = nil
+             
+             
+             
+            let onText = inline != nil || record.scriptsOnModuleText.contains(address)
+            let downloaded = address.isEmpty || (onText && record.scriptFetchedAt[address] == nil) ? nil : earlierBody(address)
+            if let sha = downloaded ?? inline.flatMap(writtenText) {
                 script.bodySHA256 = sha
-                switch script {
-                case .http(let kept): ir.scripts.append(kept)
-                case .app(let kept): ir.appScripts.append(kept)
-                }
+                keep(script)
+            } else if address.isEmpty {
+                ir.ignored.append(ModuleIgnoredEntry(text: script.name, reason: .scriptWithoutAddress, origin: script.origin))
             } else if let setAside = earlier?.ignored.first(where: { $0.text == address && $0.origin == script.origin }),
                       runsScripts || !Self.isDownloadSentence(setAside.reason) {
                  
@@ -958,7 +990,7 @@ actor ModuleStore {
          
          
          
-        let appAddresses = Set(scripts.compactMap { $0.app?.scriptURL })
+        let appAddresses = Set(scripts.compactMap { $0.app?.scriptURL }.filter { !$0.isEmpty })
         if record.appScriptAddresses != appAddresses, var state = try? loadForWrite(),
            let index = state.modules.firstIndex(where: { $0.id == record.id }) {
             state.modules[index].appScriptAddresses = appAddresses
@@ -1502,6 +1534,15 @@ actor ModuleStore {
         guard first != "<" else { throw ModuleStoreError.notAScript }
     }
 
+     
+     
+     
+    static func inlineScriptBody(_ text: String) -> (sha256: String, data: Data)? {
+        let data = Data(text.utf8)
+        guard (try? checkScript(data)) != nil else { return nil }
+        return (ModuleJSON.sha256(data), data)
+    }
+
     private enum StateRead {
         case missing
         case readable(ModuleState)
@@ -1736,6 +1777,8 @@ actor ModuleStore {
         var scriptValidators: [String: ModuleScriptValidators] = [:]
          
         var scriptMisses: [String: ModuleDownloadMiss] = [:]
+         
+        var scriptsOnModuleText: Set<String> = []
     }
 
      
@@ -1809,6 +1852,7 @@ actor ModuleStore {
          
         var misses: [String: ModuleDownloadMiss] = [:]
         var waiting = Set<String>()
+        var onModuleText = Set<String>()
          
          
         var keptAt: [Int: ModuleLineSyntax.DeclaredScript] = [:]
@@ -1818,7 +1862,7 @@ actor ModuleStore {
          
          
         let scripts: [ModuleLineSyntax.DeclaredScript] = ir.scripts.map { .http($0) } + ir.appScripts.map { .app($0) }
-        let appAddresses = Set(ir.appScripts.map(\.scriptURL))
+        let appAddresses = Set(ir.appScripts.map(\.scriptURL).filter { !$0.isEmpty })
          
          
         func earlierBody(_ address: String) -> String? {
@@ -1869,6 +1913,23 @@ actor ModuleStore {
             var script = scripts[index]
             try Task.checkCancellation()
             let address = script.scriptURL
+             
+             
+            let inline = script.inlineBody
+            script.inlineBody = nil
+             
+             
+            if address.isEmpty, let inline {
+                if let made = Self.inlineScriptBody(inline) {
+                    newBodies[made.sha256] = made.data
+                    script.bodySHA256 = made.sha256
+                    keptAt[index] = script
+                } else {
+                    setAsideAt[index] = ModuleIgnoredEntry(text: script.name, reason: .scriptWithoutAddress, origin: script.origin)
+                    log("module \(id): script \(script.name) holds text that is not a script; it is not published")
+                }
+                continue
+            }
             if let sha = shas[address] {
                  
                  
@@ -1876,7 +1937,12 @@ actor ModuleStore {
                 keptAt[index] = script
                 continue
             }
-            let earlier = earlierBody(address)
+             
+             
+             
+             
+            let onText = inline != nil || record?.scriptsOnModuleText.contains(address) == true
+            let earlier = onText && earlierFetchedAt(address) == nil ? nil : earlierBody(address)
             let earlierOnDisk = earlier.map { FileManager.default.fileExists(atPath: locations.script(id, sha256: $0).path) } ?? false
              
              
@@ -1896,6 +1962,19 @@ actor ModuleStore {
              
              
              
+            func keptFromItsText(_ script: ModuleLineSyntax.DeclaredScript) -> Bool {
+                guard let inline, let made = Self.inlineScriptBody(inline) else { return false }
+                var script = script
+                newBodies[made.sha256] = made.data
+                shas[address] = made.sha256
+                onModuleText.insert(address)
+                script.bodySHA256 = made.sha256
+                keptAt[index] = script
+                return true
+            }
+             
+             
+             
             func keptAsItWas(_ script: ModuleLineSyntax.DeclaredScript) -> Bool {
                 var script = script
                 if let earlier, earlierOnDisk {
@@ -1904,6 +1983,10 @@ actor ModuleStore {
                     keepValidators(address, of: earlier)
                     script.bodySHA256 = earlier
                     keptAt[index] = script
+                    waiting.insert(address)
+                    return true
+                }
+                if keptFromItsText(script) {
                     waiting.insert(address)
                     return true
                 }
@@ -1923,6 +2006,11 @@ actor ModuleStore {
              
              
             func setAsideForLater(_ script: ModuleLineSyntax.DeclaredScript, because why: String, saying: AuthoredText = Self.notDownloadedYet) {
+                if keptFromItsText(script) {
+                    waiting.insert(address)
+                    log("module \(id): script \(script.name) runs the module's text for it until \(address) is downloaded; \(why)")
+                    return
+                }
                 failed[address] = Self.sentence(saying)
                 setAsideAt[index] = ModuleIgnoredEntry(text: address, reason: .scriptDownloadFailed(Self.sentence(saying)),
                                                         origin: script.origin)
@@ -2038,6 +2126,8 @@ actor ModuleStore {
                     script.bodySHA256 = earlier
                     keptAt[index] = script
                     log("module \(id): script \(script.name) was not updated from \(address) (\(message)); the copy downloaded before stays")
+                } else if keptFromItsText(script) {
+                    log("module \(id): script \(script.name) could not be downloaded from \(address) (\(message)); the module's text for it runs until it is")
                 } else {
                     let sentence = Self.sentence(why)
                     failed[address] = sentence
@@ -2064,7 +2154,7 @@ actor ModuleStore {
                         failedAddresses: failedAddresses, waiting: waiting, ranOutOfTime: ranOutOfTime, fileStates: files.states,
                         appScriptAddresses: appAddresses,
                         heldScriptBodies: heldBodies(ir, id: id, previous: previous, previousFetchedAt: previousFetchedAt, record: record),
-                        scriptValidators: validators, scriptMisses: misses)
+                        scriptValidators: validators, scriptMisses: misses, scriptsOnModuleText: onModuleText)
     }
 
      
@@ -3504,6 +3594,8 @@ extension ModuleStore {
         }
         guard let published = publishedModule(record.id) else { return (module, false, false, false, false) }
         func due(_ address: String, interval: Int) -> Bool {
+             
+            if address.isEmpty { return false }
             if let failures = record.scriptFailureCount[address], failures > 0, let at = record.scriptAttemptedAt[address] {
                 return current.timeIntervalSince(at) >= Self.retryDelay(failures: failures, interval: interval)
             }
@@ -3640,6 +3732,28 @@ extension ModuleLineSyntax.DeclaredScript {
                 self = .http(script)
             case .app(var script):
                 script.bodySHA256 = newValue
+                self = .app(script)
+            }
+        }
+    }
+
+     
+     
+     
+    var inlineBody: String? {
+        get {
+            switch self {
+            case .http(let script): return script.inlineBody
+            case .app(let script): return script.inlineBody
+            }
+        }
+        set {
+            switch self {
+            case .http(var script):
+                script.inlineBody = newValue
+                self = .http(script)
+            case .app(var script):
+                script.inlineBody = newValue
                 self = .app(script)
             }
         }

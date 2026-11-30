@@ -203,6 +203,13 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
      
     static let scriptsTracked = 64
 
+     
+     
+     
+    static func metricsKey(_ declaration: ModuleScriptDeclaration) -> String {
+        declaration.scriptPath.isEmpty ? "sha256:" + declaration.sourceSHA256 : declaration.scriptPath
+    }
+
     let configuration: Configuration
     let store: ModuleScriptStore
     let quarantine: ModuleScriptQuarantine
@@ -226,7 +233,19 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
      
     private var heldLanes = 0
     private var stopReason: ModuleScriptStopReason?
-    private var hasRuntime = false
+    private var hasRuntime = false {
+        didSet { if !hasRuntime { ranOnRuntime = false } }
+    }
+     
+     
+     
+    private var ranOnRuntime = false {
+        didSet {
+            shared.lock()
+            storedHasRuntime = ranOnRuntime
+            shared.unlock()
+        }
+    }
      
      
     private var collecting = false
@@ -254,6 +273,7 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
     private var storedAvailability: ModuleScriptAvailability = .available
     private var storedMetrics = ModuleScriptHostMetrics()
     private var storedCollections = 0
+    private var storedHasRuntime = false
 
     init(
         configuration: Configuration = .platformDefault,
@@ -347,6 +367,17 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
 
      
      
+     
+    func trim(keepingTheVM: Bool) {
+        guard keepingTheVM else { return trim() }
+        control.async {
+            guard !self.running.isEmpty else { return }
+            self.collectGarbage()
+        }
+    }
+
+     
+     
     var garbageCollections: Int {
         shared.lock()
         defer { shared.unlock() }
@@ -357,6 +388,13 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
         shared.lock()
         defer { shared.unlock() }
         return storedMetrics
+    }
+
+     
+    var hasVirtualMachine: Bool {
+        shared.lock()
+        defer { shared.unlock() }
+        return storedHasRuntime
     }
 
      
@@ -582,6 +620,7 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
         guard let entry = running[id] else { return }
         if entry.settled { return released(id) }
         running[id] = nil
+        if hasRuntime, entry.lane === lane { ranOnRuntime = true }
         let milliseconds = Int((now() &- entry.startedAt) / 1_000_000)
         let current = footprint()
         log(outcome, entry.job.declaration.name, entry.sessionID, milliseconds)
@@ -604,7 +643,7 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
         }
          
         let storeBytes = store.knownTotalBytes
-        let path = job.declaration.scriptPath
+        let path = Self.metricsKey(job.declaration)
         updateMetrics { metrics in
             metrics.runs += 1
             metrics.storeBytes = storeBytes
@@ -686,9 +725,10 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
         let text = String(decoding: data, as: UTF8.self)
         sources.insert(text, bytes: data.count, for: digest)
         let cacheBytes = sources.bytes
+        let key = Self.metricsKey(declaration)
         updateMetrics { metrics in
             metrics.sourceCacheBytes = cacheBytes
-            metrics.scripts[declaration.scriptPath, default: ModuleScriptHostMetrics.Script()].sourceBytes = data.count
+            metrics.scripts[key, default: ModuleScriptHostMetrics.Script()].sourceBytes = data.count
         }
         return .text(text)
     }

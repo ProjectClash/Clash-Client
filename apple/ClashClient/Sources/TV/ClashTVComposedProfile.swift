@@ -49,12 +49,34 @@ enum ClashTVComposedProfile {
     }
 
      
+     
+     
+     
+     
+    static let sourceID = "profile"
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    static func shownName(_ name: String) -> String {
+        let prefix = "[\(sourceID)] "
+        guard name.hasPrefix(prefix), name.count > prefix.count else { return name }
+        return String(name.dropFirst(prefix.count))
+    }
+
+     
     private static func composed(nodes source: OrderedJSON, schemeID: String) throws -> String {
         guard hasNodes(source), let scheme = try ConfigurationBuiltins.source(for: schemeID) else {
             throw Failure.noNodes("")
         }
         let composition = try ConfigurationComposer.compose(
-            sources: [ConfigurationInput(id: "profile", document: source)],
+            sources: [ConfigurationInput(id: sourceID, document: source)],
             rules: ConfigurationInput(id: scheme.record.id, document: try OrderedJSON.parse(scheme.documentJSON))
         )
         return try ConfigTransforms.jsonToYAML(composition.document.serialized())

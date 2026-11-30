@@ -1143,10 +1143,14 @@ struct ProfileFinalConfigurationView: View {
                 Text(clash: .copy(title))
                     .font(.body.weight(.medium))
                     .foregroundStyle(.primary)
-                Text(clash: .copy(detail))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                 
+                 
+                ForEach(Array(detail.components(separatedBy: "\n").enumerated()), id: \.offset) { _, sentence in
+                    Text(clash: .copy(sentence))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if !strippedKeys.isEmpty {
                      
                      

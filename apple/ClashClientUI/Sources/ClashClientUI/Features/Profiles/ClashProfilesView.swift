@@ -121,6 +121,47 @@ public struct ClashConfigurationCentreLibraries {
     }
 }
 
+ 
+ 
+ 
+ 
+ 
+public struct ClashConfigurationCentreReadFailure {
+    public enum Place: Equatable, Sendable {
+         
+         
+         
+        case page
+         
+         
+         
+        case libraries
+    }
+
+    public let place: Place
+    public let reason: ClashDisplayText
+    public let retry: () -> Void
+
+    public init(place: Place, reason: ClashDisplayText, retry: @escaping () -> Void) {
+        self.place = place
+        self.reason = reason
+        self.retry = retry
+    }
+
+     
+     
+     
+    public init?(list: ClashDisplayText?, library: ClashDisplayText?, retry: @escaping () -> Void) {
+        if let list {
+            self.init(place: .page, reason: list, retry: retry)
+        } else if let library {
+            self.init(place: .libraries, reason: library, retry: retry)
+        } else {
+            return nil
+        }
+    }
+}
+
 private struct ClashConfigurationSearchingKey: EnvironmentKey {
     static let defaultValue = false
 }
@@ -244,6 +285,12 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
      
      
     private let libraries: ClashConfigurationCentreLibraries?
+     
+     
+     
+     
+     
+    private let readFailure: ClashConfigurationCentreReadFailure?
 
      
      
@@ -287,6 +334,7 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
         quickAddLeads: Bool = false,
         configurationPage: ((Profile.ID) -> ClashConfigurationPageParts)? = nil,
         libraries: ClashConfigurationCentreLibraries? = nil,
+        readFailure: ClashConfigurationCentreReadFailure? = nil,
         capabilityInterceptor:
             ((ClashProfilesCapabilityDestination) -> Bool)? = nil,
         @ViewBuilder icon: @escaping (ClashSymbol) -> Icon,
@@ -309,6 +357,7 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
         self.quickAddLeads = quickAddLeads
         self.configurationPage = configurationPage
         self.libraries = libraries
+        self.readFailure = readFailure
         self.capabilityInterceptor = capabilityInterceptor
         self.icon = icon
         self.capabilityContent = capabilityContent
@@ -572,7 +621,17 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
 
     @ViewBuilder
     private var ownRootPage: some View {
-        if isCenterSection {
+        if let readFailure, readFailure.place == .page, isCenterSection {
+             
+             
+             
+             
+             
+            ClashConfigurationLibraryList(palette: palette, accessibilityIdentifier: "profile-center.root") {
+                readFailureSection(readFailure)
+                if snapshot.profiles.canBackup { dataSection }
+            }
+        } else if isCenterSection {
             ClashConfigurationLibraryList(palette: palette, accessibilityIdentifier: "profile-center.root") {
                 if let quickAdd, isCenterSection, quickAddLeads { quickAdd() }
                 if !hidesEmptyProfilesSection { profilesSection }
@@ -774,6 +833,8 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
      
     private var showsAddControl: Bool {
         listPresentation == nil
+             
+            && readFailure?.place != .page
             && (snapshot.profiles.canCreateEmpty
                 || snapshot.profiles.canImport)
     }
@@ -919,7 +980,7 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
             title: "No Profiles",
             message: ""
         ) {
-            icon(.listBulletRectangle)
+            icon(.trayFullFill)
         }
         .padding(ClashTheme.Spacing.standard)
         
@@ -939,7 +1000,7 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
                         message:
                             "Add a profile to choose its sources and rules."
                     ) {
-                        icon(.listBulletRectangle)
+                        icon(.trayFullFill)
                     }
                     .padding(ClashTheme.Spacing.standard)
                 }
@@ -1103,14 +1164,36 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
      
      
      
+     
+     
+     
+     
+     
+     
+    @ViewBuilder
     private func librariesSection(_ libraries: ClashConfigurationCentreLibraries) -> some View {
+        if let libraryReadFailure { readFailureSection(libraryReadFailure) }
         ClashConfigurationLibraryCard(palette: palette, nativeList: isCenterSection) {
-            libraryRow(.nodes, title: "Node Library", symbol: .serverRack,
-                       identifier: "profile-center.library.nodes", libraries)
-            libraryRow(.rules, title: "Rule Library", symbol: .listBulletRectangle,
-                       identifier: "profile-center.library.rules", libraries)
+            if libraryReadFailure == nil {
+                libraryRow(.nodes, title: "Node Library", symbol: .serverRack,
+                           identifier: "profile-center.library.nodes", libraries)
+                libraryRow(.rules, title: "Rule Library", symbol: .ruleDomain,
+                           identifier: "profile-center.library.rules", libraries)
+            }
             libraryRow(.scripts, title: "Override Library", symbol: .curlybraces,
                        identifier: "profile-center.library.scripts", libraries)
+        }
+    }
+
+     
+    private var libraryReadFailure: ClashConfigurationCentreReadFailure? {
+        readFailure?.place == .libraries ? readFailure : nil
+    }
+
+     
+    private func readFailureSection(_ failure: ClashConfigurationCentreReadFailure) -> some View {
+        Section {
+            ClashConfigurationReadFailureView(reason: failure.reason, retry: failure.retry)
         }
     }
 
@@ -1712,6 +1795,11 @@ private struct ClashProfileRow<
                                 )
                                 .foregroundStyle(.primary)
                                 .lineLimit(1)
+                                 
+                                 
+                                 
+                                 
+                                .truncationMode(.middle)
                              
                              
                              
@@ -2293,7 +2381,7 @@ private struct ClashProfileDetailView<
         Section {
             nativeValueRow("Name") {
                 if profile.canRename {
-                    nameEditor.multilineTextAlignment(.trailing)
+                    nameEditor.clashSpacedValueAlignment(typing: editingName)
                 } else {
                     Text(verbatim: profile.label)
                 }
@@ -2301,6 +2389,7 @@ private struct ClashProfileDetailView<
             .onChange(of: editingName) { focused in
                 if profile.canRename, !focused { commitRename(profile) }
             }
+             
              
              
              
@@ -2646,7 +2735,7 @@ private struct ClashProfileDetailView<
                             Spacer(minLength: ClashTheme.Spacing.compact)
                             if profile.canRename {
                                 nameEditor
-                                    .multilineTextAlignment(.trailing)
+                                    .clashSpacedValueAlignment(typing: editingName)
                             } else {
                                 Text(profile.label)
                                     .foregroundStyle(.secondary)
@@ -3098,7 +3187,7 @@ private struct ClashProfileDetailView<
             if profile.canEditSource {
                 Button { present(.sourceEditor(profile.id)) } label: {
                     ClashProfileActionRow(title: "Edit Source",
-                        symbol: .curlybraces, tint: .primary, icon: icon)
+                        symbol: .docText, tint: .primary, icon: icon)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("profile-detail.edit-source")
@@ -3120,7 +3209,7 @@ private struct ClashProfileDetailView<
             Button { activeCapability = .override(profile.id) } label: {
                 ClashProfileActionRow(title: "Overrides and Scripts",
                     value: profile.overrideScriptName.map { .verbatim($0) },
-                    symbol: .sliderHorizontal3, tint: .primary, icon: icon)
+                    symbol: .curlybraces, tint: .primary, icon: icon)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("profile.detail.override")
@@ -3477,6 +3566,8 @@ private struct ClashProfileReorderView: View {
                     HStack(spacing: ClashTheme.Spacing.row) {
                         Text(profile.label)
                             .lineLimit(1)
+                             
+                            .truncationMode(.middle)
                         Spacer(minLength: ClashTheme.Spacing.compact)
                         if profile.isCurrent {
                             Text("In Use")

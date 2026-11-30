@@ -101,8 +101,11 @@ enum ClashMacPageObjectRows {
         case .ruleSet: path = "rule-providers.*.type"
         case .listener: path = "listeners[*].type"
         }
-        let words = copy.entry(forPath: path, language: ConfigurationFieldCopy.Language(locale: locale))?
-            .presets.first { $0.value == item.type }?.label ?? item.type
+         
+        let words = item.kind == .group
+            ? ClashMacValueWords.groupKind(item.type, names: ClashMacValueWords.valueNames(path: path, copy: copy, locale: locale), locale: locale)
+            : copy.entry(forPath: path, language: ConfigurationFieldCopy.Language(locale: locale))?
+                .presets.first { $0.value == item.type }?.label ?? item.type
         return [words, item.port].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 

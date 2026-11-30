@@ -30,6 +30,20 @@ struct ModuleH2Limits: Equatable, Sendable {
      
      
      
+     
+     
+     
+    var unusedIdleTimeout: TimeInterval?
+     
+     
+     
+     
+     
+     
+    static let unaskedDrain: TimeInterval = 1
+     
+     
+     
     var backlogTimeout: TimeInterval = 10
      
      
@@ -46,9 +60,14 @@ struct ModuleH2Limits: Equatable, Sendable {
      
     static var app: ModuleH2Limits {
 #if os(macOS)
+         
+         
+         
         return ModuleH2Limits(maximumConcurrentStreams: 100, streamWindow: 1 << 20, connectionWindow: 4 << 20)
 #else
-        return ModuleH2Limits(maximumConcurrentStreams: 32, streamWindow: 128 << 10, connectionWindow: 512 << 10)
+        var limits = ModuleH2Limits(maximumConcurrentStreams: 32, streamWindow: 128 << 10, connectionWindow: 512 << 10)
+        limits.unusedIdleTimeout = 5
+        return limits
 #endif
     }
 
@@ -328,6 +347,11 @@ final class ModuleH2Connection {
     private var closedSet: Set<UInt32> = []
      
     private var lastPeerStream: UInt32 = 0
+     
+     
+     
+     
+    private(set) var idledOutUnasked = false
      
     private var nextStream: UInt32 = 1
      
@@ -1046,10 +1070,13 @@ final class ModuleH2Connection {
 
     private func armIdle() {
         guard idleTimer == nil, streams.isEmpty, !ended else { return }
-        idleTimer = ModuleDeadline(after: limits.idleTimeout, queue: queue) { [weak self] in
+        let unused = role == .server && lastPeerStream == 0
+        let early = unused ? limits.unusedIdleTimeout : nil
+        idleTimer = ModuleDeadline(after: early ?? limits.idleTimeout, queue: queue) { [weak self] in
             guard let self else { return }
             self.idleTimer = nil
             guard self.streams.isEmpty else { return }
+            self.idledOutUnasked = early != nil
             self.goAway(.noError, #"idle"#)
         }
     }

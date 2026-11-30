@@ -36,3 +36,20 @@ public enum ClashErrorCopy {
 extension ConfigurationLibraryError: ClashAuthoredError {
     public var displayText: ClashDisplayText { .copy(copyKey) }
 }
+
+ 
+ 
+ 
+extension ConfigurationRuleGroupError: ClashAuthoredError {
+    public var displayText: ClashDisplayText {
+        switch self {
+        case .nameRequired: .copy("Group name is required.")
+        case .duplicate(let name): .format("Group name is already in use: %@", [name])
+        case .cycle(let name): .format("Groups cannot refer back to themselves: %@", [name])
+        case .inUse(let name): .format("Change references to this group before deleting it: %@", [name])
+        case .typeRequired: .copy("Choose a type to use this group.")
+        case .unreadable(let name): .format("The group “%@” can’t be read. Its contents were left unchanged.", [name])
+        case .unreadableAt(let place): .format("Group %@ can’t be read. Its contents were left unchanged.", [String(place)])
+        }
+    }
+}

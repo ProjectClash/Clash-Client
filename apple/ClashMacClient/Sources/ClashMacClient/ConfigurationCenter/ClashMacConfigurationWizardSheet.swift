@@ -17,6 +17,9 @@ public struct ClashMacConfigurationWizardActions {
      
      
     public var preview: (@MainActor (ConfigurationCreationDraft) async throws -> ClashMacWizardPreview)?
+     
+     
+    public var checkDialers: (@MainActor (ConfigurationCreationDraft) async -> ConfigurationDialerReach.Missing?)?
 
     public init(
         create: @escaping @MainActor (ConfigurationCreationDraft, UInt64, String) async throws -> Void,
@@ -144,6 +147,8 @@ public struct ClashMacConfigurationWizardSheet: View {
      
      
     @State private var refusedForItsRules: String?
+     
+    @StateObject private var dialers = ClashMacDialerQuestion()
 
     public init(
         model: ClashMacConfigurationLibraryModel,
@@ -174,7 +179,7 @@ public struct ClashMacConfigurationWizardSheet: View {
         return actions
     }
 
-    private var canAdvance: Bool { ClashMacConfigurationWizardRules.canAdvance(draft) && !busy }
+    private var canAdvance: Bool { ClashMacConfigurationWizardRules.canAdvance(draft) && !busy && !dialers.checking }
 
     private var stepTitle: ClashDisplayText {
         switch draft.step {
@@ -266,6 +271,39 @@ public struct ClashMacConfigurationWizardSheet: View {
             } message: {
                 Text(clash: .copy("This profile has changes that have not been saved."))
             }
+             
+             
+             
+             
+            .alert(Text(clash: dialerQuestionText), isPresented: Binding(
+                get: { dialers.missing != nil }, set: { if !$0 { dialers.dismiss() } }),
+                presenting: dialers.missing) { question in
+                Button { answerDialers(question, adding: true) } label: { Text(clash: .copy("Add Its Nodes")) }
+                    .keyboardShortcut(.defaultAction)
+                    .accessibilityIdentifier("configuration-center.dialer.add")
+                Button { answerDialers(question, adding: false) } label: { Text(clash: .copy("Don’t Add Its Nodes")) }
+                    .accessibilityIdentifier("configuration-center.dialer.skip")
+            }
+    }
+
+     
+    private func sourceName(_ id: String) -> String? {
+        draft.sources(in: model.snapshot).first { $0.id == id }?.displayLabel(locale: locale)
+    }
+
+     
+    private var dialerQuestionText: ClashDisplayText {
+        guard let question = dialers.missing, let source = sourceName(question.sourceID) else { return .verbatim("") }
+        return .format("“%@” only works through a node in “%@”. Add the nodes from “%@” too?",
+                       [question.node, source, source])
+    }
+
+     
+     
+    private func answerDialers(_ question: ConfigurationDialerReach.Missing, adding: Bool) {
+        guard let source = dialers.answer(question, adding: adding) else { return toRules() }
+        if !draft.selectedSourceIDs.contains(source) { draft.selectedSourceIDs.append(source) }
+        advance()
     }
 
     private var wizardFrame: some View {
@@ -301,7 +339,7 @@ public struct ClashMacConfigurationWizardSheet: View {
                  
                  
                 Button { addingSource = true } label: { Text(clash: .opens("Add Source", locale: locale)) }
-                    .disabled(busy)
+                    .disabled(busy || dialers.checking)
                     .accessibilityIdentifier("configuration-center.wizard.add-source")
             } else {
                 Button(action: back) { Text(clash: .copy("Back")) }
@@ -322,7 +360,7 @@ public struct ClashMacConfigurationWizardSheet: View {
                 primaryTitle: draft.step == .sources ? .copy("Next") : .copy("Save"),
                 primaryIdentifier: "configuration-center.wizard.next",
                 primaryDisabled: !canAdvance,
-                isBusy: busy,
+                isBusy: busy || dialers.checking,
                 onClose: { if draft != ConfigurationCreationDraft() && !busy { confirmsDiscard = true } else { dismiss() } },
                 onPrimary: advance
             )
@@ -588,8 +626,19 @@ public struct ClashMacConfigurationWizardSheet: View {
         error = nil
         switch draft.step {
         case .sources:
-            if draft.selectedRuleID == nil { draft.selectedRuleID = ConfigurationBuiltins.basicRuleID }
-            draft.step = .rules
+             
+             
+            let value = draft
+            var check: (@MainActor () async -> ConfigurationDialerReach.Missing?)?
+            if let read = actions.checkDialers {
+                check = {
+                    guard let found = await read(value), sourceName(found.sourceID) != nil else { return nil }
+                    return found
+                }
+            }
+             
+             
+            dialers.ask(check, current: { value == draft && !addingSource && scopeSourceID == nil }, proceed: toRules)
         case .rules:
             draft.label = suggestedLabel
              
@@ -598,6 +647,12 @@ public struct ClashMacConfigurationWizardSheet: View {
         case .finish:
             save()
         }
+    }
+
+     
+    private func toRules() {
+        if draft.selectedRuleID == nil { draft.selectedRuleID = ConfigurationBuiltins.basicRuleID }
+        draft.step = .rules
     }
 
      

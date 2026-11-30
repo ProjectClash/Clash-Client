@@ -111,6 +111,8 @@ final class ClashTVTunnelController: ObservableObject {
     typealias PendingSeedPreparer = @Sendable (_ container: URL, _ publishedConfig: String) throws -> String
     private let preparePendingSeeds: PendingSeedPreparer
     private let pollSleep: @MainActor () async throws -> Void
+     
+    private let pickRecordDefaults: UserDefaults?
     private var presentation = ClashTVPollingPresentation(page: .configuration, active: false)
     private var presentationEpoch: UInt64 = 0
     private let observationClock: @MainActor () -> ClashTVObservation.Moment
@@ -221,9 +223,11 @@ final class ClashTVTunnelController: ObservableObject {
         clock: @escaping @MainActor () -> Date = { Date() },
         pollSleep: @escaping @MainActor () async throws -> Void = { try await Task.sleep(for: .seconds(1)) },
         preparePendingSeeds: PendingSeedPreparer? = nil,
-        ipcChannel: ClashTVIPCChannel = .shared
+        ipcChannel: ClashTVIPCChannel = .shared,
+        pickRecordDefaults: UserDefaults? = UserDefaults(suiteName: ClashAppIdentifiers.defaultsSuite)
     ) {
         self.ipcChannel = ipcChannel
+        self.pickRecordDefaults = pickRecordDefaults
         self.ipStackDefaults = ipStackDefaults
         self.container = container
         self.messageReader = messageReader
@@ -1454,12 +1458,76 @@ final class ClashTVTunnelController: ObservableObject {
     }
 
 
+     
+     
+     
+     
+    private var pickProfileID: String? {
+        if state.isConnected, let running = startRecord()?.running?.profileID, !running.isEmpty { return running }
+        return publishedPointer()?.profileID
+    }
+
+    private func updatePickRecord(_ change: (inout ClashTVPickRecord) -> Void) {
+        var record = ClashTVPickRecord.load(from: pickRecordDefaults)
+        let before = record
+        change(&record)
+        if record != before { record.write(to: pickRecordDefaults) }
+    }
+
+     
+    private var recordedPicks: [String: ClashTVPickRecord.Entry] {
+        publishedPointer().map { ClashTVPickRecord.load(from: pickRecordDefaults).entries(for: $0.profileID) } ?? [:]
+    }
+
+     
+     
+    private func overlayStoppedGroups() {
+        state.proxyGroups = ClashTVKernelSnapshots.overlaying(state.proxyGroups, hidden: state.hiddenProxyGroups,
+                                                              entries: recordedPicks)
+    }
+
+     
+     
+    private func settlePendingPicks() {
+        guard state.isConnected else { return }
+         
+         
+        let record = ClashTVPickRecord.load(from: pickRecordDefaults)
+        guard record.profiles.values.contains(where: { $0.values.contains(where: \.pending) }),
+              let running = startRecord()?.running?.profileID, !running.isEmpty,
+              record.entries(for: running).values.contains(where: \.pending) else { return }
+        let held = Self.pickHeld(state.hiddenProxyGroups + state.proxyGroups)
+        updatePickRecord { _ = $0.settle(profile: running, held: held) }
+    }
+
+     
+     
+     
+     
+    nonisolated static func pickHeld(_ groups: [ClashProxyGroupSnapshot]) -> [String: ClashTVPickRecord.Held] {
+        var held: [String: ClashTVPickRecord.Held] = [:]
+        for group in groups {
+            held[group.name] = .init(type: group.type, now: group.runtimeSelection, fixed: group.configuredSelection,
+                                     first: group.members.first?.name)
+        }
+        return held
+    }
+
     func pin(member: String, group: String) async {
         state.beginOperation()
         guard state.isConnected else {
+             
+             
             state.pin(member: member, in: group)
+            if state.proxyGroups.first(where: { $0.name == group })?.currentSelection == member,
+               let profile = pickProfileID {
+                updatePickRecord { $0.record(member, in: group, profile: profile, pending: true) }
+                overlayStoppedGroups()
+            }
             return
         }
+         
+        let profile = pickProfileID
         let generation = ipcGeneration
         controlRevision &+= 1
         let revision = controlRevision
@@ -1467,6 +1535,11 @@ final class ClashTVTunnelController: ObservableObject {
         do {
             state.observations.proxies.waitForUpdate()
             let reply = try await send(["cmd": "select", "group": group, "name": member], expectedGeneration: generation)
+             
+             
+            if Self.isOK(reply), let profile {
+                updatePickRecord { $0.record(member, in: group, profile: profile, pending: false) }
+            }
             guard generation.isValid, revision == controlRevision else { return }
             guard Self.isOK(reply) else { throw Self.replyError(reply) }
              
@@ -1481,6 +1554,7 @@ final class ClashTVTunnelController: ObservableObject {
             if await landedAfterLostReply(error, group: group, generation: generation, revision: revision, epoch: epoch,
                                           landed: { $0["now"] as? String == member || $0["fixed"] as? String == member }) {
                 ClashLogStore.shared.append(#"tv pin outcome  reply lost, read-back shows the member in use"#, stream: .app)
+                if let profile { updatePickRecord { $0.record(member, in: group, profile: profile, pending: false) } }
                 if presentation.active && presentationEpoch == epoch {
                     await refreshProxyDelays(forceDocument: true)
                 }
@@ -1499,8 +1573,14 @@ final class ClashTVTunnelController: ObservableObject {
         state.beginOperation()
         guard state.isConnected else {
             state.unpin(group: group)
+             
+            if let profile = pickProfileID {
+                updatePickRecord { $0.release(group: group, profile: profile) }
+                overlayStoppedGroups()
+            }
             return
         }
+        let profile = pickProfileID
         let generation = ipcGeneration
         controlRevision &+= 1
         let revision = controlRevision
@@ -1508,6 +1588,8 @@ final class ClashTVTunnelController: ObservableObject {
         do {
             state.observations.proxies.waitForUpdate()
             let reply = try await send(["cmd": "unfix", "group": group], expectedGeneration: generation)
+             
+            if Self.isOK(reply), let profile { updatePickRecord { $0.forget(group: group, profile: profile) } }
             guard generation.isValid, revision == controlRevision else { return }
             guard Self.isOK(reply) else { throw Self.replyError(reply) }
             if presentation.active && presentationEpoch == epoch {
@@ -1521,6 +1603,7 @@ final class ClashTVTunnelController: ObservableObject {
             if await landedAfterLostReply(error, group: group, generation: generation, revision: revision, epoch: epoch,
                                           landed: { $0["fixed"] as? String == "" }) {
                 ClashLogStore.shared.append(#"tv unpin outcome  reply lost, read-back shows the pin released"#, stream: .app)
+                if let profile { updatePickRecord { $0.forget(group: group, profile: profile) } }
                 if presentation.active && presentationEpoch == epoch {
                     await refreshProxyDelays(forceDocument: true)
                 }
@@ -2219,7 +2302,7 @@ final class ClashTVTunnelController: ObservableObject {
          
         if !state.isConnected {
             state.observations.proxies.useConfiguration()
-            state.proxyGroups = facts.proxyGroups
+            state.proxyGroups = ClashTVKernelSnapshots.overlaying(facts.proxyGroups, hidden: [], entries: recordedPicks)
              
              
             state.hiddenProxyGroups = []
@@ -3001,8 +3084,11 @@ final class ClashTVTunnelController: ObservableObject {
                            fromTunnel: Bool = true) -> [String: ClashTVKernelSnapshots.GroupSelection] {
         let decoded = ClashTVKernelSnapshots.proxies(summary: summary, members: memberPages.mapValues(\.members),
                                                      groupOrder: groupOrder)
-        state.proxyGroups = decoded.groups
+         
+        state.proxyGroups = fromTunnel ? decoded.groups
+            : ClashTVKernelSnapshots.overlaying(decoded.groups, hidden: decoded.hiddenGroups, entries: recordedPicks)
         state.hiddenProxyGroups = decoded.hiddenGroups
+        if fromTunnel { settlePendingPicks() }
         state.nodeCount = decoded.nodeCount
          
          

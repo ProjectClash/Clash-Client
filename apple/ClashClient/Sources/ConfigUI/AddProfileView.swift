@@ -446,7 +446,8 @@ struct AddProfileView: View {
                 "Name",
                 hint: "Optional",
                 text: $draft.label,
-                identifier: "profile.add.name"
+                identifier: "profile.add.name",
+                spaced: true
             )
         } footer: {
             Text(ClashCopy.key(

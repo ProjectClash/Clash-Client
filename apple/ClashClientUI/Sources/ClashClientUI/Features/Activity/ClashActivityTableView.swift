@@ -524,7 +524,7 @@ struct ClashActivityTable: NSViewRepresentable {
                 filters.append((text("Show Only This Process"), first.connection.process))
             }
             if !first.proxy.isEmpty, !first.connection.chains.isEmpty {
-                filters.append((text("Show Only This Proxy"), first.proxy))
+                filters.append((text("Show Only This Proxy"), first.outbound))
             }
             if targets.count == 1, !filters.isEmpty {
                 menu.addItem(.separator())
@@ -834,6 +834,8 @@ struct ClashActivityMacFilterBar: View {
     let summaries: [ClashActivityChainSummary]
     let total: Int
     @Binding var keywords: Set<String>
+     
+    var nodeSourceLabels: [String: String] = [:]
 
     private struct Outbound: Identifiable {
         let id: String
@@ -851,7 +853,7 @@ struct ClashActivityMacFilterBar: View {
             value.count += summary.connectionCount
             value.upload &+= summary.upload
             value.download &+= summary.download
-            value.chains.insert(summary.chains.joined(separator: " → "))
+            value.chains.insert(summary.shownChains(nodeSourceLabels).joined(separator: " → "))
             byName[name] = value
         }
         return byName.values.sorted { ($0.count, $1.id) > ($1.count, $0.id) }
@@ -874,7 +876,7 @@ struct ClashActivityMacFilterBar: View {
                         }
                         ForEach(outbounds) { outbound in
                             word(
-                                Text(verbatim: outbound.id), count: outbound.count,
+                                Text(verbatim: ClashActivityTableRow.shown(outbound.id, nodeSourceLabels)), count: outbound.count,
                                 traffic: (outbound.download, outbound.upload),
                                 on: keywords.contains(outbound.id)
                             ) {
@@ -890,7 +892,7 @@ struct ClashActivityMacFilterBar: View {
                             keywords.remove(keyword)
                         } label: {
                             HStack(spacing: 4) {
-                                Text(verbatim: keyword)
+                                Text(verbatim: ClashActivityTableRow.shown(keyword, nodeSourceLabels))
                                 Image(systemName: "xmark.circle.fill")
                                     .foregroundStyle(.secondary)
                             }
@@ -1038,10 +1040,11 @@ struct ClashActivityMacConnectionDetail: View {
     let connection: ClashActivityConnectionSnapshot
     let title: String
     let palette: ClashProductPalette
+    var nodeSourceLabels: [String: String] = [:]
     let copy: (String) -> Void
     @Environment(\.clashThroughputUnit) private var throughputUnit
 
-    private var row: ClashActivityTableRow { ClashActivityTableRow(connection: connection) }
+    private var row: ClashActivityTableRow { ClashActivityTableRow(connection: connection).named(by: nodeSourceLabels) }
 
     var body: some View {
         ScrollView {
@@ -1142,14 +1145,14 @@ struct ClashActivityMacConnectionDetail: View {
                 Fact(label: "Upload speed", value: c.uploadSpeed.map { ClashThroughputFormatter.rate($0, unit: throughputUnit) } ?? ""),
                 Fact(label: "Download speed", value: c.downloadSpeed.map { ClashThroughputFormatter.rate($0, unit: throughputUnit) } ?? ""),
             ]),
-            Section(title: "Proxy chain", rows: c.chains.map { Fact(label: "Proxy", value: $0) }),
+            Section(title: "Proxy chain", rows: row.shownChains.map { Fact(label: "Proxy", value: $0) }),
             Section(title: "Metadata", rows: [
                 Fact(label: "Destination GeoIP", value: c.destinationGeoIP.joined(separator: " ")),
                 Fact(label: "Destination ASN", value: c.destinationIPASN),
                 Fact(label: "Source GeoIP", value: c.sourceGeoIP.joined(separator: " ")),
                 Fact(label: "Source ASN", value: c.sourceIPASN),
                 Fact(label: "DNS mode", value: c.dnsMode),
-                Fact(label: "Special proxy", value: c.specialProxy),
+                Fact(label: "Special proxy", value: ClashActivityTableRow.shown(c.specialProxy, row.nodeSourceLabels)),
                 Fact(label: "Special rules", value: c.specialRules),
             ]),
         ]
@@ -1194,6 +1197,7 @@ struct ClashActivityMacConnectionDetail: View {
 struct ClashActivityMacChainTotals: View {
     let summaries: [ClashActivityChainSummary]
     let palette: ClashProductPalette
+    var nodeSourceLabels: [String: String] = [:]
     let onChoose: (String) -> Void
 
     @Environment(\.colorScheme) private var colorScheme
@@ -1219,7 +1223,7 @@ struct ClashActivityMacChainTotals: View {
                                 if let outbound = summary.chains.first { onChoose(outbound) }
                             } label: {
                                 row(
-                                    Text(verbatim: summary.path),
+                                    Text(verbatim: summary.shownChains(nodeSourceLabels).joined(separator: " → ")),
                                     Text(verbatim: "\(summary.connectionCount)"),
                                     Text(verbatim: ClashActivityByteFormatter.count(summary.download)),
                                     Text(verbatim: ClashActivityByteFormatter.count(summary.upload))

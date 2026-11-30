@@ -338,8 +338,10 @@ public struct ClashAboutView<
     }
 
     private var appIcon: some View {
+         
+         
         icon(.catCircleFill)
-            .font(.system(size: 56, weight: .semibold))
+            .font(.system(size: 70, weight: .semibold))
             .foregroundStyle(.tint)
             .frame(width: 64, height: 64)
             .accessibilityHidden(true)

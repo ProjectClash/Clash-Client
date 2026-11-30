@@ -593,6 +593,8 @@ struct ProfileProviderDefinitionEditorView: View {
     @Environment(\.configurationFieldCopy) private var fieldCopy
     @Environment(\.locale) private var locale
     @StateObject private var draft: ProfileProviderDefinitionEditorDraft
+     
+    @FocusState private var typingName: Bool
     @State private var selectedFile: ExternalResourceImportFile?
     @State private var showsFileImporter = false
     @State private var errorMessage = ""
@@ -632,7 +634,8 @@ struct ProfileProviderDefinitionEditorView: View {
                     Text(clash: .copy("Name"))
                     Spacer(minLength: 12)
                     TextField(text: $draft.name, prompt: Text(verbatim: "provider1")) { Text(clash: .copy("Name")) }
-                        .multilineTextAlignment(.trailing)
+                        .focused($typingName)
+                        .clashSpacedValueAlignment(typing: typingName)
                         .font(.body.monospaced())
                         .disableAutocorrection(true)
                         .textInputAutocapitalization(.never)

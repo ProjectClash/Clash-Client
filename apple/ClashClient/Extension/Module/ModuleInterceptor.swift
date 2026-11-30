@@ -98,6 +98,8 @@ final class ModuleInterceptor: ModuleIntercepting {
     private var onIdentityWorked: (() -> Void)?
     private var ownLoop: [String: Date] = [:]
 
+
+
     init(engine: ModuleEngine, leaves: ModuleLeafStore?, services: ModuleExchangeServices, pinning: ModulePinningMonitor,
          sessions: ModuleSessionTable? = nil, revision: ModuleRunningRevision? = nil,
          onPinning: @escaping ([ModuleEngineReport.PinnedHost]) -> Void, onIdentityFailure: @escaping (String) -> Void = { _ in },
@@ -199,9 +201,13 @@ final class ModuleInterceptor: ModuleIntercepting {
              
              
             let metrics = services.metrics, log = services.log, queue = services.queue, grace = services.finalSendTimeout
+
+
             let sessionEnded = {
                 guard !over else { return }
                 over = true
+
+
                 lease.end()
                 metrics.update { $0.mitmSessions = max(0, $0.mitmSessions - 1) }
                 onEnd()
@@ -225,12 +231,18 @@ final class ModuleInterceptor: ModuleIntercepting {
                 case .failure(let failure):
                     if let signal = ModulePinningSignal.of(failure, hello: buffered) { serving?.suspect(serverName, signal) }
                     log.say("TLS with \(serverName) failed: \(failure)")
+
+
                     sessionEnded()
                 case .success(let front):
+
+
                     guard let serving else {
                          
                          
                         log.say("TLS with \(serverName) finished after its configuration was replaced: closed")
+
+
                         front.close()
                         return sessionEnded()
                     }
@@ -238,20 +250,29 @@ final class ModuleInterceptor: ModuleIntercepting {
                      
                     front.onAsked = { [weak serving] in serving?.pinning.asked(serverName) }
                     let context = ModuleExchangeContext(scheme: "https", host: serverName, target: target)
-                    let ended = { (drains: Bool) in
-                        guard drains else {
+                     
+                    let ended = { (drainWithin: TimeInterval?) in
+                        guard let drainWithin else {
                             front.close()
                             return sessionEnded()
                         }
                          
-                        front.closeAfterDraining(within: grace, queue: queue) { sessionEnded() }
+                        front.closeAfterDraining(within: drainWithin, queue: queue) { sessionEnded() }
                     }
+
+
                      
                     if front.negotiatedProtocol == #"h2"# {
-                        serving.runHTTP2(front.plaintext, context: context, caFingerprint: fingerprint, onEnd: ended)
+                         
+                         
+                         
+                        serving.runHTTP2(front.plaintext, context: context, caFingerprint: fingerprint) { drains, unasked in
+                            ended(drains ? (unasked ? min(grace, ModuleH2Limits.unaskedDrain) : grace) : nil)
+                        }
                     } else {
-                        serving.run(front.plaintext, buffered: Data(), clientEnded: false, context: context, caFingerprint: fingerprint,
-                                    onEnd: ended)
+                        serving.run(front.plaintext, buffered: Data(), clientEnded: false, context: context, caFingerprint: fingerprint) {
+                            ended($0 ? grace : nil)
+                        }
                     }
                 }
             }
@@ -273,6 +294,8 @@ final class ModuleInterceptor: ModuleIntercepting {
         }
         made = exchange
         key = ObjectIdentifier(exchange)
+
+
         sessions.add(exchange, caFingerprint: caFingerprint)
         exchange.start()
          
@@ -285,14 +308,19 @@ final class ModuleInterceptor: ModuleIntercepting {
      
      
     private func runHTTP2(_ client: ModuleStream, context: ModuleExchangeContext, caFingerprint: String?,
-                          onEnd: @escaping (_ drains: Bool) -> Void) {
+                          onEnd: @escaping (_ drains: Bool, _ unasked: Bool) -> Void) {
         var key: ObjectIdentifier?
-        let session = ModuleH2Session(client: client, context: context, services: services,
+        weak var made: ModuleH2Session?
+        let session = ModuleH2Session(client: client, context: context, services: services, limits: services.http2AppLimits,
                                       newest: { [weak sessions] in sessions?.services }) { [sessions] drains in
+            let unasked = made?.idledOutUnasked == true
             if let key { sessions.remove(key) }
-            onEnd(drains)
+            onEnd(drains, unasked)
         }
         key = ObjectIdentifier(session)
+        made = session
+
+
         sessions.add(session, caFingerprint: caFingerprint)
         session.start()
         let rung = engine?.ladder?.rung ?? (engine?.passThroughCauses.contains(.memory) == true ? .engineStopped : .normal)
@@ -422,6 +450,12 @@ enum ModuleEngineAssembly {
                                                  relieve(engine: engine, scripts: scripts)
                                              })
             if let make = ladderSeams.pressureSource { ladder.watchPressure(on: engine.queue, source: make) }
+             
+            ladder.recheck = { [queue = engine.queue] seconds, work in
+                let item = DispatchWorkItem(block: work)
+                queue.asyncAfter(deadline: .now() + seconds, execute: item)
+                return { item.cancel() }
+            }
             engine.ladder = ladder
             allowance = ladder
         } else {
@@ -430,7 +464,14 @@ enum ModuleEngineAssembly {
         var services = ModuleExchangeServices(
             queue: engine.queue, program: program,
             budget: previous?.services.budget ?? ModuleBodyBudget(limits: .current, metrics: engine.metrics, spillDirectory: storage.bodies,
-                                                                  relieve: { [weak engine] in relieve(engine: engine, scripts: scripts) }),
+                                                                  relieve: { [weak engine] in relieve(engine: engine, scripts: scripts) },
+                                                                   
+                                                                  scriptsWarm: { [weak scripts] in scripts.map { !$0.isAvailable || $0.hasVirtualMachine } ?? false },
+                                                                   
+                                                                  later: { [weak engine] delay, work in
+                                                                      engine?.queue.asyncAfter(deadline: .now() + delay, execute: work)
+                                                                  },
+                                                                  say: { [weak engine] in engine?.log.say($0) }),
             allowance: allowance, scripts: scripts, upstreams: connector, metrics: engine.metrics, log: engine.log,
             rejects: previous?.services.rejects ?? ModuleRejectUpgradeBox(), now: reporter.now,
             headTimeout: engine.headTimeout, finalSendTimeout: engine.finalSendTimeout)

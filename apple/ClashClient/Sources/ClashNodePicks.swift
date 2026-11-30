@@ -19,28 +19,12 @@ final class ClashNodePicks {
      
     typealias Perform = @MainActor (_ group: String, _ member: String) async -> Void
 
-     
-    enum Repick {
-         
-         
-         
-         
-        case skipped
-         
-         
-         
-         
-         
-        case madeAtOnce
-    }
-
     private struct Pick {
         let group: String
         let member: String
          
          
         let profile: String?
-        let repick: Repick
         let perform: Perform
          
         let heldWhenPicked: Bool
@@ -75,8 +59,17 @@ final class ClashNodePicks {
      
      
      
+     
+     
+     
+     
+     
+     
+     
+     
+     
     @discardableResult
-    func pick(_ group: String, _ member: String, repick: Repick, perform: @escaping Perform) -> Bool {
+    func pick(_ group: String, _ member: String, perform: @escaping Perform) -> Bool {
         guard let nodes else { return false }
         dropWaiting(in: group, .laterPick)
          
@@ -91,7 +84,7 @@ final class ClashNodePicks {
             !ProxyGroupControlKind(rawType: $0.type).canBeUnpinned && $0.holdsSelection(member)
         } ?? false
         pending.append(Pick(group: group, member: member, profile: nodes.activeProfileID,
-                            repick: repick, perform: perform, heldWhenPicked: held))
+                            perform: perform, heldWhenPicked: held))
         next()
         guard let waiting = pending.firstIndex(where: { $0.group == group }) else { return false }
         pending[waiting].waited = true
@@ -133,7 +126,7 @@ final class ClashNodePicks {
             if let group = nodes.groups.first(where: { $0.name == wanted.group }),
                !ProxyGroupControlKind(rawType: group.type).canBeUnpinned,
                group.holdsSelection(wanted.member),
-               wanted.repick == .skipped || (wanted.waited && !wanted.heldWhenPicked) {
+               wanted.waited && !wanted.heldWhenPicked {
                 note(wanted.group, wanted.member, .groupIsOnIt)
                 return
             }

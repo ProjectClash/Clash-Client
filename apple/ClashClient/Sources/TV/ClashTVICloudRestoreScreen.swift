@@ -26,6 +26,42 @@ enum ClashTVICloudRestorePresentation {
         return String(localized: "From iCloud · \(restored.sourceDevice) · \(when)")
     }
 
+     
+     
+     
+     
+     
+     
+    static func failureLine(_ error: Error) -> String {
+        switch error {
+        case let source as BackupRecordSourceError:
+            switch source {
+            case .noAccount:
+                return String(localized: "Sign in to iCloud on this Apple TV to restore from your iPhone.")
+            case .accountNotUsable(.restricted):
+                return String(localized: "iCloud is restricted on this Apple TV. Lift the restriction, then try again.")
+            case .accountNotUsable(.temporarilyUnavailable):
+                return String(localized: "The iCloud account on this Apple TV needs attention. Check it in Settings, then try again.")
+            case .accountNotUsable(.couldNotDetermine):
+                return String(localized: "Can’t reach iCloud right now. Try again later.")
+            case .unavailable(let words):
+                if words.isEmpty { return String(localized: "Can’t reach iCloud right now. Try again later.") }
+                return String(localized: "Can’t reach iCloud right now. Try again later. (\(words))")
+            case .notFound:
+                return String(localized: "This backup is no longer in iCloud. In Clash on your iPhone or Mac, turn “Sync Profiles to Apple TV” off and on again, then try again.")
+            }
+        case let archive as BackupEnvelope.DecodeError:
+            switch archive {
+            case .malformed:
+                return String(localized: "This backup can’t be read. In Clash on your iPhone or Mac, turn “Sync Profiles to Apple TV” off and on again, then try again.")
+            case .unsupportedSchema:
+                return String(localized: "This backup comes from a newer version of Clash. Update Clash on this Apple TV first.")
+            }
+        default:
+            return error.localizedDescription
+        }
+    }
+
     static func sourceChoice(_ summary: BackupRecordSummary) -> String {
         let device = summary.sourceDevice ?? summary.installID
         let when = summary.exportedAt?.formatted(.relative(presentation: .named)) ?? ""
@@ -95,6 +131,7 @@ struct ClashTVICloudRestoreScreen: View {
             }
             if let failure {
                  
+                 
                 Text(verbatim: failure)
                     .foregroundStyle(.red)
             }
@@ -135,9 +172,10 @@ struct ClashTVICloudRestoreScreen: View {
         } catch {
              
             guard !Task.isCancelled, !(error is CancellationError) else { return }
-            failure = error.localizedDescription
+            let line = ClashTVICloudRestorePresentation.failureLine(error)
+            failure = line
              
-            state.post(ClashTVFeedback.couldNotRestore(reason: error.localizedDescription), for: .restore)
+            state.post(ClashTVFeedback.couldNotRestore(reason: line), for: .restore)
         }
     }
 

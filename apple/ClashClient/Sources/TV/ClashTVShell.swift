@@ -269,7 +269,7 @@ struct ClashTVShell: View {
      
     @State private var lastAnnouncedFeedback = 0
 
-    init(stage: ClashTVTestStage?, connectsOnLaunch: Bool = false, updatesOnLaunch: Bool = false, matrix: ClashTVLaunchOverrides? = nil, store: ClashTVSubscriptionStore = ClashTVSubscriptionStore()) {
+    init(stage: ClashTVTestStage?, connectsOnLaunch: Bool = false, updatesOnLaunch: Bool = false, matrix: ClashTVLaunchOverrides? = nil, store: ClashTVSubscriptionStore = ClashTVSubscriptionStore(pickRecordDefaults: UserDefaults(suiteName: ClashAppIdentifiers.defaultsSuite))) {
         self.stage = stage
         self.connectsOnLaunch = connectsOnLaunch
         self.updatesOnLaunch = updatesOnLaunch
@@ -598,7 +598,7 @@ struct ClashTVShell: View {
                      
                      
                     Task { await tunnel.setAutoConnect(wanted) }
-                })
+                }, ipStackDefaults: tunnel.ipStackDefaults)
                     .navigationDestination(item: $moreDoor) { door in
                         switch door {
                         case .ipStack:

@@ -1126,6 +1126,68 @@ return
      
      
      
+     
+     
+     
+     
+     
+     
+    func fetchThrough(outbound: String, url: String, timeoutMilliseconds: Int) async -> (status: Int, body: String)? {
+        guard let client, isConnected,
+              let request = Self.fetchThroughRequestJSON(outbound: outbound, url: url,
+                                                         timeoutMilliseconds: timeoutMilliseconds)
+        else { return nil }
+        let seconds = UInt64((Self.fetchThroughMilliseconds(timeoutMilliseconds) + 999) / 1_000) + 5
+        do {
+             
+             
+            let answer = try await boundedCoreCall("fetch-through", seconds: seconds, countsTowardWedge: false) {
+                var error: NSError?
+                let answer = client.fetchThrough(request, error: &error)
+                if let error { throw error }
+                return answer
+            }
+            return Self.fetchThroughAnswer(answer)
+        } catch {
+             
+             
+            return nil
+        }
+    }
+
+     
+     
+     
+     
+    nonisolated static func fetchThroughRequestJSON(outbound: String, url: String, timeoutMilliseconds: Int) -> String? {
+        let request: [String: Any] = [
+            "proxy": outbound,
+            "url": url,
+            "timeoutMilliseconds": fetchThroughMilliseconds(timeoutMilliseconds),
+        ]
+        guard let data = try? JSONSerialization.data(withJSONObject: request) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    nonisolated static func fetchThroughMilliseconds(_ milliseconds: Int) -> Int {
+        min(max(milliseconds, 1_000), 10_000)
+    }
+
+     
+     
+     
+    nonisolated static func fetchThroughAnswer(_ json: String) -> (status: Int, body: String)? {
+        guard let answer = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any],
+              (answer["failure"] as? String ?? "").isEmpty,
+              let status = answer["status"] as? Int
+        else { return nil }
+        return (status, answer["body"] as? String ?? "")
+    }
+
+     
+     
+     
+     
     func fetchDirect(_ request: URLRequest, maxBytes: Int, timeout: TimeInterval,
                      redirectPolicy: DownloadRedirectPolicy) async throws -> DownloadResult {
         try await Self.fetchDirect(

@@ -1,5 +1,6 @@
 import Foundation
 import ClashClientKit
+import ClashClientUI
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -16,6 +17,17 @@ enum BackupRestoreScope: String, CaseIterable, Identifiable {
         case .allData: return "All data"
         }
     }
+
+     
+    var restoreButtonKey: String {
+        switch self {
+        case .profilesOnly: return "Restore Profiles Only"
+        case .allData: return "Restore All Data"
+        }
+    }
+
+     
+    var pickerText: ClashDisplayText { .copy(title) }
 }
 
 struct BackupRestoreResult: Equatable {
@@ -26,6 +38,9 @@ struct BackupRestoreResult: Equatable {
 }
 
 struct BackupRestorePreview: Equatable {
+     
+    static let unreadableListNoticeKey = "The profile list on this device could not be read. Restoring replaces it with the backup; profiles on this device that are not in the backup will be removed."
+
     struct Change: Equatable, Identifiable {
         enum Kind: String, Equatable {
             case added
@@ -52,6 +67,10 @@ struct BackupRestorePreview: Equatable {
      
      
     var rebindRequiredProviderCount: Int = 0
+     
+     
+     
+    var profileListUnreadable: Bool = false
 
     var addedCount: Int { count(.added) }
     var updatedCount: Int { count(.updated) }
@@ -759,6 +778,10 @@ struct BackupArchive: Codable, Equatable {
             library: configurationLibraryStore(workingDir: workingDir), workingDir: workingDir)
         let profileStore = ProfileStore(
             fileURL: workingDir.appendingPathComponent("store/profiles.json"))
+         
+         
+         
+        if case .unreadable = profileStore.state() { throw ProfileStore.StoreError.unreadableStore }
         var profiles = profileStore.load()
          
          
@@ -1300,6 +1323,9 @@ struct BackupArchive: Codable, Equatable {
         let importedProfiles: [Profile]
         let importedIDs: Set<String>
         let existingProfiles: [Profile]
+         
+         
+        let profileListWasUnreadable: Bool
         let restoredProfiles: [Profile]
         let affectedProfileIDs: Set<String>
         let targetGlobalConfig: OverrideSpec
@@ -1398,7 +1424,8 @@ struct BackupArchive: Codable, Equatable {
             omittedRemoteSourceCount: payload.omittedRemoteSourceCount,
             rebindRequiredProviderCount: payload.sidecars.values.reduce(into: 0) {
                 $0 += Self.rebindRequiredProviders(in: $1)
-            }
+            },
+            profileListUnreadable: preparation.profileListWasUnreadable
         )
     }
 
@@ -1522,7 +1549,13 @@ struct BackupArchive: Codable, Equatable {
                     coreHomeDir: workingDir
                 )
             }
-            try profileStore.save(restoredProfiles)
+            if preparation.profileListWasUnreadable {
+                 
+                 
+                try profileStore.replaceUnreadable(with: restoredProfiles)
+            } else {
+                try profileStore.save(restoredProfiles)
+            }
             for profile in existing where !importedIDs.contains(profile.id)
                 && Self.isSafeProfileID(profile.id) {
                 let directory = storeDir.appendingPathComponent(
@@ -1615,6 +1648,8 @@ struct BackupArchive: Codable, Equatable {
         let profileStore = ProfileStore(
             fileURL: workingDir.appendingPathComponent("store/profiles.json")
         )
+        let listWasUnreadable: Bool
+        if case .unreadable = profileStore.state() { listWasUnreadable = true } else { listWasUnreadable = false }
         let existing = profileStore.load()
         var imported = payload.profiles
         let importedIDs = Set(imported.map(\.id))
@@ -1663,6 +1698,7 @@ struct BackupArchive: Codable, Equatable {
                 importedProfiles: imported,
                 importedIDs: importedIDs,
                 existingProfiles: existing,
+                profileListWasUnreadable: listWasUnreadable,
                 restoredProfiles: restored,
                 affectedProfileIDs: affectedIDs(
                     importedIDs: importedIDs,
@@ -1720,6 +1756,7 @@ struct BackupArchive: Codable, Equatable {
             importedProfiles: imported,
             importedIDs: importedIDs,
             existingProfiles: existing,
+                profileListWasUnreadable: listWasUnreadable,
             restoredProfiles: restored,
             affectedProfileIDs: affected,
             targetGlobalConfig: scope == .allData ? OverrideSpec() : localGlobal,

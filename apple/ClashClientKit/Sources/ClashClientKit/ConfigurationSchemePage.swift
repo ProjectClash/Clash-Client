@@ -50,6 +50,22 @@ public enum ConfigurationSchemePage {
     }
 
      
+     
+     
+     
+     
+     
+     
+    static func pageMembers(ofJSON documentJSON: String, rulesJSON: String? = nil) throws
+        -> (document: OrderedJSON, rules: OrderedJSON) {
+        let document = try OrderedJSON.topLevel(documentJSON)
+        let page = try document?.object(excluding: ConfigurationSettingsDocument.resourceKeys) ?? .object([])
+        let rules = try rulesJSON.map { try OrderedJSON.topLevel($0) } ?? document
+        let ruleSets = try rules?.value("rule-providers")
+        return (page, .object(ruleSets.map { [(key: "rule-providers", value: $0)] } ?? []))
+    }
+
+     
     public static func parse(_ json: String) throws -> OrderedJSON {
         try ConfigurationSettingsDocument.parse(json)
     }
@@ -158,19 +174,79 @@ public extension ConfigurationLibrarySnapshot {
     func followedLinkLabel(ofScheme id: String) -> String? {
         guard let scheme = rules.first(where: { $0.id == id }) else { return nil }
         let base = scheme.rulesFromSchemeID.flatMap { baseID in rules.first { $0.id == baseID } } ?? scheme
-        guard base.kind == .imported, base.isRetainedSnapshot != true,
+        guard base.followsItsLinksPage, base.isRetainedSnapshot != true,
               let source = sources.first(where: { $0.id == base.sourceID }), source.isRetainedSnapshot != true,
+              base.kind != .supplied || source.privateToConfigurationID == nil,
               case .subscription = source.origin else { return nil }
         return base.displayLabel
+    }
+
+     
+     
+     
+    func composes(onScheme id: String, besides profileID: String?) -> Bool {
+        recipes.contains { $0.ruleSchemeID == id && $0.preservesOriginal != true && $0.id != profileID }
     }
 }
 
 extension ConfigurationRuleScheme {
      
+     
+     
+     
+     
+    var followsItsLinksPage: Bool { kind == .imported || kind == .supplied }
+
+     
+     
+     
     func takesPage(fromSource id: String) -> Bool {
-        sourceID == id && kind == .imported && isRetainedSnapshot != true
+        sourceID == id && followsItsLinksPage && isRetainedSnapshot != true
             && rulesFromSchemeID == nil && collectionKey == nil
-            && (pageFollowsSource == true || pageJSON == nil)
+            && (kind == .supplied || pageFollowsSource == true || pageJSON == nil)
+    }
+
+     
+     
+     
+     
+     
+    var owesItsLinksPageBackfill: Bool {
+        followsItsLinksPage && isRetainedSnapshot != true && rulesFromSchemeID == nil && collectionKey == nil
+            && pageFollowsSource != true && (kind == .supplied || pageJSON == nil)
+    }
+
+     
+     
+    var owesItsLinksPage: Bool {
+        kind == .supplied && isRetainedSnapshot != true && rulesFromSchemeID == nil && collectionKey == nil
+            && pageJSON == nil && pageFollowsSource != true
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    mutating func takeLinksPage(fromJSON documentJSON: String, settled: Bool) throws {
+        guard owesItsLinksPage else { return }
+        let read = try ConfigurationSchemePage.pageMembers(ofJSON: documentJSON)
+        switch Result(catching: { try ConfigurationSchemePage.imported(from: read.document, rules: read.rules) }) {
+        case .success(let page):
+            pageJSON = page?.serialized()
+            pageFollowsSource = settled ? true : nil
+        case .failure:
+            pageJSON = nil
+            pageFollowsSource = nil
+        }
     }
 }
 

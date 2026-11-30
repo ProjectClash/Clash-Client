@@ -47,7 +47,13 @@ public struct ClashValueField: View {
      
      
     private let identifier: String?
+     
+     
+    private let typingSpaces: Bool
 
+     
+     
+     
      
      
      
@@ -64,13 +70,15 @@ public struct ClashValueField: View {
         label: String? = nil,
         bordered: Bool = false,
         text: Binding<String>,
-        identifier: String? = nil
+        identifier: String? = nil,
+        typingSpaces: Bool = false
     ) {
         self.hint = hint
         self.label = label
         self.bordered = bordered
         self.text = text
         self.identifier = identifier
+        self.typingSpaces = typingSpaces
     }
 
     public var body: some View {
@@ -126,7 +134,35 @@ public struct ClashValueField: View {
          
          
         TextField(ClashCopy.key(hint), text: text)
-            .multilineTextAlignment(.trailing)
+            .clashSpacedValueAlignment(typing: typingSpaces)
+#endif
+    }
+}
+
+extension View {
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    public func clashSpacedValueAlignment(typing: Bool) -> some View {
+#if os(iOS)
+        multilineTextAlignment(typing ? .leading : .trailing)
+#else
+        multilineTextAlignment(.trailing)
 #endif
     }
 }

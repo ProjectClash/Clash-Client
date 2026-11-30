@@ -290,6 +290,8 @@ public struct ClashRoutedViewLink<Destination: View, Label: View>: View {
     private var listRetainsRowSelection
 #if os(macOS)
     @State private var awaitsNativeReturn = false
+    @Environment(\.clashKeyboardCursorRow) private var cursorRow
+    @Environment(\.clashKeyboardCursorActions) private var cursorActions
 #endif
 
     public init(
@@ -323,6 +325,9 @@ public struct ClashRoutedViewLink<Destination: View, Label: View>: View {
                 : (hostedInRootPool || insideModal || listRetainsRowSelection
                     ? "programmatic" : "value-link")
         )
+         
+         
+        let _ = offerKeyboardPush(pushRoute)
          
          
          
@@ -498,6 +503,31 @@ public struct ClashRoutedViewLink<Destination: View, Label: View>: View {
         }
 #endif
     }
+
+#if os(macOS)
+     
+     
+     
+    private func offerKeyboardPush(_ pushRoute: ClashRoutePusher?) {
+        guard let pushRoute, let cursorRow, let cursorActions else { return }
+        let destination = destination
+        let token = token
+        let onReturn = onReturn
+        let onNavigate = onNavigate
+        cursorActions.push[cursorRow] = {
+            ClashViewRouteRegistry.set(
+                token,
+                ownership: .rowOwned,
+                onReturn: onReturn
+            ) {
+                AnyView(destination())
+            }
+            ClashNavigationTransaction.resignCurrentField()
+            onNavigate()
+            pushRoute(ClashViewRoute(id: token))
+        }
+    }
+#endif
 
      
      

@@ -136,16 +136,27 @@ protocol ModuleScriptRunning: AnyObject {
     func cancel(_ requestID: String)
      
      
+    var hasVirtualMachine: Bool { get }
+     
+     
      
      
     func relieve()
+     
+     
+    func relieve(keepingTheVM: Bool)
 }
 
 extension ModuleScriptRunning {
      
+    var hasVirtualMachine: Bool { false }
+     
     func cancel(_ requestID: String) {}
      
     func relieve() {}
+    func relieve(keepingTheVM: Bool) {
+        if !keepingTheVM { relieve() }
+    }
 }
 
  
