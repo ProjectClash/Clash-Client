@@ -106,6 +106,30 @@ struct ProxyGroup: Identifiable, Equatable {
         return now == member
     }
 
+    func selecting(_ member: String, fixed: String?) -> ProxyGroup {
+        ProxyGroup(
+            name: name,
+            type: type,
+            now: member,
+            members: members,
+            resolvedNow: memberResolvedNames[member] ?? member,
+            memberTypes: memberTypes,
+            memberGroupNames: memberGroupNames,
+            memberResolvedNames: memberResolvedNames,
+            memberPlaceholderTypes: memberPlaceholderTypes,
+            configurationDetails: configurationDetails,
+            hidden: hidden,
+            testURL: testURL,
+            iconURL: iconURL,
+            emptyFallback: emptyFallback,
+            fixed: fixed,
+            memberTotal: memberTotal,
+            hiddenMembers: hiddenMembers,
+            outOfPlace: outOfPlace,
+            listsEveryGroup: listsEveryGroup
+        )
+    }
+
      
      
      
@@ -219,6 +243,7 @@ protocol NodesCommanding: AnyObject, Sendable {
      
     func nodesRefreshMetadata() async -> Bool
     func select(group: String, name: String) async -> Bool
+    func select(group: String, name: String, readBack: SelectionReadBack) async -> SelectionReceipt
     func unfix(group: String) async -> Bool
      
      
@@ -235,7 +260,7 @@ protocol NodesCommanding: AnyObject, Sendable {
      
      
      
-    func closeConnectionsMoved(by picks: [ProxyGroupPick]) async
+    func closeConnectionsMoved(by picks: [ProxyGroupPick], tickets: [ProxySelectionConnections.Ticket]) async
     func reconnectAfterRuntimeChange()
      
      
@@ -281,6 +306,25 @@ protocol NodesCommanding: AnyObject, Sendable {
      
      
     func nodesProviderReadings(named name: String, since: Int64) async -> [String: Int]?
+}
+
+enum SelectionReadBack: Equatable, Sendable {
+    case catalog
+    case summary
+    case none
+}
+
+enum SelectionReading: Sendable {
+    case none
+    case catalog
+    case summary(NodeSummary)
+}
+
+struct SelectionReceipt: Sendable {
+    let confirmed: Bool
+    let reading: SelectionReading
+
+    static let refused = SelectionReceipt(confirmed: false, reading: .none)
 }
 
  
@@ -447,6 +491,12 @@ extension NodesCommanding {
     func unfix(group: String) async -> Bool { false }
     var lastCommandError: String { "" }
     var lastSelectionFailure: SelectionFailure { .notAnswered }
+    func select(group: String, name: String, readBack: SelectionReadBack) async -> SelectionReceipt {
+        SelectionReceipt(confirmed: await select(group: group, name: name), reading: .catalog)
+    }
+    func closeConnectionsMoved(by picks: [ProxyGroupPick]) async {
+        await closeConnectionsMoved(by: picks, tickets: picks.map { _ in ProxySelectionConnections.Ticket() })
+    }
     func reconnectAfterRuntimeChange() {}
     func nodesProviderCatalog() async throws -> ProviderRuntimeCatalog { .empty }
     func nodesHealthCheckProvider(named name: String) async -> [String: Int] { [:] }
@@ -3144,6 +3194,8 @@ final class NodesModel: ObservableObject {
      
     private var globalPutHeldBackByAPick = false
 
+    private var closingTickets: [String: ProxySelectionConnections.Ticket] = [:]
+
      
      
     private func pickMovesGlobal(_ group: String, command: NodesCommanding) -> Bool {
@@ -3174,6 +3226,7 @@ final class NodesModel: ObservableObject {
          
          
          
+        let pickBegan = DispatchTime.now().uptimeNanoseconds
         defer { isSwitchingProxy = false }
         let overTheChannel = command.isConnected
         if command.isConnected {
@@ -3189,27 +3242,35 @@ final class NodesModel: ObservableObject {
                     if readerGlobalPicksInFlight == 0 { globalPutHeldBackByAPick = false }
                 }
             }
+            let modeIsGlobal = command.mode.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "global"
+            let readBack: SelectionReadBack = automatic
+                ? .catalog
+                : movesGlobal || modeIsGlobal || globalModePutsInFlight > 0 ? .summary : .none
+            closingTickets[group]?.cancel()
             let putsAtSend = (inFlight: globalModePutsInFlight, sent: globalModePutSerial)
-            var confirmed = await command.select(
+            var receipt = await command.select(
                 group: group,
-                name: name
+                name: name,
+                readBack: readBack
             )
+            var confirmed = receipt.confirmed
             let crossedAPut = putsAtSend.inFlight > 0 || globalModePutsInFlight > 0 || globalModePutSerial != putsAtSend.sent
              
              
              
              
             if confirmed { noteKernelAcceptedSelection(group: group, name: name) }
-            await applyInventoryOffMain(command.proxiesData, reason: .selectionReadback)
+            await applySelectionReading(receipt.reading, command: command)
              
              
              
              
             if confirmed || crossedAPut, movesGlobal, group == GlobalProxySelectionPolicy.groupName,
                groups.first(where: { $0.name == group })?.holdsSelection(name) == false {
-                confirmed = await command.select(group: group, name: name)
+                receipt = await command.select(group: group, name: name, readBack: readBack)
+                confirmed = receipt.confirmed
                 if confirmed { noteKernelAcceptedSelection(group: group, name: name) }
-                await applyInventoryOffMain(command.proxiesData, reason: .selectionReadback)
+                await applySelectionReading(receipt.reading, command: command)
             }
              
              
@@ -3250,6 +3311,11 @@ final class NodesModel: ObservableObject {
                 return outcome
             }
             if byReader, group == GlobalProxySelectionPolicy.groupName { readerGlobalRoute = name }
+            if readBack == .none,
+               command.mode.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "global" {
+                await command.refreshMetadata()
+                await applyInventoryOffMain(command.proxiesData, reason: .selectionReadback)
+            }
 
             var globalSays: String?
             if command.mode.trimmingCharacters(
@@ -3272,22 +3338,26 @@ final class NodesModel: ObservableObject {
                case let globalLists = global.membership(of: group, among: groups),
                globalLists != .notMember {
                 let retargetPutsAtSend = (inFlight: globalModePutsInFlight, sent: globalModePutSerial)
-                var retargeted = await command.select(
+                closingTickets[global.name]?.cancel()
+                var retarget = await command.select(
                     group: global.name,
-                    name: group
+                    name: group,
+                    readBack: .summary
                 )
+                var retargeted = retarget.confirmed
                 let retargetCrossedAPut = retargetPutsAtSend.inFlight > 0 || globalModePutsInFlight > 0
                     || globalModePutSerial != retargetPutsAtSend.sent
                 if retargeted { noteKernelAcceptedSelection(group: global.name, name: group) }
-                await command.refreshMetadata()
-                await applyInventoryOffMain(command.proxiesData, reason: .selectionReadback)
+                await applySelectionReading(retarget.reading, command: command)
                  
                  
                 if retargeted || retargetCrossedAPut,
                    groups.first(where: { $0.name == GlobalProxySelectionPolicy.groupName })?.holdsSelection(group) == false {
-                    retargeted = await command.select(group: global.name, name: group)
+                    closingTickets[global.name]?.cancel()
+                    retarget = await command.select(group: global.name, name: group, readBack: .summary)
+                    retargeted = retarget.confirmed
                     if retargeted { noteKernelAcceptedSelection(group: global.name, name: group) }
-                    await applyInventoryOffMain(command.proxiesData, reason: .selectionReadback)
+                    await applySelectionReading(retarget.reading, command: command)
                 }
                 if retargeted,
                    groups.first(where: { $0.name == GlobalProxySelectionPolicy.groupName })?.holdsSelection(group) == true {
@@ -3351,9 +3421,52 @@ final class NodesModel: ObservableObject {
          
          
         if command.isConnected, shouldCloseConnectionsOnSwitch() {
-            await command.closeConnectionsMoved(by: moved)
+            closeConnectionsInBackground(movedBy: moved, command: command)
         }
+        ClashPerf.span(
+            "pick.total",
+            milliseconds: Double(DispatchTime.now().uptimeNanoseconds - pickBegan) / 1_000_000,
+            detail: "automatic=\(automatic) moved=\(moved.count)"
+        )
         return .taken
+    }
+
+    private func applySelectionReading(_ reading: SelectionReading, command: NodesCommanding) async {
+        switch reading {
+        case .catalog:
+            await applyInventoryOffMain(command.proxiesData, reason: .selectionReadback)
+        case .summary(let summary):
+            applySelectionSummary(summary)
+        case .none:
+            break
+        }
+    }
+
+    private func applySelectionSummary(_ summary: NodeSummary) {
+        var changed = false
+        let read = groups.map { group -> ProxyGroup in
+            guard let core = summary.groups[group.name] else { return group }
+            let now = core.now ?? group.now
+            guard now != group.now || core.fixed != group.fixed else { return group }
+            changed = true
+            return group.selecting(now, fixed: core.fixed)
+        }
+        if changed { groups = read }
+    }
+
+    private func closeConnectionsInBackground(movedBy moved: [ProxyGroupPick], command: NodesCommanding) {
+        let tickets = moved.map { pick -> ProxySelectionConnections.Ticket in
+            let ticket = ProxySelectionConnections.Ticket()
+            closingTickets[pick.group]?.cancel()
+            closingTickets[pick.group] = ticket
+            return ticket
+        }
+        Task {
+            await command.closeConnectionsMoved(by: moved, tickets: tickets)
+            for (pick, ticket) in zip(moved, tickets) where closingTickets[pick.group] === ticket {
+                closingTickets[pick.group] = nil
+            }
+        }
     }
 
      
@@ -3412,6 +3525,7 @@ final class NodesModel: ObservableObject {
         let globalSerial = readerGlobalSerial
         globalModePutSerial &+= 1
         globalModePutsInFlight += 1
+        closingTickets[group]?.cancel()
         let taken = await command.select(group: group, name: route)
         globalModePutsInFlight -= 1
          

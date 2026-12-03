@@ -318,7 +318,6 @@ public struct ClashHomeConnectionFacts: Codable, Equatable, Sendable {
      
     public var errorUnrequestedStop: ClashHomeUnrequestedStop?
     public var allowsSystemVPNProfileReset: Bool
-    public var isSwitchingProxy: Bool
     public var recoveryMode: ClashHomeRecoveryMode
     public var mode: String
     public var selectedProxyName: String?
@@ -351,7 +350,6 @@ public struct ClashHomeConnectionFacts: Codable, Equatable, Sendable {
         errorSubject: String? = nil,
         errorUnrequestedStop: ClashHomeUnrequestedStop? = nil,
         allowsSystemVPNProfileReset: Bool = false,
-        isSwitchingProxy: Bool = false,
         recoveryMode: ClashHomeRecoveryMode = .none,
         mode: String = "rule",
         selectedProxyName: String? = nil,
@@ -373,7 +371,6 @@ public struct ClashHomeConnectionFacts: Codable, Equatable, Sendable {
         self.errorSubject = errorSubject
         self.errorUnrequestedStop = errorUnrequestedStop
         self.allowsSystemVPNProfileReset = allowsSystemVPNProfileReset
-        self.isSwitchingProxy = isSwitchingProxy
         self.recoveryMode = recoveryMode
         self.mode = mode
         self.selectedProxyName = selectedProxyName
@@ -603,27 +600,6 @@ public enum ClashHomeConnectionPresenter {
                         : "Tap START, then allow VPN setup.",
                 primaryAction: waiting ? .cancel : .connect,
                 primaryActionTitle: waiting ? nil : authorization == .notCompleted ? "Retry" : "START"
-            )
-        }
-        if facts.isSwitchingProxy
-            && ["connected", "reasserting"].contains(status)
-        {
-            return .init(
-                phase: .switching,
-                title: "Switching Route",
-                 
-                 
-                subtitle: "Switching Route",
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                primaryAction: .cancel,
-                primaryActionTitle: "STOP"
             )
         }
         if ["connecting", "disconnecting"].contains(status) {
