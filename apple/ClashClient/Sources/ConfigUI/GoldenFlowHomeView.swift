@@ -104,6 +104,15 @@ struct GoldenFlowHomeAdapter: View {
      
     @State private var billLines: [MemoryBillSection.Line] = []
      
+    @State private var ruleSetsInFront = false
+     
+    @State private var ruleSetsStillComing = RuleSetDownloads.Owing.none
+     
+     
+     
+    @State private var geoSiteMissing = GeoSiteCoverage.Status.none
+    @State private var geoSiteReads = GeoSiteCoverageReads<GeoSiteCoverage.Status>()
+     
     @State private var ruleSetItems: [MemoryTrimManageView.Item] = []
      
     @State private var providerLoadRows: [ProviderLoadDetailView.Row] = []
@@ -193,6 +202,11 @@ struct GoldenFlowHomeAdapter: View {
      
     let openLogs: () -> Void
     let openDNSQuery: () -> Void
+     
+    let openProviders: () -> Void
+     
+     
+    let openGeoResources: () -> Void
     let rebind: () -> Void
 
      
@@ -320,6 +334,8 @@ struct GoldenFlowHomeAdapter: View {
         openOnDemand: @escaping () -> Void,
         openLogs: @escaping () -> Void,
         openDNSQuery: @escaping () -> Void,
+        openProviders: @escaping () -> Void,
+        openGeoResources: @escaping () -> Void,
         rebind: @escaping () -> Void
     ) {
         self.vpn = vpn
@@ -341,6 +357,8 @@ struct GoldenFlowHomeAdapter: View {
         self.openOnDemand = openOnDemand
         self.openLogs = openLogs
         self.openDNSQuery = openDNSQuery
+        self.openProviders = openProviders
+        self.openGeoResources = openGeoResources
         self.rebind = rebind
         self.profiles = profiles
     }
@@ -369,6 +387,14 @@ struct GoldenFlowHomeAdapter: View {
         }
         .equatable()
         .environment(\.clashTrafficFeed, trafficFeedOwner.feed)
+         
+         
+         
+        .onAppear { readRuleSetDownloads() }
+        .onAppear { readGeoSiteCoverage() }
+        .onReceive(NotificationCenter.default.publisher(for: RuleSetDownloads.didChange)) { _ in
+            readRuleSetDownloads()
+        }
         .onReceive(command.$traffic) { traffic in
              
              
@@ -385,6 +411,7 @@ struct GoldenFlowHomeAdapter: View {
         .onAppear { presentationRecovery.register(home: homeClaims) }
         .task(id: profileRefreshToken) {
             profiles.load()
+            readGeoSiteCoverage()
             recomputeConfiguredMode()
             recomputeTally()
             startupOutcome.refresh()
@@ -508,6 +535,7 @@ struct GoldenFlowHomeAdapter: View {
         }
         .onChange(of: currentProfile?.id) { _ in
             recomputeConfiguredMode()
+            readGeoSiteCoverage()
         }
         .onChange(of: command.mode) { mode in
              
@@ -616,6 +644,8 @@ struct GoldenFlowHomeAdapter: View {
             rebuildFailureCaptureIfNeeded()
         }
         .onChange(of: vpn.status) { status in
+             
+            readGeoSiteCoverage()
              
              
              
@@ -1453,9 +1483,41 @@ struct GoldenFlowHomeAdapter: View {
                 finalRuleRoute: configuredMode == .rule
                     ? route.node.map {
                         ClashHomeFinalRuleRoute(group: route.group, node: $0, delayMilliseconds: route.delay)
-                    } : nil
+                    } : nil,
+                 
+                downloadsRuleSetsBeforeStart: ruleSetsInFront,
+                ruleSetsStillDownloading: ruleSetsStillComing.count(for: currentProfile?.id),
+                 
+                ruleSetsFailedToDownload: ruleSetsStillComing.failed(for: currentProfile?.id),
+                 
+                geoSiteCategoriesMissing: geoSiteMissing.missingForHome.count
             )
         )
+    }
+
+     
+     
+     
+    private func readGeoSiteCoverage() {
+        let profileID = currentProfile?.id
+        let running = ["connected", "reasserting"].contains(vpn.status.lowercased())
+         
+         
+        geoSiteReads.start({
+            GeoSiteCoverage.current(activeProfileID: profileID, tunnelRunning: running,
+                                    homeDir: GeoCategoryIndex.coreHomeDir(), defaults: GeodataSource.appGroupDefaults)
+        }, apply: { status in
+            if status != geoSiteMissing { geoSiteMissing = status }
+        })
+    }
+
+     
+     
+    private func readRuleSetDownloads() {
+        let inFront = RuleSetDownloads.shared.inFront
+        if inFront != ruleSetsInFront { ruleSetsInFront = inFront }
+        let coming = RuleSetDownloads.shared.owing
+        if coming != ruleSetsStillComing { ruleSetsStillComing = coming }
     }
 
      
@@ -1724,6 +1786,10 @@ struct GoldenFlowHomeAdapter: View {
             }
         case .openRuntimeConfiguration:
             throughDoor("home.runtime-configuration") { presentRuntimeConfiguration() }
+        case .openProviders:
+            throughDoor("home.providers") { openProviders() }
+        case .openGeoResources:
+            throughDoor("home.geo-resources") { openGeoResources() }
         case .setCards(let cards):
             favoriteCards = ClashHomeCatalog.normalized(cards)
         case .setTrafficScope(let scope):
@@ -2553,6 +2619,13 @@ struct GoldenFlowHomeAdapter: View {
             if let libraryNodes, let counted = tally {
                 tally = counted.counting(proxies: libraryNodes)
             }
+             
+             
+             
+             
+            let chainEntries = ConfigurationNodeChain.entriesTaken(byConfiguration: projectionProfile?.id, in: library,
+                                                                   payload: { try? libraryStore?.payload($0) })
+            tally = tally?.leavingOut(chainEntries: chainEntries)
             let subscription = Self.readSubscriptionNodeTally(store: store)
             let notDownloaded = HomeProxiesCardPolicy.notDownloadedProxyProviders(
                 in: (try? store?.activeProvidersDirectory()).flatMap { ProviderCatalog.load(providersDir: $0) },

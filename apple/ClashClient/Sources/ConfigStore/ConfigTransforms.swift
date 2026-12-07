@@ -1098,6 +1098,9 @@ enum ConfigTransforms {
         let listenerPortsAnswered: Bool
          
         let notices: [String]?
+         
+         
+        var geoSiteCategories: [String]? = nil
     }
 
      
@@ -1138,6 +1141,10 @@ enum ConfigTransforms {
             "targetProfile": clashAppleRuntimeProfileName,
             "plan": true, "intent": true, "geodataMode": true,
             "topLevelKeys": ProfileListenerPorts.topLevelKeys,
+             
+             
+             
+            "geoCategories": true,
         ]
         if let prependRules { options["prependRules"] = prependRules }
         if let ruleProviders,
@@ -1389,7 +1396,8 @@ enum ConfigTransforms {
     }
 
     static func decodePublication(_ answer: String) throws -> FinalizedPublication {
-        let members = JSONMembers.rawValues(["text", "plan", "intent", "intentError", "geodataMode", "topLevel"],
+        let members = JSONMembers.rawValues(["text", "plan", "intent", "intentError", "geodataMode", "topLevel",
+                                             "geositeCategories"],
                                             in: answer)
         guard let text = JSONMembers.string(members["text"]) else {
             throw ConfigTransformsError.bridgeReturnedNil("FinalizeForIOSWithOptions")
@@ -1411,10 +1419,14 @@ enum ConfigTransforms {
         if let plan = members["plan"] {
             notices = try JSONDecoder().decode(RemoteResourcePlan.self, from: Data(plan.utf8)).notices
         }
+        let geoSiteCategories = try members["geositeCategories"].map {
+            try JSONDecoder().decode([String].self, from: Data($0.utf8))
+        }
         return FinalizedPublication(text: text, preflight: preflight,
                                     geodataMode: members["geodataMode"].map { $0 == "true" },
                                     listenerPorts: ProfileListenerPorts.parse(topLevel: keys),
-                                    listenerPortsAnswered: true, notices: notices)
+                                    listenerPortsAnswered: true, notices: notices,
+                                    geoSiteCategories: geoSiteCategories)
     }
 
      

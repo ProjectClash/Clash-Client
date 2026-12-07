@@ -235,19 +235,9 @@ final class NodeSourceUse: ObservableObject {
             guard let recipe = snapshot.recipes.first(where: { $0.id == profileID }), recipe.preservesOriginal != true,
                   let reference = recipe.sources.first(where: { $0.id == sourceID }) else { return (false, nil, [], []) }
             let document = try OrderedJSON.parse(try store.payload(reference).documentJSON)
-            var nodes: [Node] = []
-            if case .array(let entries)? = document.topLevelValue("proxies") {
-                for entry in entries {
-                    guard case .string(let name)? = entry.topLevelValue("name") else { continue }
-                    let type: String
-                    switch entry.topLevelValue("type") {
-                    case .string(let written)?: type = written
-                    case .scalar(let token)?: type = token
-                    default: type = ""
-                    }
-                    nodes.append(Node(name: name, type: type))
-                }
-            }
+             
+             
+            let nodes = ConfigurationSourceContents.inlineNodes(in: document).map { Node(name: $0.name, type: $0.type) }
             var sets: [String] = []
             if case .object(let providers)? = document.topLevelValue("proxy-providers") { sets = providers.map(\.key) }
             return (true, recipe.nodeScopes?[sourceID], nodes, sets)
@@ -360,6 +350,13 @@ enum NodeSourceDetailCopy {
                 [ProxyNodeLibraryCopy.quotedNames(originals, locale: locale)])
     }
 
+     
+     
+    static func deletionKeepsChains(_ count: Int) -> ClashDisplayText {
+        count == 1 ? .copy("A configuration using it through a proxy chain keeps this link's current nodes and no longer follows it.")
+                   : .format("The %@ configurations using it through proxy chains keep this link's current nodes and no longer follow it.", [String(count)])
+    }
+
     static let builtinCannotBeDeleted: ClashDisplayText = .copy("Built-in node sources can’t be deleted.")
 }
 
@@ -392,6 +389,14 @@ struct NodeSourceDetailFacts {
      
     var keeping: [String] = []
      
+     
+     
+    var downloading: [String] = []
+     
+     
+     
+    var throughChains: [String] = []
+     
     var showsChoice = false
      
      
@@ -415,6 +420,7 @@ struct NodeSourceDetailFacts {
         var lines: [ClashDisplayText] = []
         if !losing.isEmpty { lines.append(NodeSourceDetailCopy.deletionTakesNodes(from: losing, locale: locale)) }
         if !keeping.isEmpty { lines.append(NodeSourceDetailCopy.deletionKeepsNodes(in: keeping, locale: locale)) }
+        if !throughChains.isEmpty { lines.append(NodeSourceDetailCopy.deletionKeepsChains(throughChains.count)) }
         return lines
     }
 
@@ -423,8 +429,127 @@ struct NodeSourceDetailFacts {
         return record.isRetainedSnapshot != true
     }
 
+     
+     
+     
+     
+    static func downloaders(in snapshot: ConfigurationLibrarySnapshot, store: ConfigurationLibraryStore,
+                            ownFiles: OwnFiles = { _ in [] }) -> [String: Set<String>] {
+        let links = snapshot.sources.filter { NodeSourceDetailFacts(record: $0).isLink }
+        guard !links.isEmpty else { return [:] }
+        var found: [String: Set<String>] = [:]
+        for recipe in snapshot.recipes where recipe.preservesOriginal == true {
+            if Task.isCancelled { break }
+            guard let text = try? store.payload(recipe.ruleSource).documentJSON else { continue }
+            var original = OriginalText(text: text)
+            for link in links where link.id != recipe.ruleSource.id && Self.carries(link, in: &original) {
+                found[link.id, default: []].insert(recipe.id)
+            }
+        }
+        for own in ownFiles(snapshot) {
+             
+            if Task.isCancelled { break }
+            guard let data = own.mappedWritingNodeSets else { continue }
+             
+             
+             
+            let named = links.filter { link in link.id != "legacy-" + own.id && Self.mayCarry(link, data) }
+            guard !named.isEmpty, let text = String(data: data, encoding: .utf8) else { continue }
+            var original = OriginalText(text: text, isYAML: true)
+            for link in named where Self.carries(link, in: &original) {
+                found[link.id, default: []].insert(own.id)
+            }
+        }
+        return found
+    }
+
+     
+     
+     
+     
+    struct OwnFileOriginal: Sendable, Equatable {
+        let id: String
+         
+        let url: URL
+
+         
+         
+         
+         
+        var mappedWritingNodeSets: Data? {
+            guard let data = try? Data(contentsOf: url, options: .alwaysMapped),
+                  data.range(of: Data("proxy-providers".utf8)) != nil else { return nil }
+            return data
+        }
+    }
+
+     
+     
+    typealias OwnFiles = @Sendable (ConfigurationLibrarySnapshot) -> [OwnFileOriginal]
+
+     
+     
+     
+     
+     
+     
+     
+     
+    static func writtenHost(of link: String) -> String? {
+        let link = link.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let scheme = link.range(of: "://") else { return nil }
+        var rest = link[scheme.upperBound...]
+        if let end = rest.firstIndex(where: { "/?#".contains($0) }) { rest = rest[..<end] }
+        if let at = rest.lastIndex(of: "@") { rest = rest[rest.index(after: at)...] }
+        guard !rest.isEmpty,
+              !rest.unicodeScalars.contains(where: { "&<>\"\\".unicodeScalars.contains($0) || $0.properties.generalCategory == .control })
+        else { return nil }
+        return String(rest)
+    }
+
+     
+    private struct OriginalText {
+        let text: String
+         
+         
+        var isYAML = false
+        lazy var document: OrderedJSON? = isYAML
+            ? (try? ConfigTransforms.yamlToJSON(text, omitting: ["proxies", "proxy-groups", "rules", "rule-providers", "sub-rules"]))
+                .flatMap { try? OrderedJSON.parse($0) }
+            : try? OrderedJSON.parse(text)
+    }
+
+     
+     
+    private static func mayCarry(_ record: ConfigurationSourceRecord, _ data: Data) -> Bool {
+        guard case .subscription(let link) = record.origin, let host = writtenHost(of: link) else { return true }
+        return data.range(of: Data(host.utf8)) != nil
+    }
+
+     
+     
+    private static func carries(_ record: ConfigurationSourceRecord, in original: inout OriginalText) -> Bool {
+         
+         
+         
+        if case .subscription(let link) = record.origin, let host = writtenHost(of: link),
+           original.text.range(of: host, options: .literal) == nil { return false }
+        guard let document = original.document else { return false }
+        return ConfigurationLibraryPicks.addedSetName(.init(record: record, nodes: []), in: document) != nil
+    }
+
+     
+     
+    static func downloads(_ record: ConfigurationSourceRecord, inTextOf recipe: ConfigurationRecipe,
+                          in store: ConfigurationLibraryStore) -> Bool {
+        guard let text = try? store.payload(recipe.ruleSource).documentJSON else { return false }
+        var original = OriginalText(text: text)
+        return carries(record, in: &original)
+    }
+
     static func read(sourceID: String, configurationID: String?, in store: ConfigurationLibraryStore,
-                     configurations: [LibraryUsage.Configuration], locale: Locale) throws -> NodeSourceDetailFacts? {
+                     configurations: [LibraryUsage.Configuration], locale: Locale,
+                     ownFiles: OwnFiles = { _ in [] }) throws -> NodeSourceDetailFacts? {
         let snapshot = try store.snapshot()
         guard let record = snapshot.sources.first(where: { $0.id == sourceID }) else { return nil }
         var facts = NodeSourceDetailFacts(record: record)
@@ -440,12 +565,26 @@ struct NodeSourceDetailFacts {
         facts.nodeSets = ConfigurationCollection.read(sourceID: record.id, document: document, kind: .nodes)
         let inline = facts.nodes.map(\.name)
         let names = Dictionary(configurations.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+         
+         
+         
+        let chains = snapshot.sources.filter { source in
+            source.isRetainedSnapshot != true && source.nodeChain?.hops.contains { $0.source.id == record.id } == true
+        }
         for recipe in snapshot.recipes {
             let name = names[recipe.id] ?? recipe.label
+            let through = chains.filter { chain in recipe.sources.contains { $0.id == chain.id } }
             if recipe.preservesOriginal == true {
-                guard recipe.ruleSource.id == record.id else { continue }
-                facts.uses.append(Use(id: recipe.id, name: name, how: .copy("Original Configuration (Rule Scheme)")))
-                facts.keeping.append(name)
+                if recipe.ruleSource.id == record.id {
+                    facts.uses.append(Use(id: recipe.id, name: name, how: .copy("Original Configuration (Rule Scheme)")))
+                    facts.keeping.append(name)
+                } else if facts.isLink, Self.downloads(record, inTextOf: recipe, in: store) {
+                     
+                     
+                     
+                    facts.uses.append(Use(id: recipe.id, name: name, how: .copy("Downloads the Link Directly")))
+                    facts.downloading.append(name)
+                }
             } else if recipe.sources.contains(where: { $0.id == record.id }) {
                 let how: ClashDisplayText
                 if let scope = recipe.nodeScopes?[record.id] {
@@ -455,8 +594,28 @@ struct NodeSourceDetailFacts {
                 }
                 facts.uses.append(Use(id: recipe.id, name: name, how: how))
                 facts.losing.append(name)
+            } else if !through.isEmpty {
+                let chained = ClashTowerGroupDeletionCopy.quoted(through.map { $0.displayLabel(locale: locale) },
+                                                                locale: locale, closing: true)
+                facts.uses.append(Use(id: recipe.id, name: name,
+                                      how: .format(through.count == 1 ? "Through Proxy Chain %@" : "Through Proxy Chains %@", [chained])))
+                facts.throughChains.append(name)
             } else if recipe.ruleSource.id == record.id {
                 facts.uses.append(Use(id: recipe.id, name: name, how: .copy("Rule Scheme")))
+            }
+        }
+         
+         
+        if facts.isLink {
+            for own in ownFiles(snapshot) where record.id != "legacy-" + own.id {
+                if Task.isCancelled { break }
+                guard let data = own.mappedWritingNodeSets, Self.mayCarry(record, data),
+                      let text = String(data: data, encoding: .utf8) else { continue }
+                var original = OriginalText(text: text, isYAML: true)
+                guard Self.carries(record, in: &original) else { continue }
+                let name = names[own.id] ?? own.id
+                facts.uses.append(Use(id: own.id, name: name, how: .copy("Downloads the Link Directly")))
+                facts.downloading.append(name)
             }
         }
         if let configurationID, let recipe = snapshot.recipes.first(where: { $0.id == configurationID }) {
@@ -464,6 +623,103 @@ struct NodeSourceDetailFacts {
             facts.isOriginalsOwnText = recipe.preservesOriginal == true && recipe.ruleSource.id == record.id
         }
         return facts
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+enum NodeSourceEditReach {
+    static func note(isLink: Bool, reaching: Int, downloading: Int, rulesOnly: Int) -> ClashDisplayText {
+        let n = String(reaching), m = String(downloading)
+        let one = reaching == 1, oneM = downloading == 1
+        if reaching == 0 {
+            if downloading > 0 {
+                return .format(oneM ? "The change reaches no configuration; %@ original configuration downloads straight from the link."
+                                    : "The change reaches no configuration; %@ original configurations download straight from the link.", [m])
+            }
+            if rulesOnly > 0 { return .copy("The change reaches no configuration: those using this source read only its rules.") }
+            return .copy("No configuration uses this source; the change does not affect the running configuration.")
+        }
+        guard isLink else {
+            return .format(one ? "The change is used in %@ configuration." : "The change is used in %@ configurations.", [n])
+        }
+        guard downloading > 0 else {
+            return .format(one ? "The change is used in %@ configuration; the link's next update brings back the link's own content."
+                               : "The change is used in %@ configurations; the link's next update brings back the link's own content.", [n])
+        }
+        switch (one, oneM) {
+        case (true, true): return .format("The change is used in %@ configuration; the link's next update brings back the link's own content. %@ more original configuration downloads this link directly, and the change here does not reach it.", [n, m])
+        case (true, false): return .format("The change is used in %@ configuration; the link's next update brings back the link's own content. %@ more original configurations download this link directly, and the change here does not reach them.", [n, m])
+        case (false, true): return .format("The change is used in %@ configurations; the link's next update brings back the link's own content. %@ more original configuration downloads this link directly, and the change here does not reach it.", [n, m])
+        case (false, false): return .format("The change is used in %@ configurations; the link's next update brings back the link's own content. %@ more original configurations download this link directly, and the change here does not reach them.", [n, m])
+        }
+    }
+}
+
+extension NodeSourceDetailFacts {
+    var editReach: ClashDisplayText {
+        let reaching = losing.count + keeping.count + throughChains.count
+        return NodeSourceEditReach.note(isLink: isLink, reaching: reaching, downloading: downloading.count,
+                                        rulesOnly: uses.count - reaching - downloading.count)
+    }
+}
+
+extension ProfilesViewModel {
+     
+     
+     
+    func nodeSourceDownloaders(_ snapshot: ConfigurationLibrarySnapshot) async -> [String: Set<String>] {
+        guard let store = configurationLibraryStore else { return [:] }
+        let ownFiles = ownFileOriginals
+         
+         
+        let task = Task.detached(priority: .utility) {
+            NodeSourceDetailFacts.downloaders(in: snapshot, store: store, ownFiles: ownFiles)
+        }
+        return await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
+    }
+
+     
+     
+     
+     
+    var ownFileOriginals: NodeSourceDetailFacts.OwnFiles {
+        let ids = profiles.map(\.id).filter { $0 != LocalDefaultProfileProvisioner.profileID }
+        guard let working = workingDir else { return { _ in [] } }
+        return { snapshot in
+            ids.filter { id in !snapshot.recipes.contains { $0.id == id } }.map { id in
+                NodeSourceDetailFacts.OwnFileOriginal(id: id, url: ProfileSourceStore.runnableURL(workingDirectory: working, profileID: id))
+            }
+        }
+    }
+
+     
+     
+    func nodeSourceDetailFacts(sourceID: String, configurationID: String?, locale: Locale) async throws -> NodeSourceDetailFacts? {
+        guard let store = configurationLibraryStore else { return nil }
+        let configurations = profiles.map { LibraryUsage.Configuration(id: $0.id, name: ProfileRowPresentation.label(for: $0, locale: locale)) }
+        let ownFiles = ownFileOriginals
+        return try await Task.detached(priority: .userInitiated) {
+            try NodeSourceDetailFacts.read(sourceID: sourceID, configurationID: configurationID, in: store,
+                                           configurations: configurations, locale: locale, ownFiles: ownFiles)
+        }.value
+    }
+
+     
+     
+     
+    func nodeSourceEditReach(_ sourceID: String) async -> ClashDisplayText? {
+        guard let store = configurationLibraryStore else { return nil }
+        let ownFiles = ownFileOriginals
+        return try? await Task.detached(priority: .userInitiated) {
+            try NodeSourceDetailFacts.read(sourceID: sourceID, configurationID: nil, in: store,
+                                           configurations: [], locale: .current, ownFiles: ownFiles)?.editReach
+        }.value
     }
 }
 
@@ -531,15 +787,10 @@ struct NodeSourceDetailPage: View {
             }
             .interactiveDismissDisabled(busy)
             .task { await read() }
-            .onChange(of: model.libraryContentEpoch) { _ in Task { await read() } }
+            .onChange(of: model.libraryContentEpoch) { _ in reread() }
              
              
-            .onReceive(model.$savedConfigurationGeneration.dropFirst()) { _ in
-                Task {
-                    await read()
-                    changed(currentLibrary)
-                }
-            }
+            .onReceive(model.$savedConfigurationGeneration.dropFirst()) { _ in reread(tellingOpener: true) }
             .onDisappear { leave() }
             .modifier(ConfigurationSourceUpdateConflict(isPresented: $confirmsRuleReplacement) { refresh(replacingRules: true) })
             .clashProductModal(isPresented: $editsSource, role: .page) {
@@ -736,7 +987,7 @@ struct NodeSourceDetailPage: View {
         if let facts, facts.isOriginalsOwnText, let configuration {
              
             OriginalNodeEditorPage(model: model, profileID: configuration.id, name: node.name,
-                                   saved: { Task { await read() } }, close: { inspected = nil })
+                                   saved: { reread() }, close: { inspected = nil })
         } else if let facts, facts.editsNodesInPlace, let record = CustomNodesView.record(fromNodeJSON: node.json) {
             ClashFeatureNavigationContainer {
                 ProxyNodeDetailsView(record: record, retest: {}, saveNode: { _, json in
@@ -837,20 +1088,36 @@ struct NodeSourceDetailPage: View {
      
 
     @State private var currentLibrary = ConfigurationLibrarySnapshot()
+     
+    @State private var reading: Task<Void, Never>?
 
     private var configurationsNamed: [LibraryUsage.Configuration] {
         model.profiles.map { LibraryUsage.Configuration(id: $0.id, name: ProfileRowPresentation.label(for: $0, locale: locale)) }
     }
 
+     
+     
+    private func reread(tellingOpener: Bool = false) {
+        reading?.cancel()
+        reading = Task {
+            await read()
+            if tellingOpener, !Task.isCancelled { changed(currentLibrary) }
+        }
+    }
+
     private func read() async {
         guard let store = model.configurationLibraryStore else { return }
         let id = sourceID, configurationID = configuration?.id, configurations = configurationsNamed, locale = locale
+        let ownFiles = model.ownFileOriginals
         do {
-            let read = try await Task.detached(priority: .userInitiated) {
+            let task = Task.detached(priority: .userInitiated) {
                 () throws -> (NodeSourceDetailFacts?, ConfigurationLibrarySnapshot) in
                 (try NodeSourceDetailFacts.read(sourceID: id, configurationID: configurationID, in: store,
-                                                configurations: configurations, locale: locale), try store.snapshot())
-            }.value
+                                                configurations: configurations, locale: locale, ownFiles: ownFiles),
+                 try store.snapshot())
+            }
+            let read = try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+            guard !Task.isCancelled else { return }
             currentLibrary = read.1
             guard let fresh = read.0 else {
                  

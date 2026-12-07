@@ -9,6 +9,9 @@ enum ClashTunnelStart {
      
      
      
+     
+     
+     
     static let userInitiatedStartOption = "clashUserInitiated"
 
      
@@ -17,6 +20,10 @@ enum ClashTunnelStart {
 
      
     static let stateFileName = "clash-start-state.json"
+
+     
+     
+    static let stopFileName = "clash-provider-stop.json"
 
      
      
@@ -137,6 +144,55 @@ struct ClashStartupOutcomeRecord: Codable, Equatable {
 
     static func read(in container: URL) -> ClashStartupOutcomeRecord? {
         guard let data = try? Data(contentsOf: container.appendingPathComponent(ClashTunnelStart.outcomeFileName)) else {
+            return nil
+        }
+        return try? decoder().decode(Self.self, from: data)
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+struct ClashProviderStopRecord: Codable, Equatable {
+     
+     
+    let reason: Int?
+     
+     
+    let tunnelFailure: String?
+    let at: Date
+
+     
+     
+     
+    private static func encoder() -> JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .secondsSince1970
+        return encoder
+    }
+
+    private static func decoder() -> JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .secondsSince1970
+        return decoder
+    }
+
+     
+    func write(in container: URL) throws {
+        let data = try Self.encoder().encode(self)
+        try data.write(to: container.appendingPathComponent(ClashTunnelStart.stopFileName), options: .atomic)
+    }
+
+    static func read(in container: URL) -> ClashProviderStopRecord? {
+        guard let data = try? Data(contentsOf: container.appendingPathComponent(ClashTunnelStart.stopFileName)) else {
             return nil
         }
         return try? decoder().decode(Self.self, from: data)

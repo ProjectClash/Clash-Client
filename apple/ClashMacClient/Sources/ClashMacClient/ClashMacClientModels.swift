@@ -441,7 +441,7 @@ public enum ClashMacSecondaryDestination: Hashable, Sendable {
         switch homeCommand {
         case .openRuntimeConfiguration:
             self = .runtimeConfiguration
-        case .openProfiles, .performPrimaryAction, .showConnectionIssue,
+        case .openProfiles, .openProviders, .openGeoResources, .performPrimaryAction, .showConnectionIssue,
              .resetVPNProfile, .openOnDemand, .openProxies, .openRules, .setCards,
              .setTrafficScope, .refreshExternalIP, .refreshLANIP,
               
@@ -498,6 +498,8 @@ public extension AppleClientActions {
                      .setTrafficScope,
                      .refreshExternalIP,
                      .openExternalIPRoutes,
+                     .openProviders,
+                     .openGeoResources,
                      .refreshLANIP:
                     break
                 }

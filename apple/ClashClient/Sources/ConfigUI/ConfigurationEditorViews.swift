@@ -1647,7 +1647,9 @@ struct ConfigurationSettingsSectionView: View {
              
              
              
-            ClashNativeNavigationLink { ConfigurationLinkedPageView(pages: linkedPage, page: .owner(owner)).equatable() } label: {
+            ClashNativeNavigationLink {
+                ConfigurationLinkedPageView(pages: linkedPage, page: .ownedKey(owner, key: row.path.last ?? row.key)).equatable()
+            } label: {
                 label(row, caption: caption)
             }
                 .accessibilityIdentifier("configuration-editor.key.owner.\(row.id)")
@@ -1770,6 +1772,10 @@ extension ConfigurationLANShareStatus {
  
 enum ConfigurationLinkedPage: Equatable {
     case owner(ConfigurationKeyOwner)
+     
+     
+     
+    case ownedKey(ConfigurationKeyOwner, key: String)
      
      
      

@@ -1204,6 +1204,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
             collectsIntoMore: snapshot.proxies.configurationPage != nil,
             onAddNodes: addNodes,
             onUpdateNodeSources: updateNodeSources,
+            onOpenNodeSources: openNodeSources,
             onReorderGroups: reorderGroups,
             icon: icon
         )
@@ -1229,6 +1230,12 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
     private var updateNodeSources: (() -> Void)? {
         guard snapshot.proxies.configurationPage?.offersNodeSourcesUpdate == true else { return nil }
         return { send(.updateNodeSources) }
+    }
+
+     
+    private var openNodeSources: (() -> Void)? {
+        guard snapshot.proxies.configurationPage?.offersNodeSources == true else { return nil }
+        return { send(.openNodeSources) }
     }
 
      
@@ -1812,9 +1819,13 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
             }) {
                 let selection = visibleSelection(in: group)
                 HStack(spacing: 6) {
+                     
+                     
                     Text(clash: ClashProxyGroupKindName.text(for: group.type, locale: locale, otherwise: group.type))
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .layoutPriority(1)
                      
                      
                      
@@ -1831,6 +1842,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
                         .padding(.vertical, 2)
                         .contentShape(Rectangle())
                         .accessibilityIdentifier("proxies.unfix.\(group.name)")
+                        .fixedSize()
                     }
                     if group.isEmpty {
                          
@@ -1839,11 +1851,13 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
                         Text(clash: .copy("· No nodes"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     } else if let current = selection {
                         ClashRegionalFlag.label("→ \(snapshot.proxies.displayName(of: current))", pointSize: 12, relativeTo: .caption)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
+                            .truncationMode(.middle)
                     }
                 }
                  
@@ -2086,7 +2100,8 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
                 Label {
                     Text(clash: ClashProxiesNodeMenu.title(ClashProxiesNodeMenu.onTopItem(isOnTop), configurationName: ""))
                 } icon: {
-                    Image(systemName: (isOnTop ? ClashSymbol.pinSlash : ClashSymbol.pin).rawValue)
+                     
+                    Image(systemName: (isOnTop ? ClashSymbol.arrowUturnDown : ClashSymbol.arrowUpToLine).rawValue)
                 }
             }
         }
@@ -2133,11 +2148,14 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
          
          
         let empty = snapshot.proxies.isEmptyGroup(member)
+         
+        let line = memberDetail(member)
         return ClashProxyMemberCard(
              
             onTest: empty ? nil : { send(.testMember(name: member.name, group: group?.name)) },
             member: member,
-            detail: memberDetail(member),
+            detail: line.detail,
+            detailRoute: line.route,
             latency: pulseLatency(member) ?? memberLatency(member),
             showsLatency: !empty,
             failureCategory:
@@ -2822,9 +2840,12 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
         return group.currentSelection
     }
 
+     
+     
+     
     private func memberDetail(
         _ member: ClashProxyMemberSnapshot
-    ) -> String {
+    ) -> (detail: String, route: String?) {
          
          
          
@@ -2837,17 +2858,17 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
            index.answersDetails(for: snapshot.proxies),
            let detail = index.detail(for: member)
         {
-            return detail
+            return (detail, nil)
         }
          
         let kind = ClashProxyGroupKindName.name(for: member.type, locale: locale) ?? member.type
         if snapshot.proxies.isEmptyGroup(member) {
-            return "\(kind) " + ClashCopy.string("· No nodes", locale: locale)
+            return ("\(kind) " + ClashCopy.string("· No nodes", locale: locale), nil)
         }
         guard member.isGroup, let route = memberRouteForDisplay(member) else {
-            return kind
+            return (kind, nil)
         }
-        return "\(kind) → \(snapshot.proxies.displayName(of: route))"
+        return (kind, "→ \(snapshot.proxies.displayName(of: route))")
     }
 
      
@@ -2996,6 +3017,7 @@ struct ClashProxyMemberCard: View, Equatable {
     nonisolated static func == (a: Self, b: Self) -> Bool {
         a.member == b.member
             && a.detail == b.detail
+            && a.detailRoute == b.detailRoute
             && a.latency == b.latency
             && a.showsLatency == b.showsLatency
             && a.failureCategory == b.failureCategory
@@ -3023,6 +3045,9 @@ struct ClashProxyMemberCard: View, Equatable {
 
     let member: ClashProxyMemberSnapshot
     let detail: String
+     
+     
+    var detailRoute: String? = nil
     let latency: ClashProxyLatencyState
      
      
@@ -3111,6 +3136,25 @@ struct ClashProxyMemberCard: View, Equatable {
                     latencyTap = nil
                 }
             }
+        }
+    }
+
+     
+     
+    @ViewBuilder
+    private var detailLine: some View {
+        if let detailRoute {
+            HStack(spacing: 4) {
+                Text(clash: .copy(detail))
+                    .lineLimit(1)
+                    .layoutPriority(1)
+                Text(clash: .verbatim(detailRoute))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+        } else {
+            Text(clash: .copy(detail))
+                .lineLimit(1)
         }
     }
 
@@ -3280,7 +3324,7 @@ struct ClashProxyMemberCard: View, Equatable {
                 .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                 .fixedSize(horizontal: false, vertical: true)
                 .multilineTextAlignment(.leading)
-            Text(clash: .copy(detail))
+            Text(clash: .copy(detail + (detailRoute.map { " " + $0 } ?? "")))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -3309,10 +3353,9 @@ struct ClashProxyMemberCard: View, Equatable {
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                 HStack(spacing: 6) {
-                    Text(clash: .copy(detail))
+                    detailLine
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
                     Spacer(minLength: 4)
                     ClashProxyLatencyIndicator(
                         state: shownLatency,
@@ -3347,10 +3390,9 @@ struct ClashProxyMemberCard: View, Equatable {
                     .lineLimit(1)
                     .truncationMode(.middle)
                 HStack(spacing: 4) {
-                    Text(clash: .copy(detail))
+                    detailLine
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
                     Spacer(minLength: 2)
                     ClashProxyLatencyIndicator(
                         state: shownLatency,
@@ -3667,6 +3709,12 @@ private struct ClashProxyGroupHeader<Icon: View>: View, Equatable {
      
     @State private var pressedAt: Date?
     private var face: ClashLatencyGroupFace { live ?? seed }
+     
+     
+     
+     
+     
+    private static var lastGlyphInset: CGFloat { (ClashTheme.Control.pointerRowTarget - 14) / 2 }
     private var shownTesting: Bool { pressedAt != nil || (face.isTesting ?? isTesting) }
     private var shownLatency: ClashProxyLatencyState { face.latency(of: group, initial: latency) }
 
@@ -3894,9 +3942,14 @@ private struct ClashProxyGroupHeader<Icon: View>: View, Equatable {
                 }
 
                 HStack(spacing: 6) {
+                     
+                     
+                     
                     Text(clash: ClashProxyGroupKindName.text(for: group.type, locale: locale, otherwise: group.type))
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .layoutPriority(1)
                      
                      
                      
@@ -3914,29 +3967,48 @@ private struct ClashProxyGroupHeader<Icon: View>: View, Equatable {
                         .padding(.vertical, 2)
                         .contentShape(Rectangle())
                         .accessibilityIdentifier("proxies.unfix.\(group.name)")
+                        .fixedSize()
                     }
                     if group.isEmpty {
                         Text(clash: .copy("· No nodes"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     } else if let current = currentSelection {
                         Text("→")
                             .font(.caption)
                             .foregroundStyle(.tertiary)
+                            .fixedSize()
                         ClashRegionalFlag.label(shown(current), pointSize: 12, relativeTo: .caption)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .truncationMode(.middle)
-                        if case .measured(let milliseconds) = shownLatency {
-                            Text(clash: .verbatim("(\(milliseconds) ms)"))
+                    }
+                     
+                     
+                     
+                     
+                     
+                     
+                    HStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        if !group.isEmpty, currentSelection != nil, case .measured(let milliseconds) = shownLatency {
+                             
+                             
+                            Text(clash: .verbatim("\(milliseconds) ms"))
                                 .font(.caption)
                                 .monospacedDigit()
+                                .fixedSize()
                                 .foregroundStyle(ClashProxyLatencyPalette.color(milliseconds))
                                 .accessibilityLabel("\(milliseconds)ms")
+                                 
+                                 
+                                 
+                                .padding(.trailing, Self.lastGlyphInset)
                         }
                     }
-                    Spacer(minLength: 0)
+                    .layoutPriority(-1)
                 }
                 if group.isEmpty, let note = group.emptyNote {
                      

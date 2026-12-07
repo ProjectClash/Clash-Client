@@ -255,6 +255,9 @@ final class ModuleMemoryLadder: ModuleAllowance {
     private var pendingRecheck: (() -> Void)?
      
     private var stopped = false
+     
+     
+    var onShort: ((ModuleMemoryReading) -> Void)?
 
      
      
@@ -287,6 +290,27 @@ final class ModuleMemoryLadder: ModuleAllowance {
      
     var allowsScripts: Bool { !scriptsMissing }
     var allowsDecryption: Bool { rung < .engineStopped }
+     
+    var floor: Int64 { thresholds.floor }
+
+     
+     
+     
+    func headroomNow() -> Int64? {
+        guard !thresholds.relievesOnCriticalOnly else { return nil }
+        return readNow()?.headroom
+    }
+
+     
+    private func readNow() -> (headroom: Int64, reading: ModuleMemoryReading)? {
+        let at = now()
+        lastReadingAt = at
+        let reading = probe()
+        onReading(reading)
+        guard let headroom = headroom(of: reading) else { return nil }
+        take(headroom, reading, at: at)
+        return (headroom, reading)
+    }
 
     func noteActivity() { evaluate() }
 
@@ -346,6 +370,7 @@ final class ModuleMemoryLadder: ModuleAllowance {
         }
         if headroom <= thresholds.floor {
             raise(to: .engineStopped, cause: .memoryHeadroom, reading)
+            onShort?(reading)
         } else if memoryRung > .normal, let since = clearSince, at.timeIntervalSince(since) >= Self.reliefHold {
             memoryRung = .normal
             lower(to: scriptsMissing ? .scriptsStopped : .normal, cause: scriptsMissing ? .scriptsUnavailable : nil,
@@ -372,18 +397,9 @@ final class ModuleMemoryLadder: ModuleAllowance {
      
      
     private func room(for cost: Int64) -> (ModuleMemoryShortfall, ModuleMemoryReading)? {
-        func read() -> (Int64, ModuleMemoryReading)? {
-            let at = now()
-            lastReadingAt = at
-            let reading = probe()
-            onReading(reading)
-            guard let headroom = headroom(of: reading) else { return nil }
-            take(headroom, reading, at: at)
-            return (headroom, reading)
-        }
-        guard case let (first, _)? = read(), first - cost < thresholds.floor else { return nil }
+        guard case let (first, _)? = readNow(), first - cost < thresholds.floor else { return nil }
         onRelieve(.beforeSkip)
-        guard case let (again, reading)? = read(), again - cost < thresholds.floor else { return nil }
+        guard case let (again, reading)? = readNow(), again - cost < thresholds.floor else { return nil }
         return (ModuleMemoryShortfall(needed: cost, available: again, floor: thresholds.floor), reading)
     }
 
@@ -527,16 +543,6 @@ enum ModuleEngineBudget {
      
      
     static let chargedPerCompiledRegex: Int64 = 3_174
-     
-     
-     
-     
-     
-     
-     
-     
-    static let ruleBytesPerCompiledRegex: Int64 = 30
-    static let regexesTheShareSetsAside: Int64 = 512
 
      
      
@@ -560,11 +566,20 @@ enum ModuleEngineBudget {
     }
 
      
-    static func programHeld(ruleBytes: Int) -> Int64 {
-        let bytes = Int64(max(0, ruleBytes))
-        return heldPerProgram + bytes * heldPerRuleByte
-            + min(bytes / ruleBytesPerCompiledRegex, regexesTheShareSetsAside) * chargedPerCompiledRegex
-    }
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    static let compileBackstop: Int64 = ModuleLadderThresholds.iOS.floor + (1 << 20)
 
      
      
@@ -575,67 +590,17 @@ enum ModuleEngineBudget {
      
      
      
-    static func programRoom(headroom: Int64?, holding held: Int64 = 0, keptRuleBytes kept: Int) -> Int64? {
+     
+    static func compileRoom(headroom: Int64?, keptRuleBytes kept: Int) -> Int64? {
         #if os(macOS)
         return nil
         #else
         guard let headroom else { return nil }
-        let thresholds = ModuleLadderThresholds.iOS
-        let structures = programHeld(keptRuleBytes: kept, compiledRegexes: 0)
-        let steady = headroom + max(0, held) - thresholds.floor - growthReserve - structures
-        let peak = headroom - thresholds.relief - structures
-        return max(0, min(steady, peak))
+        return max(0, headroom - compileBackstop - programHeld(keptRuleBytes: kept, compiledRegexes: 0))
         #endif
     }
 
      
-     
-     
-     
-    static let readPeakPerRuleByte: Int64 = 12
-
-     
-     
-     
-     
-     
-     
-    static let growthReserve: Int64 = 6 << 20
-
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-    static func ruleBytes(headroom: Int64?, holding held: Int64 = 0) -> Int {
-        #if os(macOS)
-        return ModuleReader.maximumRuleBytes
-        #else
-        guard let headroom else { return ModuleReader.maximumRuleBytes }
-        let thresholds = ModuleLadderThresholds.iOS
-        let peakRoom = headroom - thresholds.relief
-        let steadyRoom = headroom + max(0, held) - thresholds.floor - growthReserve
-        guard peakRoom > 0, steadyRoom > 0 else { return 0 }
-        var low = 0, high = Int(peakRoom / readPeakPerRuleByte)
-        while low < high {
-            let middle = low + (high - low + 1) / 2
-            if programHeld(ruleBytes: middle) <= steadyRoom { low = middle } else { high = middle - 1 }
-        }
-        return low
-        #endif
-    }
-
      
      
      
@@ -683,6 +648,7 @@ extension ModuleEngineAssembly {
      
      
      
+     
     static func react(engine: ModuleEngine, reporter: ModuleEngineReporter, scripts: ModuleScriptRunning)
         -> (ModuleEngineReport.Rung, ModuleEngineReport.RungCause, ModuleMemoryReading) -> Void {
         { [weak engine, weak reporter] rung, cause, reading in
@@ -694,12 +660,11 @@ extension ModuleEngineAssembly {
             case .normal: what = "nothing stops"
             case .scriptsStopped where cause == .scriptsUnavailable: what = "scripts stop"
             case .scriptsStopped: what = #"a script was skipped for memory; each next one is judged as it starts"#
-            case .engineStopped: what = "every new session is relayed untouched"
+            case .engineStopped: what = "new decrypted sessions wait for memory and idle ones are closed"
             }
             let name = cause == .scriptsUnavailable ? "rung" : "memory rung"
             engine.log.say("\(name) \(rung.rawValue) (\(cause.rawValue)), \(what): footprint \(mib(reading.footprint)), headroom \(mib(reading.headroom))")
             if cause == .scriptsUnavailable { scripts.releaseAll() } else { relieve(engine: engine, scripts: scripts) }
-            if rung >= .engineStopped { engine.passThroughCauses.insert(.memory) }
             engine.interceptor?.shed(for: rung)
             engine.metrics.update {
                 if before < .scriptsStopped, rung == .scriptsStopped { $0.ladderScriptsStoppedTotal += 1 }
@@ -714,10 +679,8 @@ extension ModuleEngineAssembly {
                 $0.footprintBytes = reading.footprint
                 $0.headroomBytes = reading.headroom
                 $0.counters = engine.metrics.counters
-                if rung >= .engineStopped {
-                    $0.state = .passThrough
-                    if before < .engineStopped { $0.lastMemoryStopAt = reporter.now() }
-                }
+                 
+                if rung >= .engineStopped, before < .engineStopped { $0.lastMemoryStopAt = reporter.now() }
             }
         }
     }
@@ -741,17 +704,47 @@ extension ModuleEngineAssembly {
                 reason = #"at least \#(mib(relief)) stayed free for \#(Int(ModuleMemoryLadder.reliefHold)) s: footprint \#(mib(reading.footprint)), headroom \#(mib(reading.headroom))"#
             }
             engine.log.say("memory rung \(rung.rawValue) (\(cause?.rawValue ?? "none")): \(reason)")
-            let stopEnded = rung < .engineStopped && engine.passThroughCauses.contains(.memory)
-            if rung < .engineStopped { engine.passThroughCauses.remove(.memory) }
+            let stopEnded = rung < .engineStopped && reporter.report.rung >= .engineStopped
             reporter.record {
                 $0.rung = rung
                 $0.rungCause = cause
                 $0.rungAt = reporter.now()
-                if rung < .engineStopped, $0.state == .passThrough, !engine.passThroughOnly { $0.state = .running }
             }
+             
+            (engine.interceptor as? ModuleInterceptor)?.admitWaitingSoon()
             if stopEnded {
                 engine.queue.async { [weak engine] in engine?.onMemoryStopEnded?() }
             }
+        }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    static func reclaim(engine: ModuleEngine?, why: String, headroom before: Int64?) {
+        guard let engine, let interceptor = engine.interceptor as? ModuleInterceptor else { return }
+        let closed = interceptor.sessions.closeIdle()
+        guard !closed.isEmpty else { return }
+        let at = Date()
+        for session in closed { engine.metrics.noteSession(.closedIdle, host: session.host, at: at) }
+        engine.metrics.update { $0.idleSessionsClosedTotal += closed.count }
+        let unasked = closed.filter(\.neverAsked).count
+         
+        engine.queue.asyncAfter(deadline: .now() + ModuleH2Limits.unaskedDrain + 0.5) { [weak engine] in
+            guard let engine else { return }
+            malloc_zone_pressure_relief(nil, 0)
+            let after = engine.ladder?.headroomNow()
+            let back = before.flatMap { before in after.map { String(format: #", %.1f MiB back"#, Double($0 - before) / 1_048_576) } } ?? ""
+            engine.log.say(#"memory is short (\#(why)): \#(closed.count) idle decrypted session\#(closed.count == 1 ? "" : "s") closed (\#(unasked) never asked on)\#(back)"#)
         }
     }
 

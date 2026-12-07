@@ -294,6 +294,9 @@ struct ModuleScriptDeclaration: Equatable, Sendable {
      
      
     var trigger: String? = nil
+     
+     
+    var module: ModuleScriptModule? = nil
 
      
     var phase: ModuleScriptPhase? { kind.phase }
@@ -302,6 +305,12 @@ struct ModuleScriptDeclaration: Equatable, Sendable {
     var timeoutSeconds: Double {
         timeout ?? ModuleScriptDefaults.timeoutSeconds(family: family, kind: kind)
     }
+}
+
+ 
+struct ModuleScriptModule: Equatable, Sendable {
+    var id: String
+    var name: String
 }
 
 struct ModuleScriptHeader: Codable, Equatable, Hashable, Sendable {
@@ -373,16 +382,63 @@ enum ModuleScriptStopReason: Equatable, Sendable {
      
      
      
+     
     case overran(scriptName: String, sha256: String, seconds: Double)
      
     case engine(String)
+}
+
+ 
+ 
+struct ModuleScriptPause: Equatable, Sendable, CustomStringConvertible {
+    enum Waiting: Equatable, Sendable {
+         
+        case until(Date)
+         
+        case retryRunning
+         
+         
+         
+        case tunnelStart(heldThreads: Int)
+    }
+
+    var sha256: String
+     
+    var since: Date
+     
+    var timeoutSeconds: Double
+    var waiting: Waiting
+
+    var description: String {
+        let why = #"paused since \#(Self.timeText(since)): its synchronous code ran past its \#(timeoutSeconds) s timeout"#
+        switch waiting {
+        case .until(let date): return #"\#(why); retried at \#(Self.timeText(date))"#
+        case .retryRunning: return #"\#(why); its retry is running now"#
+        case .tunnelStart(let held):
+            return #"\#(why); \#(held) script threads are still held by scripts past their timeouts, "#
+                + #"so it is retried once fewer than \#(held) script threads are held, or when the tunnel next starts"#
+        }
+    }
+
+     
+    static func timeText(_ date: Date) -> String { formatter.string(from: date) }
+
+     
+     
+    private static let formatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = #"yyyy-MM-dd HH:mm:ss"#
+        return formatter
+    }()
 }
 
 enum ModuleScriptSkipReason: Equatable, Sendable {
     case stopped(ModuleScriptStopReason)
      
      
-    case quarantined(String)
+     
+    case paused(ModuleScriptPause)
      
      
     case phaseMismatch
@@ -448,11 +504,20 @@ protocol ModuleScriptHosting: AnyObject, Sendable {
      
      
     var hasVirtualMachine: Bool { get }
+     
+     
+    var hasStartedAVirtualMachine: Bool { get }
+     
+     
+    var hasRunALargeBody: Bool { get }
 }
 
 extension ModuleScriptHosting {
      
+     
     var hasVirtualMachine: Bool { false }
+    var hasStartedAVirtualMachine: Bool { false }
+    var hasRunALargeBody: Bool { false }
      
     func trim(keepingTheVM: Bool) {
         if !keepingTheVM { trim() }
@@ -471,6 +536,16 @@ struct ModuleScriptHostMetrics: Codable, Equatable, Sendable {
         var lastMilliseconds = 0
          
         var footprintDeltaPeakBytes: Int64 = 0
+         
+         
+         
+         
+         
+         
+         
+         
+         
+        var runPerByteReadings: [Double] = []
 
         enum CodingKeys: String, CodingKey {
             case runs = "runs_total"

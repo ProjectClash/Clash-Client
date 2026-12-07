@@ -38,6 +38,10 @@ final class ModuleScriptRunner: ModuleScriptRunning, @unchecked Sendable {
 
     var hasVirtualMachine: Bool { host.hasVirtualMachine }
 
+    var hasStartedAVirtualMachine: Bool { host.hasStartedAVirtualMachine }
+
+    var hasRunALargeBody: Bool { host.hasRunALargeBody }
+
      
      
     func attach(_ sink: ModuleScriptSink) {
@@ -123,6 +127,16 @@ final class ModuleScriptRunner: ModuleScriptRunning, @unchecked Sendable {
      
      
      
+    func observedRunPerByte(_ match: ModuleScriptMatch) -> Double? {
+        guard let declaration = Self.declaration(match),
+              let readings = host.metrics().scripts[ModuleScriptHost.metricsKey(declaration)]?.runPerByteReadings else { return nil }
+        return ModuleScriptHost.runPerByteFigure(readings)
+    }
+
+     
+     
+     
+     
     private func report() {
         let metrics = host.metrics()
         let availability = host.availability
@@ -157,7 +171,7 @@ final class ModuleScriptRunner: ModuleScriptRunning, @unchecked Sendable {
         case .javaScriptUnavailable(let why):
             return #"JavaScriptCore could not start: \#(why)"#
         case .overran(let name, let sha256, let seconds):
-            return #"\#(name) ran synchronous code past its \#(seconds) s timeout; its body \#(sha256) is quarantined"#
+            return #"\#(name) ran synchronous code past its \#(seconds) s timeout; its body \#(sha256) is paused"#
         case .engine(let why):
             return #"stopped by the engine: \#(why)"#
         }
@@ -183,7 +197,8 @@ final class ModuleScriptRunner: ModuleScriptRunning, @unchecked Sendable {
             requiresBody: script.requiresBody,
             binaryBodyMode: script.binaryBodyMode,
             timeout: script.timeout.map(Double.init),
-            argument: argument(of: script))
+            argument: argument(of: script),
+            module: ModuleScriptModule(id: match.moduleID, name: match.origin.moduleName))
     }
 
      

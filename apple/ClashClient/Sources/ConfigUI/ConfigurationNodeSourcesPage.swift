@@ -250,12 +250,9 @@ final class ConfigurationNodeSourcesModel: ObservableObject {
     }
 
      
+     
     nonisolated static func nodeNames(in document: OrderedJSON) -> [String] {
-        guard case .array(let nodes)? = document.topLevelValue("proxies") else { return [] }
-        return nodes.compactMap { node in
-            if case .string(let name)? = node.topLevelValue("name") { return name }
-            return nil
-        }
+        ConfigurationSourceContents.inlineNodes(in: document).map(\.name)
     }
 
      

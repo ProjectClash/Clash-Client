@@ -40,8 +40,22 @@ public extension ConfigurationLibrarySnapshot {
      
      
      
-    func usage(ofSource id: String, profiles: [LibraryUsage.Configuration]) -> LibraryUsage {
-        let using = Set(recipes.filter { $0.sources.contains { $0.id == id } }.map(\.id))
+     
+     
+     
+     
+     
+     
+     
+    func usage(ofSource id: String, profiles: [LibraryUsage.Configuration], downloadedBy: Set<String> = []) -> LibraryUsage {
+        let chains = Set(sources.filter { source in
+            source.isRetainedSnapshot != true && source.nodeChain?.hops.contains { $0.source.id == id } == true
+        }.map(\.id))
+         
+         
+        let using = Set(recipes.filter { recipe in
+            recipe.sources.contains { $0.id == id || chains.contains($0.id) }
+        }.map(\.id)).union(downloadedBy)
         return LibraryUsage(names: profiles.filter { using.contains($0.id) }.map(\.name))
     }
 

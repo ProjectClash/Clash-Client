@@ -401,6 +401,13 @@ fileprivate final class ModuleCarriedRegexes {
     private(set) var regexTimeouts = 0
     private(set) var outputTooLarge = 0
     private var stops: [Carrier: Int] = [:]
+     
+    var clock: () -> UInt64 = ModuleRulePause.uptime
+     
+    private var pauses: [Carrier: ModuleRulePause] = [:]
+     
+     
+    private var strikes: [Carrier: Int] = [:]
 
     init(budget: Int, table: ModuleRegexTable = ModuleRegexTable()) {
         self.budget = budget
@@ -411,7 +418,28 @@ fileprivate final class ModuleCarriedRegexes {
     static let forMemoryReason = "left out for memory: what was left as the rules were built holds no more regexes "
         + "for header and body rewrites"
 
-    func runs(_ carrier: Carrier) -> Bool { leftOut[carrier] == nil }
+     
+     
+    func runs(_ carrier: Carrier) -> Bool {
+        guard leftOut[carrier] != nil else { return true }
+        guard let pause = pauses[carrier], clock() >= pause.until else { return false }
+        pauses[carrier] = nil
+        leftOut[carrier] = nil
+        leftOutDuringRun.remove(carrier)
+        leftOutForGrowth.remove(carrier)
+        stops[carrier] = 0
+        strikes[carrier] = pause.strike
+        return true
+    }
+
+     
+    func pause(of carrier: Carrier) -> ModuleRulePause? { pauses[carrier] }
+
+     
+    func ran(_ carrier: Carrier) {
+        guard !strikes.isEmpty else { return }
+        strikes[carrier] = nil
+    }
 
      
      
@@ -471,6 +499,8 @@ fileprivate final class ModuleCarriedRegexes {
      
      
      
+     
+     
     func stopped(_ carrier: Carrier, _ why: Stop) {
         switch why {
         case .timedOut: regexTimeouts += 1
@@ -479,15 +509,17 @@ fileprivate final class ModuleCarriedRegexes {
         }
         stops[carrier, default: 0] += 1
         guard stops[carrier, default: 0] >= ModuleGatedMatcher.timeoutsBeforeLeftOut, leftOut[carrier] == nil else { return }
+        let strike = (strikes[carrier] ?? 0) + 1
         let reason: String
         switch why {
         case .timedOut, .grewTooLarge:
             reason = "a regex it carries ran past its deadline or grew the text past its cap "
-                + "\(ModuleGatedMatcher.timeoutsBeforeLeftOut) times: left out for the rest of the run"
+                + "\(ModuleGatedMatcher.timeoutsBeforeLeftOut) times: " + ModuleRulePause.words(strike: strike)
         case .limit:
-            reason = "it stopped on a limit of its own \(ModuleGatedMatcher.timeoutsBeforeLeftOut) times: left out for the rest of the run"
+            reason = "it stopped on a limit of its own \(ModuleGatedMatcher.timeoutsBeforeLeftOut) times: "
+                + ModuleRulePause.words(strike: strike)
         }
-        leaveOutForTheRun(carrier, because: reason)
+        pause(carrier, ModuleRulePause.after(strike: strike, from: clock()), because: reason)
          
         if why == .grewTooLarge { leftOutForGrowth.insert(carrier) }
     }
@@ -499,9 +531,24 @@ fileprivate final class ModuleCarriedRegexes {
      
     private(set) var leftOutDuringRun: Set<Carrier> = []
 
-    func leaveOutForTheRun(_ carrier: Carrier, because reason: String) {
+     
+     
+    @discardableResult
+    func pause(_ carrier: Carrier, _ pause: ModuleRulePause, because reason: String) -> Bool {
+        guard leftOut[carrier] == nil || pauses[carrier] != nil else { return false }
         leftOut[carrier] = reason
         leftOutDuringRun.insert(carrier)
+        pauses[carrier] = pause
+        stops[carrier] = 0
+        strikes[carrier] = nil
+        return true
+    }
+
+     
+     
+    func noteGrowth(_ carrier: Carrier) {
+        guard pauses[carrier] != nil else { return }
+        leftOutForGrowth.insert(carrier)
     }
 }
 
@@ -695,6 +742,57 @@ enum ModuleBodyRewriteOutcome: Equatable {
     case notText
 }
 
+ 
+ 
+enum ModuleRewriteStopReason: String, Sendable {
+     
+    case deadline
+     
+    case budget
+     
+    case tooLargeBody
+     
+    case tooLargeURL
+     
+    case tooLargeHeader
+     
+    case limit
+     
+    case leftOut
+     
+     
+     
+    case memory
+}
+
+ 
+ 
+ 
+enum ModuleBodyRewriteStop: Equatable, Sendable {
+     
+    case deadline
+     
+    case budget
+
+    var words: String {
+        switch self {
+        case .deadline: return "its regex ran past its deadline"
+        case .budget: return "the request's processing budget ran out"
+        }
+    }
+
+    var reason: ModuleRewriteStopReason { self == .deadline ? .deadline : .budget }
+
+     
+     
+    var changedNothing: String {
+        switch self {
+        case .deadline: return "that replacement changed nothing"
+        case .budget: return "it and the replacements after it changed nothing"
+        }
+    }
+}
+
 enum ModuleBodyRewrite {
      
      
@@ -740,11 +838,14 @@ enum ModuleBodyRewrite {
     static func apply(_ rules: [ModuleBodyRule], to body: Data, budget: inout ModuleRequestBudget,
                       maximumLength: Int? = nil) -> ModuleBodyRewriteOutcome {
         var grewTooLarge = false
-        return apply(rules, to: body, budget: &budget, maximumLength: maximumLength, grewTooLarge: &grewTooLarge)
+        var stopped: ModuleBodyRewriteStop?
+        return apply(rules, to: body, budget: &budget, maximumLength: maximumLength, grewTooLarge: &grewTooLarge, stopped: &stopped)
     }
 
+     
+     
     static func apply(_ rules: [ModuleBodyRule], to body: Data, budget: inout ModuleRequestBudget,
-                      maximumLength: Int?, grewTooLarge: inout Bool) -> ModuleBodyRewriteOutcome {
+                      maximumLength: Int?, grewTooLarge: inout Bool, stopped: inout ModuleBodyRewriteStop?) -> ModuleBodyRewriteOutcome {
          
         let reading = ModuleRequestBudget.threadNanoseconds()
         let decoded = String(data: body, encoding: .utf8)
@@ -753,9 +854,15 @@ enum ModuleBodyRewrite {
         let maximumLength = max(maximumLength ?? Self.maximumLength(forBodyBytes: body.count), body.count)
         var changed = false
         for rule in rules {
+             
+             
+            var inTime = true
+            defer { if inTime, !rule.pairs.isEmpty { rule.carried.ran(.rule(rule.index)) } }
             for pair in rule.pairs where rule.carried.runs(.rule(rule.index)) {
                 guard !budget.isSpent else {
                     budget.noteStop()
+                    stopped = stopped ?? .budget
+                    inTime = false
                     continue
                 }
                 let own = deadline(forUTF8Length: text.utf8.count)
@@ -772,11 +879,16 @@ enum ModuleBodyRewrite {
                     break
                 case .timedOut where allowed < own:
                     budget.noteStop()
+                    stopped = stopped ?? .budget
+                    inTime = false
                 case .timedOut:
                     rule.carried.stopped(.rule(rule.index), .timedOut)
+                    stopped = stopped ?? .deadline
+                    inTime = false
                 case .grewTooLarge:
                     grewTooLarge = true
                     rule.carried.stopped(.rule(rule.index), .grewTooLarge)
+                    inTime = false
                 }
             }
         }
@@ -920,6 +1032,10 @@ struct ModuleBodyStep {
      
      
     func stoppedOnItsOwnLimit() { carried.stopped(.rule(rule), .limit) }
+
+     
+     
+    func ranInTime() { carried.ran(.rule(rule)) }
 #if false || MODULES_ENGINE_TESTS
 
      
@@ -943,6 +1059,13 @@ struct ModuleBodyStep {
 struct ModuleRequestPlan {
     var headerSteps: [ModuleHeaderStep] = []
     var headerRewrites: [ModuleHeaderRewrite] = []
+     
+     
+    var answerHeaderRewrites: [ModuleHeaderRewrite] = []
+     
+     
+     
+    var endingStops: [(origin: ModuleRuleOrigin, kind: String)] = []
     var requestHeaders: ModuleHTTPHeaders?
      
     var requestLine: (method: String, target: String)?
@@ -1013,10 +1136,22 @@ final class ModuleRewriteProgram {
         }
 
         let moduleID: String
+         
+         
+        var revision: String = ""
         let kind: Kind
         let section: String
         let line: Int
         let pattern: String
+
+        init(moduleID: String, revision: String, kind: Kind, section: String, line: Int, pattern: String) {
+            self.moduleID = moduleID
+            self.revision = revision
+            self.kind = kind
+            self.section = section
+            self.line = line
+            self.pattern = pattern
+        }
     }
 
      
@@ -1190,7 +1325,7 @@ final class ModuleRewriteProgram {
      
     private let endingCodes: [UInt8]
     private let endingPayloads: [Int32: Ending]
-    private let modules: [(id: String, name: String, family: ModuleFormat, writtenFor: ModuleScriptFamily)]
+    private let modules: [(id: String, name: String, family: ModuleFormat, writtenFor: ModuleScriptFamily, irSHA256: String)]
     private let sections: [String]
     private let headerEntries: [Int32]
     private let urlEntries: [Int32]
@@ -1215,24 +1350,23 @@ final class ModuleRewriteProgram {
     let unsupported: [ModuleRuleOrigin]
      
      
-    private let handedGrowth: Set<RunLeftOut>
-
      
-     
-     
-    convenience init(modules: [(module: ModuleGlobalManifest.Module, ir: ModuleIR)], leavingOut runLeftOut: Set<RunLeftOut> = [],
+    convenience init(modules: [(module: ModuleGlobalManifest.Module, ir: ModuleIR)],
+                     leavingOut runLeftOut: [RunLeftOut: ModuleRulePause] = [:],
                      grownTooLarge: Set<RunLeftOut> = [], room: Int64? = nil,
+                     clock: @escaping () -> UInt64 = ModuleRulePause.uptime,
                      scriptFile: (String, String) -> URL?, moduleFile: (String, String) -> URL? = { _, _ in nil }) {
         self.init(inputs: modules.map { Input(module: $0.module, format: $0.ir.manifest.format, rewriteRules: $0.ir.rewriteRules,
                                                 scripts: $0.ir.scripts,
                                                 writtenFor: ModuleScriptFamily(format: $0.ir.manifest.format, sourceURL: $0.ir.manifest.sourceURL)) },
-                  leavingOut: runLeftOut, grownTooLarge: grownTooLarge, scriptFile: scriptFile, moduleFile: moduleFile, room: room)
+                  leavingOut: runLeftOut, grownTooLarge: grownTooLarge, scriptFile: scriptFile, moduleFile: moduleFile, room: room,
+                  clock: clock)
     }
 
      
      
      
-    convenience init(published: [ModulePublishedModule], leavingOut runLeftOut: Set<RunLeftOut> = [],
+    convenience init(published: [ModulePublishedModule], leavingOut runLeftOut: [RunLeftOut: ModuleRulePause] = [:],
                      grownTooLarge: Set<RunLeftOut> = [],
                      scriptFile: (String, String) -> URL?, moduleFile: (String, String) -> URL? = { _, _ in nil },
                      room: Int64? = nil) {
@@ -1303,9 +1437,9 @@ final class ModuleRewriteProgram {
      
      
      
-    init(inputs: [Input], leavingOut runLeftOut: Set<RunLeftOut> = [], grownTooLarge: Set<RunLeftOut> = [],
+    init(inputs: [Input], leavingOut runLeftOut: [RunLeftOut: ModuleRulePause] = [:], grownTooLarge: Set<RunLeftOut> = [],
          scriptFile: (String, String) -> URL?, moduleFile: (String, String) -> URL? = { _, _ in nil },
-         room roomBytes: Int64? = nil) {
+         room roomBytes: Int64? = nil, clock: @escaping () -> UInt64 = ModuleRulePause.uptime) {
          
          
          
@@ -1316,7 +1450,7 @@ final class ModuleRewriteProgram {
         #endif
         var rules: [Rule] = []
         var drafts = Drafts(capacity: inputs.reduce(0) { $0 + $1.rewriteRules.count })
-        var modules: [(id: String, name: String, family: ModuleFormat, writtenFor: ModuleScriptFamily)] = []
+        var modules: [(id: String, name: String, family: ModuleFormat, writtenFor: ModuleScriptFamily, irSHA256: String)] = []
         var sections: [String] = []
         var sectionIndex: [String: Int32] = [:]
         var scriptRules: [(String, ScriptRule)] = []
@@ -1325,7 +1459,7 @@ final class ModuleRewriteProgram {
         rules.reserveCapacity(inputs.reduce(0) { $0 + $1.rewriteRules.count })
         for input in inputs {
             let module = Int32(modules.count)
-            modules.append((input.module.id, input.module.name, input.format, input.writtenFor))
+            modules.append((input.module.id, input.module.name, input.format, input.writtenFor, input.module.irSHA256))
             for rewrite in input.rewriteRules {
                 let section: Int32
                 if let known = sectionIndex[rewrite.origin.section] {
@@ -1362,7 +1496,9 @@ final class ModuleRewriteProgram {
          
         let table = ModuleRegexTable(maximumPinned: ModuleGatedMatcher.maximumPinned, room: room)
         func matcher(_ patterns: [String]) -> ModuleGatedMatcher {
-            ModuleGatedMatcher(patterns: patterns, table: table)
+            let made = ModuleGatedMatcher(patterns: patterns, table: table)
+            made.clock = clock
+            return made
         }
         let headerEntries = rules.indices.filter { rules[$0].stage == .header }.map(Int32.init)
         for (entry, index) in headerEntries.enumerated() { rules[Int(index)].headerEntry = Int32(entry) }
@@ -1385,25 +1521,7 @@ final class ModuleRewriteProgram {
         }
         func inMatchers(_ index: Int) -> Bool { entries(rules[index]).allSatisfy { $0.matcher.leftOut[$0.entry] == nil } }
         let carried = ModuleCarriedRegexes(budget: Self.maximumCarriedRegexes, table: table)
-         
-        var handedGrowth = Set<RunLeftOut>()
-        if !runLeftOut.isEmpty {
-            let reason = "it stopped \(ModuleGatedMatcher.timeoutsBeforeLeftOut) times earlier in this run: left out for the rest of it"
-            for index in rules.indices {
-                let rule = rules[index]
-                let key = RunLeftOut(moduleID: modules[Int(rule.module)].id, kind: rule.kind, section: sections[Int(rule.section)],
-                                     line: Int(rule.line), pattern: drafts[index].pattern)
-                guard runLeftOut.contains(key) else { continue }
-                for place in entries(rule) { place.matcher.leaveOutForTheRun(place.entry, because: reason) }
-                carried.leaveOutForTheRun(.rule(index), because: reason)
-                if grownTooLarge.contains(key) { handedGrowth.insert(key) }
-            }
-            for index in scriptRules.indices where runLeftOut.contains(
-                RunLeftOut(moduleID: scriptRules[index].1.moduleID, kind: .script, section: scriptRules[index].1.origin.section,
-                           line: scriptRules[index].1.origin.line, pattern: scriptRules[index].0)) {
-                scriptMatcher.leaveOutForTheRun(index, because: reason)
-            }
-        }
+        carried.clock = clock
          
          
         for index in rules.indices {
@@ -1584,6 +1702,37 @@ final class ModuleRewriteProgram {
                 }
             }
         }
+         
+         
+         
+        var handedRules = [Int: UInt64]()
+        var handedScripts = [Int: UInt64]()
+        if !runLeftOut.isEmpty {
+            func reason(_ pause: ModuleRulePause) -> String {
+                "it stopped \(ModuleGatedMatcher.timeoutsBeforeLeftOut) times earlier in this run: " + ModuleRulePause.words(strike: pause.strike)
+            }
+            for index in rules.indices {
+                let rule = rules[index]
+                let module = modules[Int(rule.module)]
+                let key = RunLeftOut(moduleID: module.id, revision: module.irSHA256, kind: rule.kind, section: sections[Int(rule.section)],
+                                     line: Int(rule.line), pattern: drafts[index].pattern)
+                guard let pause = runLeftOut[key] else { continue }
+                for place in entries(rule) { place.matcher.pause(place.entry, pause, because: reason(pause)) }
+                if carried.pause(.rule(index), pause, because: reason(pause)), grownTooLarge.contains(key) {
+                    carried.noteGrowth(.rule(index))
+                }
+                handedRules[index] = pause.until
+            }
+            let revisions = Dictionary(modules.map { ($0.id, $0.irSHA256) }, uniquingKeysWith: { first, _ in first })
+            for index in scriptRules.indices {
+                let script = scriptRules[index].1
+                let key = RunLeftOut(moduleID: script.moduleID, revision: revisions[script.moduleID] ?? "", kind: .script,
+                                     section: script.origin.section, line: script.origin.line, pattern: scriptRules[index].0)
+                guard let pause = runLeftOut[key] else { continue }
+                scriptMatcher.pause(index, pause, because: reason(pause))
+                handedScripts[index] = pause.until
+            }
+        }
         drafts = Drafts(capacity: 0)
         table.settle()
         self.table = table
@@ -1603,7 +1752,8 @@ final class ModuleRewriteProgram {
         self.scriptMatcher = scriptMatcher
         self.carried = carried
         self.heldValueBytes = held.bytes
-        self.handedGrowth = handedGrowth
+        reportedRulePauses = handedRules
+        reportedScriptPauses = handedScripts
         self.unsupported = unsupported
     }
 
@@ -1786,7 +1936,7 @@ final class ModuleRewriteProgram {
      
     private static func matched(_ pattern: String) -> String { pattern.isEmpty ? "^" : pattern }
 
-    private static func origin(_ rule: Rule, _ modules: [(id: String, name: String, family: ModuleFormat, writtenFor: ModuleScriptFamily)],
+    private static func origin(_ rule: Rule, _ modules: [(id: String, name: String, family: ModuleFormat, writtenFor: ModuleScriptFamily, irSHA256: String)],
                                _ sections: [String]) -> ModuleRuleOrigin {
         ModuleRuleOrigin(moduleName: modules[Int(rule.module)].name, section: sections[Int(rule.section)], line: Int(rule.line))
     }
@@ -1959,26 +2109,58 @@ final class ModuleRewriteProgram {
 
      
      
-    var leftOutDuringRun: Set<RunLeftOut> {
-        var indices = Set<Int>()
-        for index in headerMatcher.leftOutDuringRun { indices.insert(Int(headerEntries[index])) }
-        for index in urlMatcher.leftOutDuringRun { indices.insert(Int(urlEntries[index])) }
-        for index in bodyMatcher.leftOutDuringRun { indices.insert(Int(bodyEntries[index])) }
-        for carrier in carried.leftOutDuringRun {
-            if case .rule(let index) = carrier { indices.insert(index) }
-        }
-        var out = Set<RunLeftOut>()
-        for index in indices {
+     
+    var leftOutDuringRun: [RunLeftOut: ModuleRulePause] {
+        var out: [RunLeftOut: ModuleRulePause] = [:]
+        for (index, pause) in rulePauses {
             let rule = rules[index]
-            out.insert(RunLeftOut(moduleID: modules[Int(rule.module)].id, kind: rule.kind, section: sections[Int(rule.section)],
-                                  line: Int(rule.line), pattern: pattern(index)))
+            let module = modules[Int(rule.module)]
+            out[RunLeftOut(moduleID: module.id, revision: module.irSHA256, kind: rule.kind, section: sections[Int(rule.section)],
+                           line: Int(rule.line), pattern: pattern(index))] = pause
         }
-        for index in scriptsLeftOutDuringRun {
+        for (index, pause) in scriptPauses {
             let rule = scripts[index]
-            out.insert(RunLeftOut(moduleID: rule.moduleID, kind: .script, section: rule.origin.section, line: rule.origin.line,
-                                  pattern: scriptMatcher.pattern(index) ?? ""))
+            out[RunLeftOut(moduleID: rule.moduleID, revision: revision(of: rule.moduleID), kind: .script, section: rule.origin.section,
+                           line: rule.origin.line, pattern: scriptMatcher.pattern(index) ?? "")] = pause
         }
         return out
+    }
+
+     
+    private var rulePauses: [Int: ModuleRulePause] {
+        var out: [Int: ModuleRulePause] = [:]
+        func note(_ index: Int, _ pause: ModuleRulePause?) {
+            guard let pause else { return }
+            if let have = out[index], have.until >= pause.until { return }
+            out[index] = pause
+        }
+        for index in headerMatcher.leftOutDuringRun { note(Int(headerEntries[index]), headerMatcher.pause(index)) }
+        for index in urlMatcher.leftOutDuringRun { note(Int(urlEntries[index]), urlMatcher.pause(index)) }
+        for index in bodyMatcher.leftOutDuringRun { note(Int(bodyEntries[index]), bodyMatcher.pause(index)) }
+        for carrier in carried.leftOutDuringRun {
+            if case .rule(let index) = carrier { note(index, carried.pause(of: carrier)) }
+        }
+        return out
+    }
+
+     
+    private var scriptPauses: [Int: ModuleRulePause] {
+        var out: [Int: ModuleRulePause] = [:]
+        func note(_ index: Int, _ pause: ModuleRulePause?) {
+            guard let pause else { return }
+            if let have = out[index], have.until >= pause.until { return }
+            out[index] = pause
+        }
+        for index in scriptMatcher.leftOutDuringRun { note(index, scriptMatcher.pause(index)) }
+        for carrier in carried.leftOutDuringRun {
+            if case .script(let index) = carrier { note(index, carried.pause(of: carrier)) }
+        }
+        return out
+    }
+
+     
+    private func revision(of moduleID: String) -> String {
+        modules.first { $0.id == moduleID }?.irSHA256 ?? ""
     }
 
      
@@ -1995,11 +2177,12 @@ final class ModuleRewriteProgram {
      
      
     var grewTooLargeDuringRun: Set<RunLeftOut> {
-        var out = handedGrowth
+        var out = Set<RunLeftOut>()
         for carrier in carried.leftOutForGrowth {
             guard case .rule(let index) = carrier else { continue }
             let rule = rules[index]
-            out.insert(RunLeftOut(moduleID: modules[Int(rule.module)].id, kind: rule.kind, section: sections[Int(rule.section)],
+            let module = modules[Int(rule.module)]
+            out.insert(RunLeftOut(moduleID: module.id, revision: module.irSHA256, kind: rule.kind, section: sections[Int(rule.section)],
                                   line: Int(rule.line), pattern: pattern(index)))
         }
         return out
@@ -2025,8 +2208,7 @@ final class ModuleRewriteProgram {
             if case .rule(let index) = carrier { indices.insert(index) }
         }
         let leftOut = indices.count + scriptsLeftOutDuringRun.count
-         
-        let tooLarge = handedGrowth.count + carried.leftOutForGrowth.count
+        let tooLarge = carried.leftOutForGrowth.count
         guard grew != reportedOutputTooLarge || leftOut != reportedLeftOut || tooLarge != reportedLeftOutTooLarge else { return nil }
         defer {
             reportedOutputTooLarge = grew
@@ -2038,6 +2220,40 @@ final class ModuleRewriteProgram {
 
     private var reportedExecutions = 0
     private var reportedTimeouts = 0
+
+     
+     
+     
+     
+    private var reportedRulePauses: [Int: UInt64] = [:]
+    private var reportedScriptPauses: [Int: UInt64] = [:]
+
+     
+     
+     
+     
+     
+     
+    func takeNewlyLeftOutDuringRun() -> [(kind: String, origin: ModuleRuleOrigin, reason: String)] {
+        let current = rulePauses.mapValues(\.until), currentScripts = scriptPauses.mapValues(\.until)
+        let rules = current.keys.filter { reportedRulePauses[$0] != current[$0] }
+        let scripts = currentScripts.keys.filter { reportedScriptPauses[$0] != currentScripts[$0] }
+        reportedRulePauses = current
+        reportedScriptPauses = currentScripts
+        guard !rules.isEmpty || !scripts.isEmpty else { return [] }
+        let fallback = "paused, then tried again"
+         
+        func reason(rule index: Int) -> String {
+            let rule = self.rules[index]
+            for (matcher, entry) in [(headerMatcher, rule.headerEntry), (urlMatcher, rule.urlEntry), (bodyMatcher, rule.bodyEntry)] where entry >= 0 {
+                if let why = matcher.leftOut[Int(entry)] { return why }
+            }
+            return carried.leftOut[.rule(index)] ?? fallback
+        }
+        func reason(script index: Int) -> String { scriptMatcher.leftOut[index] ?? carried.leftOut[.script(index)] ?? fallback }
+        return rules.sorted().map { (kind: "rule", origin: origin($0), reason: reason(rule: $0)) }
+            + scripts.sorted().map { (kind: "script", origin: self.scripts[$0].origin, reason: reason(script: $0)) }
+    }
 
      
      
@@ -2175,6 +2391,7 @@ final class ModuleRewriteProgram {
         } else {
             outcome = ModuleConditionEvaluation.evaluate(condition, in: view, gate: .init(url: hit.url, match: hit.match), budget: &budget)
             seen.conditions[index] = outcome
+             
             if outcome == .timedOut { carried.stopped(.rule(index), .timedOut) }
         }
         if case .holds = outcome { return true }
@@ -2277,7 +2494,7 @@ final class ModuleRewriteProgram {
                 }
             case .url:
                 found = true
-                decided = decision(rule, hit, &budget)
+                decided = decision(rule, hit, &budget, answerRewrites: &plan.answerHeaderRewrites, stops: &plan.endingStops)
             case .body:
                 plan.bodySteps += bodySteps(rule, .request)
             }
@@ -2287,6 +2504,7 @@ final class ModuleRewriteProgram {
         if let step = failing {
             plan.ending = .drop(step.origin, kind: "header-\(step.operation.rawValue) \(step.name)")
             plan.bodySteps = []
+            plan.answerHeaderRewrites = []
             return plan
         }
         plan.ending = found ? (decided ?? .pass) : nil
@@ -2413,6 +2631,13 @@ final class ModuleRewriteProgram {
 
      
      
+    static let longerThanAHead = "its value would be longer than a head may be"
+     
+     
+    static let urlTooLong = "the URL it would write is past what a request line may be"
+
+     
+     
      
      
     private func ending(_ view: ModuleMessageView, _ seen: Seen, _ budget: inout ModuleRequestBudget) -> ModuleRequestDecision? {
@@ -2421,7 +2646,9 @@ final class ModuleRewriteProgram {
         each(urlMatcher, urlEntries, view.urls.all, seen, &budget, where: { _ in true }) { hit, budget in
             guard holds(hit.rule, hit, view, seen, &budget) else { return true }
             found = true
-            decided = decision(hit.rule, hit, &budget)
+            var dropped: [ModuleHeaderRewrite] = []
+            var stopped: [(origin: ModuleRuleOrigin, kind: String)] = []
+            decided = decision(hit.rule, hit, &budget, answerRewrites: &dropped, stops: &stopped)
             return false
         }
         return found ? (decided ?? .pass) : nil
@@ -2441,7 +2668,10 @@ final class ModuleRewriteProgram {
 
      
      
-    private func decision(_ index: Int, _ hit: Hit, _ budget: inout ModuleRequestBudget) -> ModuleRequestDecision? {
+     
+    private func decision(_ index: Int, _ hit: Hit, _ budget: inout ModuleRequestBudget,
+                          answerRewrites: inout [ModuleHeaderRewrite],
+                          stops: inout [(origin: ModuleRuleOrigin, kind: String)]) -> ModuleRequestDecision? {
         let origin = origin(index)
         func expanded(_ template: String) -> String? {
              
@@ -2466,7 +2696,7 @@ final class ModuleRewriteProgram {
             if let answerHeaders = extras(index)?.answerHeaders, !answerHeaders.isEmpty {
                  
                 var headers = ModuleHTTPHeaders(response.headers.map { ModuleHTTPField(name: $0.name, value: $0.value) })
-                _ = applyHeaderSteps(headerSteps(index, answerHeaders, hit), to: &headers, phase: .response, budget: &budget)
+                answerRewrites += applyHeaderSteps(headerSteps(index, answerHeaders, hit), to: &headers, phase: .response, budget: &budget)
                 response = ModuleLocalResponse(status: response.status, reason: response.reason,
                                                 headers: headers.fields.filter { !ModuleLocalResponse.hopByHop.contains($0.name.lowercased()) }
                                                     .map { ModuleHeaderField(name: $0.name, value: $0.value) },
@@ -2478,11 +2708,17 @@ final class ModuleRewriteProgram {
             case .rejectDrop:
                 return .drop(origin, kind: action.spelling)
             case .redirect302(let template), .redirect307(let template):
-                guard let location = expanded(template),
-                      let response = ModuleRejectResponses.response(for: action, location: location) else { return nil }
+                guard let location = expanded(template) else {
+                    stops.append((origin, action.spelling))
+                    return nil
+                }
+                guard let response = ModuleRejectResponses.response(for: action, location: location) else { return nil }
                 return .respond(response, origin, kind: action.spelling)
             case .transparent(let template):
-                guard let to = expanded(template) else { return nil }
+                guard let to = expanded(template) else {
+                    stops.append((origin, action.spelling))
+                    return nil
+                }
                 return .rewrite(to: to, origin)
             default:
                 guard let response = ModuleRejectResponses.response(for: action, location: nil) else { return nil }
@@ -2507,7 +2743,7 @@ final class ModuleRewriteProgram {
                     let cap = ModuleHTTPLimits.request.maximumHeadBytes
                     if ModuleRegexTemplate(template, groupCount: regex.numberOfCaptureGroups).length(for: hit.match) > cap {
                         value = nil
-                        unwritable = "its value would be longer than a head may be (\(cap) bytes)"
+                        unwritable = "\(Self.longerThanAHead) (\(cap) bytes)"
                     } else {
                         value = regex.replacementString(for: hit.match, in: hit.url, offset: 0, template: template)
                     }
@@ -2582,7 +2818,7 @@ final class ModuleRewriteProgram {
     private func apply(_ step: ModuleHeaderStep, to headers: inout ModuleHTTPHeaders,
                        headCap: Int, budget: inout ModuleRequestBudget) -> ModuleHeaderRewrite.Outcome {
         let name = step.name
-        guard carried.runs(.rule(step.rule)) else { return .skipped("its rule was left out for the run") }
+        guard carried.runs(.rule(step.rule)) else { return .skipped(ModuleBodySteps.leftOutForTheRun) }
         guard !name.isEmpty, name.allSatisfy(ModuleHTTPParser.isTokenCharacter) else { return .skipped("its name is not a header name") }
         guard !Self.protectedHeaders.contains(name.lowercased()) else {
             return .skipped("the exchange keeps this header as it is: it frames the message or the connection")
@@ -2645,6 +2881,8 @@ final class ModuleRewriteProgram {
                     return .grewTooLarge
                 }
             }
+             
+            carried.ran(.rule(step.rule))
             guard changed else { return .skipped(unwritable ? "what its regex makes is not one line" : "its regex changed nothing") }
         }
         return .applied
@@ -2657,7 +2895,7 @@ final class ModuleRewriteProgram {
      
     private func applyHead(_ step: ModuleHeaderStep, to view: inout ModuleMessageView, line: inout (method: String, target: String)?,
                            budget: inout ModuleRequestBudget) -> ModuleHeaderRewrite.Outcome {
-        guard carried.runs(.rule(step.rule)) else { return .skipped("its rule was left out for the run") }
+        guard carried.runs(.rule(step.rule)) else { return .skipped(ModuleBodySteps.leftOutForTheRun) }
         guard let template = step.value, let regex = step.regex else { return .skipped("it has no regex to run") }
         let method = line?.method ?? view.method
         let target = line?.target ?? ModuleMessageView.target(of: view.urls.primary)
@@ -2672,6 +2910,8 @@ final class ModuleRewriteProgram {
                                                      maximumLength: max(text.utf16.count, ModuleHTTPLimits.request.maximumHeadBytes),
                                                      unit: .utf16)
         budget.charge(ModuleRequestBudget.threadNanoseconds() &- started)
+        if case .unchanged = result { carried.ran(.rule(step.rule)) }
+        if case .replaced = result { carried.ran(.rule(step.rule)) }
         switch result {
         case .unchanged:
             return .skipped("its regex changed nothing")
@@ -2797,11 +3037,15 @@ final class ModuleRewriteProgram {
         guard let condition = scripts[index].condition else { return true }
         switch ModuleConditionEvaluation.evaluate(condition, in: view, gate: .init(url: url, match: match), budget: &budget) {
         case .holds:
+            carried.ran(.script(index))
             return true
         case .timedOut:
             carried.stopped(.script(index), .timedOut)
             return false
-        case .fails, .budgetSpent:
+        case .fails:
+            carried.ran(.script(index))
+            return false
+        case .budgetSpent:
             return false
         }
     }
@@ -2951,6 +3195,15 @@ enum ModuleBodySteps {
      
     static let writeNanosecondsPerByte: UInt64 = 10
 
+     
+     
+     
+     
+    static let leftOutForTheRun = "its rule is paused: it stopped 3 times"
+
+     
+    static let pastTheCap = "what it would write is past what a body may be"
+
     struct Result {
          
         var body: Data?
@@ -2963,6 +3216,9 @@ enum ModuleBodySteps {
         var notes: [(origin: ModuleRuleOrigin, what: String, why: String)] = []
          
         var notText = false
+         
+         
+        var notApplied: [(origin: ModuleRuleOrigin, why: String, reason: ModuleRewriteStopReason)] = []
     }
 
      
@@ -3024,7 +3280,11 @@ enum ModuleBodySteps {
                     ? String(format: "the request's processing budget (%.1f ms left) cannot pay for writing what the JSON steps made; its change is dropped",
                              budget.remainingSeconds * 1_000)
                     : "what it made is larger than the \(jsonCap) bytes a body may be; its change is dropped"
-                for step in steps { result.notes.append((step.origin, step.what, why)) }
+                for step in steps {
+                    result.notes.append((step.origin, step.what, why))
+                    result.notApplied.append(payable < jsonCap ? (step.origin, ModuleBodyRewriteStop.budget.words, .budget)
+                                                               : (step.origin, Self.pastTheCap, .tooLargeBody))
+                }
                 return false
             }
             text = written
@@ -3040,6 +3300,7 @@ enum ModuleBodySteps {
                 budget.noteStop()
                 result.notes.append((step.origin, step.what, String(format: "the request's processing budget (%.1f ms left) cannot pay for reading and writing a body of %d bytes (about %.1f ms); it goes as it came",
                                                                     budget.remainingSeconds * 1_000, text.count, Double(estimate) / 1e6)))
+                result.notApplied.append((step.origin, ModuleBodyRewriteStop.budget.words, .budget))
                 return nil
             }
             let start = ModuleRequestBudget.threadNanoseconds()
@@ -3058,7 +3319,13 @@ enum ModuleBodySteps {
             return nil
         }
         for step in steps {
-            guard step.runs else { continue }
+            guard step.runs else {
+                 
+                 
+                result.notes.append((step.origin, step.what, ModuleBodySteps.leftOutForTheRun))
+                result.notApplied.append((step.origin, ModuleBodySteps.leftOutForTheRun, .leftOut))
+                continue
+            }
             switch step.work {
             case .replace(let rule):
                 _ = close()
@@ -3067,8 +3334,10 @@ enum ModuleBodySteps {
                  
                 let cap = max(textCap, text.count)
                 var grewTooLarge = false
-                switch ModuleBodyRewrite.apply([rule], to: text, budget: &budget, maximumLength: textCap,
-                                               grewTooLarge: &grewTooLarge) {
+                var stopped: ModuleBodyRewriteStop?
+                let outcome = ModuleBodyRewrite.apply([rule], to: text, budget: &budget, maximumLength: textCap,
+                                                      grewTooLarge: &grewTooLarge, stopped: &stopped)
+                switch outcome {
                 case .rewritten(let next):
                     text = next
                     changed = true
@@ -3079,24 +3348,33 @@ enum ModuleBodySteps {
                     result.notText = true
                 }
                  
+                if let stopped {
+                    result.notes.append((step.origin, step.what, "\(stopped.words); \(stopped.changedNothing)"))
+                    result.notApplied.append((step.origin, stopped.words, stopped.reason))
+                }
+                 
                 if grewTooLarge {
                     result.notes.append((step.origin, step.what, Self.grewTooLargeNote(cap: cap)))
+                    result.notApplied.append((step.origin, Self.pastTheCap, .tooLargeBody))
                 }
             case .json(let compiled):
                 guard var value = open(step) else { continue }
                 switch ModuleJSONRewrite.apply(compiled, to: &value, maximumBodyBytes: jsonCap, bodyBytes: text.count, budget: &budget) {
                 case .changed:
+                    step.ranInTime()
                     tree = value
                     treeChanged = true
                     treeSteps.append((step.origin, step.what))
                 case .unchanged:
-                    break
+                    step.ranInTime()
                 case .stopped:
                      
                     if !budget.isSpent { step.stoppedOnItsOwnLimit() }
                     result.notes.append((step.origin, step.what, budget.isSpent
                         ? "the request's processing budget ran out; it changed nothing"
                         : "what it would write is past the \(jsonCap) bytes a body may be; it changed nothing"))
+                    result.notApplied.append(budget.isSpent ? (step.origin, ModuleBodyRewriteStop.budget.words, .budget)
+                                                            : (step.origin, Self.pastTheCap, .tooLargeBody))
                 }
             case .jq(let program):
                 guard let value = open(step) else { continue }
@@ -3114,6 +3392,10 @@ enum ModuleBodySteps {
                 if case .value(let next) = outcome { differs = next != value }
                 budget.charge(ModuleRequestBudget.threadNanoseconds() &- settling)
                 switch outcome {
+                case .value, .noOutput, .error: step.ranInTime()
+                case .stopped: break
+                }
+                switch outcome {
                 case .value(let next):
                     if differs {
                         tree = next
@@ -3129,8 +3411,11 @@ enum ModuleBodySteps {
                          
                         if !trace.stoppedByBackstop, !trace.stoppedByBudget { step.stoppedOnItsOwnLimit() }
                         result.notes.append((step.origin, step.what, "jq stopped: \(why); the body goes as it came"))
+                        result.notApplied.append(trace.stoppedByBudget ? (step.origin, ModuleBodyRewriteStop.budget.words, .budget)
+                                                                       : (step.origin, "jq stopped: \(why)", .limit))
                     } else {
                         result.notes.append((step.origin, step.what, "jq's output is larger than \(jsonCap) bytes; the body goes as it came"))
+                        result.notApplied.append((step.origin, Self.pastTheCap, .tooLargeBody))
                     }
                 }
                 for line in lines { result.notes.append((step.origin, step.what, line)) }

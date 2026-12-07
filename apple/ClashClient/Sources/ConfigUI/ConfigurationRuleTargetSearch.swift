@@ -96,7 +96,8 @@ final class ConfigurationRuleTargetSearch: @unchecked Sendable {
         var order: [String] = []
         var names: [String: [String]] = [:]
         let hidden = ModuleRouteHiding.hiddenNames()
-        for item in page.items where item.source == ProxySearchPage.Item.inlineSource && !hidden.contains(item.name) {
+        for item in page.items where item.source == ProxySearchPage.Item.inlineSource
+            && !ModuleRouteHiding.hides(item.name, among: hidden) {
             if names[item.source] == nil { order.append(item.source) }
             names[item.source, default: []].append(item.name)
         }

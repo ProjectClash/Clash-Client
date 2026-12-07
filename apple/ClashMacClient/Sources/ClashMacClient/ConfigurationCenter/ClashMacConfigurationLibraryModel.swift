@@ -59,6 +59,10 @@ public struct ClashMacConfigurationLibraryActions {
      
      
      
+    public var loadDownloaders: @Sendable (ConfigurationLibrarySnapshot) async -> [String: Set<String>] = { _ in [:] }
+     
+     
+     
      
     public var runningCounts: (@Sendable ([ConfigurationCollectionEntry]) async -> [ConfigurationCollectionEntry])?
      
@@ -214,6 +218,11 @@ public final class ClashMacConfigurationLibraryModel: ObservableObject {
     @Published public private(set) var snapshot = ConfigurationLibrarySnapshot()
      
      
+    @Published public private(set) var downloaders: [String: Set<String>] = [:]
+    private var downloadersTicket: UInt64 = 0
+    private var downloadersTask: Task<Void, Never>?
+     
+     
      
     public private(set) var snapshotRevision: UInt64 = 0
      
@@ -352,7 +361,31 @@ public final class ClashMacConfigurationLibraryModel: ObservableObject {
         schemeReaders = Self.schemeReaders(next)
         schemeUsage = schemeReaders.mapValues(\.count)
         refreshCollections(next)
+        refreshDownloaders(next)
         return true
+    }
+
+     
+     
+     
+    public func refreshDownloaders() {
+        refreshDownloaders(snapshot)
+    }
+
+     
+     
+    private func refreshDownloaders(_ next: ConfigurationLibrarySnapshot) {
+        downloadersTicket &+= 1
+        let ticket = downloadersTicket
+        let load = actions.loadDownloaders
+         
+         
+        downloadersTask?.cancel()
+        downloadersTask = Task { [weak self] in
+            let read = await load(next)
+            guard let self, self.downloadersTicket == ticket, self.downloaders != read else { return }
+            self.downloaders = read
+        }
     }
 
      

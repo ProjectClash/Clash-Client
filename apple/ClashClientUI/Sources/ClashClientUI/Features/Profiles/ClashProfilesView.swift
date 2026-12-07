@@ -2430,7 +2430,7 @@ private struct ClashProfileDetailView<
             if ClashProfileSnapshot.offersSourceUpdatesSwitch(state, canPickLink: !profile.linksToPick.isEmpty) {
                 sourceUpdatesToggle(profile, state: state)
             }
-            sourceUpdatesNote(state, canPickLink: !profile.linksToPick.isEmpty)
+            sourceUpdatesNote(state, canPickLink: !profile.linksToPick.isEmpty, scope: profile.configurationFollowScope)
              
             ClashStoredFailure(sourceUpdatesSwitch, key: profile.id) { failure in
                 Text(clash: .copy(failure))
@@ -2442,8 +2442,9 @@ private struct ClashProfileDetailView<
     }
 
     @ViewBuilder
-    private func sourceUpdatesNote(_ state: ConfigurationUpdateFollowing, canPickLink: Bool) -> some View {
-        if let note = ClashProfileSnapshot.sourceUpdatesNote(state, canPickLink: canPickLink) {
+    private func sourceUpdatesNote(_ state: ConfigurationUpdateFollowing, canPickLink: Bool,
+                                   scope: ConfigurationFollowScope?) -> some View {
+        if let note = ClashProfileSnapshot.sourceUpdatesNote(state, canPickLink: canPickLink, scope: scope) {
             Text(clash: note)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -3132,7 +3133,7 @@ private struct ClashProfileDetailView<
                 if ClashProfileSnapshot.offersSourceUpdatesSwitch(state, canPickLink: !profile.linksToPick.isEmpty) {
                     sourceUpdatesToggle(profile, state: state)
                 }
-                sourceUpdatesNote(state, canPickLink: !profile.linksToPick.isEmpty)
+                sourceUpdatesNote(state, canPickLink: !profile.linksToPick.isEmpty, scope: profile.configurationFollowScope)
                  
                 ClashStoredFailure(sourceUpdatesSwitch, key: profile.id) { failure in
                     failureLine(.copy(failure))

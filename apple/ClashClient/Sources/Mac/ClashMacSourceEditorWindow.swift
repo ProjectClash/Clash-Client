@@ -167,6 +167,7 @@ struct ClashMacNodeSourceEditorWindow: View {
     @State private var loaded: (record: ConfigurationSourceRecord, yaml: String, version: ConfigurationSourceVersion)?
     @State private var errorMessage: String?
     @Environment(\.locale) private var locale
+    @Environment(\.clashFeedback) private var feedback
 
     var body: some View {
         if let loaded {
@@ -185,6 +186,15 @@ struct ClashMacNodeSourceEditorWindow: View {
                     guard files.isEmpty else { throw CocoaError(.featureUnsupported) }
                     let next = try await profiles.saveConfigurationNodeSource(loaded.version, yaml: text)
                     ClashMacLibraryBridge.apply(next)
+                     
+                     
+                     
+                    let id = loaded.record.id
+                    Task { [feedback, profiles] in
+                        guard let reach = await profiles.nodeSourceEditReach(id) else { return }
+                        feedback?.show(.success(title: .copy("Saved"), message: reach,
+                                                accessibilityIdentifier: "feedback.node-source.saved"))
+                    }
                 }
             } windowGuard: { controller in
                 ClashMacWindowCloseGuard(controller: controller)

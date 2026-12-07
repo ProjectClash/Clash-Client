@@ -29,67 +29,7 @@ public struct ClashProductPalette {
     }
 }
 
-private extension View {
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-    @ViewBuilder
-    func clashTracksScrollDistance(
-        _ action: @escaping (CGFloat) -> Void
-    ) -> some View {
-        if #available(iOS 18.0, macOS 15.0, tvOS 18.0, *) {
-            onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.contentOffset.y + geometry.contentInsets.top
-            } action: { _, distance in
-                action(distance)
-            }
-        } else {
-            self
-        }
-    }
-
-    @ViewBuilder
-    func clashHomePinnedTopBar<Footprint: View, Bar: View>(
-        stableFootprint: Bool,
-        @ViewBuilder footprint: @escaping () -> Footprint,
-        @ViewBuilder bar: @escaping () -> Bar
-    ) -> some View {
-        if stableFootprint {
-            clashStablePinnedTopBar(footprint: footprint, bar: bar)
-        } else {
-            clashPinnedTopBar(bar)
-        }
-    }
-}
-
 private let clashHomeTopAnchor = "clash.home.top"
-
- 
- 
- 
-private struct ClashHomeCompactingBar<Content: View>: View {
-    @ObservedObject private var state: ClashHomeHeaderCompactionState
-    private let content: (CGFloat) -> Content
-
-    init(
-        state: ClashHomeHeaderCompactionState,
-        @ViewBuilder content: @escaping (CGFloat) -> Content
-    ) {
-        self.state = state
-        self.content = content
-    }
-
-    var body: some View {
-        content(state.progress)
-    }
-}
 
  
  
@@ -136,7 +76,6 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
     @AppStorage(ClashHomeOutboundModeStyle.storageKey)
     private var outboundModeStyle: ClashHomeOutboundModeStyle = .spacious
     @State private var showsCardCustomization = false
-    @State private var headerCompaction = ClashHomeHeaderCompactionState()
 
     public init(
         snapshot: AppleClientSnapshot,
@@ -182,19 +121,17 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
          
          
          
-        .clashHomePinnedTopBar(
-            stableFootprint: headerCompactionEnabled,
-            footprint: { topBar(compaction: 1) },
-            bar: {
-                if headerCompactionEnabled {
-                    ClashHomeCompactingBar(state: headerCompaction) { progress in
-                        topBar(compaction: progress)
-                    }
-                } else {
-                    topBar(compaction: 0)
-                }
-            }
-        )
+         
+         
+         
+         
+         
+         
+         
+         
+        .clashPinnedTopBar {
+            topBar(compact: compactHeader)
+        }
         .background(rootCanvas)
          
          
@@ -232,9 +169,6 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
         .onChange(of: snapshot.home.trafficScope) { scope in
             trafficScope = scope
         }
-        .onChange(of: headerCompactionEnabled) { enabled in
-            if !enabled { headerCompaction.reset() }
-        }
     }
 
     @ViewBuilder
@@ -262,13 +196,21 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
                     Color.clear
                         .frame(height: 0)
                         .id(clashHomeTopAnchor)
-                    if headerCompactionEnabled {
+                    if compactHeader {
                          
                          
                          
                          
-                        Color.clear
-                            .frame(height: headerExpansionDistance)
+                         
+                         
+                         
+                         
+                         
+                        connectionStatus
+                            .clashFeedbackBarBelow()
+                            .padding(.horizontal, ClashTheme.Spacing.standard)
+                            .padding(.top, ClashTheme.Spacing.compact)
+                            .padding(.bottom, ClashTheme.Spacing.compact)
                     }
                     homeContent
                 }
@@ -284,14 +226,10 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
             return AnyView(
                 scroll.scrollClipDisabled()
                     .scrollEdgeEffectStyle(.soft, for: .top)
-                    .clashTracksScrollDistance { updateHeaderCompaction(for: $0) }
             )
         }
         if #available(iOS 17.0, macOS 14.0, tvOS 17.0, *) {
-            return AnyView(
-                scroll.scrollClipDisabled()
-                    .clashTracksScrollDistance { updateHeaderCompaction(for: $0) }
-            )
+            return AnyView(scroll.scrollClipDisabled())
         }
         return AnyView(scroll)
     }
@@ -301,29 +239,9 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
      
      
      
-    private func updateHeaderCompaction(for distance: CGFloat) {
-        headerCompaction.update(
-            distance: distance,
-            range: headerExpansionDistance,
-            enabled: headerCompactionEnabled
-        )
-    }
-
-     
-     
-    private var headerCompactionEnabled: Bool {
+    private var compactHeader: Bool {
         presentationClass == .compactTouch
             && !dynamicTypeSize.isAccessibilitySize
-    }
-
-     
-     
-    private var headerExpansionDistance: CGFloat {
-        (ClashTheme.Spacing.section - ClashTheme.Spacing.tight)
-            + (ClashTheme.Control.minimumHitTarget - 30)
-            + ClashTheme.Spacing.row
-            + statusSlotHeight
-            + (ClashTheme.Spacing.compact - ClashTheme.Spacing.tight)
     }
 
     private var homeContent: some View {
@@ -379,62 +297,28 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
         return ClashTheme.Spacing.section
     }
 
-    private func topBar(compaction: CGFloat) -> some View {
+    private func topBar(compact: Bool) -> some View {
         VStack(spacing: 0) {
-            header(compaction: compaction)
+            header(compact: compact)
         }
     }
 
-    private func header(compaction: CGFloat) -> some View {
-        let distance = headerExpansionDistance * compaction
-        let topReduction = ClashTheme.Spacing.section - ClashTheme.Spacing.tight
-        let statusReductionStart = topReduction
-        let spacingReductionStart = statusReductionStart + statusSlotHeight
-        let actionReductionStart = spacingReductionStart + ClashTheme.Spacing.row
-        let bottomReductionStart = actionReductionStart
-            + (ClashTheme.Control.minimumHitTarget - 30)
-        let actionProgress = ClashHomeHeaderCompaction.progress(
-            distance: distance - actionReductionStart,
-            range: ClashTheme.Control.minimumHitTarget - 30
-        )
-         
-         
-         
-        let statusOpacity = 1 - ClashHomeHeaderCompaction.progress(
-            distance: distance,
-            range: ClashTheme.Spacing.row
-        )
-
-         
-         
-         
-         
-        return VStack(
-            alignment: .leading,
-            spacing: ClashHomeHeaderCompaction.stagedValue(
-                expanded: ClashTheme.Spacing.row,
-                compact: 0,
-                distance: distance,
-                after: spacingReductionStart
-            )
-        ) {
-            profileAndPrimaryAction(compaction: actionProgress)
-            if compaction < 1 {
+     
+     
+     
+     
+     
+     
+    private func header(compact: Bool) -> some View {
+        VStack(alignment: .leading, spacing: compact ? 0 : ClashTheme.Spacing.row) {
+            profileAndPrimaryAction
+            if !compact {
                 connectionStatus
-                    .opacity(statusOpacity)
                     .frame(
                          
                          
                          
-                         
-                        height: dynamicTypeSize.isAccessibilitySize
-                            ? nil
-                            : ClashHomeHeaderCompaction.stagedValue(
-                                expanded: statusSlotHeight,
-                                compact: 0,
-                                distance: distance,
-                                after: statusReductionStart
-                            ),
+                        height: dynamicTypeSize.isAccessibilitySize ? nil : statusSlotHeight,
                         alignment: .top
                     )
                     .clipped()
@@ -444,42 +328,26 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
          
         .clashFeedbackBarBelow()
         .padding(.horizontal, ClashTheme.Spacing.standard)
-        .padding(
-            .top,
-            ClashHomeHeaderCompaction.stagedValue(
-                expanded: ClashTheme.Spacing.section,
-                compact: ClashTheme.Spacing.tight,
-                distance: distance,
-                after: 0
-            )
-        )
-        .padding(
-            .bottom,
-            ClashHomeHeaderCompaction.stagedValue(
-                expanded: ClashTheme.Spacing.compact,
-                compact: ClashTheme.Spacing.tight,
-                distance: distance,
-                after: bottomReductionStart
-            )
-        )
+        .padding(.top, ClashTheme.Spacing.section)
+        .padding(.bottom, compact ? ClashTheme.Spacing.tight : ClashTheme.Spacing.compact)
     }
 
     @ViewBuilder
-    private func profileAndPrimaryAction(compaction: CGFloat) -> some View {
+    private var profileAndPrimaryAction: some View {
         if dynamicTypeSize.isAccessibilitySize {
             VStack(
                 alignment: .leading,
                 spacing: ClashTheme.Spacing.standard
             ) {
                 profileButton
-                primaryAction(compaction: compaction)
+                primaryAction
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         } else {
             HStack(alignment: .center, spacing: ClashTheme.Spacing.row) {
                 profileButton
                 Spacer(minLength: ClashTheme.Spacing.compact)
-                primaryAction(compaction: compaction)
+                primaryAction
             }
         }
     }
@@ -564,6 +432,10 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
     private var statusRowHeight: CGFloat = 20
 
      
+    @ScaledMetric(relativeTo: .footnote)
+    private var noteRowHeight: CGFloat = 18
+
+     
      
      
     @State private var issueLine = ClashHomeMeasuredLine()
@@ -572,6 +444,14 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
      
      
     private var statusSlotHeight: CGFloat {
+        stateLineSlotHeight
+             
+             
+            + (connection.note == nil ? 0 : ClashTheme.Spacing.tight + noteRowHeight)
+    }
+
+     
+    private var stateLineSlotHeight: CGFloat {
         ClashHomeHeaderCompaction.statusSlotHeight(
             oneLine: statusRowHeight,
             measured: issueLine.height(of: connection.issue?.id),
@@ -589,6 +469,7 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
                 ) {
                     connectionState
                     connectionReason
+                    connectionNote
                 }
             } else {
                  
@@ -601,20 +482,58 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
                  
                  
                  
-                HStack(spacing: ClashTheme.Spacing.compact) {
-                    if connection.issue != nil {
-                        connectionReason
-                    } else {
-                        connectionState
+                VStack(alignment: .leading, spacing: ClashTheme.Spacing.tight) {
+                    HStack(spacing: ClashTheme.Spacing.compact) {
+                        if connection.issue != nil {
+                            connectionReason
+                        } else {
+                            connectionState
+                        }
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 0)
+                    .frame(minHeight: stateLineSlotHeight, alignment: .leading)
+                    connectionNote
                 }
-                .frame(minHeight: statusSlotHeight, alignment: .leading)
             }
         }
         .font(.subheadline)
         .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+     
+     
+     
+     
+     
+     
+    @ViewBuilder
+    private var connectionNote: some View {
+        if let note = connection.note {
+            if let opens = connection.noteOpens {
+                Button { send(opens) } label: { noteText(note) }
+                    .buttonStyle(.borderless)
+                    .contentShape(Rectangle())
+                    .foregroundStyle(Self.issueTint)
+                    .accessibilityIdentifier("home.connection.note")
+                    .accessibilityHint(Text(clash: ClashHomeConnectionPresenter.noteHint(opens)))
+            } else {
+                noteText(note)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("home.connection.note")
+            }
+        }
+    }
+
+     
+    private func noteText(_ note: ClashDisplayText) -> some View {
+        Text(clash: note)
+            .font(.footnote)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+             
+             
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity, minHeight: dynamicTypeSize.isAccessibilitySize ? nil : noteRowHeight, alignment: .leading)
     }
 
      
@@ -735,7 +654,7 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
         }
     }
 
-    private func primaryAction(compaction: CGFloat) -> some View {
+    private var primaryAction: some View {
         Group {
             if let title = connection.primaryActionTitle {
                 Button {
@@ -746,7 +665,7 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
                     )
                 } label: {
                     ClashHomePrimaryActionLabel(
-                        content: .title(title), compaction: compaction,
+                        content: .title(title),
                         isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
                 }
                 .clashPrimaryActionButtonStyle()
@@ -772,7 +691,7 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
                     }
                 } label: {
                     ClashHomePrimaryActionLabel(
-                        content: .spinner, compaction: compaction,
+                        content: .spinner,
                         isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
                 }
                  
@@ -798,28 +717,17 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
             minWidth: 104,
             idealWidth: dynamicTypeSize.isAccessibilitySize ? nil : 104,
             maxWidth: dynamicTypeSize.isAccessibilitySize ? nil : 104,
-            minHeight: primaryActionHeight(compaction: compaction),
-            idealHeight: primaryActionHeight(compaction: compaction),
+             
+             
+             
+            minHeight: ClashTheme.Control.minimumHitTarget,
+            idealHeight: ClashTheme.Control.minimumHitTarget,
             maxHeight: dynamicTypeSize.isAccessibilitySize
                 ? nil
-                : primaryActionHeight(compaction: compaction)
+                : ClashTheme.Control.minimumHitTarget
         )
     }
 
-     
-     
-     
-     
-     
-     
-     
-    private func primaryActionHeight(compaction: CGFloat) -> CGFloat {
-        ClashHomeHeaderCompaction.value(
-            expanded: ClashTheme.Control.minimumHitTarget,
-            compact: 30,
-            progress: compaction
-        )
-    }
 
     private var commonContent: some View {
         Group {
@@ -1043,7 +951,7 @@ extension ClashHomeCommand {
     var opensAPresentation: Bool {
         switch self {
         case .openProfiles, .showConnectionIssue, .openOnDemand, .openProxies,
-             .openRules, .openRuntimeConfiguration, .openExternalIPRoutes:
+             .openRules, .openRuntimeConfiguration, .openExternalIPRoutes, .openProviders, .openGeoResources:
             true
         case .performPrimaryAction(let action):
              
@@ -1058,7 +966,6 @@ extension ClashHomeCommand {
  
  
  
- 
 struct ClashHomePrimaryActionLabel: View {
     enum Content: Equatable {
         case title(String)
@@ -1066,7 +973,6 @@ struct ClashHomePrimaryActionLabel: View {
     }
 
     let content: Content
-    let compaction: CGFloat
     let isAccessibilitySize: Bool
 
     var body: some View {
@@ -1081,23 +987,19 @@ struct ClashHomePrimaryActionLabel: View {
                     .fixedSize(horizontal: true, vertical: true)
                     .frame(minHeight: 32)
             } else {
-                label.frame(maxWidth: .infinity, minHeight: Self.minimumHeight(compaction: compaction))
+                label.frame(maxWidth: .infinity, minHeight: Self.minimumHeight)
             }
         case .spinner:
              
              
-             
             ProgressView()
                 .controlSize(.small)
-                .frame(maxWidth: .infinity, minHeight: Self.minimumHeight(compaction: compaction))
+                .frame(maxWidth: .infinity, minHeight: Self.minimumHeight)
         }
     }
 
      
-     
-    static func minimumHeight(compaction: CGFloat) -> CGFloat {
-        ClashHomeHeaderCompaction.value(expanded: 32, compact: 16, progress: compaction)
-    }
+    static let minimumHeight: CGFloat = 32
 }
 
 private struct ClashHomeGlassSpinnerStyle: ViewModifier {
@@ -1256,6 +1158,9 @@ private struct ClashHomePrimaryPageCard<Content: View>: View {
                         isInteractive ? .regular.interactive() : .regular,
                         in: .rect(cornerRadius: cardCorner)
                     )
+                     
+                     
+                    .clashGlassFollowsColorScheme()
             )
         }
         return AnyView(traditionalCard)

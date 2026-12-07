@@ -175,6 +175,11 @@ public struct ClashMacQuickAddCard<Paste: View>: View {
                  
                 TextField("", text: $text, prompt: Text(verbatim: placeholder))
                     .textFieldStyle(.roundedBorder)
+                     
+                     
+                     
+                     
+                    .labelsHidden()
                     .onSubmit(submit)
                     .disabled(isBusy)
                     .accessibilityIdentifier(identifiers.linkIdentifier)

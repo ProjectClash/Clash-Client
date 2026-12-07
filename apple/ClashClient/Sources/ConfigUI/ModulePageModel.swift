@@ -217,6 +217,9 @@ final class ModulePageModel: ObservableObject {
     @Published private(set) var details = Details()
     @Published private(set) var isAdding = false
     @Published var addRefusal: ClashDisplayText?
+     
+     
+    @Published private(set) var addRefusals = 0
     let entrySource = ModuleEntrySource()
     let addRequest = ModuleAddRequest()
     var locale: Locale = AppPreferences.language().localeOverride ?? .current
@@ -292,6 +295,9 @@ final class ModulePageModel: ObservableObject {
     init(dependencies: Dependencies?) {
         deps = dependencies
         guard let deps = dependencies else { return }
+         
+         
+        snapshot = .reading
         let container = deps.container.standardizedFileURL
         for name in [ModuleStore.didChange, ModuleStore.recordsDidChange, ModuleEngineReadinessSource.didChange] {
             observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
@@ -631,7 +637,12 @@ final class ModulePageModel: ObservableObject {
             func omitted(_ facts: ModulePageFacts) -> [ModuleEngineReport.OmittedModule]? {
                 facts.isConnected ? facts.report?.omittedModules : nil
             }
+             
+            func health(_ facts: ModulePageFacts) -> [String: ClashModuleHealth] {
+                Dictionary(facts.state.modules.map { ($0.id, ModulePageSnapshotBuilder.health(of: $0, facts)) }, uniquingKeysWith: { first, _ in first })
+            }
             return a.isConnected == b.isConnected
+                && health(a) == health(b)
                 && ModulePageSnapshotBuilder.decryption(a) == ModulePageSnapshotBuilder.decryption(b)
                 && omitted(a) == omitted(b)
                 && a.summary == b.summary
@@ -650,6 +661,30 @@ final class ModulePageModel: ObservableObject {
         guard let group = ClashAppIdentifiers.appGroupContainer,
               group.standardizedFileURL == container.standardizedFileURL else { return true }
         return ModuleEngineReadinessSource.observesInThisProcess
+    }
+
+     
+     
+     
+    enum HealthPage: Equatable {
+        case memorySkipped(RuntimeModulesPresentation.MemorySkipped)
+        case ended(RuntimeModulesPresentation.Ended)
+        case notApplied(RuntimeModulesPresentation.NotApplied)
+    }
+
+    func healthPage(id: String, kind: ClashModuleHealth.Kind) -> HealthPage? {
+        guard let facts = lastFacts, let record = facts.state.modules.first(where: { $0.id == id }) else { return nil }
+        return Self.healthPage(of: record, facts, kind: kind)
+    }
+
+    nonisolated static func healthPage(of record: ModuleRecord, _ facts: ModulePageFacts, kind: ClashModuleHealth.Kind) -> HealthPage? {
+        guard let runtime = RuntimeModulesPresentation.facts(facts.report, connected: facts.isConnected) else { return nil }
+        let name = record.displayName
+        switch kind {
+        case .memorySkipped: return runtime.memorySkipped.first { $0.module == name }.map(HealthPage.memorySkipped)
+        case .ended: return runtime.ended.first { $0.module == name }.map(HealthPage.ended)
+        case .notApplied: return runtime.notApplied.first { $0.module == name }.map(HealthPage.notApplied)
+        }
     }
 
      
@@ -1054,10 +1089,18 @@ final class ModulePageModel: ObservableObject {
                             message: "Update the module, then run it again.", accessibilityIdentifier: id)
         case .notRun(.notFound):
             return .warning(title: .format("%@ is not in a module turned on", [name]), accessibilityIdentifier: id)
-        case .skipped(.quarantined):
-            return .warning(title: .format("%@ did not run", [name]),
-                            message: "It ran too long before, so it is held until the module is updated.",
-                            accessibilityIdentifier: id)
+        case .skipped(.quarantined(let retry)):
+             
+             
+            let when: ClashDisplayText
+            switch retry {
+            case .at(let date):
+                when = .format("It got stuck last time. You can run it again after %@.",
+                               [ModuleNodeScriptPresentation.retryTime(date)])
+            case .nextConnect: when = "It got stuck last time. You can run it again after you next connect."
+            case .running: when = "It got stuck last time. It is being tried again now."
+            }
+            return .warning(title: .format("%@ did not run", [name]), message: when, accessibilityIdentifier: id)
         case .skipped(.paused), .skipped(.lowMemory):
             return .warning(title: .format("%@ did not run", [name]),
                             message: "Scripts are paused for now. Try again later.", accessibilityIdentifier: id)
@@ -1270,7 +1313,10 @@ final class ModulePageModel: ObservableObject {
             } catch {
                 editor?.isSaving = false
                 editor?.text = text
-                editor?.refusal = ModuleStore.authoredText(for: error).displayText
+                 
+                 
+                editor?.refusals += 1
+                editor?.refusal = ModuleStore.savedText(for: error).displayText
             }
             await reload()
         }
@@ -1310,6 +1356,7 @@ final class ModulePageModel: ObservableObject {
             }
         } catch {
             addRefusal = ModuleStore.authoredText(for: error).displayText
+            addRefusals += 1
             return false
         }
         await reload()

@@ -101,12 +101,16 @@ enum RuntimePathPresentation {
  
  
 enum RuntimeModulesPresentation {
-    struct Oversized: Equatable, Identifiable, Sendable {
+    struct MemorySkipped: Equatable, Identifiable, Sendable {
         let module: String
         let count: Int
         let lastURL: String
+         
+         
         let lastBytes: Int64
         let lastAt: Date
+         
+        var lastCompressedBytes: Int64? = nil
         var id: String { module }
     }
 
@@ -125,13 +129,93 @@ enum RuntimeModulesPresentation {
         var id: String { module }
     }
 
+     
+     
+    struct NotApplied: Equatable, Identifiable, Sendable {
+        struct Reason: Equatable, Identifiable, Sendable {
+            let key: String
+            let count: Int
+            var id: String { key }
+        }
+        let module: String
+        let rewrites: Int
+        let reasons: [Reason]
+        let unbroken: Int
+        let lastURL: String
+        let lastAt: Date
+        var id: String { module }
+    }
+
+     
+    struct MemoryLeft: Equatable, Identifiable, Sendable {
+        let module: String
+        let count: Int
+        var id: String { module }
+    }
+
     struct Facts: Equatable, Sendable {
          
         let waits: Int
         let longestWaitMs: Int
-        let oversized: [Oversized]
+        let memorySkipped: [MemorySkipped]
         var ended: [Ended] = []
+        var notApplied: [NotApplied] = []
+        var memoryLeft: [MemoryLeft] = []
+        var rulesDelayedMs: Int?
     }
+
+     
+     
+     
+    static let memoryKey = "memory"
+
+     
+     
+     
+    static let reasonOrder = ["deadline", "budget", "tooLargeBody", "tooLargeURL", "tooLargeHeader", "limit", "leftOut"]
+
+     
+    static func notAppliedLine(_ item: NotApplied, locale: Locale = .current) -> ClashDisplayText {
+        item.rewrites == 1
+            ? .format("“%@” had a rewrite that did not apply this time", [item.module])
+            : .format("“%@” had %@ rewrites that did not apply this time", [item.module, ClashCopy.count(item.rewrites, locale: locale)])
+    }
+
+     
+     
+    static func memoryLine(_ facts: Facts, locale: Locale = .current) -> ClashDisplayText? {
+        let rules = facts.memoryLeft.reduce(0) { $0 + $1.count }
+        guard rules > 0 else { return nil }
+        return rules == 1
+            ? .copy("Memory is short: 1 rule isn't in yet; it's added once memory is back")
+            : .format("Memory is short: %@ rules aren't in yet; they're added once memory is back", [ClashCopy.count(rules, locale: locale)])
+    }
+
+     
+     
+    static func rulesDelayedLine(_ facts: Facts, locale: Locale = .current) -> ClashDisplayText? {
+        guard let ms = facts.rulesDelayedMs else { return nil }
+        return .format("Memory was short: the modules' rules were in %@ s late", [secondsValue(ms: ms, locale: locale)])
+    }
+
+     
+     
+    static func reasonText(_ key: String) -> ClashDisplayText {
+        switch key {
+        case "deadline": return .copy("This rule was too slow")
+        case "budget": return .copy("It took too long to process")
+        case "tooLargeBody": return .copy("Content too large")
+        case "tooLargeURL": return .copy("URL too long")
+        case "tooLargeHeader": return .copy("Header too long")
+        case "limit": return .copy("Over the processing limit")
+        case "leftOut": return .copy("Too slow several times; paused for now")
+        default: return .verbatim(key)
+        }
+    }
+
+     
+     
+    static let unbrokenText: ClashDisplayText = .copy("Not broken down")
 
      
      
@@ -139,8 +223,9 @@ enum RuntimeModulesPresentation {
      
     static func facts(_ report: ModuleEngineReport?, connected: Bool) -> Facts? {
         guard connected, let report, report.runStartedAt != nil else { return nil }
-        let oversized = report.oversizedResponses.map {
-            Oversized(module: $0.module, count: $0.count, lastURL: $0.lastURL, lastBytes: $0.lastBytes, lastAt: $0.lastAt)
+        let memorySkipped = report.memorySkippedResponses.map {
+            MemorySkipped(module: $0.module, count: $0.count, lastURL: $0.lastURL, lastBytes: $0.lastBytes, lastAt: $0.lastAt,
+                          lastCompressedBytes: $0.lastCompressedBytes)
         }
          
          
@@ -153,9 +238,31 @@ enum RuntimeModulesPresentation {
                 ended.append(Ended(module: entry.module, hosts: [host]))
             }
         }
+         
+         
+         
+        var notApplied: [NotApplied] = []
+        var memoryLeft: [MemoryLeft] = []
+        for entry in report.rewritesNotApplied {
+            let memory = max(0, entry.byReason[memoryKey] ?? 0)
+            if memory > 0 { memoryLeft.append(MemoryLeft(module: entry.module, count: memory)) }
+            let rewrites = entry.count - memory
+            guard rewrites > 0 else { continue }
+            let named = entry.byReason.filter { $0.key != memoryKey && $0.value > 0 }
+            let reasons = named
+                .sorted { (reasonOrder.firstIndex(of: $0.key) ?? reasonOrder.count, $0.key)
+                    < (reasonOrder.firstIndex(of: $1.key) ?? reasonOrder.count, $1.key) }
+                .map { NotApplied.Reason(key: $0.key, count: $0.value) }
+            notApplied.append(NotApplied(module: entry.module, rewrites: rewrites, reasons: reasons,
+                                         unbroken: max(0, rewrites - named.values.reduce(0, +)),
+                                         lastURL: entry.lastURL, lastAt: entry.lastAt))
+        }
+        let delayed = report.rulesDelayed?.ms
         let waits = report.counters.bodyMemoryWaitsTotal
-        guard waits > 0 || !oversized.isEmpty || !ended.isEmpty else { return nil }
-        return Facts(waits: waits, longestWaitMs: report.counters.bodyMemoryWaitMsPeak, oversized: oversized, ended: ended)
+        guard waits > 0 || !memorySkipped.isEmpty || !ended.isEmpty || !notApplied.isEmpty || !memoryLeft.isEmpty || delayed != nil
+        else { return nil }
+        return Facts(waits: waits, longestWaitMs: report.counters.bodyMemoryWaitMsPeak, memorySkipped: memorySkipped, ended: ended,
+                     notApplied: notApplied, memoryLeft: memoryLeft, rulesDelayedMs: delayed)
     }
 
      
@@ -189,14 +296,34 @@ enum RuntimeModulesPresentation {
     }
 
      
-    static func oversizedLine(_ item: Oversized, locale: Locale = .current) -> ClashDisplayText {
+     
+    struct MemorySkippedSize: Equatable, Identifiable, Sendable {
+        let title: String
+        let bytes: Int64
+        var id: String { title }
+    }
+
+     
+     
+     
+     
+    static func memorySkippedSizes(_ item: MemorySkipped) -> [MemorySkippedSize] {
+        [MemorySkippedSize(title: "Response size", bytes: item.lastBytes)]
+            + (item.lastCompressedBytes.map { [MemorySkippedSize(title: "Compressed size", bytes: $0)] } ?? [])
+    }
+
+     
+    static func memorySkippedLine(_ item: MemorySkipped, locale: Locale = .current) -> ClashDisplayText {
         item.count == 1
-            ? .format("“%@” had a response too large to process this time", [item.module])
-            : .format("“%@” had %@ responses too large to process this time",
+            ? .format("“%@” had 1 response not processed this time because memory was low", [item.module])
+            : .format("“%@” had %@ responses not processed this time because memory was low",
                       [item.module, ClashCopy.count(item.count, locale: locale)])
     }
 }
 
+ 
+ 
+ 
  
  
  
@@ -207,15 +334,16 @@ struct RuntimeModulesSection: View {
 
     var body: some View {
         Section("Modules") {
-            if let line = RuntimeModulesPresentation.waitsLine(facts, locale: locale) {
-                Label { Text(clash: line) } icon: { Image(systemName: ClashSymbol.memorychip.name).accessibilityHidden(true) }
-                    .font(.subheadline)
-            }
-            ForEach(facts.oversized) { item in
+            memoryRow(RuntimeModulesPresentation.waitsLine(facts, locale: locale))
+             
+             
+            memoryRow(RuntimeModulesPresentation.rulesDelayedLine(facts, locale: locale))
+            memoryRow(RuntimeModulesPresentation.memoryLine(facts, locale: locale))
+            ForEach(facts.memorySkipped) { item in
                 ClashRoutedViewLink {
-                    RuntimeOversizedResponsePage(item: item)
+                    RuntimeMemorySkippedResponsePage(item: item)
                 } label: {
-                    moduleRow(RuntimeModulesPresentation.oversizedLine(item, locale: locale))
+                    moduleRow(RuntimeModulesPresentation.memorySkippedLine(item, locale: locale))
                 }
             }
             ForEach(facts.ended) { item in
@@ -225,14 +353,34 @@ struct RuntimeModulesSection: View {
                     moduleRow(RuntimeModulesPresentation.endedLine(item, locale: locale))
                 }
             }
+            ForEach(facts.notApplied) { item in
+                ClashRoutedViewLink {
+                    RuntimeNotAppliedPage(item: item)
+                } label: {
+                    moduleRow(RuntimeModulesPresentation.notAppliedLine(item, locale: locale))
+                }
+            }
         }
         .accessibilityIdentifier("runtime.modules")
     }
 
      
+    @ViewBuilder
+    private func memoryRow(_ line: ClashDisplayText?) -> some View {
+        if let line {
+            Label { Text(clash: line) } icon: { Image(systemName: ClashSymbol.memorychip.name).accessibilityHidden(true) }
+                .foregroundStyle(.primary)
+                .font(.subheadline)
+        }
+    }
+
+     
+     
+     
      
     private func moduleRow(_ line: ClashDisplayText) -> some View {
         Label { Text(clash: line) } icon: { Image(systemName: ClashSymbol.shieldLefthalfFilled.name).accessibilityHidden(true) }
+            .foregroundStyle(.primary)
             .font(.subheadline)
     }
 }
@@ -264,14 +412,56 @@ struct RuntimeEndedWhileWaitingPage: View {
 
  
  
-struct RuntimeOversizedResponsePage: View {
-    let item: RuntimeModulesPresentation.Oversized
+ 
+struct RuntimeNotAppliedPage: View {
+    let item: RuntimeModulesPresentation.NotApplied
     @Environment(\.locale) private var locale
 
     var body: some View {
         Form {
             Section {
-                Text(clash: RuntimeModulesPresentation.oversizedLine(item, locale: locale))
+                Text(clash: RuntimeModulesPresentation.notAppliedLine(item, locale: locale))
+            }
+            Section {
+                ForEach(item.reasons) { reason in
+                    RuntimeMetricRow(title: RuntimeModulesPresentation.reasonText(reason.key),
+                                     value: .verbatim(ClashCopy.count(reason.count, locale: locale)), symbol: .number)
+                }
+                if item.unbroken > 0 {
+                    RuntimeMetricRow(title: RuntimeModulesPresentation.unbrokenText,
+                                     value: .verbatim(ClashCopy.count(item.unbroken, locale: locale)), symbol: .number)
+                }
+            }
+            Section("Latest") {
+                if !item.lastURL.isEmpty {
+                    VStack(alignment: .leading, spacing: ClashTheme.Spacing.tight) {
+                        Text("URL")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text(verbatim: item.lastURL)
+                            .font(.footnote.monospaced())
+                            .textSelection(.enabled)
+                    }
+                }
+                RuntimeMetricRow(title: "Time", value: .verbatim(item.lastAt.formatted(Date.FormatStyle(date: .abbreviated, time: .standard).locale(locale))),
+                                 symbol: .clock)
+            }
+        }
+        .clashPageTitle(.verbatim(item.module), watchAs: "runtime-rewrites-not-applied")
+    }
+}
+
+ 
+ 
+ 
+struct RuntimeMemorySkippedResponsePage: View {
+    let item: RuntimeModulesPresentation.MemorySkipped
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        Form {
+            Section {
+                Text(clash: RuntimeModulesPresentation.memorySkippedLine(item, locale: locale))
             }
             Section {
                 VStack(alignment: .leading, spacing: ClashTheme.Spacing.tight) {
@@ -282,13 +472,14 @@ struct RuntimeOversizedResponsePage: View {
                         .font(.footnote.monospaced())
                         .textSelection(.enabled)
                 }
-                RuntimeMetricRow(title: "Response size", value: .verbatim(ByteCountFormatter.string(item.lastBytes)),
-                                 symbol: .memorychip)
+                ForEach(RuntimeModulesPresentation.memorySkippedSizes(item)) { size in
+                    RuntimeMetricRow(title: .copy(size.title), value: .verbatim(ByteCountFormatter.string(size.bytes)), symbol: .memorychip)
+                }
                 RuntimeMetricRow(title: "Time", value: .verbatim(item.lastAt.formatted(Date.FormatStyle(date: .abbreviated, time: .standard).locale(locale))),
                                  symbol: .clock)
             }
         }
-        .clashPageTitle(.verbatim(item.module), watchAs: "runtime-oversized-response")
+        .clashPageTitle(.verbatim(item.module), watchAs: "runtime-memory-skipped-response")
     }
 }
 

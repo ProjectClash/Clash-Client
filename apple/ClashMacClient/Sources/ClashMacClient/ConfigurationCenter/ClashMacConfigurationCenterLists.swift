@@ -1140,7 +1140,8 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
                  
                  
                 let linked = ClashMacConfigurationLibraryModel.link(of: source) != nil
-                let usage = model.snapshot.usage(ofSource: source.id, profiles: configurations)
+                let usage = model.snapshot.usage(ofSource: source.id, profiles: configurations,
+                                                 downloadedBy: model.downloaders[source.id] ?? [])
                 ClashMacNodeSourceRow(
                     source: source, usage: usage, now: now,
                     isUpdating: model.updatingSourceIDs.contains(source.id), detail: detail,

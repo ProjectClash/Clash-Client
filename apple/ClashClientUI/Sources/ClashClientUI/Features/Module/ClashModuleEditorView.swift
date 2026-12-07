@@ -50,25 +50,43 @@ public struct ClashModuleEditorView: View {
     public var body: some View {
         ClashSingleColumnNavigationContainer {
             GeometryReader { proxy in
-                Form {
-                    Section {
-                        ClashModuleText(text: Binding(get: { text }, set: { typed = $0 }), isEditable: !editor.isSaving)
-                            .frame(height: Self.textHeight(in: proxy.size.height))
-                            .accessibilityLabel(Text("Module Content"))
-                            .accessibilityIdentifier("modules.editor.text")
-                    } footer: {
+                ScrollViewReader { scroller in
+                    Form {
+                        Section {
+                            ClashModuleText(text: Binding(get: { text }, set: { typed = $0 }), isEditable: !editor.isSaving)
+                                .frame(height: Self.textHeight(in: proxy.size.height))
+                                .accessibilityLabel(Text("Module Content"))
+                                .accessibilityIdentifier("modules.editor.text")
+                        } footer: {
+                            Text("Write the module's name after #!name= on the first line.")
+                        }
+                         
+                         
                          
                          
                         if let refusal = editor.refusal {
-                            Text(clash: refusal)
-                                .foregroundStyle(.red)
-                                .accessibilityIdentifier("modules.editor.refusal")
-                        } else {
-                            Text("Write the module's name after #!name= on the first line.")
+                            Section {
+                                Text(clash: refusal)
+                                    .foregroundStyle(.red)
+                                    .accessibilityIdentifier("modules.editor.refusal")
+                                    .listRowBackground(Color.clear)
+                                    .id(Self.refusalID)
+                            }
                         }
                     }
+                    .modifier(ClashModulesFormStyle())
+                     
+                     
+                     
+                     
+                    .onChange(of: Attempt(count: editor.refusals, refusal: editor.refusal)) { attempt in
+                        guard let refusal = attempt.refusal else { return }
+                         
+                        DispatchQueue.main.async { withAnimation { scroller.scrollTo(Self.refusalID) } }
+                        let said = refusal.resolved(locale: locale)
+                        if !said.isEmpty { Self.announcer?(said) }
+                    }
                 }
-                .modifier(ClashModulesFormStyle())
             }
             .clashPageTitle(.copy(titleKey))
             .clashToolbarUnlessInPanel {
@@ -114,6 +132,19 @@ public struct ClashModuleEditorView: View {
         .interactiveDismissDisabled(isEdited || editor.isSaving)
         .accessibilityIdentifier("modules.editor")
     }
+
+    static let refusalID = "modules.editor.refusal.line"
+
+     
+    private struct Attempt: Equatable {
+        let count: Int
+        let refusal: ClashDisplayText?
+    }
+
+     
+     
+     
+    nonisolated(unsafe) public static var announcer: (@MainActor (String) -> Void)?
 
     private func close() {
         if isEdited {

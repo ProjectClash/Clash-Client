@@ -184,6 +184,9 @@ struct GoldenFlowMoreDestinationAdapter: View {
      
      
     let profileID: String?
+     
+     
+    let routeFocus: ProfileRouteFocus?
     @StateObject private var profiles: ProfilesViewModel
 
     init(
@@ -192,7 +195,8 @@ struct GoldenFlowMoreDestinationAdapter: View {
         preferences: AppPreferencesModel,
         destination: AppNavigationDestination.MoreDestination,
         usesRegularDetailLayout: Bool,
-        profileID: String? = nil
+        profileID: String? = nil,
+        routeFocus: ProfileRouteFocus? = nil
     ) {
         self.vpn = vpn
         self.command = command
@@ -200,6 +204,7 @@ struct GoldenFlowMoreDestinationAdapter: View {
         self.destination = destination
         self.usesRegularDetailLayout = usesRegularDetailLayout
         self.profileID = profileID
+        self.routeFocus = routeFocus
         _profiles = StateObject(
             wrappedValue: ProfilesViewModel(vpn: vpn)
         )
@@ -298,7 +303,8 @@ struct GoldenFlowMoreDestinationAdapter: View {
                                 profile: settings.profile,
                                 sourceYAML: base,
                                 ownsNavigationContainer: false,
-                                scopeFooter: settings.scopeSentence
+                                scopeFooter: settings.scopeSentence,
+                                focus: routeFocus
                             ) {
                                 try await profiles.updateRoutePreset($0, readAs: settings)
                                 await reread()

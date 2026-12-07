@@ -1450,6 +1450,10 @@ enum ModuleIgnoredReason: Error, Codable, Equatable, Sendable {
     case scriptWithoutAddress
     case missingArgument(String)
      
+     
+     
+    case missingArgumentIn(parameter: String, name: String)
+     
     case scriptTurnedOff
      
      
@@ -1653,6 +1657,10 @@ enum ModuleRefusal: Error, Equatable, Sendable {
      
     case quantumultX
     case notAModule
+     
+     
+     
+    case emptyModule
      
     case otherPlatform([String])
     case notText

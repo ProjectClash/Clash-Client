@@ -78,6 +78,7 @@ struct ClashMacSheetButtons: View {
     var primaryIdentifier: String? = nil
     var primaryDisabled = false
     var isBusy = false
+    var closeDisabled = false
     var onClose: () -> Void
     var onPrimary: () -> Void = {}
 
@@ -85,6 +86,7 @@ struct ClashMacSheetButtons: View {
         Button(action: onClose) { Text(clash: closeTitle) }
             .tint(.primary)
             .keyboardShortcut(.cancelAction)
+            .disabled(closeDisabled)
             .accessibilityIdentifier(closeIdentifier)
         if let primaryTitle {
             Button(action: onPrimary) { ClashActionProgressLabel(primaryTitle, isBusy: isBusy) }

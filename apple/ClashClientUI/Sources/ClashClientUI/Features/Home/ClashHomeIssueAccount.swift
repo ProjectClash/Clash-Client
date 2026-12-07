@@ -133,9 +133,21 @@ struct ClashHomeIssueLineHint: ViewModifier {
  
 public struct ClashCoreRefusalAccount: View {
     private let issue: ClashHomeConnectionIssue
+     
+    private let saysTheSentence: Bool
 
     public init(issue: ClashHomeConnectionIssue) {
         self.issue = issue
+        self.saysTheSentence = true
+    }
+
+     
+     
+     
+     
+    public init(wordsOf issue: ClashHomeConnectionIssue) {
+        self.issue = issue
+        self.saysTheSentence = false
     }
 
      
@@ -150,10 +162,12 @@ public struct ClashCoreRefusalAccount: View {
     nonisolated public static let wordsHeader: ClashDisplayText = "The Core’s Reason"
 
     public var body: some View {
-        Section {
-            Text(clash: Self.lead(refusesConfiguration: issue.refusesConfiguration))
-                .font(.subheadline)
-                .accessibilityIdentifier("connection.issue.reason")
+        if saysTheSentence {
+            Section {
+                Text(clash: Self.lead(refusesConfiguration: issue.refusesConfiguration))
+                    .font(.subheadline)
+                    .accessibilityIdentifier("connection.issue.reason")
+            }
         }
         if let words = issue.coreWords {
             Section {

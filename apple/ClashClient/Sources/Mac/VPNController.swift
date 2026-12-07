@@ -197,6 +197,8 @@ final class VPNController: ObservableObject {
      
      
      
+     
+     
     static let userInitiatedStartOption = ClashTunnelStart.userInitiatedStartOption
 
      
@@ -273,6 +275,47 @@ final class VPNController: ObservableObject {
      
      
     var stopsTunnel: (NEVPNConnection) -> Void = { $0.stopVPNTunnel() }
+     
+     
+    var providerStopRecord: () -> ClashProviderStopRecord? = {
+        ClashMacAppGroupAccess.readableContainer().flatMap(ClashProviderStopRecord.read(in:))
+    }
+     
+     
+     
+    @Published private(set) var unrequestedStop: MacUnrequestedStop?
+    private static let unrequestedStopKey = "vpn.unrequestedStop.homeLine"
+
+    private func keepUnrequestedStop(_ stop: MacUnrequestedStop) {
+        unrequestedStop = stop
+        if let data = try? JSONEncoder().encode(stop) {
+            preferences.set(data, forKey: Self.unrequestedStopKey)
+        }
+    }
+
+     
+     
+    private var unrequestedStopEpoch: UInt64 = 0
+
+     
+     
+    func forgetUnrequestedStop() {
+        unrequestedStopEpoch &+= 1
+        if unrequestedStop != nil { unrequestedStop = nil }
+        preferences.removeObject(forKey: Self.unrequestedStopKey)
+    }
+
+     
+     
+     
+     
+    private func forgetUnrequestedStopOutlivedByALaterRun() {
+        guard let kept = unrequestedStop, let last = providerStopRecord(),
+              last.at.timeIntervalSince1970 > kept.seenDownAt.timeIntervalSince1970
+                + MacUnrequestedStop.recordLatenessAllowed
+        else { return }
+        forgetUnrequestedStop()
+    }
      
      
      
@@ -491,6 +534,9 @@ final class VPNController: ObservableObject {
         unrequestedStops = ClashMacAppGroupAccess.isWithheldFromThisProcess
             ? nil : VPNUnrequestedStopLog(defaults: self.preferences)
          
+        unrequestedStop = self.preferences.data(forKey: Self.unrequestedStopKey)
+            .flatMap { try? JSONDecoder().decode(MacUnrequestedStop.self, from: $0) }
+         
          
          
          
@@ -667,6 +713,7 @@ final class VPNController: ObservableObject {
             readerOnDemandWritePending = false
             onDemandPauseSaveUnconfirmed = false
             if installationReadError != nil { lastError = "" }
+            forgetUnrequestedStopOutlivedByALaterRun()
              
              
              
@@ -691,6 +738,9 @@ final class VPNController: ObservableObject {
         manager = installed
         systemVPNInstallationKnown = true
         if installed != nil || wasInstalled { vpnAuthorization = nil }
+         
+         
+        if installed == nil { forgetUnrequestedStop() }
         updateStatus(installed.map { connectionStatus($0.connection) } ?? .invalid)
     }
 
@@ -764,6 +814,9 @@ final class VPNController: ObservableObject {
             waitingTunnelSettings = nil
             guard next != previous else { continue }
             next.save(to: preferences)
+             
+            let runtimeMoved = next.excludeAPNsRoute != previous.excludeAPNsRoute
+            if runtimeMoved { await publishesRuntimeForTunnelSwitch?() }
             if await installForTunnelSettings() {
                 tunnelSettingsRefusal = ""
             } else {
@@ -772,6 +825,8 @@ final class VPNController: ObservableObject {
                 applied = false
                 tunnelSettingsRefusal = lastError
                 waitingTunnelSettings = nil
+                 
+                if runtimeMoved { await publishesRuntimeForTunnelSwitch?() }
             }
         }
         return applied
@@ -784,6 +839,27 @@ final class VPNController: ObservableObject {
     @Published private(set) var waitingTunnelSettings: VPNTunnelSettings?
      
     @Published private(set) var tunnelSettingsRefusal = ""
+     
+     
+     
+     
+     
+    private var publishesRuntimeForTunnelSwitch: (@MainActor () async -> Void)?
+     
+     
+     
+     
+     
+     
+    private weak var tunnelSwitchPublisher: AnyObject?
+
+     
+     
+    func takeTunnelSwitchPublishing(by owner: AnyObject, _ publish: @escaping @MainActor () async -> Void) {
+        guard tunnelSwitchPublisher == nil else { return }
+        tunnelSwitchPublisher = owner
+        publishesRuntimeForTunnelSwitch = publish
+    }
 
 
 
@@ -837,6 +913,9 @@ final class VPNController: ObservableObject {
      
      
     func start(sinceStop epoch: UInt, standingOn word: StandingWord? = nil) async -> Bool {
+         
+         
+        forgetUnrequestedStop()
         do { try profileWriter.requireStartReady() }
         catch { lastError = error.localizedDescription; return false }
         let cancellation = VPNStartCancellation()
@@ -1571,6 +1650,7 @@ final class VPNController: ObservableObject {
         guard let unrequestedStops else { return }
         switch status {
         case .connected, .reasserting:
+            forgetUnrequestedStop()
             let generation: UInt64?
             do {
                 generation = try ReaderTunnelIntent.last(in: intentDirectory())?.generation ?? 0
@@ -1586,6 +1666,11 @@ final class VPNController: ObservableObject {
                 ? nil : (try? ReaderTunnelIntent.last(in: intentDirectory())) ?? nil
             guard let ended = unrequestedStops.tunnelIsDown(lastReaderWord: word) else { return }
             let label = status == .invalid ? "invalid" : "disconnected"
+             
+             
+            let seenDownAt = Date()
+            let record = providerStopRecord()
+            let epoch = unrequestedStopEpoch
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 let error: NSError?
@@ -1595,6 +1680,14 @@ final class VPNController: ObservableObject {
                     error = await self.fetchLastDisconnectError(on: connection)
                 }
                 self.writeUnrequestedStopLine(VPNUnrequestedStopLog.line(for: ended, status: label, error: error))
+                 
+                 
+                 
+                 
+                let now = self.connectionStatus(connection)
+                guard epoch == self.unrequestedStopEpoch, now == .disconnected || now == .invalid else { return }
+                self.keepUnrequestedStop(MacUnrequestedStop.judge(
+                    run: ended, seenDownAt: seenDownAt, record: record, error: error))
             }
         default:
             break

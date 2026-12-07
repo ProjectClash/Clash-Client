@@ -374,14 +374,21 @@ struct ClashActivityTable: NSViewRepresentable {
             case .network, .proxy:
                 let cell = reuse(tableView, "badge") { ClashActivityBadgeCell() }
                 cell.show(
-                    column.text(of: row, bytes: bytes, time: clock.string(from:)),
+                    column.text(of: row, bytes: bytes, time: clock.string(from:), locale: locale),
                     badge: column.badge(of: row)
                 )
-                cell.toolTip = column == .proxy ? row.proxyPath : nil
+                cell.toolTip = column == .proxy ? row.shownProxyPath(locale: locale) : nil
                 return cell
             case .rule:
                 let cell = reuse(tableView, "badge") { ClashActivityBadgeCell() }
-                cell.show(row.ruleKind, badge: column.badge(of: row), detail: row.connection.rulePayload)
+                if row.isDecrypted {
+                     
+                     
+                     
+                    cell.show(row.shownRule(locale: locale), badge: nil)
+                } else {
+                    cell.show(row.ruleKind, badge: column.badge(of: row), detail: row.connection.rulePayload)
+                }
                 cell.toolTip = row.connection.ruleDescription
                 return cell
             default:
@@ -390,6 +397,9 @@ struct ClashActivityTable: NSViewRepresentable {
                 return cell
             }
         }
+
+         
+        private var locale: Locale { parent?.locale ?? .current }
 
         private func reuse<Cell: NSView>(_ tableView: NSTableView, _ id: String, make: () -> Cell) -> Cell {
             let identifier = NSUserInterfaceItemIdentifier("clash.activity.\(id)")
@@ -403,7 +413,7 @@ struct ClashActivityTable: NSViewRepresentable {
 
         private func configure(_ cell: ClashActivityTextCell, _ column: ClashActivityTableColumn, _ row: ClashActivityTableRow) {
             let label = cell.label
-            label.stringValue = column.text(of: row, bytes: bytes, time: clock.string(from:))
+            label.stringValue = column.text(of: row, bytes: bytes, time: clock.string(from:), locale: locale)
             label.alignment = column.alignment == .trailing ? .right : .left
             label.lineBreakMode = column.truncatesInMiddle ? .byTruncatingMiddle : .byTruncatingTail
             label.textColor = column.isSecondaryText ? .secondaryLabelColor : .labelColor
@@ -836,6 +846,7 @@ struct ClashActivityMacFilterBar: View {
     @Binding var keywords: Set<String>
      
     var nodeSourceLabels: [String: String] = [:]
+    @Environment(\.locale) private var locale
 
     private struct Outbound: Identifiable {
         let id: String
@@ -853,7 +864,7 @@ struct ClashActivityMacFilterBar: View {
             value.count += summary.connectionCount
             value.upload &+= summary.upload
             value.download &+= summary.download
-            value.chains.insert(summary.shownChains(nodeSourceLabels).joined(separator: " → "))
+            value.chains.insert(summary.shownChains(nodeSourceLabels, locale: locale).joined(separator: " → "))
             byName[name] = value
         }
         return byName.values.sorted { ($0.count, $1.id) > ($1.count, $0.id) }
@@ -862,6 +873,7 @@ struct ClashActivityMacFilterBar: View {
     var body: some View {
         let outbounds = outbounds
         let names = Set(outbounds.map(\.id))
+        let decrypted = summaries.decryptedHops
         let others = keywords.subtracting(names).sorted()
         if !outbounds.isEmpty || !keywords.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
@@ -876,7 +888,8 @@ struct ClashActivityMacFilterBar: View {
                         }
                         ForEach(outbounds) { outbound in
                             word(
-                                Text(verbatim: ClashActivityTableRow.shown(outbound.id, nodeSourceLabels)), count: outbound.count,
+                                Text(verbatim: ClashActivityTableRow.shown(outbound.id, nodeSourceLabels, decrypted: decrypted, locale: locale)),
+                                count: outbound.count,
                                 traffic: (outbound.download, outbound.upload),
                                 on: keywords.contains(outbound.id)
                             ) {
@@ -892,7 +905,7 @@ struct ClashActivityMacFilterBar: View {
                             keywords.remove(keyword)
                         } label: {
                             HStack(spacing: 4) {
-                                Text(verbatim: ClashActivityTableRow.shown(keyword, nodeSourceLabels))
+                                Text(verbatim: ClashActivityTableRow.shown(keyword, nodeSourceLabels, decrypted: decrypted, locale: locale))
                                 Image(systemName: "xmark.circle.fill")
                                     .foregroundStyle(.secondary)
                             }
@@ -1043,6 +1056,7 @@ struct ClashActivityMacConnectionDetail: View {
     var nodeSourceLabels: [String: String] = [:]
     let copy: (String) -> Void
     @Environment(\.clashThroughputUnit) private var throughputUnit
+    @Environment(\.locale) private var locale
 
     private var row: ClashActivityTableRow { ClashActivityTableRow(connection: connection).named(by: nodeSourceLabels) }
 
@@ -1091,7 +1105,9 @@ struct ClashActivityMacConnectionDetail: View {
                     if let badge = ClashActivityTableColumn.network.badge(of: row) {
                         ClashActivityPill(text: row.trafficProtocol.label, badge: badge)
                     }
-                    if !connection.rule.isEmpty {
+                    if row.isDecrypted {
+                        Text(verbatim: row.shownRule(locale: locale)).font(.callout)
+                    } else if !connection.rule.isEmpty {
                         ClashActivityPill(text: row.ruleKind, badge: .ruleKind)
                         if !connection.rulePayload.isEmpty {
                             Text(verbatim: connection.rulePayload).font(.callout)
@@ -1101,7 +1117,7 @@ struct ClashActivityMacConnectionDetail: View {
                     if row.isRejected {
                         ClashActivityPill(text: row.proxy, badge: .refused)
                     } else {
-                        Text(verbatim: row.proxyPath).font(.callout)
+                        Text(verbatim: row.shownProxyPath(locale: locale)).font(.callout)
                     }
                 }
                 .padding(.top, 2)
@@ -1131,7 +1147,8 @@ struct ClashActivityMacConnectionDetail: View {
                 Fact(label: "Process", value: c.process, copyable: true),
                 Fact(label: "Process path", value: c.processPath, copyable: true),
                 Fact(label: "User ID", value: c.uid > 0 ? String(c.uid) : ""),
-                Fact(label: "Rule", value: c.ruleDescription),
+                Fact(label: "Rule", value: row.shownRule(locale: locale)),
+                Fact(label: "Original Rule", value: row.originalRule ?? ""),
             ]),
             Section(title: "Endpoints", rows: [
                 Fact(label: "Host", value: c.host, copyable: true),
@@ -1145,7 +1162,7 @@ struct ClashActivityMacConnectionDetail: View {
                 Fact(label: "Upload speed", value: c.uploadSpeed.map { ClashThroughputFormatter.rate($0, unit: throughputUnit) } ?? ""),
                 Fact(label: "Download speed", value: c.downloadSpeed.map { ClashThroughputFormatter.rate($0, unit: throughputUnit) } ?? ""),
             ]),
-            Section(title: "Proxy chain", rows: row.shownChains.map { Fact(label: "Proxy", value: $0) }),
+            Section(title: "Proxy chain", rows: row.shownChains(locale: locale).map { Fact(label: "Proxy", value: $0) }),
             Section(title: "Metadata", rows: [
                 Fact(label: "Destination GeoIP", value: c.destinationGeoIP.joined(separator: " ")),
                 Fact(label: "Destination ASN", value: c.destinationIPASN),
@@ -1200,6 +1217,7 @@ struct ClashActivityMacChainTotals: View {
     var nodeSourceLabels: [String: String] = [:]
     let onChoose: (String) -> Void
 
+    @Environment(\.locale) private var locale
     @Environment(\.colorScheme) private var colorScheme
     private let rowHeight: CGFloat = 28
     private let numberWidth: CGFloat = 90
@@ -1223,7 +1241,7 @@ struct ClashActivityMacChainTotals: View {
                                 if let outbound = summary.chains.first { onChoose(outbound) }
                             } label: {
                                 row(
-                                    Text(verbatim: summary.shownChains(nodeSourceLabels).joined(separator: " → ")),
+                                    Text(verbatim: summary.shownChains(nodeSourceLabels, locale: locale).joined(separator: " → ")),
                                     Text(verbatim: "\(summary.connectionCount)"),
                                     Text(verbatim: ClashActivityByteFormatter.count(summary.download)),
                                     Text(verbatim: ClashActivityByteFormatter.count(summary.upload))

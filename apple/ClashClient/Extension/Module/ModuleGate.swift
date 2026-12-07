@@ -845,6 +845,7 @@ final class ModuleProgramRoom {
      
      
      
+     
     private let probe: (() -> Int64?)?
     private let keepClear: Int64
      
@@ -854,7 +855,7 @@ final class ModuleProgramRoom {
      
     static let askEveryBytes: Int64 = 96 << 10
 
-    init(_ bytes: Int64?, probe: (() -> Int64?)? = nil, keepClear: Int64 = ModuleLadderThresholds.iOS.relief) {
+    init(_ bytes: Int64?, probe: (() -> Int64?)? = nil, keepClear: Int64 = ModuleEngineBudget.compileBackstop) {
         left = bytes.map { max(0, $0) }
         self.probe = bytes == nil ? nil : probe
         self.keepClear = keepClear
@@ -1185,6 +1186,7 @@ final class ModuleGatedMatcher {
      
      
      
+     
     private(set) var leftOut: [Int: String]
     var gateEnabled = true
     private(set) var regexExecutions = 0
@@ -1203,6 +1205,15 @@ final class ModuleGatedMatcher {
     private let ungated: ModuleCandidateSet
     private var usable: ModuleCandidateSet
     private var timeouts: [Int: Int] = [:]
+     
+    var clock: () -> UInt64 = ModuleRulePause.uptime
+     
+    private var pauses: [Int: ModuleRulePause] = [:]
+     
+     
+    private var strikes: [Int: Int] = [:]
+     
+    private var nextReadmission: UInt64 = .max
      
      
      
@@ -1303,6 +1314,7 @@ final class ModuleGatedMatcher {
      
      
     func candidates(_ urls: [String]) -> ModuleCandidateSet {
+        readmitIfDue()
         guard gateEnabled else { return usable }
         var set = ungated
         for url in urls {
@@ -1453,9 +1465,12 @@ final class ModuleGatedMatcher {
 
     private func run(_ rule: Int, on urls: [String], budget: inout ModuleRequestBudget) -> Run {
         guard let regex = regex(rule) else { return .none }
+        var inTime = true
+        defer { if inTime, !strikes.isEmpty { strikes[rule] = nil } }
         for url in urls {
             guard !budget.isSpent else {
                 budget.noteStop()
+                inTime = false
                 return .budgetSpent
             }
              
@@ -1471,8 +1486,10 @@ final class ModuleGatedMatcher {
                 continue
             case .timedOut where allowed < Self.evaluationDeadline:
                 budget.noteStop()
+                inTime = false
                 return .budgetSpent
             case .timedOut:
+                inTime = false
                 if timedOut(rule) { return .none }
             }
         }
@@ -1480,12 +1497,17 @@ final class ModuleGatedMatcher {
     }
 
      
+     
+     
+     
     private func timedOut(_ rule: Int) -> Bool {
         metrics.regexTimeouts += 1
         timeouts[rule, default: 0] += 1
         guard timeouts[rule, default: 0] >= Self.timeoutsBeforeLeftOut else { return false }
-        leaveOutForTheRun(rule, because: String(format: "it ran past %.0f ms of processing %d times: left out for the rest of the run",
-                                                 Self.evaluationDeadline * 1_000, Self.timeoutsBeforeLeftOut))
+        let strike = (strikes[rule] ?? 0) + 1
+        pause(rule, ModuleRulePause.after(strike: strike, from: clock()),
+              because: String(format: "it ran past %.0f ms of processing %d times: ", Self.evaluationDeadline * 1_000,
+                              Self.timeoutsBeforeLeftOut) + ModuleRulePause.words(strike: strike))
         return true
     }
 
@@ -1494,15 +1516,43 @@ final class ModuleGatedMatcher {
     private(set) var leftOutDuringRun: Set<Int> = []
 
      
+    func pause(_ rule: Int) -> ModuleRulePause? { pauses[rule] }
+
      
-    func leaveOutForTheRun(_ rule: Int, because reason: String) {
-        guard rule >= 0, rule < ids.count else { return }
+     
+     
+    func pause(_ rule: Int, _ pause: ModuleRulePause, because reason: String) {
+        guard rule >= 0, rule < ids.count, leftOut[rule] == nil || pauses[rule] != nil else { return }
         leftOut[rule] = reason
         leftOutDuringRun.insert(rule)
+        pauses[rule] = pause
+        timeouts[rule] = 0
+        strikes[rule] = nil
          
          
-        if usable.contains(rule), ungated.contains(rule) { table.unpin(ids[rule]) }
         usable.remove(rule)
+        nextReadmission = min(nextReadmission, pause.until)
+    }
+
+     
+     
+    private func readmitIfDue() {
+        guard nextReadmission != .max else { return }
+        let now = clock()
+        guard now >= nextReadmission else { return }
+        var next = UInt64.max
+        for (rule, pause) in pauses {
+            guard pause.until <= now else {
+                next = min(next, pause.until)
+                continue
+            }
+            pauses[rule] = nil
+            leftOutDuringRun.remove(rule)
+            leftOut[rule] = nil
+            usable.insert(rule)
+            strikes[rule] = pause.strike
+        }
+        nextReadmission = next
     }
 
      
@@ -1543,5 +1593,25 @@ final class ModuleGatedMatcher {
         }
         return outcome
     }
+}
+
+ 
+ 
+ 
+ 
+struct ModuleRulePause: Hashable, Sendable {
+    var until: UInt64
+    var strike: Int
+
+     
+     
+    static func uptime() -> UInt64 { clock_gettime_nsec_np(CLOCK_MONOTONIC) }
+
+    static func after(strike: Int, from now: UInt64) -> ModuleRulePause {
+        ModuleRulePause(until: now + UInt64(ModulePauseBackoff.delay(afterStrike: strike) * 1_000_000_000), strike: strike)
+    }
+
+     
+    static func words(strike: Int) -> String { "paused for \(ModulePauseBackoff.words(afterStrike: strike)), then tried again" }
 }
 #endif

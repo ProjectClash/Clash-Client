@@ -696,6 +696,7 @@ enum ConfigurationFailureClassifier {
         if case .tls = kind { handshakeRefused = ResourceDownloader.serverRefusedTheHandshake(error) }
         return make(
             kind, context, preservesLastKnownGood,
+            message: stoppedPartway(error, context: context) ? geodataStoppedPartwayMessage : nil,
             detail: urlErrorDetail(error),
             transport: ConfigurationFailure.Transport(
                 code: error.code, failingURL: failingURL(of: error),
@@ -704,6 +705,18 @@ enum ConfigurationFailureClassifier {
                 handshakeRefused: handshakeRefused
             )
         )
+    }
+
+     
+     
+     
+     
+     
+    static let geodataStoppedPartwayMessage = "The download stopped partway through. Check connectivity and try again."
+
+    private static func stoppedPartway(_ error: URLError, context: ConfigurationFailureContext) -> Bool {
+        context == .geodata && ResourceDownloader.serverAnswered(error)
+            && (error.code == .timedOut || error.code == .networkConnectionLost)
     }
 
      
@@ -1228,6 +1241,34 @@ final class ResourceDownloader: HTTPFetching {
      
      
      
+     
+    static let geodataIdleSeconds: TimeInterval = 20
+    static let geodataTotalSeconds: TimeInterval = 300
+
+    static func geodata() -> ResourceDownloader {
+        ResourceDownloader(session: geodataSession())
+    }
+
+     
+     
+     
+     
+     
+     
+     
+    static func geodataSession(idle: TimeInterval = geodataIdleSeconds,
+                               total: TimeInterval = geodataTotalSeconds) -> URLSession {
+        bounded(seconds: idle, total: total)
+    }
+
+     
+    var idleSeconds: TimeInterval { session.configuration.timeoutIntervalForRequest }
+    var totalSeconds: TimeInterval { timeoutSeconds }
+
+     
+     
+     
+     
     let fallsBackDirect: Bool
     private let timeoutSeconds: TimeInterval
     private let sleeper: Sleeper
@@ -1241,14 +1282,16 @@ final class ResourceDownloader: HTTPFetching {
      
      
      
-    static func bounded(seconds: TimeInterval = 20) -> URLSession {
+    static func bounded(seconds: TimeInterval = 20, total: TimeInterval? = nil) -> URLSession {
         let configuration = URLSessionConfiguration.ephemeral
          
          
          
          
+         
+         
         configuration.timeoutIntervalForRequest = seconds
-        configuration.timeoutIntervalForResource = seconds
+        configuration.timeoutIntervalForResource = total ?? seconds
          
          
          
@@ -1609,7 +1652,9 @@ final class ResourceDownloader: HTTPFetching {
                 }
                 try await sleeper(backoff(forAttempt: attempt))
             } catch let error as URLError {
-                Self.logTransportFailure(error, attempts: attempt + 1)
+                 
+                 
+                if error.code != .cancelled { Self.logTransportFailure(error, attempts: attempt + 1) }
                 throw error
             }
         }

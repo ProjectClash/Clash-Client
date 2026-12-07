@@ -39,9 +39,16 @@ public struct ClashProxiesToolbar<Icon: View>: ToolbarContent {
      
     let onUpdateNodeSources: (() -> Void)?
      
+     
+    let onOpenNodeSources: (() -> Void)?
+     
     let onReorderGroups: (() -> Void)?
      
     let addItems: [ClashProxiesAddItem]
+     
+     
+     
+    let addDisabled: Bool
     let onAdd: (ClashProxiesAddItem) -> Void
     let icon: (ClashSymbol) -> Icon
 
@@ -65,16 +72,20 @@ public struct ClashProxiesToolbar<Icon: View>: ToolbarContent {
         collectsIntoMore: Bool = false,
         onAddNodes: (() -> Void)? = nil,
         onUpdateNodeSources: (() -> Void)? = nil,
+        onOpenNodeSources: (() -> Void)? = nil,
         onReorderGroups: (() -> Void)? = nil,
         addItems: [ClashProxiesAddItem] = [],
+        addDisabled: Bool = false,
         onAdd: @escaping (ClashProxiesAddItem) -> Void = { _ in },
         @ViewBuilder icon: @escaping (ClashSymbol) -> Icon
     ) {
         self.addItems = addItems
+        self.addDisabled = addDisabled
         self.onAdd = onAdd
         self.collectsIntoMore = collectsIntoMore
         self.onAddNodes = onAddNodes
         self.onUpdateNodeSources = onUpdateNodeSources
+        self.onOpenNodeSources = onOpenNodeSources
         self.onReorderGroups = onReorderGroups
         self.showsDismissControl = showsDismissControl
         self.hasExpandedGroups = hasExpandedGroups
@@ -128,7 +139,7 @@ public struct ClashProxiesToolbar<Icon: View>: ToolbarContent {
                      
                      
                     if !addItems.isEmpty { addMenu }
-                    if onUpdateNodeSources != nil || onReorderGroups != nil { moreMenu }
+                    if onOpenNodeSources != nil || onUpdateNodeSources != nil || onReorderGroups != nil { moreMenu }
                 }
             }
             .clashReaderControlGroupStyle()
@@ -192,13 +203,24 @@ public struct ClashProxiesToolbar<Icon: View>: ToolbarContent {
     private var moreMenuItems: some View {
         let items = ClashProxiesMoreMenu.items(canRefreshCatalog: canRefreshCatalog,
                                                updatesNodeSources: onUpdateNodeSources != nil,
-                                               reordersGroups: onReorderGroups != nil)
-        if items.contains(.updateNodeSources), let onUpdateNodeSources {
+                                               reordersGroups: onReorderGroups != nil,
+                                               opensNodeSources: onOpenNodeSources != nil)
+        if items.contains(.nodeSources) || items.contains(.updateNodeSources) {
+             
+             
             Section {
-                Button(action: onUpdateNodeSources) {
-                    Label(ClashCopy.key("Update Node Sources"), systemImage: ClashSymbol.arrowClockwise.rawValue)
+                if items.contains(.nodeSources), let onOpenNodeSources {
+                    Button(action: onOpenNodeSources) {
+                        Label(ClashCopy.key("Node Sources"), systemImage: ClashSymbol.serverRack.rawValue)
+                    }
+                    .accessibilityIdentifier("proxies.more.nodeSources")
                 }
-                .accessibilityIdentifier("proxies.updateNodeSources")
+                if items.contains(.updateNodeSources), let onUpdateNodeSources {
+                    Button(action: onUpdateNodeSources) {
+                        Label(ClashCopy.key("Update Node Sources"), systemImage: ClashSymbol.arrowClockwise.rawValue)
+                    }
+                    .accessibilityIdentifier("proxies.updateNodeSources")
+                }
             }
         }
         if items.contains(.reorderGroups), let onReorderGroups {
@@ -240,6 +262,7 @@ public struct ClashProxiesToolbar<Icon: View>: ToolbarContent {
         Menu {
             ForEach(addItems, id: \.self) { item in
                 Button { onAdd(item) } label: { Text(clash: item.title) }
+                    .disabled(addDisabled)
             }
         } label: {
             Label { Text(clash: .copy("Add")) } icon: { icon(.plus) }
@@ -252,6 +275,11 @@ public struct ClashProxiesToolbar<Icon: View>: ToolbarContent {
      
     private var moreMenu: some View {
         Menu {
+             
+             
+            if let onOpenNodeSources {
+                Button(action: onOpenNodeSources) { Text(clash: .copy("Node Sources")) }
+            }
             if let onUpdateNodeSources {
                 Button(action: onUpdateNodeSources) { Text(clash: .copy("Update Node Sources")) }
             }
@@ -406,13 +434,16 @@ public struct ClashProxiesToolbar<Icon: View>: ToolbarContent {
  
  
  
+ 
 public enum ClashProxiesMoreMenu {
     public enum Item: Equatable, Sendable {
-        case updateNodeSources, reorderGroups, toggleFold, displayOptions, refresh
+        case nodeSources, updateNodeSources, reorderGroups, toggleFold, displayOptions, refresh
     }
 
-    public static func items(canRefreshCatalog: Bool, updatesNodeSources: Bool, reordersGroups: Bool = false) -> [Item] {
+    public static func items(canRefreshCatalog: Bool, updatesNodeSources: Bool, reordersGroups: Bool = false,
+                             opensNodeSources: Bool = false) -> [Item] {
         var items: [Item] = []
+        if opensNodeSources { items.append(.nodeSources) }
         if updatesNodeSources { items.append(.updateNodeSources) }
         if reordersGroups { items.append(.reorderGroups) }
         items += [.toggleFold, .displayOptions]

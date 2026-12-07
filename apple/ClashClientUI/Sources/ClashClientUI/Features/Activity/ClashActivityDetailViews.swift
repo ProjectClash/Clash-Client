@@ -550,7 +550,7 @@ public struct ClashConnectionsView<Icon: View>: View {
                              
                              
                             HStack(spacing: ClashActivityRowColumns.spacing) {
-                                Text(summary.shownChains(nodeSourceLabels).joined(separator: " → "))
+                                Text(summary.shownChains(nodeSourceLabels, locale: locale).joined(separator: " → "))
                                     .lineLimit(1)
                                     .truncationMode(.middle)
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -574,7 +574,9 @@ public struct ClashConnectionsView<Icon: View>: View {
                             + Text(verbatim: " · ↓ \(ClashActivityByteFormatter.count(summary.download))"))
                             .font(.caption.monospacedDigit())
                             .foregroundColor(ClashActivityBadgeStyle.detailInk)
-                        let route = ClashActivityRouteText.text(chains: summary.chains, route: summary.path, labels: nodeSourceLabels)
+                        let route = (summary.decrypted
+                            ? ClashActivityRouteText.text(chains: summary.shownChains(nodeSourceLabels, locale: locale), route: summary.path)
+                            : ClashActivityRouteText.text(chains: summary.chains, route: summary.path, labels: nodeSourceLabels))
                             .font(.subheadline)
                         if layout.isAccessibilityText {
                              
@@ -782,6 +784,10 @@ public struct ClashConnectionsView<Icon: View>: View {
         let firstID: String?
         let lastID: String?
         let trafficChecksum: UInt64
+         
+         
+         
+        let decryption: Int
         let query: String
         let sort: ClashActivityConnectionSort
         let keywords: Set<String>
@@ -794,16 +800,22 @@ public struct ClashConnectionsView<Icon: View>: View {
          
          
         var checksum: UInt64 = 0
+        var decryption = Hasher()
         for connection in snapshot.activity.connections {
             checksum = checksum
                 &+ UInt64(bitPattern: Int64(connection.upload))
                 &+ UInt64(bitPattern: Int64(connection.download)) &* 31
+            if let modules = connection.decryptingModules {
+                decryption.combine(connection.id)
+                decryption.combine(modules)
+            }
         }
         return ConnectionsPreparationKey(
             count: snapshot.activity.connections.count,
             firstID: snapshot.activity.connections.first?.id,
             lastID: snapshot.activity.connections.last?.id,
             trafficChecksum: checksum,
+            decryption: decryption.finalize(),
             query: query,
             sort: sort,
             keywords: keywords
@@ -919,7 +931,8 @@ public struct ClashConnectionsView<Icon: View>: View {
                     ForEach(keywords.sorted(), id: \.self) {
                         keyword in
                         ClashActivityKeywordButton(
-                            title: .verbatim(ClashActivityTableRow.shown(keyword, nodeSourceLabels))
+                            title: .verbatim(ClashActivityTableRow.shown(keyword, nodeSourceLabels,
+                                                                         decrypted: chainSummaries.decryptedHops, locale: locale))
                         ) {
                             keywords.remove(keyword)
                         }
@@ -1232,7 +1245,9 @@ public struct ClashRequestsView<Icon: View>: View {
                                 id: \.self
                             ) { keyword in
                                 ClashActivityKeywordButton(
-                                    title: .verbatim(ClashActivityTableRow.shown(keyword, nodeSourceLabels))
+                                    title: .verbatim(ClashActivityTableRow.shown(keyword, nodeSourceLabels,
+                                                                                 decrypted: entries.map(\.connection).decryptedHops,
+                                                                                 locale: rowLocale))
                                 ) {
                                     keywords.remove(
                                         keyword
@@ -2127,13 +2142,22 @@ struct ClashActivityColumnTitleStyle: ViewModifier {
 private struct ClashActivityRuleCell: View {
     let row: ClashActivityTableRow
     var isReadable = false
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(spacing: ClashTheme.Spacing.tight) {
-            if !row.connection.rule.isEmpty {
+            if row.isDecrypted {
+                 
+                 
+                Text(verbatim: row.shownRule(locale: locale))
+                    .font(isReadable ? .footnote : .caption)
+                    .foregroundStyle(isReadable ? AnyShapeStyle(ClashActivityBadgeStyle.detailInk) : AnyShapeStyle(.secondary))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            } else if !row.connection.rule.isEmpty {
                 ClashActivityBadge(text: row.ruleKind, badge: .ruleKind, isReadable: isReadable)
             }
-            if !row.connection.rulePayload.isEmpty {
+            if !row.isDecrypted, !row.connection.rulePayload.isEmpty {
                 Text(verbatim: row.connection.rulePayload)
                     .font(isReadable ? .footnote : .caption)
                     .foregroundStyle(isReadable ? AnyShapeStyle(ClashActivityBadgeStyle.detailInk) : AnyShapeStyle(.secondary))
@@ -2149,6 +2173,7 @@ private struct ClashActivityRuleCell: View {
 private struct ClashActivityProxyCell: View {
     let row: ClashActivityTableRow
     let onKeyword: (String) -> Void
+    @Environment(\.locale) private var locale
 
     var body: some View {
         if row.isRejected {
@@ -2167,13 +2192,13 @@ private struct ClashActivityProxyCell: View {
                  
                  
                  
-                Text(verbatim: row.proxy)
+                Text(verbatim: row.shownProxy(locale: locale))
                     .font(.caption.weight(.semibold))
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text(clash: .format("Filter by %@", [row.proxy])))
+            .accessibilityLabel(Text(clash: .format("Filter by %@", [row.shownProxy(locale: locale)])))
         }
     }
 }
@@ -2479,10 +2504,17 @@ private struct ClashActivityCompactRow: View {
  
 struct ClashActivityRouteText: View {
     let row: ClashActivityTableRow
+    @Environment(\.locale) private var locale
 
     var body: some View {
         if row.isRejected {
             ClashActivityBadge(text: row.proxy, badge: .refused)
+        } else if row.isDecrypted {
+             
+            Self.text(chains: row.shownChains(locale: locale), route: row.proxy)
+                .font(.footnote)
+                .lineLimit(1)
+                .truncationMode(.middle)
         } else {
             Self.text(chains: row.connection.chains, route: row.proxy, labels: row.nodeSourceLabels)
                 .font(.footnote)
@@ -2516,6 +2548,7 @@ struct ClashActivityRouteText: View {
 private struct ClashActivityFilterButton: View {
     let row: ClashActivityTableRow
     let onKeyword: (String) -> Void
+    @Environment(\.locale) private var locale
 
     var body: some View {
         if !row.isRejected, !row.connection.chains.isEmpty, !row.proxy.isEmpty {
@@ -2523,7 +2556,7 @@ private struct ClashActivityFilterButton: View {
                 onKeyword(row.outbound)
             } label: {
                 Label {
-                    Text(clash: .format("Filter by %@", [row.proxy]))
+                    Text(clash: .format("Filter by %@", [row.shownProxy(locale: locale)]))
                 } icon: {
                     Image(systemName: ClashSymbol.line3HorizontalDecrease.rawValue)
                 }
@@ -2671,6 +2704,11 @@ private struct ClashActivityConnectionDetailView: View {
      
      
     @Environment(\.clashThroughputUnit) private var throughputUnit
+    @Environment(\.locale) private var locale
+
+    private var row: ClashActivityTableRow {
+        ClashActivityTableRow(connection: connection).named(by: snapshot.activity.nodeSourceLabels)
+    }
 
     var body: some View {
         List {
@@ -2697,8 +2735,11 @@ private struct ClashActivityConnectionDetailView: View {
                 )
                 detailRow(
                     "Rule",
-                    connection.ruleDescription
+                    row.shownRule(locale: locale)
                 )
+                if let original = row.originalRule {
+                    detailRow("Original Rule", original)
+                }
             }
 
             Section("Endpoints") {
@@ -2754,10 +2795,10 @@ private struct ClashActivityConnectionDetailView: View {
             if !connection.chains.isEmpty {
                 Section("Proxy chain") {
                     ForEach(
-                        Array(connection.chains.enumerated()),
+                        Array(row.shownChains(locale: locale).enumerated()),
                         id: \.offset
-                    ) { _, chain in
-                        detailRow("Proxy", ClashActivityTableRow.shown(chain, snapshot.activity.nodeSourceLabels))
+                    ) { _, hop in
+                        detailRow("Proxy", hop)
                     }
                 }
             }

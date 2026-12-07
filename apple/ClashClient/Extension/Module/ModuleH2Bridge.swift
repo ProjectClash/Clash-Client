@@ -560,13 +560,17 @@ final class ModuleH2UpstreamEnd: ModuleStream {
     private var failure: Error?
     private var waiting: (maximum: Int, completion: (Data?, Bool, Error?) -> Void)?
     private var cancelled = false
+     
+     
+    private let whileQueued: ((Bool) -> Void)?
 
     init(pool: ModuleH2UpstreamPool, key: ModuleH2UpstreamPool.Key, shared: ModuleH2StreamShared, queue: DispatchQueue,
-         say: @escaping (String) -> Void) {
+         whileQueued: ((Bool) -> Void)? = nil, say: @escaping (String) -> Void) {
         self.pool = pool
         self.key = key
         self.shared = shared
         self.queue = queue
+        self.whileQueued = whileQueued
         self.say = say
     }
 
@@ -602,7 +606,9 @@ final class ModuleH2UpstreamEnd: ModuleStream {
             let out = ModuleH2Bridge.upstreamHead(head, shared: shared, url: url, say: say)
             request = .granting
             held.append(completion)
-            ticket = pool.request(key, method: head.method) { [self] result in granted(result, head: out, framing: framing) }
+            ticket = pool.request(key, method: head.method, ticket: ModuleH2UpstreamPool.Ticket(onQueued: whileQueued)) { [self] result in
+                granted(result, head: out, framing: framing)
+            }
         case .body:
             unread += data
             pump([completion])

@@ -566,6 +566,27 @@ final class VPNController: ObservableObject {
      
      
      
+    private var publishesRuntimeForTunnelSwitch: (@MainActor () async -> Void)?
+     
+     
+     
+     
+     
+     
+    private weak var tunnelSwitchPublisher: AnyObject?
+
+     
+     
+    func takeTunnelSwitchPublishing(by owner: AnyObject, _ publish: @escaping @MainActor () async -> Void) {
+        guard tunnelSwitchPublisher == nil else { return }
+        tunnelSwitchPublisher = owner
+        publishesRuntimeForTunnelSwitch = publish
+    }
+     
+     
+     
+     
+     
      
     var compilationBarrier: @MainActor () async -> Bool = {
         await ProfileActivationCoordinator.drainDeferredCompilation()
@@ -1294,10 +1315,15 @@ final class VPNController: ObservableObject {
         guard settings != previous else { return true }
         settings.save(to: preferences)
         tunnelSettings = settings
+         
+        let runtimeMoved = settings.excludeAPNsRoute != previous.excludeAPNsRoute
+        if runtimeMoved { await publishesRuntimeForTunnelSwitch?() }
         guard await applyRoutingPolicy(reconnectIfNeeded: true) else {
             previous.save(to: preferences)
             tunnelSettings = previous
             routingPolicyNeedsApply = installedRoutingPolicy != routingPolicy
+             
+            if runtimeMoved { await publishesRuntimeForTunnelSwitch?() }
             return false
         }
         return true
@@ -2473,6 +2499,8 @@ final class VPNController: ObservableObject {
         }
     }
 
+     
+     
      
      
      

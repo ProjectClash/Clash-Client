@@ -62,6 +62,10 @@ public struct ClashModulesView<AddModule: View, QuickAdd: View>: View {
      
      
     private let detailResultPlace: ((String) -> AnyView)?
+     
+     
+     
+    private let healthPage: ((String, ClashModuleHealth.Kind) -> AnyView?)?
 
     @State private var addMode: ClashModulesAddMode?
     @State private var showsReorder = false
@@ -93,6 +97,7 @@ public struct ClashModulesView<AddModule: View, QuickAdd: View>: View {
         pullToUpdate: (() async -> Void)? = nil,
         noticePlaces: ClashModulesNoticePlaces? = nil,
         detailResultPlace: ((String) -> AnyView)? = nil,
+        healthPage: ((String, ClashModuleHealth.Kind) -> AnyView?)? = nil,
         @ViewBuilder quickAdd: @escaping (_ open: @escaping (ClashModulesAddMode) -> Void) -> QuickAdd,
         @ViewBuilder addModule: @escaping (_ mode: ClashModulesAddMode, _ dismiss: @escaping () -> Void) -> AddModule
     ) {
@@ -104,6 +109,7 @@ public struct ClashModulesView<AddModule: View, QuickAdd: View>: View {
         self.pullToUpdate = pullToUpdate
         self.noticePlaces = noticePlaces
         self.detailResultPlace = detailResultPlace
+        self.healthPage = healthPage
         self.quickAdd = quickAdd
         self.addModule = addModule
         _certificateFeed = StateObject(wrappedValue: ClashModulesCertificateFeed(snapshot))
@@ -111,20 +117,24 @@ public struct ClashModulesView<AddModule: View, QuickAdd: View>: View {
 
     public var body: some View {
         Form {
-            decryptionSection
-             
-             
-             
-            if !snapshot.notices.isEmpty {
-                noticesSection
+            if snapshot.isReading {
+                readingSection
+            } else {
+                decryptionSection
+                 
+                 
+                 
+                if !snapshot.notices.isEmpty {
+                    noticesSection
+                }
+                if !snapshot.modules.isEmpty {
+                    modulesSection
+                }
+                if snapshot.canRefreshAll {
+                    updateAllSection
+                }
+                quickAdd { addMode = $0 }
             }
-            if !snapshot.modules.isEmpty {
-                modulesSection
-            }
-            if snapshot.canRefreshAll {
-                updateAllSection
-            }
-            quickAdd { addMode = $0 }
         }
         .modifier(ClashModulesFormStyle())
         .clashReadsHeight(pageHeightReport)
@@ -153,7 +163,8 @@ public struct ClashModulesView<AddModule: View, QuickAdd: View>: View {
         .clashSheet(item: $openedModule) { opened in
              
              
-            ClashModuleDetailView(snapshot: detail(opened.id), editor: snapshot.editor, writes: writes, perform: perform) {
+            ClashModuleDetailView(snapshot: detail(opened.id), editor: snapshot.editor, writes: writes, perform: perform,
+                                  healthPage: healthPage.map { page in { kind in page(opened.id, kind) } }) {
                 openedModule = nil
             }
             .modifier(ClashModuleDetailResultInset(place: detailResultPlace?(opened.id)))
@@ -318,6 +329,20 @@ public struct ClashModulesView<AddModule: View, QuickAdd: View>: View {
                 Image(systemName: ClashSymbol.exclamationmarkTriangleFill.rawValue)
                     .foregroundStyle(Color.orange)
             }
+        }
+    }
+
+     
+     
+    private var readingSection: some View {
+        Section {
+            HStack(spacing: 10) {
+                ProgressView()
+                Text(clash: .copy("Loading Modules…"))
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("modules.loading")
         }
     }
 
@@ -556,6 +581,14 @@ public struct ClashModulesView<AddModule: View, QuickAdd: View>: View {
                 Text("Update failed")
                     .font(.caption)
                     .foregroundStyle(.red)
+            }
+             
+             
+            ForEach(row.health.lines(locale: locale)) { line in
+                Text(clash: line.text)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

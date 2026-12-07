@@ -284,6 +284,8 @@ targets:
       group: Shared
     - path: Shared/ClashWidgetPlatform.swift
       group: Shared
+    - path: Shared/ClashTunnelStart.swift
+      group: Shared
     - path: ../ClashClientUI/Sources/ClashClientUI/Features/Widgets/ClashWidgetSnapshot.swift
       group: Shared
     - path: ../ClashClientUI/Sources/ClashClientUI/Features/Widgets/ClashWidgetMailbox.swift
@@ -555,6 +557,8 @@ targets:
       group: Shared
     - path: Shared/ClashWidgetPlatform.swift
       group: Shared
+    - path: Shared/ClashTunnelStart.swift
+      group: Shared
     - path: ../ClashClientUI/Sources/ClashClientUI/Features/Widgets/ClashWidgetSnapshot.swift
       group: Shared
     - path: ../ClashClientUI/Sources/ClashClientUI/Features/Widgets/ClashWidgetMailbox.swift
@@ -753,6 +757,7 @@ targets:
     - path: Sources/ConfigStore/AppCoreSetup.swift
     - path: Sources/ConfigStore/AppCore.swift
     - path: Sources/ConfigStore/BundledGeodataProvisioner.swift
+    - path: Sources/ConfigStore/GeodataSource.swift
     - path: Sources/ConfigStore/GeoSiteCompiler.swift
     - path: Sources/ConfigStore/GeoIPCompiler.swift
     - path: Sources/ConfigStore/ProviderStagingPublisher.swift

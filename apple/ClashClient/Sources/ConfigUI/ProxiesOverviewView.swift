@@ -202,6 +202,9 @@ struct ProxiesOverviewAdapter: View {
     private let updateNodeSources: (() -> Void)?
      
      
+    private let openNodeSources: (() -> Void)?
+     
+     
     private let inspectGroup: ((String) -> Void)?
      
     private let newGroup: (() -> Void)?
@@ -452,6 +455,7 @@ struct ProxiesOverviewAdapter: View {
         addNodes: (() -> Void)? = nil,
         addItem: ((ClashProxiesAddItem) -> Void)? = nil,
         updateNodeSources: (() -> Void)? = nil,
+        openNodeSources: (() -> Void)? = nil,
         inspectGroup: ((String) -> Void)? = nil,
         newGroup: (() -> Void)? = nil,
         reorderGroups: (() -> Void)? = nil,
@@ -464,6 +468,7 @@ struct ProxiesOverviewAdapter: View {
         self.addNodes = addNodes
         self.addItem = addItem
         self.updateNodeSources = updateNodeSources
+        self.openNodeSources = openNodeSources
         self.inspectGroup = inspectGroup
         self.newGroup = newGroup
         self.reorderGroups = reorderGroups
@@ -1188,6 +1193,7 @@ struct ProxiesOverviewAdapter: View {
         page.offersAddNodes = addNodes != nil
         page.addItems = addItem == nil ? [] : ClashProxiesAddItem.allCases
         page.offersNodeSourcesUpdate = updateNodeSources != nil
+        page.offersNodeSources = openNodeSources != nil
         page.offersGroupDetails = inspectGroup != nil
         page.offersNewGroup = newGroup != nil
         page.offersGroupReorder = reorderGroups != nil
@@ -1316,6 +1322,8 @@ struct ProxiesOverviewAdapter: View {
                 addItem?(item)
             case .updateNodeSources:
                 updateNodeSources?()
+            case .openNodeSources:
+                openNodeSources?()
             case .inspectGroup(let name):
                 inspectGroup?(name)
             case .newGroup:

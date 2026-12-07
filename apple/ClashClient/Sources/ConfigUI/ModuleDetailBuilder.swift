@@ -83,6 +83,8 @@ enum ModuleDetailBuilder {
                          thisYear: thisYear)
         out.panels = panels(record: record, ir: facts.modules[record.id], facts: facts)
          
+        out.health = ModulePageSnapshotBuilder.health(of: record, facts)
+         
          
          
          

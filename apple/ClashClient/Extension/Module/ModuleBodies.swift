@@ -359,7 +359,21 @@ enum ModuleBodyWorkingSet {
      
      
      
-    static let scriptRunPerByte = (2.21 - 0.92) / 0.92 - heldPerByte
+     
+     
+     
+     
+     
+    static let scriptRunPerByte = 3.2
+     
+     
+     
+     
+     
+     
+     
+     
+    static let firstRunPerByte = 3.8
      
      
     static let rewritePerByte = copies - 1
@@ -367,8 +381,10 @@ enum ModuleBodyWorkingSet {
      
      
      
+    static let coldStartBytes = Int64((3.7 * 1_048_576).rounded(.up))
      
-    static let coldStartBytes = Int64(((15.69 - 7.58) * 1_048_576).rounded(.up))
+     
+    static let restartBytes = Int64((1.6 * 1_048_576).rounded(.up))
 
      
     static func of(_ bytes: Int64, at perByte: Double) -> Int64 {
@@ -392,8 +408,19 @@ struct ModuleBodyCost: Equatable, Sendable {
     var leastRunBytes: Int64 = 0
 
      
-    func run(at bytes: Int64) -> Int64 {
-        max(ModuleBodyWorkingSet.of(bytes, at: runPerByte), leastRunBytes) + startBytes
+     
+     
+    var stepsPerByte: Double? = nil
+     
+     
+     
+    var firstRunPerByte: Double? = nil
+
+     
+     
+    func run(at bytes: Int64, first: Bool = false) -> Int64 {
+        let perByte = first ? firstRunPerByte ?? runPerByte : runPerByte
+        return max(ModuleBodyWorkingSet.of(bytes, at: perByte), leastRunBytes) + startBytes
     }
 
      
@@ -423,7 +450,12 @@ struct ModuleBodyPlan: Equatable {
      
     let cost: ModuleBodyCost
 
-    init(steps: [ModuleBodyStep], script: ModuleScriptMatch?, phase: ModuleRewritePhase, limits: ModuleBodyLimits) {
+     
+     
+     
+     
+    init(steps: [ModuleBodyStep], script: ModuleScriptMatch?, phase: ModuleRewritePhase, limits: ModuleBodyLimits,
+         observedRunPerByte: Double? = nil) {
         let reader = script.flatMap { $0.script.requiresBody ? $0 : nil }
         let scriptLimit = reader.flatMap { limits.scriptLimit($0.writtenFor, maxSize: $0.script.maxSize, phase: phase) }
         let beside = reader.map { (family: $0.writtenFor, limit: scriptLimit) }
@@ -445,9 +477,12 @@ struct ModuleBodyPlan: Equatable {
          
          
         let start = ModuleMemoryLadder.scriptRunCost
-        cost = ModuleBodyCost(runPerByte: stepsRun + (reader == nil ? 0 : ModuleBodyWorkingSet.scriptRunPerByte),
+        let observed = observedRunPerByte ?? 0
+        cost = ModuleBodyCost(runPerByte: stepsRun + (reader == nil ? 0 : max(ModuleBodyWorkingSet.scriptRunPerByte, observed)),
                               script: script != nil, startBytes: script != nil && reader == nil ? start : 0,
-                              leastRunBytes: reader == nil ? 0 : start)
+                              leastRunBytes: reader == nil ? 0 : start,
+                              stepsPerByte: reader == nil || steps.isEmpty ? nil : stepsRun,
+                              firstRunPerByte: reader == nil ? nil : stepsRun + max(ModuleBodyWorkingSet.firstRunPerByte, observed))
     }
 
      
@@ -493,7 +528,22 @@ enum ModuleBodySkip: Error, Equatable, Sendable {
      
      
      
-    case memory(needed: Int64, others: Int64, available: Int64, margin: Int64)
+     
+     
+     
+    case memory(needed: Int64, others: Int64, available: Int64, margin: Int64, bytes: Int64 = 0)
+
+     
+    var judgedBytes: Int64? {
+        if case .memory(_, _, _, _, let bytes) = self { return bytes }
+        return nil
+    }
+
+     
+    func judged(at bytes: Int64) -> ModuleBodySkip {
+        guard case .memory(let needed, let others, let available, let margin, _) = self else { return self }
+        return .memory(needed: needed, others: others, available: available, margin: margin, bytes: bytes)
+    }
 
      
     var isOverALimit: Bool {
@@ -513,7 +563,7 @@ enum ModuleBodySkip: Error, Equatable, Sendable {
         case .notText: return "it is not UTF-8 text"
         case .scriptsStopped: return "scripts are paused"
         case .partialContent: return "it is a part of a body (206 or Content-Range), which is never rewritten"
-        case .memory(let needed, let others, let available, let margin):
+        case .memory(let needed, let others, let available, let margin, _):
             let mib = { (bytes: Int64) in String(format: #"%.1f MiB"#, Double(bytes) / 1_048_576) }
             let beside = others > 0 ? #" beside the \#(mib(others)) the other bodies take"# : ""
             return #"working on it takes about \#(mib(needed))\#(beside), and \#(mib(available)) is left, \#(mib(margin)) of it kept free"#
@@ -538,10 +588,33 @@ final class ModuleBodyBudget {
     private let relieve: () -> Void
      
      
+     
+    private let reclaim: () -> Void
+     
+    static let reclaimSpacing: TimeInterval = 5
+     
+     
+     
+    static let reclaimDrain: TimeInterval = 1.5
+    private var reclaimedAt: TimeInterval?
+     
+     
     private let scriptsWarm: () -> Bool
      
      
+     
+     
+    private let scriptsStarted: () -> Bool
+     
+     
+     
+     
+     
+    private let scriptsRanALargeBody: () -> Bool
+     
+     
     private let later: ((TimeInterval, @escaping () -> Void) -> Void)?
+     
      
     private let say: (String) -> Void
      
@@ -552,7 +625,10 @@ final class ModuleBodyBudget {
 
     init(limits: ModuleBodyLimits, metrics: ModuleEngineMetrics, spillDirectory: URL?,
          availableMemory: @escaping () -> Int64? = ModuleMemoryProbe.available, relieve: @escaping () -> Void = {},
+         reclaim: @escaping () -> Void = {},
          scriptsWarm: @escaping () -> Bool = { false },
+         scriptsStarted: @escaping () -> Bool = { false },
+         scriptsRanALargeBody: @escaping () -> Bool = { true },
          later: ((TimeInterval, @escaping () -> Void) -> Void)? = nil,
          say: @escaping (String) -> Void = { _ in },
          now: @escaping () -> TimeInterval = ModuleEngine.monotonicNow) {
@@ -561,7 +637,10 @@ final class ModuleBodyBudget {
         self.spillDirectory = spillDirectory
         self.availableMemory = availableMemory
         self.relieve = relieve
+        self.reclaim = reclaim
         self.scriptsWarm = scriptsWarm
+        self.scriptsStarted = scriptsStarted
+        self.scriptsRanALargeBody = scriptsRanALargeBody
         self.later = later
         self.say = say
         self.now = now
@@ -684,7 +763,7 @@ final class ModuleBodyBudget {
                                   expected: ModuleMemoryLadder.scriptRunCost, saidLength: true)
          
          
-        switch room(slot, growingTo: slot.expected) {
+        switch room(slot, growingTo: slot.expected, aScriptStart: true) {
         case .go:
             go()
             return nil
@@ -705,7 +784,7 @@ final class ModuleBodyBudget {
         if let said = saidStartsShortAt, at - said < 10 { return }
         saidStartsShortAt = at
         let mib = { (bytes: Int64) in String(format: #"%.1f MiB"#, Double(bytes) / 1_048_576) }
-        say(#"[modules] a script starts with \#(mib(availableMemory() ?? 0)) left: nothing else is being worked on to wait for"#)
+        say(#"a script starts with \#(mib(availableMemory() ?? 0)) left: nothing else is being worked on to wait for"#)
     }
 
      
@@ -750,7 +829,7 @@ final class ModuleBodyBudget {
 
      
      
-    private func room(_ slot: ModuleBodySlot, growingTo bytes: Int64) -> Room {
+    private func room(_ slot: ModuleBodySlot, growingTo bytes: Int64, aScriptStart: Bool = false) -> Room {
         guard let memoryGuard = limits.memoryGuard, let available = availableMemory() else { return .go }
         if fits(slot, at: bytes, in: available, margin: memoryGuard.margin) { return .go }
         if slots.values.contains(where: { $0 !== slot }) { return .wait }
@@ -758,13 +837,27 @@ final class ModuleBodyBudget {
         relieve()
         judging = nil
         guard let again = availableMemory(), !fits(slot, at: bytes, in: again, margin: memoryGuard.margin) else { return .go }
-        let after = figures(slot, at: bytes, fresh: max(bytes, slot.expected) - slot.inReading)
-        return .refused(.memory(needed: after.needed, others: after.others, available: again, margin: memoryGuard.margin))
+         
+         
+         
+         
+         
+        if !aScriptStart, canWait {
+            if reclaimedAt.map({ now() - $0 >= Self.reclaimSpacing }) ?? true {
+                reclaimedAt = now()
+                reclaim()
+                return .wait
+            }
+            if let at = reclaimedAt, now() - at < Self.reclaimDrain { return .wait }
+        }
+        let after = figures(slot, at: bytes, fresh: slot.fresh(at: bytes))
+        return .refused(.memory(needed: after.needed, others: after.others, available: again, margin: memoryGuard.margin,
+                                bytes: bytes))
     }
 
     private func fits(_ slot: ModuleBodySlot, at bytes: Int64, in available: Int64, margin: Int64, ignoringPaused: Bool = false) -> Bool {
         let rest = count(leavingOut: slot, ignoringPaused: ignoringPaused || slot === chosen)
-        let needed = needed(slot, at: bytes, fresh: max(bytes, slot.expected) - slot.inReading, beside: rest)
+        let needed = needed(slot, at: bytes, fresh: slot.fresh(at: bytes), beside: rest)
         return available - total(rest) - needed >= margin
     }
 
@@ -799,7 +892,7 @@ final class ModuleBodyBudget {
         if spell == nil {
             spell = (0, 0)
             let mib = { (bytes: Int64) in String(format: #"%.1f MiB"#, Double(bytes) / 1_048_576) }
-            say(#"[modules] memory is short: bodies wait for room (\#(mib(availableMemory() ?? 0)) left, \#(mib(reserved)) still to come for the \#(slots.count) being worked on)"#)
+            say(#"memory is short: bodies wait for room (\#(mib(availableMemory() ?? 0)) left, \#(mib(reserved)) still to come for the \#(slots.count) being worked on)"#)
         }
         waiters.append(waiter)
         reconsiderSoon()
@@ -856,18 +949,26 @@ final class ModuleBodyBudget {
          
          
          
+         
+         
         if let oldest = waiters.first(where: \.grows) ?? waiters.first(where: { !waitsItsTurn($0) }),
-           slots.values.allSatisfy({ $0.waiting || $0 === oldest.slot }),
+           slots.values.allSatisfy({ $0.paused || $0 === oldest.slot }),
            let available = availableMemory() {
             if fits(oldest.slot, at: oldest.bytes, in: available, margin: memoryGuard.margin, ignoringPaused: true) {
                 chosen = oldest.slot
                 admit(oldest)
             } else if !slots.values.contains(where: { $0 !== oldest.slot }) {
-                switch room(oldest.slot, growingTo: oldest.bytes) {
+                switch room(oldest.slot, growingTo: oldest.bytes, aScriptStart: oldest.starts) {
                 case .go: admit(oldest)
                 case .refused(let why): refuse(oldest, why)
                 case .wait: break
                 }
+            } else if reclaimedAt.map({ now() - $0 >= Self.reclaimSpacing }) ?? true {
+                 
+                 
+                 
+                reclaimedAt = now()
+                reclaim()
             }
         }
         guard !waiters.isEmpty else { return endSpell() }
@@ -928,7 +1029,7 @@ final class ModuleBodyBudget {
         let waited = finish(waiter)
         waiter.answer = nil
         waiter.slot.waiting = false
-        say(String(format: "[modules] " + what + " and its connection ended first", Double(waited) / 1_000))
+        say(String(format: what + " and its connection ended first", Double(waited) / 1_000))
         if waiters.isEmpty { endSpell() }
         reconsiderSoon()
     }
@@ -949,7 +1050,7 @@ final class ModuleBodyBudget {
     private func endSpell() {
         guard waiters.isEmpty, let ended = spell else { return }
         spell = nil
-        say(#"[modules] bodies no longer wait for memory: \#(ended.count) waited, the longest \#(ended.longest) ms"#)
+        say(#"bodies no longer wait for memory: \#(ended.count) waited, the longest \#(ended.longest) ms"#)
     }
 
      
@@ -993,11 +1094,12 @@ final class ModuleBodyBudget {
     private func count(leavingOut excluded: ModuleBodySlot?, ignoringPaused: Bool = false)
         -> (pending: Int64, held: Int64, run: Int64, script: Bool) {
         var pending: Int64 = 0, held: Int64 = 0, run: Int64 = 0, script = false
-        for slot in slots.values where slot !== excluded && !(ignoringPaused && slot.waiting) {
+        let first = firstRun()
+        for slot in slots.values where slot !== excluded && !(ignoringPaused && slot.paused) {
             pending += slot.pending
             held += slot.heldBeside
             guard !slot.hasRun else { continue }
-            run = max(run, slot.runCost)
+            run = max(run, slot.cost.run(at: slot.size, first: first))
             script = script || slot.cost.script
         }
         return (pending, held, run, script)
@@ -1008,8 +1110,15 @@ final class ModuleBodyBudget {
     }
 
      
+     
+    private func firstRun() -> Bool {
+        !scriptsWarm() || !scriptsRanALargeBody()
+    }
+
+     
     private func coldStart(_ script: Bool) -> Int64 {
-        script && !scriptsWarm() ? ModuleBodyWorkingSet.coldStartBytes : 0
+        guard script, !scriptsWarm() else { return 0 }
+        return scriptsStarted() ? ModuleBodyWorkingSet.restartBytes : ModuleBodyWorkingSet.coldStartBytes
     }
 
      
@@ -1025,7 +1134,7 @@ final class ModuleBodyBudget {
     private func needed(_ slot: ModuleBodySlot, at bytes: Int64, fresh: Int64,
                         beside rest: (pending: Int64, held: Int64, run: Int64, script: Bool)) -> Int64 {
         let size = max(bytes, slot.expected)
-        let run = slot.hasRun ? 0 : slot.cost.run(at: size)
+        let run = slot.hasRun ? 0 : slot.cost.run(at: size, first: firstRun())
         let start = rest.script || slot.hasRun || !slot.cost.script ? 0 : coldStart(true)
         return max(0, fresh) + ModuleBodyWorkingSet.of(size, at: ModuleBodyWorkingSet.heldPerByte) + run + start
     }
@@ -1037,16 +1146,24 @@ final class ModuleBodyBudget {
      
     fileprivate func memoryRefusal(_ slot: ModuleBodySlot, growingTo bytes: Int64) -> ModuleBodySkip? {
         guard let memoryGuard = limits.memoryGuard, let available = availableMemory() else { return nil }
-        let fresh = max(bytes, slot.expected) - slot.inReading
+        let fresh = slot.fresh(at: bytes)
         let first = figures(slot, at: bytes, fresh: fresh)
         guard available - first.others - first.needed < memoryGuard.margin else { return nil }
         judging = slot
         relieve()
+         
+         
+         
+         
+        if reclaimedAt.map({ now() - $0 >= Self.reclaimSpacing }) ?? true {
+            reclaimedAt = now()
+            reclaim()
+        }
         judging = nil
         guard let again = availableMemory() else { return nil }
         let after = figures(slot, at: bytes, fresh: fresh)
         guard again - after.others - after.needed < memoryGuard.margin else { return nil }
-        return .memory(needed: after.needed, others: after.others, available: again, margin: memoryGuard.margin)
+        return .memory(needed: after.needed, others: after.others, available: again, margin: memoryGuard.margin, bytes: bytes)
     }
 
      
@@ -1079,7 +1196,7 @@ final class ModuleBodyBudget {
          
          
         let reads = slot.cost.leastRunBytes > 0
-        let steps = max(0, slot.cost.runPerByte - (reads ? ModuleBodyWorkingSet.scriptRunPerByte : 0) - framedCopy)
+        let steps = max(0, (slot.cost.stepsPerByte ?? (slot.cost.runPerByte - (reads ? ModuleBodyWorkingSet.scriptRunPerByte : 0))) - framedCopy)
          
          
         let left = available - memoryGuard.margin
@@ -1091,7 +1208,7 @@ final class ModuleBodyBudget {
     fileprivate func memorySkip(_ slot: ModuleBodySlot, bytes: Int64) -> ModuleBodySkip {
         let figures = figures(slot, at: bytes, fresh: bytes)
         return .memory(needed: figures.needed, others: figures.others, available: availableMemory() ?? 0,
-                       margin: limits.memoryGuard?.margin ?? 0)
+                       margin: limits.memoryGuard?.margin ?? 0, bytes: bytes)
     }
 
     fileprivate func giveBack(_ slot: ModuleBodySlot) {
@@ -1158,6 +1275,7 @@ final class ModuleBodyBudget {
             let pending = then
             then = nil
             wait = nil
+            slot.stoppedDecoding()
             pending?(result)
         }
 
@@ -1182,11 +1300,20 @@ final class ModuleBodyBudget {
             }
             let past = Int64(allowance) + 1
             let next = min(Int64(cap), max(past, wanted.flatMap { $0 > Int64(allowance) ? $0 : nil } ?? 2 * past))
-            wait = budget.roomToGrow(slot, to: next + Int64(body.count)) { [self] ok in
+             
+             
+             
+            slot.decodes()
+            wait = budget.roomToGrow(slot, to: next) { [self] ok in
                 wait = nil
                 guard then != nil else { return }
                 guard ok else {
-                    return answer(.failure(slot.refused ?? budget.memorySkip(slot, bytes: next)))
+                     
+                     
+                     
+                     
+                    let skip = slot.refused ?? budget.memorySkip(slot, bytes: next)
+                    return answer(.failure(skip.judged(at: ModuleBodyBudget.decodedSize(body, coding).map { max(past, $0) } ?? 0)))
                 }
                 attempt(2 * next)
             }
@@ -1195,6 +1322,7 @@ final class ModuleBodyBudget {
 
         func cancel() {
             then = nil
+            slot.stoppedDecoding()
             let pending = wait
             wait = nil
             pending?.cancel()
@@ -1230,7 +1358,9 @@ final class ModuleBodyBudget {
         do {
             let decoded = try ModuleBodyDecoder.decode(body, coding: coding, maximumOutputLength: allowance)
             guard !decoded.outputLimitExceeded else {
-                return .failure(metrics.skipped(memorySkip(slot, bytes: Int64(allowance) + 1)))
+                let past = Int64(allowance) + 1
+                let size = Self.decodedSize(body, coding)
+                return .failure(metrics.skipped(memorySkip(slot, bytes: max(past, size ?? past)).judged(at: size.map { max(past, $0) } ?? 0)))
             }
             slot.hold(raw: body.count, decoded: decoded.data.count)
             return .success(decoded.data)
@@ -1268,11 +1398,20 @@ fileprivate final class ModuleBodySlot {
      
     private(set) var inReading: Int64 = 0
      
+     
+    private(set) var decoding = false
+     
     private(set) var hasRun = false
      
     var collecting = true
      
     var waiting = false
+     
+     
+    private(set) var waitsForUpstream = false
+     
+     
+    var paused: Bool { waiting || waitsForUpstream }
      
     private(set) var refused: ModuleBodySkip?
     private var given = false
@@ -1287,12 +1426,15 @@ fileprivate final class ModuleBodySlot {
      
     var size: Int64 { max(bytes, expected) }
      
+     
+     
+     
+     
+    func fresh(at bytes: Int64) -> Int64 { decoding ? bytes : max(bytes, expected) - inReading }
+     
     var pending: Int64 { max(0, size - inReading) }
      
     var heldBeside: Int64 { ModuleBodyWorkingSet.of(size, at: ModuleBodyWorkingSet.heldPerByte) }
-     
-    var runCost: Int64 { cost.run(at: size) }
-
      
     fileprivate func memoryRefusal(growingTo bytes: Int64) -> ModuleBodySkip? {
         guard !given else { return nil }
@@ -1319,8 +1461,22 @@ fileprivate final class ModuleBodySlot {
     }
 
      
+     
+    fileprivate func decodes() {
+        guard !given else { return }
+        decoding = true
+    }
+
+     
+     
+    fileprivate func stoppedDecoding() {
+        decoding = false
+    }
+
+     
     fileprivate func hold(raw: Int, decoded: Int) {
         guard !given else { return }
+        decoding = false
         bytes = Int64(decoded)
         inReading = Int64(raw) + Int64(decoded)
     }
@@ -1334,6 +1490,12 @@ fileprivate final class ModuleBodySlot {
     fileprivate func ran() {
         guard !hasRun else { return }
         hasRun = true
+        budget?.reconsiderSoon()
+    }
+
+    fileprivate func upstreamQueued(_ queued: Bool) {
+        guard !given, waitsForUpstream != queued else { return }
+        waitsForUpstream = queued
         budget?.reconsiderSoon()
     }
 
@@ -1371,6 +1533,11 @@ final class ModuleHeldBody {
      
      
     func ran() { slot?.ran() }
+
+     
+     
+     
+    func waitsForUpstream(_ waiting: Bool) { slot?.upstreamQueued(waiting) }
 
     func release() {
         bytes = nil

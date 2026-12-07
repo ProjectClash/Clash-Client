@@ -338,6 +338,25 @@ public struct ClashHomeConnectionFacts: Codable, Equatable, Sendable {
      
      
     public var finalRuleRoute: ClashHomeFinalRuleRoute?
+     
+     
+    public var downloadsRuleSetsBeforeStart: Bool
+     
+     
+    public var ruleSetsStillDownloading: Int
+     
+     
+     
+    public var ruleSetsFailedToDownload: Int
+     
+     
+     
+    public var geoSiteCategoriesMissing: Int
+     
+     
+     
+     
+    public var geoSiteMissingRefusesStart: Bool
 
     public init(
         activeProfileName: String?,
@@ -359,7 +378,12 @@ public struct ClashHomeConnectionFacts: Codable, Equatable, Sendable {
         runningPreviousRevision: Bool = false,
         runningPreviousProfileName: String? = nil,
         globalExitWithoutProxy: ClashHomeGlobalExit? = nil,
-        finalRuleRoute: ClashHomeFinalRuleRoute? = nil
+        finalRuleRoute: ClashHomeFinalRuleRoute? = nil,
+        downloadsRuleSetsBeforeStart: Bool = false,
+        ruleSetsStillDownloading: Int = 0,
+        ruleSetsFailedToDownload: Int = 0,
+        geoSiteCategoriesMissing: Int = 0,
+        geoSiteMissingRefusesStart: Bool = false
     ) {
         self.activeProfileName = activeProfileName?
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -382,6 +406,11 @@ public struct ClashHomeConnectionFacts: Codable, Equatable, Sendable {
         self.runningPreviousProfileName = runningPreviousProfileName
         self.globalExitWithoutProxy = globalExitWithoutProxy
         self.finalRuleRoute = finalRuleRoute
+        self.downloadsRuleSetsBeforeStart = downloadsRuleSetsBeforeStart
+        self.ruleSetsStillDownloading = ruleSetsStillDownloading
+        self.ruleSetsFailedToDownload = ruleSetsFailedToDownload
+        self.geoSiteCategoriesMissing = geoSiteCategoriesMissing
+        self.geoSiteMissingRefusesStart = geoSiteMissingRefusesStart
     }
 }
 
@@ -467,6 +496,13 @@ public struct ClashHomeConnectionPresentation:
     public let primaryAction: ClashHomePrimaryAction
     public let primaryActionTitle: String?
     public let issue: ClashHomeConnectionIssue?
+     
+     
+    public let note: ClashDisplayText?
+     
+     
+     
+    public let noteOpens: ClashHomeCommand?
 
     public init(
         phase: ClashHomeConnectionPhase,
@@ -474,7 +510,9 @@ public struct ClashHomeConnectionPresentation:
         subtitle: ClashDisplayText,
         primaryAction: ClashHomePrimaryAction,
         primaryActionTitle: String?,
-        issue: ClashHomeConnectionIssue? = nil
+        issue: ClashHomeConnectionIssue? = nil,
+        note: ClashDisplayText? = nil,
+        noteOpens: ClashHomeCommand? = nil
     ) {
         self.phase = phase
         self.title = String(title.prefix(160))
@@ -484,6 +522,8 @@ public struct ClashHomeConnectionPresentation:
             String($0.prefix(64))
         }
         self.issue = issue
+        self.note = note
+        self.noteOpens = noteOpens
     }
 
     public var primaryActionEnabled: Bool {
@@ -536,6 +576,58 @@ public enum ClashHomeConnectionPresenter {
               !["connected", "connecting", "reasserting", "disconnecting"].contains(status.lowercased())
         else { return status }
         return "connecting"
+    }
+
+     
+    static func ruleSetsStillDownloadingLine(_ count: Int) -> ClashDisplayText? {
+        guard count > 0 else { return nil }
+        return count == 1
+            ? .copy("1 rule set is still downloading; it takes effect once it's in")
+            : .format("%@ rule sets are still downloading; they take effect once they're in", [String(count)])
+    }
+
+     
+     
+    static func ruleSetsFailedLine(_ count: Int) -> ClashDisplayText? {
+        guard count > 0 else { return nil }
+        return count == 1
+            ? .copy("1 rule set failed to download; its rules aren't in effect")
+            : .format("%@ rule sets failed to download; their rules aren't in effect", [String(count)])
+    }
+
+     
+     
+     
+    static func geoSiteMissingLine(_ count: Int, refusesStart: Bool) -> ClashDisplayText? {
+        guard count > 0 else { return nil }
+        if refusesStart {
+            return count == 1
+                ? .copy("1 GEO category isn't in the current GEO data, so this configuration can't connect")
+                : .format("%@ GEO categories aren't in the current GEO data, so this configuration can't connect",
+                          [String(count)])
+        }
+        return count == 1
+            ? .copy("1 GEO category isn't in the current GEO data; its rules aren't in effect")
+            : .format("%@ GEO categories aren't in the current GEO data; their rules aren't in effect", [String(count)])
+    }
+
+     
+     
+     
+    static func failureNote(_ facts: ClashHomeConnectionFacts, connected: Bool)
+        -> (note: ClashDisplayText, opens: ClashHomeCommand)? {
+        if connected, let line = ruleSetsFailedLine(facts.ruleSetsFailedToDownload) {
+            return (line, .openProviders)
+        }
+        if let line = geoSiteMissingLine(facts.geoSiteCategoriesMissing, refusesStart: facts.geoSiteMissingRefusesStart) {
+            return (line, .openGeoResources)
+        }
+        return nil
+    }
+
+     
+    public static func noteHint(_ opens: ClashHomeCommand) -> ClashDisplayText {
+        opens == .openGeoResources ? .copy("Opens Geo Resources") : .copy("Opens Providers")
     }
 
     public static func presentation(
@@ -639,7 +731,8 @@ public enum ClashHomeConnectionPresenter {
                  
                  
                 title: closing ? "STOPPING" : "STARTING",
-                subtitle: closing ? "STOPPING" : "STARTING",
+                 
+                subtitle: closing ? "STOPPING" : facts.downloadsRuleSetsBeforeStart ? .copy("Downloading rule sets") : "STARTING",
                  
                  
                  
@@ -673,7 +766,16 @@ public enum ClashHomeConnectionPresenter {
                         ? facts.globalExitWithoutProxy.map {
                             ClashHomeConnectionIssue(message: Self.globalLine($0), kind: .globalOnDirect)
                         }
-                        : nil
+                        : nil,
+                 
+                 
+                 
+                 
+                 
+                 
+                note: Self.failureNote(facts, connected: true)?.note
+                    ?? Self.ruleSetsStillDownloadingLine(facts.ruleSetsStillDownloading),
+                noteOpens: Self.failureNote(facts, connected: true)?.opens
             )
         }
         if issue != nil || ["invalid", "unknown"].contains(status) {
@@ -683,7 +785,9 @@ public enum ClashHomeConnectionPresenter {
                 subtitle: "Not Connected",
                 primaryAction: .retry,
                 primaryActionTitle: "Retry",
-                issue: issue
+                issue: issue,
+                note: Self.failureNote(facts, connected: false)?.note,
+                noteOpens: Self.failureNote(facts, connected: false)?.opens
             )
         }
 
@@ -699,7 +803,11 @@ public enum ClashHomeConnectionPresenter {
              
              
              
-            primaryActionTitle: "START"
+            primaryActionTitle: "START",
+             
+             
+            note: Self.failureNote(facts, connected: false)?.note,
+            noteOpens: Self.failureNote(facts, connected: false)?.opens
         )
     }
 
@@ -795,6 +903,12 @@ public enum ClashHomeCommand: Codable, Equatable, Sendable {
     case openProxies
     case openRules
     case openRuntimeConfiguration
+     
+     
+    case openProviders
+     
+     
+    case openGeoResources
     case setCards([ClashHomeCard])
     case setTrafficScope(ClashHomeTrafficScope)
     case refreshExternalIP

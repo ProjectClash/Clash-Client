@@ -902,7 +902,9 @@ struct ClashProxyMemberListRow: View, Equatable {
                         Label {
                             Text(clash: ClashProxiesNodeMenu.title(ClashProxiesNodeMenu.onTopItem(onTop), configurationName: ""))
                         } icon: {
-                            Image(systemName: (onTop ? ClashSymbol.pinSlash : ClashSymbol.pin).rawValue)
+                             
+                             
+                            Image(systemName: (onTop ? ClashSymbol.arrowUturnDown : ClashSymbol.arrowUpToLine).rawValue)
                         }
                     }
                     .accessibilityIdentifier("proxies.member.onTop")
@@ -1114,15 +1116,13 @@ struct ClashProxyMemberListRow: View, Equatable {
                  
                  
                  
-                ClashWholeOrNodeFirst {
-                    HStack(spacing: 4) {
-                        Text(clash: ClashProxyGroupKindName.text(for: row.type, locale: locale, otherwise: row.type.uppercased()))
-                            .fixedSize()
-                        Text(clash: .copy("· No nodes"))
-                            .fixedSize()
-                    }
-                } otherwise: {
-                    Text(clash: .copy("No nodes"))
+                 
+                 
+                HStack(spacing: 4) {
+                    Text(clash: ClashProxyGroupKindName.text(for: row.type, locale: locale, otherwise: row.type.uppercased()))
+                        .lineLimit(1)
+                        .layoutPriority(1)
+                    Text(clash: .copy("· No nodes"))
                         .lineLimit(1)
                 }
                 .accessibilityElement(children: .ignore)
@@ -1150,16 +1150,11 @@ struct ClashProxyMemberListRow: View, Equatable {
              
              
              
-             
-            ClashWholeOrNodeFirst {
-                HStack(spacing: 4) {
-                    Text(clash: ClashProxyGroupKindName.text(for: row.type, locale: locale, otherwise: row.type.uppercased()))
-                        .fixedSize()
-                    ClashRegionalFlag.label("· \(row.shown(route))", pointSize: 11, relativeTo: .caption2)
-                        .fixedSize()
-                }
-            } otherwise: {
-                ClashRegionalFlag.label(row.shown(route), pointSize: 11, relativeTo: .caption2)
+            HStack(spacing: 4) {
+                Text(clash: ClashProxyGroupKindName.text(for: row.type, locale: locale, otherwise: row.type.uppercased()))
+                    .lineLimit(1)
+                    .layoutPriority(1)
+                ClashRegionalFlag.label("· \(row.shown(route))", pointSize: 11, relativeTo: .caption2)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -1431,14 +1426,27 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
                     }
                 }
             } else {
-                HStack(spacing: 8) {
-                    titleButton
-                    unfixButton
-                    locateButton
-                    if showsTest { testButton }
-                    infoButton
-                    countButton
-                }
+                 
+                 
+                 
+                 
+                titleButton
+                    .overlay(alignment: .topTrailing) {
+                        HStack(spacing: 4) {
+                            unfixButton
+                            locateButton
+                            if showsTest { testButton }
+                            infoButton
+                            countButton
+                        }
+                        .fixedSize(horizontal: true, vertical: false)
+                    }
+                     
+                     
+                     
+                     
+                    .padding(.top, -7)
+                    .padding(.bottom, 4)
             }
         }
         .onReceive(
@@ -1476,60 +1484,107 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
                  
                  
                 groupIcon
-                VStack(alignment: .leading, spacing: 2) {
-                    ClashRegionalFlag.label(group.name, pointSize: 17, relativeTo: .body)
-                        .font(.body.weight(.semibold))
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
-                        .truncationMode(.middle)
-                    Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 2) {
+                        groupName
                          
                          
                          
-                        if dynamicTypeSize.isAccessibilitySize {
-                            VStack(alignment: .leading, spacing: 2) {
-                                kindText
-                                    .fixedSize()
-                                if group.isEmpty {
-                                    Text(clash: .copy("· No nodes"))
-                                } else if let now = group.currentSelection {
-                                    ClashRegionalFlag.label("· \(shown(now))", pointSize: 11, relativeTo: .caption2)
-                                        .lineLimit(1)
-                                        .truncationMode(.middle)
-                                }
-                                readingPart
+                        VStack(alignment: .leading, spacing: 2) {
+                             
+                             
+                             
+                            kindText
+                                .fixedSize(horizontal: false, vertical: true)
+                            if group.isEmpty {
+                                Text(clash: .copy("· No nodes"))
+                            } else if let now = group.currentSelection {
+                                ClashRegionalFlag.label("· \(shown(now))", pointSize: 11, relativeTo: .caption2)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
                             }
-                        } else {
-                            subtitleLine
-                                 
-                                .accessibilityElement(children: .ignore)
-                                .accessibilityLabel(spokenSubtitle)
+                            readingPart
                         }
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        emptyNote
                     }
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    if group.isEmpty, let note = group.emptyNote {
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    VStack(alignment: .leading, spacing: 0) {
                          
                          
-                        Text(clash: .verbatim(note))
+                        HStack(spacing: 8) {
+                            groupName
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            controlsRoom
+                        }
+                        .frame(minHeight: 44)
+                        subtitleLine
                             .font(.caption2)
                             .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("proxies.group.emptyNote.\(group.name)")
+                             
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(spokenSubtitle)
+                             
+                            .padding(.top, -Self.lineTwoRise)
+                        emptyNote
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+         
+         
+         
+        .accessibilityActivationPoint(UnitPoint(x: 0.1, y: 0.25))
         .accessibilityIdentifier("proxies.group.\(group.name)")
+    }
+
+     
+    private var groupName: some View {
+        ClashRegionalFlag.label(group.name, pointSize: 17, relativeTo: .body)
+            .font(.body.weight(.semibold))
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+            .truncationMode(.middle)
+    }
+
+     
+    @ViewBuilder
+    private var emptyNote: some View {
+        if group.isEmpty, let note = group.emptyNote {
+            Text(clash: .verbatim(note))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("proxies.group.emptyNote.\(group.name)")
+        }
+    }
+
+     
+     
+     
+    private var controlsRoom: some View {
+        HStack(spacing: 4) {
+            if showsUnpin { glyphRoom(ClashSymbol.pinSlash.rawValue) }
+            if locate != nil { glyphRoom(ClashSymbol.scope.rawValue) }
+            if showsTest { glyphRoom(ClashSymbol.bolt.rawValue) }
+            if info != nil { glyphRoom("info.circle") }
+            countLabel
+        }
+         
+         
+        .fixedSize(horizontal: true, vertical: false)
+        .hidden()
+        .accessibilityHidden(true)
+    }
+
+    private func glyphRoom(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.subheadline)
+            .groupHeaderSlot()
     }
 
      
@@ -1545,37 +1600,32 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
      
      
      
-     
-     
-    @ViewBuilder
     private var subtitleLine: some View {
-        if group.isEmpty || group.currentSelection != nil {
-            ClashWholeOrNodeFirst {
-                HStack(spacing: 4) {
+        HStack(spacing: 8) {
+            Group {
+                if group.isEmpty || group.currentSelection != nil {
+                    HStack(spacing: 4) {
+                         
+                         
+                         
+                         
+                        kindText
+                            .lineLimit(1)
+                            .layoutPriority(1)
+                        nodePart(dotted: true)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                } else {
                     kindText
                         .fixedSize()
-                    nodePart(dotted: true)
-                        .fixedSize()
-                    readingSlot
-                }
-            } otherwise: {
-                HStack(spacing: 4) {
-                    nodePart(dotted: false)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                    readingPart
                 }
             }
-        } else {
-            HStack(spacing: 4) {
-                kindText
-                    .fixedSize()
-                readingPart
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            readingSlot
         }
     }
 
-     
      
      
      
@@ -1613,14 +1663,12 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
      
      
      
-     
-     
     @ViewBuilder
     private var readingSlot: some View {
         if showsTest, !group.isEmpty {
-            ZStack(alignment: .leading) {
+            ZStack(alignment: .trailing) {
                  
-                Text(clash: .verbatim("(\(Self.widestReading) ms)"))
+                Text(clash: .verbatim("\(Self.widestReading) ms"))
                     .monospacedDigit()
                     .fixedSize()
                     .hidden()
@@ -1639,7 +1687,9 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
     private var readingPart: some View {
         if showsTest, !group.isEmpty,
            case .measured(let milliseconds) = latency {
-            Text(clash: .verbatim("(\(milliseconds) ms)"))
+             
+             
+            Text(clash: .verbatim("\(milliseconds) ms"))
                 .monospacedDigit()
                 .fixedSize()
                 .foregroundStyle(ClashProxyLatencyPalette.color(milliseconds))
@@ -1652,16 +1702,15 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
          
          
          
+         
         if showsUnpin {
             Button(action: unpin) {
-                Text("Unfix")
-                    .font(.caption.weight(.semibold))
-                     
-                    .fixedSize()
-                    .frame(height: 44)
-                    .contentShape(Rectangle().inset(by: -8))
+                Image(systemName: ClashSymbol.pinSlash.rawValue)
+                    .font(.subheadline)
+                    .groupHeaderSlot()
             }
             .buttonStyle(.borderless)
+            .accessibilityLabel(Text("Unfix"))
             .accessibilityIdentifier("proxies.unfix.\(group.name)")
         }
     }
@@ -1679,9 +1728,8 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
         if let locate {
             Button(action: locate) {
                 Image(systemName: ClashSymbol.scope.rawValue)
-                    .font(.body)
-                    .frame(minWidth: 28, minHeight: 44)
-                    .contentShape(Rectangle().inset(by: -8))
+                    .font(.subheadline)
+                    .groupHeaderSlot()
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(Text(ClashCopy.key("Jump to Current Node")))
@@ -1696,9 +1744,8 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
         if let info {
             Button(action: info) {
                 Image(systemName: "info.circle")
-                    .font(.body)
-                    .frame(minWidth: 28, minHeight: 44)
-                    .contentShape(Rectangle().inset(by: -8))
+                    .font(.subheadline)
+                    .groupHeaderSlot()
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(Text(ClashCopy.key("Policy Group Details")))
@@ -1720,17 +1767,12 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
             ZStack {
                 Image(systemName: ClashSymbol.bolt.rawValue)
                      
-                     
-                    .font(.body)
+                    .font(.subheadline)
                     .opacity(latency == .testing ? 0 : 1)
                     .accessibilityHidden(latency == .testing)
-                ClashLatencySpinner(isSpinning: latency == .testing, diameter: 15)
+                ClashLatencySpinner(isSpinning: latency == .testing, diameter: 13)
             }
-             
-             
-             
-            .frame(minWidth: 28, minHeight: 44)
-            .contentShape(Rectangle().inset(by: -8))
+            .groupHeaderSlot()
         }
         .buttonStyle(.borderless)
         .disabled(!canTest)
@@ -1743,37 +1785,71 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
          
          
         Button(action: toggle) {
-            HStack(spacing: 4) {
+            countLabel
                  
-                 
-                 
-                 
-                 
-                Text(clash: .verbatim(countSlot))
-                    .font(.body)
-                    .monospacedDigit()
-                    .hidden()
-                    .overlay(alignment: .trailing) {
-                        Text(clash: .verbatim(
-                            group.memberCount > 999 ? "999+" : "\(group.memberCount)"
-                        ))
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .fixedSize()
-                    }
-                if drawsDisclosure {
-                    Image(systemName: isOpen ? "chevron.down" : "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                }
-            }
-            .frame(height: 44)
-            .contentShape(Rectangle())
+                .contentShape(ClashHeaderControlHitShape(outset: 0, clearsLineTwo: !dynamicTypeSize.isAccessibilitySize))
         }
         .buttonStyle(.plain)
         .accessibilityHidden(true)
+    }
+
+     
+     
+    static let lineTwoRise: CGFloat = 6
+
+    private var countLabel: some View {
+        HStack(spacing: 3) {
+             
+             
+             
+             
+             
+             
+            Text(clash: .verbatim(countSlot))
+                .font(.subheadline)
+                .monospacedDigit()
+                .hidden()
+                .overlay(alignment: .trailing) {
+                    Text(clash: .verbatim(
+                        group.memberCount > 999 ? "999+" : "\(group.memberCount)"
+                    ))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
+                }
+            if drawsDisclosure {
+                Image(systemName: isOpen ? "chevron.down" : "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .frame(height: 44)
+    }
+}
+
+private extension View {
+     
+     
+     
+     
+     
+    func groupHeaderSlot() -> some View {
+        modifier(ClashGroupHeaderSlot())
+    }
+}
+
+ 
+ 
+ 
+private struct ClashGroupHeaderSlot: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+        content
+            .frame(minWidth: 24, minHeight: 44)
+            .contentShape(ClashHeaderControlHitShape(clearsLineTwo: !dynamicTypeSize.isAccessibilitySize))
     }
 }
 
@@ -1782,24 +1858,15 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
  
  
  
- 
-private struct ClashWholeOrNodeFirst<Whole: View, NodeFirst: View>: View {
-    let whole: Whole
-    let nodeFirst: NodeFirst
+struct ClashHeaderControlHitShape: Shape {
+    var outset: CGFloat = 2
+     
+     
+    var clearsLineTwo = true
 
-    init(@ViewBuilder _ whole: () -> Whole, @ViewBuilder otherwise nodeFirst: () -> NodeFirst) {
-        self.whole = whole()
-        self.nodeFirst = nodeFirst()
-    }
-
-    var body: AnyView {
-        if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
-            return AnyView(ViewThatFits(in: .horizontal) {
-                whole
-                nodeFirst
-            })
-        }
-        return AnyView(nodeFirst)
+    func path(in rect: CGRect) -> Path {
+        Path(CGRect(x: rect.minX - outset, y: rect.minY, width: rect.width + 2 * outset,
+                    height: max(0, rect.height - (clearsLineTwo ? ClashProxyGroupHeaderRow.lineTwoRise : 0))))
     }
 }
 

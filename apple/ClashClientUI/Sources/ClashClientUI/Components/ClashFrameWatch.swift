@@ -198,6 +198,10 @@ public enum ClashPerf {
          
         public static let nodeLibraryGone = "node library gone"
          
+         
+         
+        public static let tunnelSwitch = "tunnel switch"
+         
         public static let bridgeOnMain = "bridge.main "
     }
 

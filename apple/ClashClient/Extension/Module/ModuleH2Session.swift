@@ -21,6 +21,34 @@ protocol ModuleTableSession: AnyObject {
     func windDown()
     func adoptNewestIfIdle()
     func shed(for rung: ModuleEngineReport.Rung)
+     
+     
+    func closeIfIdle(idleFor: TimeInterval) -> ModuleIdleClose?
+}
+
+extension ModuleTableSession {
+     
+     
+     
+    func closeIfIdle() -> ModuleIdleClose? { closeIfIdle(idleFor: ModuleIdleClose.idleBeforeClosing) }
+}
+
+ 
+ 
+struct ModuleIdleClose: Equatable {
+    let host: String
+    let neverAsked: Bool
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    static let idleBeforeClosing: TimeInterval = 10
 }
 
 extension ModuleExchange: ModuleTableSession {}
@@ -34,8 +62,14 @@ final class ModuleH2Session: ModuleTableSession {
     private let pool: ModuleH2UpstreamPool
     private let base: ModuleUpstreamOpening
      
-    private var exchanges: [UInt32: (exchange: ModuleExchange, router: ModuleH2UpstreamRouter)] = [:]
-    private var relays: [UInt32: ModuleH2StreamRelay] = [:]
+    private var exchanges: [UInt32: (exchange: ModuleExchange, router: ModuleH2UpstreamRouter)] = [:] {
+        didSet { if exchanges.isEmpty, relays.isEmpty { idleSince = ModuleEngine.monotonicNow() } }
+    }
+    private var relays: [UInt32: ModuleH2StreamRelay] = [:] {
+        didSet { if exchanges.isEmpty, relays.isEmpty { idleSince = ModuleEngine.monotonicNow() } }
+    }
+     
+    private var idleSince: TimeInterval?
     private var ended = false
     private var windingDown = false
 
@@ -79,6 +113,9 @@ final class ModuleH2Session: ModuleTableSession {
      
      
     var idledOutUnasked: Bool { connection.idledOutUnasked }
+     
+     
+    private(set) var closedForMemory = false
     var isWindingDown: Bool { windingDown }
     var streamCount: Int { exchanges.count + relays.count }
      
@@ -92,8 +129,8 @@ final class ModuleH2Session: ModuleTableSession {
         windingDown = true
 
 
-        if isIdle { say(#"the engine stopped for memory: the idle session for \#(context.host) is closed"#) }
-        connection.goAway(.noError, #"the engine stopped for memory"#)
+        if isIdle { say(#"memory is short: the idle session for \#(context.host) is closed"#) }
+        connection.goAway(.noError, #"memory is short"#)
     }
 
     func adoptNewestIfIdle() {
@@ -104,7 +141,23 @@ final class ModuleH2Session: ModuleTableSession {
     func shed(for rung: ModuleEngineReport.Rung) {
         adoptNewestIfIdle()
         for entry in exchanges.values { entry.exchange.shed(for: rung) }
-        if rung >= .engineStopped { windDown() }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+    func closeIfIdle(idleFor: TimeInterval) -> ModuleIdleClose? {
+        dispatchPrecondition(condition: .onQueue(services.queue))
+        guard isIdle, !windingDown else { return nil }
+        let neverAsked = !connection.askedOn
+        if !neverAsked, let idleSince, ModuleEngine.monotonicNow() - idleSince < idleFor { return nil }
+        closedForMemory = true
+        windDown()
+        return ModuleIdleClose(host: context.host, neverAsked: neverAsked)
     }
 
      
@@ -114,6 +167,8 @@ final class ModuleH2Session: ModuleTableSession {
 
 
         services.allowance.noteActivity()
+         
+        idleSince = ModuleEngine.monotonicNow()
         if let newer = newest?() { services = newer }
         let headEnded = stream.isRemoteEnded
         let url = #"\#(context.scheme)://\#(head.effectiveAuthority ?? context.host)\#(head.path ?? "")"#

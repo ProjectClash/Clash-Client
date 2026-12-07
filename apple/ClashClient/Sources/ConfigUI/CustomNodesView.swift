@@ -126,6 +126,11 @@ struct CustomNodesView: View {
     let ownsNavigationContainer: Bool
      
      
+     
+     
+    let hostedSave: ClashHostedSave?
+     
+     
 
     static let customProviderName = "clash-custom"
 
@@ -200,6 +205,7 @@ struct CustomNodesView: View {
         ownsNavigationContainer: Bool = true,
         tabHeader: ((Bool) -> AnyView)? = nil,
         editorState: CustomNodesEditorState? = nil,
+        hostedSave: ClashHostedSave? = nil,
         loadDraft: @escaping () throws -> ProfileProviderDefinitionsDraft,
         prepareDraft: (() async throws -> ProfileProviderDefinitionsDraft)? = nil,
         saveDraft: @escaping (ProfileProviderDefinitionsDraft) throws -> Void,
@@ -218,6 +224,7 @@ struct CustomNodesView: View {
         self.dialerCandidatesOverride = dialerCandidates
         self.ownsNavigationContainer = ownsNavigationContainer
         self.tabHeader = tabHeader
+        self.hostedSave = hostedSave
         self.loadDraft = loadDraft
         self.prepareDraft = prepareDraft
         self.saveDraft = saveDraft
@@ -318,6 +325,90 @@ struct CustomNodesView: View {
         .disabled(isSaving)
         .clashPageProbe("custom-nodes")
         .clashCapturesDismiss(dismiss)
+         
+         
+         
+         
+        .clashOnScreen { onScreen in
+            if onScreen {
+                publishToHost(hostedState)
+            } else {
+                hostedSave?.canSave = false
+                hostedSave?.isSaving = false
+                hostedSave?.cancel = nil
+            }
+        }
+        .onChange(of: hostedState) { publishToHost($0) }
+    }
+
+    @ToolbarContentBuilder
+    private var ownToolbar: some ToolbarContent {
+         
+         
+         
+         
+         
+         
+         
+        ToolbarItem(placement: .cancellationAction) {
+             
+            if ownsNavigationContainer, !insideProductModal {
+                Button("Cancel") { cancelOrAsk() }
+                    .accessibilityIdentifier("custom-nodes.cancel")
+            }
+        }
+        ToolbarItem(placement: .confirmationAction) {
+             
+             
+             
+             
+             
+            Button {
+                commitEdits()
+            } label: {
+                ClashActionProgressLabel(.copy(isFirstConfigurationStep ? "Next" : "Save"), isBusy: isBusy)
+            }
+             
+             
+            .disabled(isBusy || !(hasUnsavedEdits || pastedNode != nil))
+            .accessibilityIdentifier("custom-nodes.save")
+        }
+    }
+
+     
+    private func cancelOrAsk() {
+        if hasUnsavedEdits || pastedNode != nil {
+            asksAboutUnsaved = true
+        } else {
+            leave()
+        }
+    }
+
+     
+     
+     
+    private func leave() {
+        if let hostedSave {
+            hostedSave.leave()
+        } else {
+            dismiss()
+        }
+    }
+
+     
+     
+     
+    private func publishToHost(_ state: CustomNodesHostedState) {
+        guard let hostedSave else { return }
+         
+        if hostedSave.canSave != state.canSave { hostedSave.canSave = state.canSave }
+        if hostedSave.isSaving != state.isSaving { hostedSave.isSaving = state.isSaving }
+        hostedSave.save = { commitEdits() }
+        hostedSave.cancel = { cancelOrAsk() }
+    }
+
+    private var hostedState: CustomNodesHostedState {
+        CustomNodesHostedState(canSave: hasUnsavedEdits || pastedNode != nil, isSaving: isBusy)
     }
 
      
@@ -341,50 +432,16 @@ struct CustomNodesView: View {
         .clashFeaturePresentation(
             ownsNavigationContainer: ownsNavigationContainer
         )
-        .toolbar {
-             
-             
-             
-             
-             
-             
-             
-            ToolbarItem(placement: .cancellationAction) {
-                 
-                if ownsNavigationContainer, !insideProductModal {
-                    Button("Cancel") {
-                        if hasUnsavedEdits || pastedNode != nil {
-                            asksAboutUnsaved = true
-                        } else {
-                            dismiss()
-                        }
-                    }
-                    .accessibilityIdentifier("custom-nodes.cancel")
-                }
-            }
-            ToolbarItem(placement: .confirmationAction) {
-                 
-                 
-                 
-                 
-                 
-                Button {
-                    commitEdits()
-                } label: {
-                    ClashActionProgressLabel(.copy(isFirstConfigurationStep ? "Next" : "Save"), isBusy: isBusy)
-                }
-                 
-                 
-                .disabled(isBusy || !(hasUnsavedEdits || pastedNode != nil))
-                .accessibilityIdentifier("custom-nodes.save")
-            }
-        }
+         
+        .modifier(CustomNodesOwnToolbar(shows: hostedSave == nil) { ownToolbar })
         .alert("Save your changes?", isPresented: $asksAboutUnsaved) {
              
              
             Button("Save") {
                 commitEdits { saved in
-                    guard saved else { return }
+                     
+                     
+                    guard saved, hostedSave == nil else { return }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { dismiss() }
                 }
             }
@@ -397,7 +454,7 @@ struct CustomNodesView: View {
             Button("Discard", role: .destructive) {
                 discardEdits()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                    dismiss()
+                    leave()
                 }
             }
             Button("Keep Editing", role: .cancel) {}
@@ -1178,5 +1235,26 @@ struct CustomNodesView: View {
                 .definitionJSON
         )
         openedWith = customRows
+    }
+}
+
+ 
+struct CustomNodesHostedState: Equatable {
+    let canSave: Bool
+    let isSaving: Bool
+}
+
+ 
+private struct CustomNodesOwnToolbar<Items: ToolbarContent>: ViewModifier {
+    let shows: Bool
+    @ToolbarContentBuilder let items: () -> Items
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if shows {
+            content.toolbar(content: items)
+        } else {
+            content
+        }
     }
 }

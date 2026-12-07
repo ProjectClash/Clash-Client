@@ -94,6 +94,13 @@ struct BackgroundRefreshOutcome: Equatable {
  
  
 enum BackgroundRefresh {
+     
+     
+     
+    static func geodataDownloader() -> HTTPFetching {
+        ResourceDownloader.geodata()
+    }
+
     static let identifier = ClashAppIdentifiers.backgroundRefreshTask
 
     static func register(handler: @escaping () async -> BackgroundRefreshOutcome) {
@@ -383,6 +390,7 @@ enum BackgroundRefresh {
         if let downloads = GeoResourceSettings.scheduledDownloads(
             following: ConfigurationGeoSettings.active(container: container), now: now) {
             var allGeoSucceeded = true
+            let geodataDownloader = Self.geodataDownloader()
             for (resource, url) in downloads {
                 if Task.isCancelled {
                     outcome.cancelled = true
@@ -399,7 +407,7 @@ enum BackgroundRefresh {
                     errors: []
                 )
                 do {
-                    try await GeodataManager(downloader: downloader).stage(
+                    try await GeodataManager(downloader: geodataDownloader).stage(
                         plan: geoPlan,
                         homeDir: working,
                         maxBytesEach: ProfileActivationCoordinator.maxGeodataBytes

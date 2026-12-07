@@ -190,7 +190,8 @@ enum BundledGeodataProvisioner {
     static func seedMissing(
         _ resources: [BundledGeodataManifest.Resource],
         into homeDirectory: URL,
-        resourceURL: (BundledGeodataManifest.Resource) -> URL?
+        resourceURL: (BundledGeodataManifest.Resource) -> URL?,
+        sourceDefaults: UserDefaults? = nil
     ) throws {
         try FileManager.default.createDirectory(
             at: homeDirectory,
@@ -205,6 +206,11 @@ enum BundledGeodataProvisioner {
             try placeStagedCopy(of: resource, in: homeDirectory, resourceURL: resourceURL) { temporary in
                 if !FileManager.default.fileExists(atPath: destination.path) {
                     try FileManager.default.moveItem(at: temporary, to: destination)
+                     
+                     
+                     
+                    GeodataSource.forget(fileName: resource.fileName,
+                                         defaults: sourceDefaults ?? GeodataSource.appGroupDefaults)
                 }
             }
         }

@@ -134,6 +134,11 @@ struct ModuleRecord: Equatable, Identifiable, Sendable {
      
      
     var countedWithoutSizeCaps = true
+     
+     
+     
+     
+    var parsedBy: String?
     var schemaVersion = ModuleRecord.currentSchemaVersion
      
      
@@ -292,7 +297,7 @@ extension ModuleRecord: Codable {
         case id, origin, enabled, name, label, updateInterval, lastCheckedAt, lastUpdatedAt, lastFailure
         case scriptFetchedAt, sourceSHA256, scriptAttemptedAt, scriptFailureCount, linkFailureCount, fileStates, appScriptAddresses
         case argumentValues, storedValues, heldScriptBodies, scriptValidators, scriptMisses, scriptsOnModuleText
-        case countedWithoutSizeCaps
+        case countedWithoutSizeCaps, parsedBy
         case schemaVersion
     }
 
@@ -351,6 +356,7 @@ extension ModuleRecord: Codable {
             }
         }
         countedWithoutSizeCaps = true
+        parsedBy = try? c.decodeIfPresent(String.self, forKey: .parsedBy)
         schemaVersion = version
     }
 
@@ -385,6 +391,7 @@ extension ModuleRecord: Codable {
         if !scriptValidators.isEmpty { try c.encode(scriptValidators, forKey: .scriptValidators) }
         if !scriptMisses.isEmpty { try c.encode(scriptMisses, forKey: .scriptMisses) }
         try c.encode(countedWithoutSizeCaps, forKey: .countedWithoutSizeCaps)
+        try c.encodeIfPresent(parsedBy, forKey: .parsedBy)
         try c.encode(schemaVersion, forKey: .schemaVersion)
     }
 
@@ -393,7 +400,8 @@ extension ModuleRecord: Codable {
                                               "lastFailure", "scriptFetchedAt", "sourceSHA256", "scriptAttemptedAt",
                                               "scriptFailureCount", "linkFailureCount", "fileStates", "appScriptAddresses",
                                               "argumentValues", "storedValues", "heldScriptBodies", "scriptValidators",
-                                              "scriptMisses", "scriptsOnModuleText", "countedWithoutSizeCaps", "schemaVersion"])
+                                              "scriptMisses", "scriptsOnModuleText", "countedWithoutSizeCaps", "parsedBy",
+                                              "schemaVersion"])
 }
 
 extension ModuleRecord {
@@ -746,6 +754,16 @@ actor ModuleStore {
      
      
      
+    private let parserBuild: String
+     
+     
+    static let thisBuild: String = {
+        let info = AppBuildInfo.resolve(info: Bundle.main.infoDictionary ?? [:], coreVersion: "")
+        return "\(info.versionLine) \(info.sourceRevision)"
+    }()
+     
+     
+     
     private let writeFile: (Data, URL, Data.WritingOptions) throws -> Void
 
     init(locations: ModuleLocations,
@@ -756,8 +774,10 @@ actor ModuleStore {
          check: @escaping ModuleRuleMapping.Check = ModuleRuleMapping.kernelCheck,
          log: @escaping (String) -> Void = { ClashLogStore.shared.append($0, stream: .app) },
          writeFile: @escaping (Data, URL, Data.WritingOptions) throws -> Void = { try $0.write(to: $1, options: $2) },
-         runsScripts: Bool = ModuleStore.scriptHostRuns) {
+         runsScripts: Bool = ModuleStore.scriptHostRuns,
+         parserBuild: String = ModuleStore.thisBuild) {
         self.locations = locations
+        self.parserBuild = parserBuild
         self.writeFile = writeFile
         self.runsScripts = runsScripts
         self.fetcher = fetcher
@@ -876,11 +896,19 @@ actor ModuleStore {
      
      
      
+     
+     
+     
     private func publishedIR(of record: ModuleRecord) -> (sha256: String, ir: ModuleIR)? {
         let url = locations.moduleManifest(record.id)
         guard let data = try? Data(contentsOf: url) else { return nil }
         if let decoded = decodedIR(record.id, data), decoded.ir.schemaVersion == ModuleIR.currentSchemaVersion {
-            return decoded
+            guard record.parsedBy != parserBuild, !readAgainTried.contains(record.id) else { return decoded }
+            readAgainTried.insert(record.id)
+            guard readAgainFromSavedText(record, earlier: data, schemaVersion: decoded.ir.schemaVersion),
+                  let again = try? Data(contentsOf: url), let reread = decodedIR(record.id, again),
+                  reread.ir.schemaVersion == ModuleIR.currentSchemaVersion else { return decoded }
+            return reread
         }
         guard readAgainFromSavedText(record, earlier: data), let again = try? Data(contentsOf: url),
               let decoded = decodedIR(record.id, again),
@@ -891,19 +919,35 @@ actor ModuleStore {
      
      
      
+    private var readAgainTried: Set<String> = []
+
      
      
      
      
      
      
-    private func readAgainFromSavedText(_ record: ModuleRecord, earlier data: Data) -> Bool {
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    private func readAgainFromSavedText(_ record: ModuleRecord, earlier data: Data, schemaVersion current: Int? = nil) -> Bool {
          
         struct Version: Decodable { let schemaVersion: Int }
-        guard let version = (try? ModuleJSON.decoder().decode(Version.self, from: data))?.schemaVersion,
-              version < ModuleIR.currentSchemaVersion else { return false }
+        guard let version = current ?? (try? ModuleJSON.decoder().decode(Version.self, from: data))?.schemaVersion,
+              current != nil || version < ModuleIR.currentSchemaVersion else { return false }
+        let earlierBuild = current == nil ? "published in IR \(version)" : "parsed by \(record.parsedBy ?? "an earlier build")"
+         
+        let kept = current == nil ? #"it is left out until it is updated"# : #"the IR it published stays in use until it is updated"#
         guard let source = try? Data(contentsOf: locations.source(record.id)) else {
-            log("module \(record.id) was published in IR \(version) and has no saved copy to read again; it is left out until it is updated")
+            log("module \(record.id) was \(earlierBuild) and has no saved copy to read again; \(kept)")
+            if current != nil { markParsedByThisBuild(record.id) }
             return false
         }
          
@@ -916,11 +960,12 @@ actor ModuleStore {
                                                  platform: platform, argumentValues: record.argumentValues, check: check) {
             case .success(let parsed): ir = parsed
             case .failure(let refusal):
-                log("module \(record.id) was published in IR \(version), and its saved copy is not read as a module now (\(refusal)); it is left out until it is updated")
+                log("module \(record.id) was \(earlierBuild), and its saved copy is not read as a module now (\(refusal)); \(kept)")
+                if current != nil { markParsedByThisBuild(record.id) }
                 return false
             }
         } catch {
-            log("module \(record.id) was published in IR \(version) and could not be read again now (\(error.localizedDescription))")
+            log("module \(record.id) was \(earlierBuild) and could not be read again now (\(error.localizedDescription))")
             return false
         }
          
@@ -990,16 +1035,47 @@ actor ModuleStore {
          
          
          
+         
         let appAddresses = Set(scripts.compactMap { $0.app?.scriptURL }.filter { !$0.isEmpty })
-        if record.appScriptAddresses != appAddresses, var state = try? loadForWrite(),
-           let index = state.modules.firstIndex(where: { $0.id == record.id }) {
-            state.modules[index].appScriptAddresses = appAddresses
-            do { try save(state) } catch {
-                log(#"module \#(record.id) was read again, and the App scripts it names could not be recorded (\#(error.localizedDescription))"#)
+        readAgainRecords[record.id] = (appAddresses, parserBuild)
+        log("module \(record.id) was \(earlierBuild): read again from its saved copy, nothing downloaded")
+        return true
+    }
+
+     
+     
+    private func markParsedByThisBuild(_ id: String) {
+        readAgainRecords[id] = (readAgainRecords[id]?.appScriptAddresses, parserBuild)
+    }
+
+     
+     
+     
+     
+     
+    private var readAgainRecords: [String: (appScriptAddresses: Set<String>?, parsedBy: String)] = [:]
+
+    private func saveReadAgainRecords() {
+        guard !readAgainRecords.isEmpty else { return }
+        let pending = readAgainRecords
+        readAgainRecords = [:]
+        guard var state = try? loadForWrite() else { return }
+        var changed = false
+        for index in state.modules.indices {
+            guard let read = pending[state.modules[index].id] else { continue }
+            if let addresses = read.appScriptAddresses, state.modules[index].appScriptAddresses != addresses {
+                state.modules[index].appScriptAddresses = addresses
+                changed = true
+            }
+            if state.modules[index].parsedBy != read.parsedBy {
+                state.modules[index].parsedBy = read.parsedBy
+                changed = true
             }
         }
-        log("module \(record.id) was published in IR \(version): read again from its saved copy, nothing downloaded")
-        return true
+        guard changed else { return }
+        do { try save(state) } catch {
+            log("modules read again (\(pending.keys.sorted().joined(separator: ", "))): what they were read as could not be recorded (\(error.localizedDescription))")
+        }
     }
 
      
@@ -1172,6 +1248,8 @@ actor ModuleStore {
         generations[id, default: 0] += 1
         try save(state)
         try? FileManager.default.removeItem(at: locations.source(id))
+         
+        endScriptPauses(of: id, bodies: [])
          
          
          
@@ -1347,6 +1425,12 @@ actor ModuleStore {
 
      
      
+    static func savedText(for error: Error) -> AuthoredText {
+        (error as? ModuleRefusal)?.savedText ?? authoredText(for: error)
+    }
+
+     
+     
      
      
     static func updateFailureText(for error: Error, linked: Bool) -> AuthoredText {
@@ -1354,7 +1438,7 @@ actor ModuleStore {
         case .tooLarge?: return .app("The new version is too large, so the last one is still in use.")
         case .otherPlatform?: return .app("The new version is for another kind of device, so the last one is still in use.")
         case .requirementNotMet?: return .app("The new version needs features Clash doesn't have yet, so the last one is still in use.")
-        case .notAModule?, .notText?, .quantumultX?, .unreadableYAML?:
+        case .notAModule?, .emptyModule?, .notText?, .quantumultX?, .unreadableYAML?:
             return linked ? .app("The link no longer returns a module, so the last one is still in use.")
                 : .app("This module's text can no longer be read, so the last one is still in use.")
         default: return authoredText(for: error)
@@ -2719,6 +2803,10 @@ actor ModuleStore {
         if let index = state.modules.firstIndex(where: { $0.id == record.id }), state.modules[index].enabled {
             seedStoredChoices(&state.modules[index], ir: ir)
         }
+         
+        if let index = state.modules.firstIndex(where: { $0.id == record.id }) {
+            state.modules[index].parsedBy = parserBuild
+        }
         let encoded = try ModuleJSON.encoder().encode(ir)
         for (sha, body) in bodies { try write(body, to: locations.script(record.id, sha256: sha)) }
         let manifestFile = locations.moduleManifest(record.id), sourceFile = locations.source(record.id)
@@ -2757,7 +2845,18 @@ actor ModuleStore {
             }
             throw error
         }
+        endScriptPauses(of: record.id, bodies: Set(named.compactMap(\.sha)))
         return true
+    }
+
+     
+     
+     
+     
+     
+    private func endScriptPauses(of id: String, bodies: Set<String>) {
+        ModuleScriptQuarantine(file: locations.container.appendingPathComponent(ModuleScriptQuarantine.fileName))
+            .remove(moduleID: id, orBodies: bodies, log: log)
     }
 
      
@@ -2795,6 +2894,7 @@ actor ModuleStore {
      
      
      
+     
     private func settle() {
         guard !settled else { return }
         switch readState() {
@@ -2816,6 +2916,7 @@ actor ModuleStore {
      
      
     func publish(_ state: ModuleState) throws {
+        defer { saveReadAgainRecords() }
         var modules: [ModuleGlobalManifest.Module] = []
         var mitm: [(moduleID: String, lines: [ModuleHostListLine])] = []
         var plainHTTP: [(moduleID: String, lines: [ModuleHostListLine])] = []
@@ -3374,6 +3475,13 @@ extension ModuleStore {
             return .listUnreadable
         }
         guard let record = list.modules.first(where: { $0.id == id }) else { return .missing }
+         
+         
+        if readerAsked {
+            let published = publishedModule(id)
+            let bodies = (published?.scripts.compactMap(\.bodySHA256) ?? []) + (published?.appScripts.compactMap(\.bodySHA256) ?? [])
+            endScriptPauses(of: id, bodies: Set(bodies))
+        }
         generations[id, default: 0] += 1
         let mine = generations[id, default: 0]
         let checkedAt = now()

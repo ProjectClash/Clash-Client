@@ -222,7 +222,9 @@ protocol ClashTunnelHandle: AnyObject {
      
      
     var providerBundleIdentifier: String? { get }
-    func start() throws
+     
+     
+    func start(userInitiated: Bool) throws
     func stop()
      
      
@@ -260,7 +262,9 @@ extension NETunnelProviderManager: ClashTunnelHandle {
     var providerBundleIdentifier: String? {
         (protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier
     }
-    func start() throws { try connection.startVPNTunnel() }
+    func start(userInitiated: Bool) throws {
+        try connection.startVPNTunnel(options: userInitiated ? [ClashTunnelStart.userInitiatedStartOption: NSNumber(value: true)] : nil)
+    }
     func stop() { connection.stopVPNTunnel() }
     func enable() async throws {
         isEnabled = true
@@ -398,8 +402,15 @@ enum ClashVPNControlDriver {
                 return false
             }
         }
+         
+         
+         
+         
+         
+         
+         
         do {
-            try handle.start()
+            try handle.start(userInitiated: true)
             log("\(step): asked")
             return true
         } catch let error as NEVPNError where error.code == .configurationStale {
@@ -407,7 +418,7 @@ enum ClashVPNControlDriver {
             let again = "\(step) again"
             guard let fresh = await installed(again) else { return false }
             do {
-                try fresh.start()
+                try fresh.start(userInitiated: true)
                 log("\(again): asked")
                 return true
             } catch {

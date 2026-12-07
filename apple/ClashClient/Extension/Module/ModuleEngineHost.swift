@@ -307,6 +307,7 @@ final class ModuleEngineHost: ModuleTunnelHooks {
     private let readPlan: (ModuleRunningRevision, ModuleEngineLocations) -> ModuleEnginePlan.Lookup
      
      
+     
     private let headroom: () -> Int64?
      
      
@@ -317,64 +318,29 @@ final class ModuleEngineHost: ModuleTunnelHooks {
     private var heldRoomOnQueue: Int64 = 0
      
      
+     
     private var leftAtReadOnQueue: Int64?
+     
+     
+     
+     
+    private var leftAtBuildOnQueue: Int64?
 
      
-    private func heldInForce(_ engine: ModuleEngine) -> Int64 {
-        guard builtOnQueue === engine, !engine.passThroughCauses.contains(.memory) else { return 0 }
-        return ModuleEngineBudget.programHeld(keptRuleBytes: heldKeptOnQueue, compiledRegexes: 0) + heldRoomOnQueue
-    }
      
      
      
      
-    static let shareRetryDelays: [TimeInterval] = [15, 30, 60, 120, 240]
-    private let shareRetryDelays: [TimeInterval]
+    static let rulesRetryDelay: TimeInterval = 15
+    private let rulesRetryDelay: TimeInterval
      
      
-    private var shareRetries = 0
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-    enum ReadCause { case readersAct, connection, readAgain, memoryStopEnded }
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-    static let memoryStopRetryCooldown: TimeInterval = 600
-    private let memoryStopRetryCooldown: TimeInterval
-     
+    static let rulesMemoryWait: TimeInterval = 3
+    private let rulesMemoryWait: TimeInterval
      
      
      
     private let uptime: () -> TimeInterval
-     
-     
-    private var memoryStopEndedAt: TimeInterval?
-    private var memoryStopGaveReadsAgainAt: TimeInterval?
-     
-     
-    private var readersActUnread = false
 
     init(locations: ModuleEngineLocations, log: ModuleEngineLog,
          queue: DispatchQueue = DispatchQueue(label: "modules.engine"), now: @escaping () -> Date = Date.init,
@@ -392,8 +358,8 @@ final class ModuleEngineHost: ModuleTunnelHooks {
          readPlan: @escaping (ModuleRunningRevision, ModuleEngineLocations) -> ModuleEnginePlan.Lookup
              = ModuleEnginePlan.entry(for:locations:),
          headroom: @escaping () -> Int64? = { ModuleEngineBudget.headroomForShare() },
-         shareRetryDelays: [TimeInterval] = ModuleEngineHost.shareRetryDelays,
-         memoryStopRetryCooldown: TimeInterval = ModuleEngineHost.memoryStopRetryCooldown,
+         rulesRetryDelay: TimeInterval = ModuleEngineHost.rulesRetryDelay,
+         rulesMemoryWait: TimeInterval = ModuleEngineHost.rulesMemoryWait,
          uptime: @escaping () -> TimeInterval = { TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC)) / 1_000_000_000 },
          configure: @escaping (ModuleEngine, ModuleEngineInputs, ModuleEngineReporter, ModuleScriptRunning) -> Void
              = { _, _, _, _ in }) {
@@ -420,8 +386,8 @@ final class ModuleEngineHost: ModuleTunnelHooks {
         self.checkWithoutRules = checkWithoutRules
         self.readPlan = readPlan
         self.headroom = headroom
-        self.shareRetryDelays = shareRetryDelays
-        self.memoryStopRetryCooldown = max(0, memoryStopRetryCooldown)
+        self.rulesRetryDelay = max(0, rulesRetryDelay)
+        self.rulesMemoryWait = rulesMemoryWait
         self.uptime = uptime
         self.configure = configure
     }
@@ -639,8 +605,13 @@ final class ModuleEngineHost: ModuleTunnelHooks {
             queue.sync {
                 reporter.record {
                     $0.counters = ModuleEngineCounters()
-                    $0.oversizedResponses = []
+                    $0.memorySkippedResponses = []
                     $0.endedWhileWaiting = []
+                    $0.rewritesNotApplied = []
+                    $0.rulesDelayed = nil
+                    $0.sessionsEndedWhileWaiting = []
+                    $0.idleSessionsClosed = []
+                    $0.sessionsRefused = []
                     $0.runStartedAt = nil
                 }
             }
@@ -782,8 +753,6 @@ final class ModuleEngineHost: ModuleTunnelHooks {
                     self.listenerFailed(engine, reason)
                 }
                  
-                if reporter.report.rung >= .engineStopped { engine.passThroughCauses.insert(.memory) }
-                 
                 if nothingRuns {
                     reporter.record {
                         $0.revision = entry.revision
@@ -825,18 +794,23 @@ final class ModuleEngineHost: ModuleTunnelHooks {
             }
             activeOnQueue = engine
             checkGeneration += 1
-            if reporter.report.rung >= .engineStopped { engine.passThroughCauses.insert(.memory) }
              
              
             engine.metrics.update { $0.carryTheRun(from: reporter.report.counters) }
-            engine.metrics.carryOversized(from: reporter.report.oversizedResponses)
+            engine.metrics.carryMemorySkipped(from: reporter.report.memorySkippedResponses)
             engine.metrics.carryEndedWhileWaiting(from: reporter.report.endedWhileWaiting)
+            engine.metrics.carryRewritesNotApplied(from: reporter.report.rewritesNotApplied)
+            engine.metrics.carrySessions(from: reporter.report)
             engine.metrics.onChange = { [weak reporter, weak engine] in
                 guard let reporter, let engine else { return }
                 reporter.note {
                     $0.counters = engine.metrics.counters
-                    $0.oversizedResponses = engine.metrics.oversized
+                    $0.memorySkippedResponses = engine.metrics.memorySkipped
                     $0.endedWhileWaiting = engine.metrics.endedWhileWaiting
+                    $0.rewritesNotApplied = engine.metrics.rewritesNotApplied
+                    $0.sessionsEndedWhileWaiting = engine.metrics.sessionsEndedWhileWaiting
+                    $0.idleSessionsClosed = engine.metrics.idleSessionsClosed
+                    $0.sessionsRefused = engine.metrics.sessionsRefused
                 }
             }
              
@@ -915,55 +889,126 @@ final class ModuleEngineHost: ModuleTunnelHooks {
 
      
      
-     
     private func configureOnQueue(_ engine: ModuleEngine, _ entry: ModuleEnginePlan.Entry,
-                                  _ reporter: ModuleEngineReporter, settling: Bool = true, demanded: Bool = false,
-                                  cause: ReadCause = .readersAct) {
+                                  _ reporter: ModuleEngineReporter, settling: Bool = true, demanded: Bool = false) {
         guard activeOnQueue === engine else { return }
         let entry = watching(engine, entry, reporter, settling: settling)
         configurationOnQueue += 1
-        if cause == .memoryStopEnded { memoryStopEndedAt = uptime() }
         if demanded { demandedOnQueue = engine }
         if rulesOnDemand, !demanded, builtOnQueue !== engine, demandedOnQueue !== engine {
              
              
-             
-             
-            if cause == .readersAct { readersActUnread = true }
             awaitRules(engine)
             checkWithoutRules?(engine, entry, reporter)
             return log.say("the modules are read at the first connection that needs them")
         }
-        giveReadsAgain(to: cause)
-        let generation = configurationOnQueue
-         
-         
-         
-         
-         
-         
-        let lists = ModuleEngineBudget.listsHeld(entry.assignment)
-        let held = heldInForce(engine)
+        readModules(engine, entry, reporter, generation: configurationOnQueue, waitingSince: nil, looks: 0)
+    }
+
+     
+    static let rulesMemoryRecheck: TimeInterval = 0.25
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    private func readModules(_ engine: ModuleEngine, _ entry: ModuleEnginePlan.Entry, _ reporter: ModuleEngineReporter,
+                             generation: Int, waitingSince: TimeInterval?, looks: Int) {
+        guard configurationOnQueue == generation, activeOnQueue === engine else { return }
         let left = headroom()
+        let before = leftAtReadOnQueue
         leftAtReadOnQueue = left
-        let ruleBytes = ModuleEngineBudget.ruleBytes(headroom: left, holding: held)
-         
-         
-        let room = { (kept: Int) in ModuleEngineBudget.programRoom(headroom: left, holding: held, keptRuleBytes: kept) }
-        if ruleBytes < ModuleReader.maximumRuleBytes, !entry.assignment.modules.isEmpty, let left {
-            log.say(String(format: "%.2f MiB are left now (the host lists' %.2f MiB among what is held, a program of %.2f MiB to be replaced): the modules may keep %d bytes of rules together",
-                           Double(left) / 1_048_576, Double(lists) / 1_048_576, Double(held) / 1_048_576, ruleBytes))
+        #if os(iOS)
+        var waited: ModuleEngineReport.RulesDelay?
+        let floor = ModuleLadderThresholds.iOS.floor
+        if let left, left <= floor, !entry.assignment.modules.isEmpty, waitingSince == nil,
+           reporter.report.rung < .engineStopped, !(before.map { $0 > floor } ?? false) {
+             
+             
+             
+             
+            log.say(String(format: "memory is short (%.1f MiB left) %@: the modules' rules are read at once", Double(left) / 1_048_576,
+                           before == nil ? "at the first read since the extension started" : "as at the read before"))
+        } else if let left, left <= floor, !entry.assignment.modules.isEmpty,
+           reporter.report.rung >= .engineStopped {
+            if let since = waitingSince {
+                log.say(String(format: "the ladder came to rung 3 while the modules' rules waited for memory (%.1f MiB left): they are read at once",
+                               Double(left) / 1_048_576))
+                waited = .init(ms: Int(((uptime() - since) * 1_000).rounded()), at: now(), memoryCameBack: false)
+            } else {
+                log.say(String(format: "memory is short (%.1f MiB left) at rung 3: the modules' rules are read at once", Double(left) / 1_048_576))
+            }
+        } else if let left, left <= floor, !entry.assignment.modules.isEmpty {
+            let since = waitingSince ?? uptime()
+            if waitingSince == nil {
+                log.say(String(format: "memory is short (%.1f MiB left): the modules' rules wait for it, %.1f s at the most",
+                               Double(left) / 1_048_576, rulesMemoryWait))
+            }
+             
+            if uptime() - since < rulesMemoryWait, Double(looks) * Self.rulesMemoryRecheck < rulesMemoryWait {
+                queue.asyncAfter(deadline: .now() + Self.rulesMemoryRecheck) { [weak self, weak engine] in
+                    guard let self, let engine else { return }
+                    self.readModules(engine, entry, reporter, generation: generation, waitingSince: since, looks: looks + 1)
+                }
+                return
+            }
+            waited = .init(ms: Int(((uptime() - since) * 1_000).rounded()), at: now(), memoryCameBack: false)
+        } else if let since = waitingSince {
+            waited = .init(ms: Int(((uptime() - since) * 1_000).rounded()), at: now(), memoryCameBack: true)
         }
+        #else
+        let waited: ModuleEngineReport.RulesDelay? = nil
+        #endif
         ModuleReader.read(
-            entry.assignment.modules, locations: locations, queue: queue, spacing: moduleRereadSpacing, ruleBytes: ruleBytes,
+            entry.assignment.modules, locations: locations, queue: queue, spacing: moduleRereadSpacing,
             isCurrent: { [weak self, weak engine] in
                 guard let self, let engine else { return false }
                 return self.configurationOnQueue == generation && self.activeOnQueue === engine
             },
             completion: { [weak self, weak engine] reading in
                 guard let self, let engine else { return }
-                self.finishConfiguration(engine, entry, reporter, reading, room: room)
+                if let waited { self.said(waited, left: left, reporter) }
+                 
+                 
+                 
+                 
+                let after = self.headroom()
+                let read = after ?? left
+                self.leftAtBuildOnQueue = read
+                 
+                if let left, let after, ModuleEngineBudget.compileRoom(headroom: after, keptRuleBytes: 0) != nil {
+                    self.log.say(String(format: "the modules were read: %.1f MiB left before, %.1f MiB after", Double(left) / 1_048_576,
+                                        Double(after) / 1_048_576))
+                }
+                self.finishConfiguration(engine, entry, reporter, reading,
+                                         room: { ModuleEngineBudget.compileRoom(headroom: read, keptRuleBytes: $0) })
             })
+    }
+
+     
+    private func said(_ waited: ModuleEngineReport.RulesDelay, left: Int64?, _ reporter: ModuleEngineReporter) {
+        let seconds = String(format: "%.1f", Double(waited.ms) / 1_000)
+        let now = left.map { String(format: "%.1f MiB", Double($0) / 1_048_576) } ?? "no figure"
+        log.say(waited.memoryCameBack
+            ? "the modules' rules waited \(seconds) s for memory (\(now) left now)"
+            : "the modules' rules waited \(seconds) s for memory, and memory did not come back (\(now) left): every module is read all the same")
+        reporter.record { $0.rulesDelayed = waited }
     }
 
     private func finishConfiguration(_ engine: ModuleEngine, _ entry: ModuleEnginePlan.Entry,
@@ -984,23 +1029,19 @@ final class ModuleEngineHost: ModuleTunnelHooks {
          
          
          
-        if reporter.report.rung >= .engineStopped { engine.passThroughCauses.insert(.memory) }
-         
          
          
         let kept = reading.modules.reduce(0) { $0 + $1.keptBytes }
         let given = room(kept)
         configure(engine, ModuleEngineInputs(entry: entry, modules: reading.modules, room: given), reporter, scripts)
-        let stopped = engine.passThroughCauses.contains(.memory)
-        heldKeptOnQueue = stopped ? 0 : kept
-        heldRoomOnQueue = stopped ? 0 : (engine.interceptor as? ModuleInterceptor)?.services.program.roomTaken ?? 0
+        heldKeptOnQueue = kept
+        heldRoomOnQueue = (engine.interceptor as? ModuleInterceptor)?.services.program.roomTaken ?? 0
          
          
         let program = (engine.interceptor as? ModuleInterceptor)?.services.program
-        if Self.readsAgainForMemory(omitted: reading.omitted, room: given,
+        if Self.readsAgainForMemory(room: given,
                                      rulesLeftOut: program.map { $0.rewriteMetrics.overBudget + $0.scriptMetrics.overBudget } ?? 0) {
-            let modulesHeldOut = reading.omitted.contains { $0.reason == .overBudget || $0.reason == .overSharedBudget }
-            readAgainAsMemoryAllows(engine, entry, onlyRules: !modulesHeldOut)
+            readAgainAsMemoryAllows(engine, entry)
         }
         if rulesOnDemand {
             builtOnQueue = engine
@@ -1014,34 +1055,12 @@ final class ModuleEngineHost: ModuleTunnelHooks {
     }
 
      
-    private func giveReadsAgain(to cause: ReadCause) {
-        let readersAct: Bool
-        switch cause {
-        case .readAgain: return
-        case .readersAct: readersAct = true
-        case .connection: readersAct = readersActUnread
-        case .memoryStopEnded: readersAct = false
-        }
-        readersActUnread = false
-        let at = uptime()
-        if !readersAct, let ended = memoryStopEndedAt, at - ended < memoryStopRetryCooldown {
-             
-            if let gave = memoryStopGaveReadsAgainAt, at - gave < memoryStopRetryCooldown { return }
-            memoryStopGaveReadsAgainAt = at
-        }
-        shareRetries = 0
+     
+     
+    static func readsAgainForMemory(room: Int64?, rulesLeftOut: Int) -> Bool {
+        room != nil && rulesLeftOut > 0
     }
 
-     
-     
-     
-     
-    static func readsAgainForMemory(omitted: [ModuleEngineReport.OmittedModule], room: Int64?, rulesLeftOut: Int) -> Bool {
-        omitted.contains { $0.reason == .overBudget || $0.reason == .overSharedBudget } || (room != nil && rulesLeftOut > 0)
-    }
-
-     
-     
      
      
      
@@ -1056,45 +1075,37 @@ final class ModuleEngineHost: ModuleTunnelHooks {
      
      
      
-    static func readsRulesAgain(leftNow: Int64?, leftAtRead: Int64?, roomNow: Int64?, shareNow: Int,
-                                took: Int64, kept: Int) -> Bool {
+     
+     
+    static func readsRulesAgain(leftNow: Int64?, leftAtBuild: Int64?, roomNow: Int64?, took: Int64) -> Bool {
         guard let roomNow else { return true }
-        guard shareNow >= kept, roomNow > took + moreLeftToReadAgain else { return false }
-        guard let leftAtRead else { return true }
+        guard roomNow > took + moreLeftToReadAgain else { return false }
+        guard let leftAtBuild else { return true }
         guard let leftNow else { return false }
-        return leftNow > leftAtRead + moreLeftToReadAgain
+        return leftNow > leftAtBuild + moreLeftToReadAgain
     }
 
      
      
      
      
-    private func readAgainAsMemoryAllows(_ engine: ModuleEngine, _ entry: ModuleEnginePlan.Entry, onlyRules: Bool = false) {
-        guard !shareRetryDelays.isEmpty else { return }
-         
-         
-        if onlyRules { shareRetries = min(shareRetries, shareRetryDelays.count - 1) }
-        guard shareRetries < shareRetryDelays.count else { return }
-        let delay = shareRetryDelays[shareRetries]
-        shareRetries += 1
+     
+     
+    private func readAgainAsMemoryAllows(_ engine: ModuleEngine, _ entry: ModuleEnginePlan.Entry) {
         let generation = configurationOnQueue
-        queue.asyncAfter(deadline: .now() + delay) { [weak self, weak engine] in
+        queue.asyncAfter(deadline: .now() + rulesRetryDelay) { [weak self, weak engine] in
             guard let self, let engine, engine === self.activeOnQueue, self.configurationOnQueue == generation,
-                  !self.rulesOnDemand || self.builtOnQueue === engine, !engine.passThroughCauses.contains(.memory),
+                  !self.rulesOnDemand || self.builtOnQueue === engine,
                   let entry = self.entryOnQueue, let reporter = self.reporterOnQueue else { return }
-            if onlyRules {
-                let left = self.headroom(), held = self.heldInForce(engine)
-                let read = Self.readsRulesAgain(
-                    leftNow: left, leftAtRead: self.leftAtReadOnQueue,
-                    roomNow: ModuleEngineBudget.programRoom(headroom: left, holding: held, keptRuleBytes: self.heldKeptOnQueue),
-                    shareNow: ModuleEngineBudget.ruleBytes(headroom: left, holding: held),
-                    took: self.heldRoomOnQueue, kept: self.heldKeptOnQueue)
-                 
-                 
-                guard read else { return self.readAgainAsMemoryAllows(engine, entry, onlyRules: true) }
-            }
-            self.log.say("modules were left out for memory: they are read again with what is left now")
-            self.configureOnQueue(engine, entry, reporter, settling: false, cause: .readAgain)
+            let left = self.headroom()
+            let read = Self.readsRulesAgain(
+                leftNow: left, leftAtBuild: self.leftAtBuildOnQueue,
+                roomNow: ModuleEngineBudget.compileRoom(headroom: left, keptRuleBytes: self.heldKeptOnQueue),
+                took: self.heldRoomOnQueue)
+             
+            guard read else { return self.readAgainAsMemoryAllows(engine, entry) }
+            self.log.say("rules were left uncompiled for memory: the modules are read again with what is left now")
+            self.configureOnQueue(engine, entry, reporter, settling: false)
         }
     }
 
@@ -1123,7 +1134,7 @@ final class ModuleEngineHost: ModuleTunnelHooks {
          
         guard demandedOnQueue !== engine else { return }
         demandedAt = now()
-        configureOnQueue(engine, entry, reporter, settling: false, demanded: true, cause: .connection)
+        configureOnQueue(engine, entry, reporter, settling: false, demanded: true)
     }
 
     private func releaseRules(_ engine: ModuleEngine) {
@@ -1172,7 +1183,7 @@ final class ModuleEngineHost: ModuleTunnelHooks {
                  
                 self.heldKeptOnQueue = 0
                 self.heldRoomOnQueue = 0
-                self.configureOnQueue(engine, entry, reporter, settling: false, cause: .memoryStopEnded)
+                self.configureOnQueue(engine, entry, reporter, settling: false)
             }
         }
         var entry = entry

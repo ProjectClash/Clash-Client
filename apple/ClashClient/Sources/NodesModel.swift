@@ -7185,7 +7185,8 @@ extension NodesModel {
         var hiddenMembers = group.hiddenMembers
         for member in page {
              
-            if hidden.contains(member.name) {
+             
+            if ModuleRouteHiding.hides(member.name, among: hidden) {
                 hiddenMembers.insert(member.name)
                 continue
             }

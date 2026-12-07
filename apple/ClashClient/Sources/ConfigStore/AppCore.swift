@@ -352,6 +352,13 @@ enum AppCore {
         guarded(error, cancelled: "") { ClashPrepareGeoSiteCache(content, error) }
     }
 
+     
+     
+    @discardableResult
+    static func prepareGeoSiteCacheForCategories(_ categoriesJSON: String, _ error: NSErrorPointer) -> String {
+        guarded(error, cancelled: "") { ClashPrepareGeoSiteCacheForCategories(categoriesJSON, error) }
+    }
+
     @discardableResult
     static func readProxyPayload(_ payload: Data, _ context: String, _ error: NSErrorPointer) -> ClashStringBox? {
         guarded(error, cancelled: nil) { ClashReadProxyPayloadForIOS(payload, context, error) }

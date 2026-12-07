@@ -27,6 +27,7 @@ struct ProxiesMacGroupPages {
      
      
      
+     
     var attach: (_ reorderGroups: (() -> Void)?, _ updateNodeSources: (() -> Void)?,
                  _ openNodeSources: (() -> Void)?) -> Void = { _, _, _ in }
      
@@ -38,6 +39,76 @@ struct ProxiesMacGroupPages {
      
     var offerUndo: (@MainActor (_ title: ClashDisplayText, _ actionName: ClashDisplayText, _ label: String, _ operation: String,
                                 _ restore: @escaping @MainActor () async throws -> Void) -> Void)? = nil
+}
+
+ 
+ 
+ 
+struct ProxiesMacMoreHandOver<Configuration: Equatable>: ViewModifier {
+    let pages: ProxiesMacGroupPages?
+    let configuration: Configuration
+    let entries: () -> (reorderGroups: (() -> Void)?, updateNodeSources: (() -> Void)?, openNodeSources: (() -> Void)?)
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { handOver() }
+            .onChange(of: configuration) { _ in handOver() }
+    }
+
+    private func handOver() {
+        let shown = entries()
+        pages?.attach(shown.reorderGroups, shown.updateNodeSources, shown.openNodeSources)
+    }
+}
+
+ 
+ 
+ 
+struct ProxiesNoConfigurationPage: View {
+    let macGroupPages: ProxiesMacGroupPages?
+
+    var body: some View {
+        ClashEmptyState(
+            title: "No Profile",
+            message:
+                "Add a profile before browsing its proxies.",
+            symbol: .exclamationmarkTriangle
+        )
+        .modifier(ProxiesMacMoreHandOver(pages: macGroupPages, configuration: 0) {
+            (nil, nil, nil)
+        })
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+struct ProxiesPreparedPage<Model, Page: View>: View {
+    let profileID: String
+     
+    let prepared: Model?
+    let macGroupPages: ProxiesMacGroupPages?
+    @ViewBuilder let page: (Model) -> Page
+
+    var body: some View {
+        if let prepared {
+            page(prepared)
+        } else {
+            ProgressView()
+                .frame(
+                    maxWidth: .infinity,
+                    maxHeight: .infinity
+                )
+                .modifier(ProxiesMacMoreHandOver(pages: macGroupPages, configuration: profileID) {
+                    (nil, nil, nil)
+                })
+        }
+    }
 }
 
 struct ProxiesOverviewHost: View {
@@ -130,6 +201,8 @@ struct ProxiesOverviewHost: View {
      
      
     @State private var policyGroupSheet: ConfigurationPolicyGroupSheet.Opening?
+     
+    @State private var openingNodeSources = false
 #endif
      
      
@@ -160,8 +233,9 @@ struct ProxiesOverviewHost: View {
                             .environment(\.clashPresentsPanelsAsNativeSheets, true)
                     }
                 }
-                .onAppear { macGroupPages?.attach(shownReorderGroups, shownNodeSourcesUpdate, shownOpenNodeSources) }
-                .onChange(of: pageConfiguration) { _ in macGroupPages?.attach(shownReorderGroups, shownNodeSourcesUpdate, shownOpenNodeSources) }
+                .modifier(ProxiesMacMoreHandOver(pages: macGroupPages, configuration: pageConfiguration) {
+                    (shownReorderGroups, shownNodeSourcesUpdate, shownOpenNodeSources)
+                })
                 .task(id: pageConfiguration) { await readSelfBuiltNodes() }
                  
                 .onChange(of: profiles.libraryContentEpoch) { _ in Task { await readSelfBuiltNodes() } }
@@ -178,6 +252,17 @@ struct ProxiesOverviewHost: View {
                         OriginalAddNodesSheet(model: profiles, profileID: profile.id, configurationName: shownName,
                                               close: { addingNodes = false; reprepare?() })
                     }
+                }
+                 
+                 
+                 
+                 
+                 
+                .clashProductModal(isPresented: $openingNodeSources, role: .page) {
+                    ConfigurationNodeSourcesSheet(model: profiles, profileID: profile.id)
+                }
+                .onChange(of: openingNodeSources) { open in
+                    if !open { reprepare?() }
                 }
                 .clashProductModal(item: $policyGroupSheet, role: .page) { opening in
                     ConfigurationPolicyGroupSheet(model: profiles, profileID: profile.id, opening: opening,
@@ -385,6 +470,7 @@ struct ProxiesOverviewHost: View {
             addNodes: shownAddNodes,
             addItem: shownAddItem,
             updateNodeSources: shownNodeSourcesUpdate,
+            openNodeSources: shownMoreNodeSources,
             inspectGroup: shownInspectGroup,
             newGroup: shownNewGroup,
             reorderGroups: shownReorderGroups,
@@ -854,7 +940,11 @@ struct SessionProxiesRailRoot: View {
             if let profile = HomeProfileResolution.workingProfile(
                 in: profiles
             ) {
-                if let preparedModel, preparedProfileID == profile.id {
+                ProxiesPreparedPage(
+                    profileID: profile.id,
+                    prepared: preparedProfileID == profile.id ? preparedModel : nil,
+                    macGroupPages: macGroupPages
+                ) { preparedModel in
                     ProxiesOverviewHost(
                         vpn: vpn,
                         command: command,
@@ -897,20 +987,9 @@ struct SessionProxiesRailRoot: View {
                         macAdd: macAdd,
                         macGroupPages: macGroupPages
                     )
-                } else {
-                    ProgressView()
-                        .frame(
-                            maxWidth: .infinity,
-                            maxHeight: .infinity
-                        )
                 }
             } else {
-                ClashEmptyState(
-                    title: "No Profile",
-                    message:
-                        "Add a profile before browsing its proxies.",
-                    symbol: .exclamationmarkTriangle
-                )
+                ProxiesNoConfigurationPage(macGroupPages: macGroupPages)
             }
         }
         .task(
@@ -1753,6 +1832,15 @@ extension ProxiesOverviewHost {
      
      
      
+    fileprivate var shownOpenNodeSources: (() -> Void)? {
+        guard shownConfiguration.sourceNames != nil else { return nil }
+        return { openingNodeSources = true }
+    }
+    fileprivate var shownMoreNodeSources: (() -> Void)? { shownOpenNodeSources }
+
+     
+     
+     
     fileprivate var shownGroupPage: ((ConfigurationPolicyGroupSheet.Opening) -> Void)? {
         guard shownConfiguration.sourceNames != nil else { return nil }
         return { policyGroupSheet = $0 }
@@ -1863,6 +1951,10 @@ extension ProxiesOverviewHost {
         let id = profile.id
         return { push(macNodeSourcesPage(id)) }
     }
+
+     
+     
+    fileprivate var shownMoreNodeSources: (() -> Void)? { nil }
 
     private func push(_ page: AnyView) {
         guard let pushRoute else { return }

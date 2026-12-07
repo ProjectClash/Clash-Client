@@ -118,6 +118,25 @@ final class ExtensionProvider: NSObject {
      
     private let packetFlowReads: SharedPacketFlowReads
     private let startupMemorySampler: StartupMemorySampler
+     
+     
+     
+     
+     
+     
+    private static let pressureWatcher: ClashPressureWatcher? = ClashAppIdentifiers.appGroupContainer.map { container in
+        ClashPressureWatcher(
+            processIdentifier: getpid(), now: Date.init,
+            save: { ClashPressureWatch.write($0, in: container) },
+            remove: { ClashPressureWatch.remove(in: container) },
+            after: { delay, work in DispatchQueue.global(qos: .utility).asyncAfter(wallDeadline: .now() + delay, execute: work) })
+    }
+    private static let pressureSource: DispatchSourceMemoryPressure? = pressureWatcher.map { watcher in
+        let source = DispatchSource.makeMemoryPressureSource(eventMask: .critical, queue: .global(qos: .utility))
+        source.setEventHandler { watcher.pressured() }
+        source.resume()
+        return source
+    }
 #if os(iOS) || os(macOS)
      
      
@@ -255,6 +274,31 @@ final class ExtensionProvider: NSObject {
      
      
     private let stateLock = NSLock()
+     
+     
+    private var tunnelFailureWords: String?
+
+     
+     
+     
+     
+     
+     
+    private func recordStop(reason: NEProviderStopReason?, tunnelFailure: String? = nil) {
+#if os(macOS)
+        let words = withStateLock { () -> String? in
+            if let tunnelFailure { tunnelFailureWords = tunnelFailure }
+            return tunnelFailureWords
+        }
+        guard let container = ClashAppIdentifiers.appGroupContainer else { return }
+        do {
+            try ClashProviderStopRecord(reason: reason?.rawValue, tunnelFailure: words, at: Date()).write(in: container)
+        } catch {
+            log.error("stop record not written: \(error.localizedDescription, privacy: .public)")
+        }
+#endif
+    }
+
     private func withStateLock<T>(_ body: () -> T) -> T {
         stateLock.lock()
         defer { stateLock.unlock() }
@@ -937,6 +981,8 @@ final class ExtensionProvider: NSObject {
         }
         do {
             try lifecycle.beginStart()
+             
+            armPressureWatch()
             try await start0(samplingToken: &samplingToken, userInitiated: userInitiated)
             try lifecycle.didStart()
             startupMemorySampler.mark("tunnel-up", token: samplingToken)
@@ -983,6 +1029,7 @@ final class ExtensionProvider: NSObject {
                 level: .error
             )
             await teardownResources(policy: .failedStart)
+            disarmPressureWatch(cleanStop: false)
             lifecycle.didFailStart()
             await operationGate.leave()
             throw error
@@ -1678,6 +1725,11 @@ final class ExtensionProvider: NSObject {
          
          
          
+        recordStop(reason: reason)
+         
+         
+         
+         
          
          
          
@@ -1697,6 +1749,8 @@ final class ExtensionProvider: NSObject {
             level: .warning
         )
         Self.clearOutlivedPressureEvidence()
+         
+        disarmPressureWatch(cleanStop: true)
         ClashLogStore.shared.flush()
         let steps = await teardownResources(policy: .systemStop)
         ClashLogStore.shared.append(
@@ -1706,6 +1760,37 @@ final class ExtensionProvider: NSObject {
         ClashLogStore.shared.flush()
         lifecycle.didStop()
         await operationGate.leave()
+    }
+
+     
+     
+     
+     
+    private func armPressureWatch() {
+#if os(iOS) || os(macOS)
+        guard let container = ClashAppIdentifiers.appGroupContainer else { return }
+        if let ended = ClashPreviousRunEnd.settle(in: container, runningProcessIdentifier: getpid()) {
+             
+            ClashLogStore.shared.append("the run before ended at its memory pressure: " + String(decoding: ended, as: UTF8.self),
+                                        stream: .app, level: .warning)
+        }
+        Self.pressureWatcher?.started()
+        _ = Self.pressureSource
+#endif
+    }
+
+     
+     
+     
+    private func disarmPressureWatch(cleanStop: Bool) {
+#if os(iOS) || os(macOS)
+        Self.pressureWatcher?.stopped()
+        if cleanStop, let container = ClashAppIdentifiers.appGroupContainer {
+            ClashPreviousRunEnd.remove(in: container)
+             
+            ClashPreviousRunEnd.markCleanStop(in: container, processIdentifier: getpid())
+        }
+#endif
     }
 
      
@@ -2688,6 +2773,9 @@ extension ExtensionProvider: ClashPlatformInterfaceProtocol {
         }
         log.error("tunnel descriptor failed: \(reason, privacy: .public)")
         ClashLogStore.shared.append("tunnel descriptor failed, ending the tunnel  \(reason)", stream: .app, level: .error)
+         
+         
+        recordStop(reason: nil, tunnelFailure: reason)
         tunnelProvider.cancelTunnelWithError(ExtensionError.serviceUnavailable("the tunnel's descriptor failed: \(reason)"))
     }
 

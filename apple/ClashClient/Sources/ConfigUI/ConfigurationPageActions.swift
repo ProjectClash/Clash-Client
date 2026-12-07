@@ -147,10 +147,21 @@ extension ProfilesViewModel {
             }
             return own.topLevelKeys.isEmpty ? nil : try OrderedJSON.parse(own.patchJSON)
         }.value
+         
+         
+         
+         
+        let workingDir = self.workingDir
         try await changingTheLibrary { library, generation in
             let prepared = try await Task.detached(priority: .userInitiated) {
                 try library.prepareSaveAsScheme(profileID: id, label: label, expectedGeneration: generation,
                                                 extraPage: layer,
+                                                ownFile: {
+                                                    guard let workingDir else {
+                                                        throw PipelineError.sourceUnavailable("The original configuration is unavailable.")
+                                                    }
+                                                    return try ConfigurationLegacyRegistration.payload(profile: latest, workingDir: workingDir)
+                                                },
                                                 resolveInput: ConfigurationCenterSourceBridge.BoundInputs().resolve)
             }.value
             try await self.saveConfigurationPlan(candidate: prepared.candidate, payloads: prepared.payloads,

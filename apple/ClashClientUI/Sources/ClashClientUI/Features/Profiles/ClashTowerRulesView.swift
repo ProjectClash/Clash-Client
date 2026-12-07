@@ -714,7 +714,7 @@ public enum ClashTowerGroupDeletionCopy {
      
      
      
-    static func quoted(_ names: [String], locale: Locale, closing: Bool) -> String {
+    public static func quoted(_ names: [String], locale: Locale, closing: Bool) -> String {
         guard !locale.identifier.hasPrefix("zh") else { return names.map { "「" + $0 + "」" }.joined() }
         let quoted = names.map { "“" + $0 + "”" }
         return closing ? quoted.formatted(.list(type: .and).locale(locale)) : quoted.joined(separator: ", ")

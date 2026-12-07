@@ -15,6 +15,7 @@ public struct ClashMacRootView: View {
      
      
      
+    private let refusalStoppedWhileRunning: @MainActor (ClashClientUI.ClashHomeConnectionIssue) -> Bool
     private let refusalNote:
         @MainActor (ClashClientUI.ClashHomeConnectionIssue) -> ClashDisplayText?
      
@@ -59,6 +60,11 @@ public struct ClashMacRootView: View {
         ) -> ClashDisplayText? = { _ in nil },
          
          
+        refusalStoppedWhileRunning: @escaping @MainActor (
+            ClashClientUI.ClashHomeConnectionIssue
+        ) -> Bool = { _ in false },
+         
+         
         externalIPRoutesPage: @escaping @MainActor () -> AnyView? = { nil }
     ) {
         self.snapshot = snapshot
@@ -67,6 +73,7 @@ public struct ClashMacRootView: View {
         self.detailOverlay = detailOverlay
         self.moreAttentionAction = moreAttentionAction
         self.refusalNote = refusalNote
+        self.refusalStoppedWhileRunning = refusalStoppedWhileRunning
         self.externalIPRoutesPage = externalIPRoutesPage
         _navigationRequest = navigationRequest
         _navigationState = State(
@@ -235,7 +242,8 @@ public struct ClashMacRootView: View {
                 Self.homeIssueOpensAccount(snapshot.home.connection.issue)
             )
             .sheet(item: $presentedRefusal) { issue in
-                ClashMacCoreRefusalSheet(issue: issue, onDemandPausedNote: refusalNote(issue)) { presentedRefusal = nil }
+                ClashMacCoreRefusalSheet(issue: issue, onDemandPausedNote: refusalNote(issue),
+                                         stoppedWhileRunning: refusalStoppedWhileRunning(issue)) { presentedRefusal = nil }
             }
             .modifier(ClashMacHandsOverItsPusher(box: homePusher))
             } placeholder: {
@@ -438,6 +446,10 @@ public struct ClashMacRootView: View {
                     destination = nil
                 case .openRuntimeConfiguration:
                     destination = nil
+                case .openProviders:
+                    destination = .utilities(.providers)
+                case .openGeoResources:
+                    destination = .more(.geoResources)
                 case .openExternalIPRoutes:
                      
                      

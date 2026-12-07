@@ -1,3 +1,4 @@
+import ClashClientKit
 import Foundation
 #if os(iOS)
 import UIKit
@@ -162,14 +163,17 @@ enum ModuleRouteHiding {
      
      
      
+     
+     
     static func stripping(_ proxies: [String: Any], hiding names: Set<String>) -> [String: Any] {
-        guard !names.isEmpty else { return proxies }
+        guard !names.isEmpty || proxies.keys.contains(where: ConfigurationNodeChain.isEntryName) else { return proxies }
+        func hidden(_ name: String) -> Bool { hides(name, among: names) }
         var out: [String: Any] = [:]
         out.reserveCapacity(proxies.count)
-        for (name, value) in proxies where !names.contains(name) {
-            if var entry = value as? [String: Any], let all = entry["all"] as? [String], all.contains(where: names.contains) {
-                entry["all"] = all.filter { !names.contains($0) }
-                entry[hiddenMembersKey] = all.filter(names.contains)
+        for (name, value) in proxies where !hidden(name) {
+            if var entry = value as? [String: Any], let all = entry["all"] as? [String], all.contains(where: hidden) {
+                entry["all"] = all.filter { !hidden($0) }
+                entry[hiddenMembersKey] = all.filter(hidden)
                 out[name] = entry
             } else {
                 out[name] = value
@@ -208,8 +212,17 @@ enum ModuleRouteHiding {
                   of: try? store?.activeIdentity(), locations: containerURL.map(ModuleLocations.init(container:)))
     }
 
+     
     static func visible<Item>(_ items: [Item], name: (Item) -> String, hiding names: Set<String>) -> [Item] {
-        guard !names.isEmpty else { return items }
-        return items.filter { !names.contains(name($0)) }
+        guard !names.isEmpty || items.contains(where: { ConfigurationNodeChain.isEntryName(name($0)) }) else { return items }
+        return items.filter { !hides(name($0), among: names) }
+    }
+
+     
+     
+     
+     
+    static func hides(_ name: String, among names: Set<String>) -> Bool {
+        names.contains(name) || ConfigurationNodeChain.isEntryName(name)
     }
 }

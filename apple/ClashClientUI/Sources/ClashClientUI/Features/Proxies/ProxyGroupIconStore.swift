@@ -27,7 +27,22 @@ public enum ClashIconDiagnostics {
 public actor ProxyGroupIconStore {
     public static let shared = ProxyGroupIconStore()
 
-    private var inFlight: [String: Task<CGImage?, Never>] = [:]
+     
+    private struct Request {
+        let id: Int
+        var sent = false
+    }
+     
+    private var inFlight: [String: Request] = [:]
+     
+     
+     
+    private var replaced: [String: [Request]] = [:]
+    private var nextRequestID = 0
+     
+     
+     
+    private var askers: [String: [CheckedContinuation<CGImage?, Never>]] = [:]
      
      
      
@@ -247,8 +262,29 @@ public actor ProxyGroupIconStore {
      
      
      
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
     public func forgetRefusal(for address: String) {
         refusedUntil[address] = nil
+        guard memory[address] == nil else { return }
+        if let current = inFlight[address] {
+            guard current.sent else { return }
+            replaced[address, default: []].append(current)
+            startRequest(for: address)
+        } else if replaced[address] != nil {
+            startRequest(for: address)
+        }
     }
 
      
@@ -263,53 +299,84 @@ public actor ProxyGroupIconStore {
             if until > Self.now() { return nil }
             refusedUntil[address] = nil
         }
+        if let inHand = iconInHand(address) { return inHand }
+         
+         
+         
+         
+         
+         
+         
+        if inFlight[address] == nil, replaced[address] == nil { startRequest(for: address) }
+        return await withCheckedContinuation { askers[address, default: []].append($0) }
+    }
+
+     
+     
+     
+    private func iconInHand(_ address: String) -> CGImage? {
         if let cached = memory[address] {
             touch(address)
             return cached
         }
-        if let onDisk = readFromDisk(address),
-           let decoded = Self.decodedImage(from: onDisk) {
-            remember(address, image: decoded)
-            return decoded
-        }
-        if let running = inFlight[address] { return await running.value }
+        guard let onDisk = readFromDisk(address),
+              let decoded = Self.decodedImage(from: onDisk) else { return nil }
+        remember(address, image: decoded)
+        return decoded
+    }
 
-         
-         
-         
-         
-         
-         
-         
-         
-         
-         
-        let task = Task<CGImage?, Never> {
-            guard let url = URL(string: address),
-                  let scheme = url.scheme?.lowercased(),
-                  scheme == "https" || scheme == "http" else { return nil }
-            await self.acquireSlot()
-            defer { Task { await self.releaseSlot() } }
-            var request = URLRequest(url: url)
-            request.timeoutInterval = 10
-            request.httpShouldHandleCookies = false
-            await self.requestBegan()
-            let fetched = await Self.fetchBytes(request)
-            await self.requestEnded()
-            guard let (data, response) = fetched,
-                  let http = response as? HTTPURLResponse,
-                  (200...299).contains(http.statusCode),
-                  data.count <= Self.maximumBytes,
-                  !data.isEmpty,
-                  let decoded = Self.decodedImage(from: data) else { return nil }
-            await self.remember(address, image: decoded)
-            await self.writeToDisk(address, data: data)
-            return decoded
+    private func startRequest(for address: String) {
+        let id = nextRequestID
+        nextRequestID += 1
+        inFlight[address] = Request(id: id)
+        Task {
+            let decoded = await self.fetch(address, request: id)
+            self.settle(address, request: id, with: decoded)
         }
-        inFlight[address] = task
-        let decoded = await task.value
-        inFlight[address] = nil
-        if let decoded { return decoded }
+    }
+
+     
+     
+     
+     
+     
+     
+    private func fetch(_ address: String, request id: Int) async -> CGImage? {
+        guard let url = URL(string: address),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "https" || scheme == "http" else { return nil }
+        await acquireSlot()
+        defer { Task { await self.releaseSlot() } }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 10
+        request.httpShouldHandleCookies = false
+        if inFlight[address]?.id == id { inFlight[address]?.sent = true }
+        requestBegan()
+        let fetched = await Self.fetchBytes(request)
+        requestEnded()
+        guard let (data, response) = fetched,
+              let http = response as? HTTPURLResponse,
+              (200...299).contains(http.statusCode),
+              data.count <= Self.maximumBytes,
+              !data.isEmpty,
+              let decoded = Self.decodedImage(from: data) else { return nil }
+        remember(address, image: decoded)
+        writeToDisk(address, data: data)
+        return decoded
+    }
+
+     
+     
+     
+     
+     
+    private func settle(_ address: String, request id: Int, with decoded: CGImage?) {
+        if inFlight[address]?.id == id { inFlight[address] = nil }
+        replaced[address]?.removeAll { $0.id == id }
+        if replaced[address]?.isEmpty == true { replaced[address] = nil }
+        if let decoded { return answerAskers(address, with: decoded) }
+        guard inFlight[address] == nil, replaced[address] == nil else { return }
+        if let kept = iconInHand(address) { return answerAskers(address, with: kept) }
          
          
          
@@ -324,7 +391,11 @@ public actor ProxyGroupIconStore {
          
         let host = URL(string: address)?.host ?? "?"
         ClashIconDiagnostics.report?("icon unavailable: \(host)")
-        return nil
+        answerAskers(address, with: nil)
+    }
+
+    private func answerAskers(_ address: String, with image: CGImage?) {
+        for asker in askers.removeValue(forKey: address) ?? [] { asker.resume(returning: image) }
     }
 
      
@@ -510,7 +581,13 @@ public struct ProxyGroupIconView<Placeholder: View>: View {
                 return
             }
             if cameUp { await ProxyGroupIconStore.shared.forgetRefusal(for: address) }
-            image = await ProxyGroupIconStore.shared.image(for: address)
+            let answer = await ProxyGroupIconStore.shared.image(for: address)
+             
+             
+             
+             
+            guard !Task.isCancelled else { return }
+            image = answer
             resolved = true
         }
     }

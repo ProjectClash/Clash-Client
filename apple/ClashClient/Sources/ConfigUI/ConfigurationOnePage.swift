@@ -1162,6 +1162,13 @@ struct ConfigurationSectionDestination: View, Equatable {
         case .owner(.tunnelAndRoutes):
             guard profile != nil else { return nil }
             return AnyView(ConfigurationTunnelRoutesPage(model: model, profileID: profileID))
+         
+        case .ownedKey(.tunnelAndRoutes, let key):
+            guard profile != nil else { return nil }
+            return AnyView(ConfigurationTunnelRoutesPage(model: model, profileID: profileID,
+                                                         focus: ProfileRouteFocus(tunKey: key)))
+        case .ownedKey(let owner, _):
+            return linkedPage(.owner(owner))
         case .owner(.lanSharing):
             return AnyView(ProxyShareConfigurationView(profiles: model, session: session))
         default:
@@ -1282,13 +1289,15 @@ struct ConfigurationSectionDestination: View, Equatable {
 private struct ConfigurationTunnelRoutesPage: View {
     @ObservedObject var model: ProfilesViewModel
     let profileID: String
+     
+    var focus: ProfileRouteFocus? = nil
 
     var body: some View {
         if let profile = model.profiles.first(where: { $0.id == profileID }) {
             CurrentConfigurationSettingsHost(profiles: model, profile: profile) { settings, reread in
                 ProfileBaseDocumentHost(profiles: model, profile: settings.profile) { base in
                     ProfileRoutePresetView(profile: settings.profile, sourceYAML: base, ownsNavigationContainer: false,
-                                           scopeFooter: settings.scopeSentence) {
+                                           scopeFooter: settings.scopeSentence, focus: focus) {
                         try await model.updateRoutePreset($0, readAs: settings)
                         await reread()
                     }

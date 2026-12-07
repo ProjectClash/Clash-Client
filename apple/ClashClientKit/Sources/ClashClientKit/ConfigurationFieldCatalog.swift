@@ -218,7 +218,7 @@ public struct ConfigurationPlatformKey: Decodable, Equatable, Sendable {
      
     public let value: String?
      
-    public let honoured: Bool?
+    public private(set) var honoured: Bool?
      
     public let defaultOnly: Bool?
      
@@ -228,6 +228,15 @@ public struct ConfigurationPlatformKey: Decodable, Equatable, Sendable {
 
      
     public var overridesTheFile: Bool { honoured != true && defaultOnly != true }
+
+     
+     
+     
+    public func honouredByTheApp() -> ConfigurationPlatformKey {
+        var key = self
+        key.honoured = true
+        return key
+    }
 
      
     public func applies(to entry: OrderedJSON) -> Bool { entry.meets(onlyWhere) }

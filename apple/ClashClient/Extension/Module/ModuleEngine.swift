@@ -49,24 +49,27 @@ struct ModuleLogLimiter {
 final class ModuleEngineMetrics {
     private(set) var counters = ModuleEngineCounters()
      
-    private(set) var oversized: [ModuleEngineReport.OversizedResponse] = []
+    private(set) var memorySkipped: [ModuleEngineReport.MemorySkippedResponse] = []
     var onChange: (() -> Void)?
 
      
      
      
      
-    func noteOversized(module: String, url: String, bytes: Int64, at: Date) {
-        if let index = oversized.firstIndex(where: { $0.module == module }) {
-            oversized[index].count += 1
-            oversized[index].lastURL = url
-            oversized[index].lastBytes = bytes
-            oversized[index].lastAt = at
+     
+    func noteMemorySkipped(module: String, url: String, bytes: Int64, compressedBytes: Int64? = nil, at: Date) {
+        if let index = memorySkipped.firstIndex(where: { $0.module == module }) {
+            memorySkipped[index].count += 1
+            memorySkipped[index].lastURL = url
+            memorySkipped[index].lastBytes = bytes
+            memorySkipped[index].lastCompressedBytes = compressedBytes
+            memorySkipped[index].lastAt = at
         } else {
-            oversized.append(.init(module: module, count: 1, lastURL: url, lastBytes: bytes, lastAt: at))
-            if oversized.count > ModuleEngineReport.oversizedModuleLimit,
-               let oldest = oversized.indices.min(by: { oversized[$0].lastAt < oversized[$1].lastAt }) {
-                oversized.remove(at: oldest)
+            memorySkipped.append(.init(module: module, count: 1, lastURL: url, lastBytes: bytes, lastAt: at,
+                                       lastCompressedBytes: compressedBytes))
+            if memorySkipped.count > ModuleEngineReport.perRunEntryLimit,
+               let oldest = memorySkipped.indices.min(by: { memorySkipped[$0].lastAt < memorySkipped[$1].lastAt }) {
+                memorySkipped.remove(at: oldest)
             }
         }
         onChange?()
@@ -74,6 +77,73 @@ final class ModuleEngineMetrics {
 
      
     private(set) var endedWhileWaiting: [ModuleEngineReport.EndedWhileWaiting] = []
+
+     
+    private(set) var rewritesNotApplied: [ModuleEngineReport.RewriteNotApplied] = []
+
+     
+     
+     
+     
+    func noteRewriteNotApplied(module: String, url: String, why: String, reason: ModuleRewriteStopReason, at: Date) {
+        if let index = rewritesNotApplied.firstIndex(where: { $0.module == module }) {
+            rewritesNotApplied[index].count += 1
+            rewritesNotApplied[index].lastURL = url
+            rewritesNotApplied[index].lastWhy = why
+            rewritesNotApplied[index].lastAt = at
+            rewritesNotApplied[index].byReason[reason.rawValue, default: 0] += 1
+        } else {
+            rewritesNotApplied.append(.init(module: module, count: 1, lastURL: url, lastWhy: why, lastAt: at, byReason: [reason.rawValue: 1]))
+            evictPastTheLimit()
+        }
+        onChange?()
+    }
+
+     
+     
+     
+    func keepLeftUncompiledForMemory(_ byModule: [(module: String, count: Int, why: String)], at: Date) {
+        let key = ModuleRewriteStopReason.memory.rawValue
+        var changed = false
+        for index in rewritesNotApplied.indices.reversed() {
+            guard let earlier = rewritesNotApplied[index].byReason.removeValue(forKey: key) else { continue }
+            changed = true
+            rewritesNotApplied[index].count -= earlier
+            if rewritesNotApplied[index].count <= 0 { rewritesNotApplied.remove(at: index) }
+        }
+        for left in byModule where left.count > 0 {
+            changed = true
+            if let index = rewritesNotApplied.firstIndex(where: { $0.module == left.module }) {
+                 
+                rewritesNotApplied[index].count += left.count
+                rewritesNotApplied[index].byReason[key] = left.count
+            } else {
+                rewritesNotApplied.append(.init(module: left.module, count: left.count, lastURL: "", lastWhy: left.why, lastAt: at,
+                                                byReason: [key: left.count]))
+                evictPastTheLimit()
+            }
+        }
+        if changed { onChange?() }
+    }
+
+     
+     
+     
+    private func evictPastTheLimit() {
+        guard rewritesNotApplied.count > ModuleEngineReport.perRunEntryLimit else { return }
+        let memory = ModuleRewriteStopReason.memory.rawValue
+        let byAge = { (a: Int, b: Int) in self.rewritesNotApplied[a].lastAt < self.rewritesNotApplied[b].lastAt }
+        let oldest = rewritesNotApplied.indices.filter { rewritesNotApplied[$0].byReason[memory] == nil }.min(by: byAge)
+            ?? rewritesNotApplied.indices.min(by: byAge)
+        if let oldest { rewritesNotApplied.remove(at: oldest) }
+    }
+
+     
+    func carryRewritesNotApplied(from before: [ModuleEngineReport.RewriteNotApplied]) {
+        for earlier in before where !rewritesNotApplied.contains(where: { $0.module == earlier.module }) {
+            rewritesNotApplied.append(earlier)
+        }
+    }
 
      
      
@@ -86,7 +156,7 @@ final class ModuleEngineMetrics {
             endedWhileWaiting[index].lastAt = at
         } else {
             endedWhileWaiting.append(.init(module: module, host: host, count: 1, longestMs: waitedMs, lastAt: at))
-            if endedWhileWaiting.count > ModuleEngineReport.oversizedModuleLimit,
+            if endedWhileWaiting.count > ModuleEngineReport.perRunEntryLimit,
                let oldest = endedWhileWaiting.indices.min(by: { endedWhileWaiting[$0].lastAt < endedWhileWaiting[$1].lastAt }) {
                 endedWhileWaiting.remove(at: oldest)
             }
@@ -103,9 +173,55 @@ final class ModuleEngineMetrics {
 
      
      
-    func carryOversized(from before: [ModuleEngineReport.OversizedResponse]) {
-        for earlier in before where !oversized.contains(where: { $0.module == earlier.module }) {
-            oversized.append(earlier)
+    enum SessionList {
+        case endedWhileWaiting, closedIdle, refused
+    }
+
+    private(set) var sessionsEndedWhileWaiting: [ModuleEngineReport.HostTally] = []
+    private(set) var idleSessionsClosed: [ModuleEngineReport.HostTally] = []
+    private(set) var sessionsRefused: [ModuleEngineReport.HostTally] = []
+
+     
+     
+     
+     
+    func noteSession(_ list: SessionList, host: String, waitedMs: Int = 0, at: Date) {
+        func note(_ tallies: inout [ModuleEngineReport.HostTally]) {
+            if let index = tallies.firstIndex(where: { $0.host == host }) {
+                tallies[index].count += 1
+                tallies[index].longestMs = max(tallies[index].longestMs, waitedMs)
+                tallies[index].lastAt = at
+            } else {
+                tallies.append(.init(host: host, count: 1, longestMs: waitedMs, lastAt: at))
+                if tallies.count > ModuleEngineReport.perRunEntryLimit,
+                   let oldest = tallies.indices.min(by: { tallies[$0].lastAt < tallies[$1].lastAt }) {
+                    tallies.remove(at: oldest)
+                }
+            }
+        }
+        switch list {
+        case .endedWhileWaiting: note(&sessionsEndedWhileWaiting)
+        case .closedIdle: note(&idleSessionsClosed)
+        case .refused: note(&sessionsRefused)
+        }
+        onChange?()
+    }
+
+     
+    func carrySessions(from report: ModuleEngineReport) {
+        func carry(_ before: [ModuleEngineReport.HostTally], into tallies: inout [ModuleEngineReport.HostTally]) {
+            for earlier in before where !tallies.contains(where: { $0.host == earlier.host }) { tallies.append(earlier) }
+        }
+        carry(report.sessionsEndedWhileWaiting, into: &sessionsEndedWhileWaiting)
+        carry(report.idleSessionsClosed, into: &idleSessionsClosed)
+        carry(report.sessionsRefused, into: &sessionsRefused)
+    }
+
+     
+     
+    func carryMemorySkipped(from before: [ModuleEngineReport.MemorySkippedResponse]) {
+        for earlier in before where !memorySkipped.contains(where: { $0.module == earlier.module }) {
+            memorySkipped.append(earlier)
         }
     }
 
@@ -509,7 +625,6 @@ enum ModuleEngineError: Error, Equatable, Sendable {
 struct ModulePassThroughCauses: OptionSet, Sendable {
     let rawValue: Int
 
-    static let memory = ModulePassThroughCauses(rawValue: 1 << 0)
     static let certificate = ModulePassThroughCauses(rawValue: 1 << 1)
     static let identity = ModulePassThroughCauses(rawValue: 1 << 2)
      
@@ -1089,10 +1204,9 @@ final class ModuleEngine {
      
      
      
+     
     func offersHTTP2(serverName: String, target: ModuleConnectTarget) -> Bool {
         guard !http2Hosts.items.isEmpty else { return false }
-        let rung = ladder?.rung ?? (passThroughCauses.contains(.memory) ? .engineStopped : .normal)
-        guard rung < .engineStopped else { return false }
         let name: String? = target.isAddress && serverName == target.host ? nil : serverName
         return http2Hosts.includes(ModuleHostList.Connection(host: name, addressIsIPv6: target.isIPv6,
                                                              address: name == nil ? target.host : nil, port: target.port))
@@ -1119,6 +1233,60 @@ final class ModuleEngine {
     private var lastCapLog: Date?
     var clock: () -> Date = Date.init
 
+     
+     
+     
+     
+     
+     
+    static let refusalHeadReads = 16
+    static let refusalHeadWait: TimeInterval = 1
+    private var refusalReads = 0
+
+    private func refuseOverTheCap(_ stream: ModuleStream) {
+        guard refusalReads < Self.refusalHeadReads else {
+            metrics.noteSession(.refused, host: "", at: Date())
+            return stream.send(ModuleEngineAnswers.unavailable, isFinal: true) { _ in stream.cancel() }
+        }
+        refusalReads += 1
+        let reader = ModuleStreamReader(stream)
+        var answered = false
+        var deadline: DispatchWorkItem?
+        let answer = { [weak self] (host: String) in
+            guard !answered else { return }
+            answered = true
+            deadline?.cancel()
+            deadline = nil
+            if let self {
+                self.refusalReads -= 1
+                self.metrics.noteSession(.refused, host: host, at: Date())
+            }
+            stream.send(ModuleEngineAnswers.unavailable, isFinal: true) { _ in stream.cancel() }
+        }
+        let item = DispatchWorkItem { answer("") }
+        deadline = item
+        queue.asyncAfter(deadline: .now() + Self.refusalHeadWait, execute: item)
+        func read() {
+            reader.fill { error in
+                if let host = Self.requestedHost(reader.buffer) { return answer(host) }
+                if error != nil || reader.ended || reader.buffer.count >= 16 * 1_024 || answered { return answer("") }
+                read()
+            }
+        }
+        read()
+    }
+
+     
+     
+    static func requestedHost(_ bytes: Data) -> String? {
+        guard let end = bytes.firstRange(of: Data("\r\n".utf8)) else { return nil }
+        let words = String(decoding: bytes[bytes.startIndex..<end.lowerBound], as: UTF8.self).split(separator: " ")
+        guard words.count >= 2 else { return "" }
+        let target = String(words[1])
+        if words[0] == "CONNECT" { return ModuleConnectTarget.parse(target, defaultPort: 443)?.host ?? "" }
+        return URL(string: target)?.host ?? ""
+    }
+
     private func noteCapRefusal() {
         metrics.update { $0.capRefusalsTotal += 1 }
         capRefusalsSinceLog += 1
@@ -1134,15 +1302,11 @@ final class ModuleEngine {
          
          
          
-         
-         
         ladder?.noteActivity()
         connection.start(queue: queue)
         guard sessions.count < sessionLimit else {
             noteCapRefusal()
-            let stream = ModuleConnectionStream(connection)
-            stream.send(ModuleEngineAnswers.unavailable, isFinal: true) { _ in stream.cancel() }
-            return
+            return refuseOverTheCap(ModuleConnectionStream(connection))
         }
         lastSession += 1
         let number = lastSession
@@ -1779,6 +1943,8 @@ final class ModuleEngineSession {
      
     private func refuseLoop(_ target: ModuleConnectTarget, method: String) {
         engine.metrics.update { $0.loopBreaksTotal += 1 }
+         
+        engine.metrics.noteSession(.refused, host: target.host, at: Date())
         engine.log.say("refused \(method) \(target.authority): \(ModuleEngine.loopBreakerLimit) sessions to it are already open, which looks like a route back into modules")
         answer(status: 508)
     }

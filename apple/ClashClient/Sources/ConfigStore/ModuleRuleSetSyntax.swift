@@ -54,7 +54,6 @@ enum ModuleRuleSetSyntax {
      
      
      
-     
     static let maximumListRuleBytes = Int.max
      
      

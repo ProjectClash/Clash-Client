@@ -490,6 +490,14 @@ public struct ConfigurationRuleGroupSnapshot: Identifiable, Equatable, Sendable 
     }
 }
 
+private extension OrderedJSON {
+     
+    func values(forKeyIgnoringCase key: String) -> [OrderedJSON] {
+        guard case .object(let pairs) = self else { return [] }
+        return pairs.filter { $0.key.caseInsensitiveCompare(key) == .orderedSame }.map(\.value)
+    }
+}
+
 public enum ConfigurationRuleGroupError: LocalizedError, Equatable {
     case nameRequired
     case duplicate(String)
@@ -502,6 +510,11 @@ public enum ConfigurationRuleGroupError: LocalizedError, Equatable {
      
      
     case unreadableAt(Int)
+     
+     
+     
+     
+    case untyped(String, place: Int)
     public var errorDescription: String? {
         switch self {
         case .nameRequired: "Group name is required."
@@ -511,7 +524,116 @@ public enum ConfigurationRuleGroupError: LocalizedError, Equatable {
         case .typeRequired: "Choose a type to use this group."
         case .unreadable(let name): "The group “\(name)” can’t be read. Its contents were left unchanged."
         case .unreadableAt(let place): "Group \(place) can’t be read. Its contents were left unchanged."
+        case .untyped(let name, _): "The group “\(name)” has no type."
         }
+    }
+
+     
+     
+     
+     
+     
+     
+    public func line(in text: String) -> Int? {
+        guard case .untyped(let name, let place) = self, place > 0 else { return nil }
+        let lines = text.components(separatedBy: "\n").map { $0.replacingOccurrences(of: "\r", with: "") }
+         
+        func indent(_ line: String) -> Int? {
+            let body = line.drop { $0 == " " }
+            guard !body.allSatisfy({ $0 == " " || $0 == "\t" }), !body.hasPrefix("#") else { return nil }
+            return line.count - body.count
+        }
+         
+        var items: [(index: Int, indent: Int)] = []
+        var inGroups = false
+        for (index, line) in lines.enumerated() {
+            guard let column = indent(line) else { continue }
+            let body = line.dropFirst(column)
+            if column == 0, !body.hasPrefix("-") {
+                 
+                 
+                let rest = body.hasPrefix("proxy-groups:")
+                    ? body.dropFirst("proxy-groups:".count).trimmingCharacters(in: .whitespaces) : nil
+                inGroups = rest.map { $0.isEmpty || $0.hasPrefix("#") } ?? false
+                continue
+            }
+            guard inGroups, body == "-" || body.hasPrefix("- ") || body.hasPrefix("-\t") else { continue }
+            if column == (items.first?.indent ?? column) { items.append((index, column)) }
+        }
+        guard place <= items.count else { return nil }
+        let item = items[place - 1]
+         
+         
+        let block = [lines[item.index]] + lines[(item.index + 1)...].prefix { line in
+            indent(line).map { $0 > item.indent } ?? true
+        }
+        guard block.contains(where: { Self.line($0, givesName: name) }) else { return nil }
+        return item.index + 1
+    }
+
+     
+     
+     
+     
+     
+    private static func line(_ line: String, givesName name: String) -> Bool {
+        var body = line.drop { $0 == " " }
+        if body.hasPrefix("-") { body = body.dropFirst().drop { $0 == " " || $0 == "\t" } }
+        let flow = body.hasPrefix("{")
+        if flow { body = body.dropFirst().drop { $0 == " " } }
+        guard body.hasPrefix("name:") else { return false }
+        let rest = body.dropFirst("name:".count).drop { $0 == " " || $0 == "\t" }
+        if rest.first == "\"" || rest.first == "'" { return quoted(rest) == name }
+        var value = String(rest)
+        if flow, let end = value.firstIndex(where: { $0 == "," || $0 == "}" }) { value = String(value[..<end]) }
+        if let comment = value.range(of: " #") { value = String(value[..<comment.lowerBound]) }
+        return value.trimmingCharacters(in: .whitespaces) == name
+    }
+
+     
+     
+     
+     
+    private static func quoted(_ value: Substring) -> String? {
+        let scalars = Array(value.unicodeScalars)
+        guard let quote = scalars.first, quote == "\"" || quote == "'" else { return nil }
+        var read = String.UnicodeScalarView()
+        var index = 1
+        while index < scalars.count {
+            let scalar = scalars[index]
+            index += 1
+            if quote == "'" {
+                guard scalar == "'" else { read.append(scalar); continue }
+                guard index < scalars.count, scalars[index] == "'" else { return String(read) }
+                read.append("'")
+                index += 1
+                continue
+            }
+            if scalar == "\"" { return String(read) }
+            guard scalar == "\\" else { read.append(scalar); continue }
+            guard index < scalars.count else { return nil }
+            let escape = scalars[index]
+            index += 1
+            let digits: Int
+            switch escape {
+            case "\\", "\"", "/": read.append(escape); continue
+            case "t": read.append("\t"); continue
+            case "n": read.append("\n"); continue
+            case "r": read.append("\r"); continue
+            case "0": read.append("\0"); continue
+            case "x": digits = 2
+            case "u": digits = 4
+            case "U": digits = 8
+            default: return nil
+            }
+            guard index + digits <= scalars.count,
+                  scalars[index..<(index + digits)].allSatisfy({ $0.properties.isASCIIHexDigit }),
+                  let code = UInt32(String(String.UnicodeScalarView(scalars[index..<(index + digits)])), radix: 16),
+                  let decoded = Unicode.Scalar(code) else { return nil }
+            read.append(decoded)
+            index += digits
+        }
+        return nil
     }
 }
 
@@ -854,10 +976,35 @@ public enum ConfigurationRuleReplay {
 
 public extension ConfigurationRuleDraft {
      
-    mutating func replaceContents(_ document: OrderedJSON) throws {
+     
+     
+     
+     
+     
+    mutating func replaceContents(_ document: OrderedJSON, requiringGroupTypes: Bool = false) throws {
         let record = ConfigurationSourceRecord(id: version.id, label: label, origin: .file(label), version: version.version)
         let parsed = try ConfigurationRuleDraft(scheme: .init(id: schemeID, label: label, kind: .custom, sourceID: version.id),
             payload: .init(record: record, original: Data(), documentJSON: document.serialized()))
+         
+         
+         
+         
+         
+        func isType(_ value: OrderedJSON) -> Bool {
+            guard case .string(let type) = value else { return false }
+            return !type.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        if requiringGroupTypes, let place = parsed.groups.firstIndex(where: { group in
+            if let written = group.document.topLevelValue("type") { return !isType(written) }
+            let others = group.document.values(forKeyIgnoringCase: "type")
+            return others.isEmpty || !others.allSatisfy(isType)
+        }) {
+             
+             
+            let name = parsed.groups[place].name
+            throw name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ? ConfigurationRuleGroupError.typeRequired : ConfigurationRuleGroupError.untyped(name, place: place + 1)
+        }
         _ = try parsed.document()
         try parsed.validateGroupNamesAndCycles()
         try parsed.validateSubRuleCycles()

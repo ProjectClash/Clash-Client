@@ -90,5 +90,44 @@ final class ClashMacProxiesPageMore: ObservableObject {
      
      
      
-    var openNodeSources: (() -> Void)?
+    @Published var openNodeSources: (() -> Void)?
+
+     
+     
+    func handOver(reorderGroups: (() -> Void)?, updateNodeSources: (() -> Void)?, openNodeSources: (() -> Void)?) {
+        self.reorderGroups = reorderGroups
+        self.updateNodeSources = updateNodeSources
+        self.openNodeSources = openNodeSources
+    }
+
+     
+     
+     
+     
+     
+     
+     
+    func shownNow(_ entry: ReferenceWritableKeyPath<ClashMacProxiesPageMore, (() -> Void)?>) -> (() -> Void)? {
+        guard self[keyPath: entry] != nil else { return nil }
+        if let action = pressActions[entry] { return action }
+        let action: () -> Void = { [weak self] in self?[keyPath: entry]?() }
+        pressActions[entry] = action
+        return action
+    }
+
+    private var pressActions: [ReferenceWritableKeyPath<ClashMacProxiesPageMore, (() -> Void)?>: () -> Void] = [:]
+}
+
+extension ProxiesMacGroupPages {
+     
+     
+    @MainActor
+    func handingOver(to more: ClashMacProxiesPageMore) -> ProxiesMacGroupPages {
+        var pages = self
+        pages.attach = { [weak more] reorderGroups, updateNodeSources, openNodeSources in
+            more?.handOver(reorderGroups: reorderGroups, updateNodeSources: updateNodeSources,
+                           openNodeSources: openNodeSources)
+        }
+        return pages
+    }
 }

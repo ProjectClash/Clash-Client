@@ -1048,6 +1048,20 @@ struct ModuleEngineCounters: Codable, Equatable, Sendable {
      
      
     var bodyMemoryWaitsEndedTotal = 0
+     
+     
+     
+     
+    var mitmSessionsWaitedTotal = 0
+    var mitmSessionWaitMsPeak = 0
+    var mitmSessionsWaitEndedTotal = 0
+     
+     
+     
+    var mitmSessionsFirstForHostTotal = 0
+     
+     
+    var idleSessionsClosedTotal = 0
     var mitmSessions = 0
     var mitmSessionsTotal = 0
     var mitmSessionsPeak = 0
@@ -1132,6 +1146,11 @@ struct ModuleEngineCounters: Codable, Equatable, Sendable {
         case bodyMemoryWaitsTotal = "body_memory_waits_total"
         case bodyMemoryWaitMsPeak = "body_memory_wait_ms_peak"
         case bodyMemoryWaitsEndedTotal = "body_memory_waits_ended_total"
+        case mitmSessionsWaitedTotal = "mitm_sessions_waited_total"
+        case mitmSessionWaitMsPeak = "mitm_session_wait_ms_peak"
+        case mitmSessionsWaitEndedTotal = "mitm_sessions_wait_ended_total"
+        case mitmSessionsFirstForHostTotal = "mitm_sessions_first_for_host_total"
+        case idleSessionsClosedTotal = "idle_sessions_closed_total"
         case mitmSessions = "mitm_sessions"
         case mitmSessionsTotal = "mitm_sessions_total"
         case mitmSessionsPeak = "mitm_sessions_peak"
@@ -1198,6 +1217,11 @@ extension ModuleEngineCounters {
         (.bodyMemoryWaitsTotal, \.bodyMemoryWaitsTotal),
         (.bodyMemoryWaitMsPeak, \.bodyMemoryWaitMsPeak),
         (.bodyMemoryWaitsEndedTotal, \.bodyMemoryWaitsEndedTotal),
+        (.mitmSessionsWaitedTotal, \.mitmSessionsWaitedTotal),
+        (.mitmSessionWaitMsPeak, \.mitmSessionWaitMsPeak),
+        (.mitmSessionsWaitEndedTotal, \.mitmSessionsWaitEndedTotal),
+        (.mitmSessionsFirstForHostTotal, \.mitmSessionsFirstForHostTotal),
+        (.idleSessionsClosedTotal, \.idleSessionsClosedTotal),
         (.mitmSessions, \.mitmSessions),
         (.mitmSessionsTotal, \.mitmSessionsTotal),
         (.mitmSessionsPeak, \.mitmSessionsPeak),
@@ -1412,20 +1436,24 @@ struct ModuleEngineReport: Codable, Equatable, Sendable {
      
      
      
-    var oversizedResponses: [OversizedResponse] = []
+    var memorySkippedResponses: [MemorySkippedResponse] = []
      
      
     var runStartedAt: Date? = nil
 
-    struct OversizedResponse: Codable, Equatable, Sendable {
+    struct MemorySkippedResponse: Codable, Equatable, Sendable {
         var module: String
         var count: Int
         var lastURL: String
+         
+         
         var lastBytes: Int64
         var lastAt: Date
+         
+        var lastCompressedBytes: Int64? = nil
     }
 
-    static let oversizedModuleLimit = 16
+    static let perRunEntryLimit = 16
 
      
      
@@ -1437,6 +1465,79 @@ struct ModuleEngineReport: Codable, Equatable, Sendable {
         var module: String
         var host: String
         var count: Int
+        var longestMs: Int
+        var lastAt: Date
+    }
+
+     
+     
+     
+    var rulesDelayed: RulesDelay? = nil
+
+    struct RulesDelay: Codable, Equatable, Sendable {
+        var ms: Int
+        var at: Date
+         
+        var memoryCameBack: Bool
+    }
+
+     
+     
+     
+     
+     
+     
+    var rewritesNotApplied: [RewriteNotApplied] = []
+
+    struct RewriteNotApplied: Codable, Equatable, Sendable {
+        var module: String
+        var count: Int
+        var lastURL: String
+         
+        var lastWhy: String
+        var lastAt: Date
+         
+         
+         
+         
+        var byReason: [String: Int] = [:]
+
+        init(module: String, count: Int, lastURL: String, lastWhy: String, lastAt: Date, byReason: [String: Int] = [:]) {
+            self.module = module
+            self.count = count
+            self.lastURL = lastURL
+            self.lastWhy = lastWhy
+            self.lastAt = lastAt
+            self.byReason = byReason
+        }
+
+        private enum CodingKeys: String, CodingKey { case module, count, lastURL, lastWhy, lastAt, byReason }
+
+         
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            self.init(module: try c.decode(String.self, forKey: .module), count: try c.decode(Int.self, forKey: .count),
+                      lastURL: try c.decode(String.self, forKey: .lastURL), lastWhy: try c.decode(String.self, forKey: .lastWhy),
+                      lastAt: try c.decode(Date.self, forKey: .lastAt),
+                      byReason: try c.decodeIfPresent([String: Int].self, forKey: .byReason) ?? [:])
+        }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+    var sessionsEndedWhileWaiting: [HostTally] = []
+    var idleSessionsClosed: [HostTally] = []
+    var sessionsRefused: [HostTally] = []
+
+    struct HostTally: Codable, Equatable, Sendable {
+        var host: String
+        var count: Int
+         
         var longestMs: Int
         var lastAt: Date
     }
@@ -1472,7 +1573,11 @@ extension ModuleEngineReport {
     private enum Keys: String, CodingKey {
         case schemaVersion, processStartedAt, updatedAt, revision, ports, state, failure, rung, rungCause, rungAt
         case lastMemoryStopAt, footprintBytes, headroomBytes, counters, pinnedHosts, certificateServedAt, identityFailedAt
-        case identityRetriedAt, omittedModules, oversizedResponses, runStartedAt, endedWhileWaiting
+        case identityRetriedAt, omittedModules, memorySkippedResponses, runStartedAt, endedWhileWaiting, rewritesNotApplied, rulesDelayed
+         
+         
+        case oversizedResponses
+        case sessionsEndedWhileWaiting, idleSessionsClosed, sessionsRefused
     }
 
     init(from decoder: Decoder) throws {
@@ -1498,9 +1603,15 @@ extension ModuleEngineReport {
             identityFailedAt: try c.decodeIfPresent([String: Date].self, forKey: .identityFailedAt) ?? [:],
             identityRetriedAt: try c.decodeIfPresent([String: Date].self, forKey: .identityRetriedAt) ?? [:],
             omittedModules: try c.decodeIfPresent([OmittedModule].self, forKey: .omittedModules) ?? [],
-            oversizedResponses: try c.decodeIfPresent([OversizedResponse].self, forKey: .oversizedResponses) ?? [],
+            memorySkippedResponses: try c.decodeIfPresent([MemorySkippedResponse].self, forKey: .memorySkippedResponses)
+                ?? c.decodeIfPresent([MemorySkippedResponse].self, forKey: .oversizedResponses) ?? [],
             runStartedAt: try c.decodeIfPresent(Date.self, forKey: .runStartedAt),
-            endedWhileWaiting: try c.decodeIfPresent([EndedWhileWaiting].self, forKey: .endedWhileWaiting) ?? [])
+            endedWhileWaiting: try c.decodeIfPresent([EndedWhileWaiting].self, forKey: .endedWhileWaiting) ?? [],
+            rulesDelayed: try c.decodeIfPresent(RulesDelay.self, forKey: .rulesDelayed),
+            rewritesNotApplied: try c.decodeIfPresent([RewriteNotApplied].self, forKey: .rewritesNotApplied) ?? [],
+            sessionsEndedWhileWaiting: try c.decodeIfPresent([HostTally].self, forKey: .sessionsEndedWhileWaiting) ?? [],
+            idleSessionsClosed: try c.decodeIfPresent([HostTally].self, forKey: .idleSessionsClosed) ?? [],
+            sessionsRefused: try c.decodeIfPresent([HostTally].self, forKey: .sessionsRefused) ?? [])
     }
 
     private struct SpelledKey: CodingKey {

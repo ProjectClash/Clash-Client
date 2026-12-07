@@ -21,9 +21,22 @@ final class GeoResourcesModel: ObservableObject {
      
      
     @Published private(set) var configuration = ConfigurationGeoSettings.silent
+     
+     
+    @Published private(set) var geoSiteCoverage = GeoSiteCoverage.Status.none
+     
+     
+    @Published private(set) var geoSiteSource: String?
+     
+    private let geoSiteReads = GeoSiteCoverageReads<(GeoSiteCoverage.Status, String?)>()
+     
+     
+     
+    private var configurationRead = false
     private var batchTask: Task<Void, Never>?
     private let homeDirOverride: URL?
-    private let downloader: HTTPFetching
+     
+    let downloader: HTTPFetching
     private let validatesWithCore: Bool
     private let defaults: UserDefaults
 
@@ -32,7 +45,7 @@ final class GeoResourcesModel: ObservableObject {
      
     init(
         homeDir: URL? = nil,
-        downloader: HTTPFetching = ResourceDownloader(),
+        downloader: HTTPFetching = ResourceDownloader.geodata(),
         validatesWithCore: Bool = true,
         defaults: UserDefaults = GeoResourceSettings.appGroupDefaults
     ) {
@@ -47,14 +60,50 @@ final class GeoResourcesModel: ObservableObject {
             .appendingPathComponent("working")
     }
 
-    func load() {
-        guard let homeDir else { return }
+     
+    @discardableResult
+    func load() -> Task<Void, Never>? {
+        guard let homeDir else { return nil }
         entries = GeoResourceInventory.scan(homeDir: homeDir)
+        return readGeoSiteCoverage(homeDir: homeDir)
     }
 
      
-    func loadConfiguration() async {
-        configuration = await Task.detached(priority: .utility) { ConfigurationGeoSettings.active() }.value
+     
+     
+    @discardableResult
+    private func readGeoSiteCoverage(homeDir: URL) -> Task<Void, Never> {
+        let running = ModulePageModel.isConnectedHere()
+        let shownURL: String? = configurationRead ? url(for: .geosite) : nil
+        let defaults = self.defaults
+        return geoSiteReads.start({ () -> (GeoSiteCoverage.Status, String?) in
+            let profileID: String? = {
+                guard let store = try? ConfigResourceStore(containerURL: homeDir.deletingLastPathComponent()),
+                      let pointer = try? store.activePointer() else { return nil }
+                return pointer.profileID
+            }()
+            return (GeoSiteCoverage.current(activeProfileID: profileID, tunnelRunning: running,
+                                            homeDir: homeDir, defaults: defaults),
+                    shownURL.flatMap {
+                        GeodataSource.shownSource(fileName: GeoResource.geosite.fileName, homeDir: homeDir,
+                                                  shownURL: $0, defaults: defaults)
+                    })
+        }, apply: { [weak self] answer in
+            guard let self else { return }
+            let (coverage, source) = answer
+            if coverage != self.geoSiteCoverage { self.geoSiteCoverage = coverage }
+            if source != self.geoSiteSource { self.geoSiteSource = source }
+        })
+    }
+
+     
+     
+    func loadConfiguration(
+        _ read: @escaping @Sendable () -> ConfigurationGeoSettings = { ConfigurationGeoSettings.active() }
+    ) async {
+        configuration = await Task.detached(priority: .utility, operation: read).value
+        configurationRead = true
+        if let homeDir { readGeoSiteCoverage(homeDir: homeDir) }
     }
 
     var lastFullSyncDescription: String {
@@ -193,7 +242,7 @@ final class GeoResourcesModel: ObservableObject {
             notices: [],
             errors: []
         )
-        let written = try await GeodataManager(downloader: downloader).stage(
+        let written = try await GeodataManager(downloader: downloader, sourceDefaults: defaults).stage(
             plan: plan,
             homeDir: homeDir,
             maxBytesEach: ProfileActivationCoordinator.maxGeodataBytes,
@@ -272,6 +321,13 @@ struct ResourcesView: View {
      
      
      
+     
+     
+     
+     
+     
+     
+     
     @State private var deviations: ConfigDeviationReport?
 
     var body: some View {
@@ -319,6 +375,8 @@ struct ResourcesView: View {
                     isSyncing: model.syncing.contains(entry.resource),
                     error: model.errors[entry.resource],
                     success: model.successes[entry.resource],
+                    coverage: entry.resource == .geosite ? model.geoSiteCoverage : nil,
+                    source: entry.resource == .geosite ? model.geoSiteSource : nil,
                     sync: { model.sync(entry.resource) })
             }
             ConfigDeviationSection(
@@ -363,6 +421,7 @@ struct ResourcesView: View {
 }
 
 private struct GeoResourceSection: View {
+    @Environment(\.locale) private var locale
     let entry: GeoResourceInventory.Entry
     let url: String
      
@@ -371,7 +430,26 @@ private struct GeoResourceSection: View {
     let isSyncing: Bool
     let error: ConfigurationFailure?
     let success: ClashDisplayText?
+     
+    let coverage: GeoSiteCoverage.Status?
+    let source: String?
     let sync: () -> Void
+
+     
+     
+    private static var refusesStart: Bool {
+#if os(macOS)
+        true
+#else
+        false
+#endif
+    }
+
+     
+     
+    private var nameSeparator: String {
+        locale.identifier.hasPrefix("zh") ? "、" : ", "
+    }
 
     var body: some View {
         Section {
@@ -397,6 +475,16 @@ private struct GeoResourceSection: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+             
+             
+            if let source {
+                Text(clash: GeodataSource.sourceLine(source))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .truncationMode(.middle)
+                    .accessibilityIdentifier("resource.source.geosite")
+            }
             ClashGlassEffectContainer(spacing: ClashTheme.Spacing.row) {
                 HStack(spacing: ClashTheme.Spacing.row) {
                     Button {
@@ -416,13 +504,48 @@ private struct GeoResourceSection: View {
                 }
             }
             if let error {
-                ConfigurationFailureView(failure: error) { action in
+                ConfigurationFailureView(failure: error, kept: .file) { action in
                     if action == .retry { sync() }
                 }
                     .accessibilityIdentifier("resource.error.\(entry.resource.rawValue)")
             } else if let success {
                 ClashStatusMessage(text: success, kind: .success)
                     .accessibilityIdentifier("resource.success.\(entry.resource.rawValue)")
+            }
+             
+             
+             
+             
+            if let coverage {
+                if let line = GeoSiteCoverage.cardLine(missing: coverage.missingInFile,
+                                                       refusesStart: Self.refusesStart, separator: nameSeparator,
+                                                       replacement: coverage.replacement) {
+                    ClashStatusMessage(text: line, kind: .warning)
+                        .accessibilityIdentifier("resource.missing.geosite")
+                    if coverage.missingInFile.count > GeoSiteCoverage.namesInTheSentence {
+                        DisclosureGroup {
+                            Text(verbatim: coverage.missingInFile.joined(separator: nameSeparator))
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .textSelection(.enabled)
+                                .fixedSize(horizontal: false, vertical: true)
+                        } label: {
+                            Text(clash: GeoSiteCoverage.allCategoriesTitle(coverage.missingInFile.count))
+                        }
+                         
+                         
+                         
+                        .clashRowDisclosure()
+                        .accessibilityIdentifier("resource.missing-all.geosite")
+                    }
+                }
+                if let line = GeoSiteCoverage.replacementLine(coverage.replacement, refusesStart: Self.refusesStart) {
+                    Text(clash: line)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("resource.replaced.geosite")
+                }
             }
         } header: {
             Text(entry.resource.title)

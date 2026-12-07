@@ -203,6 +203,9 @@ public struct ClashMacConfigurationInspector: View {
     private let updateFollowing: ConfigurationUpdateFollowing?
      
      
+    private let followScope: ConfigurationFollowScope?
+     
+     
     private let linksToRejoin: [ConfigurationSourceRecord]
      
      
@@ -269,6 +272,7 @@ public struct ClashMacConfigurationInspector: View {
         schemeChoices: [ConfigurationRuleScheme]? = nil,
         libraryGeneration: UInt64 = 0,
         updateFollowing: ConfigurationUpdateFollowing? = nil,
+        followScope: ConfigurationFollowScope? = nil,
         linksToRejoin: [ConfigurationSourceRecord] = []
     ) {
         self.schemeChoices = schemeChoices
@@ -288,6 +292,7 @@ public struct ClashMacConfigurationInspector: View {
         self.followedLinks = followedLinks
         self.libraryGeneration = libraryGeneration
         self.updateFollowing = updateFollowing
+        self.followScope = followScope
         self.linksToRejoin = linksToRejoin
         _name = State(initialValue: profile.label)
         let seeds = Self.seeds(profile: profile, recipe: recipe, sources: sources, schemes: schemes)
@@ -613,12 +618,13 @@ public struct ClashMacConfigurationInspector: View {
         }
         let control: Control
          
+         
         let note: ClashDisplayText?
 
          
-        init(_ state: ConfigurationUpdateFollowing?, canPickLink: Bool) {
+        init(_ state: ConfigurationUpdateFollowing?, canPickLink: Bool, scope: ConfigurationFollowScope?) {
             guard let state else { (control, note) = (.hidden, nil); return }
-            note = ClashProfileSnapshot.sourceUpdatesNote(state, canPickLink: canPickLink)
+            note = ClashProfileSnapshot.sourceUpdatesNote(state, canPickLink: canPickLink, scope: scope)
             if !ClashProfileSnapshot.offersSourceUpdatesSwitch(state, canPickLink: canPickLink) {
                 control = .noteOnly
             } else if state == .copyWithoutOrigin {
@@ -639,7 +645,7 @@ public struct ClashMacConfigurationInspector: View {
      
     @ViewBuilder
     private var followLinkRow: some View {
-        let row = FollowLinkRow(updateFollowing, canPickLink: !linksToRejoin.isEmpty)
+        let row = FollowLinkRow(updateFollowing, canPickLink: !linksToRejoin.isEmpty, scope: followScope)
         switch row.control {
         case .hidden:
             EmptyView()

@@ -224,18 +224,6 @@ enum ModuleReader {
      
      
      
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-    static let maximumRuleBytes = Int.max
 
      
     struct Pass: Sendable {
@@ -292,16 +280,14 @@ enum ModuleReader {
      
      
      
-     
     static func read(_ wanted: [ModuleGlobalManifest.Module], locations: ModuleEngineLocations, queue: DispatchQueue,
                      spacing: TimeInterval, rereads: Int = ModuleReader.rereads,
-                     ruleBytes: Int = ModuleReader.maximumRuleBytes,
                      isCurrent: @escaping () -> Bool, eachRead: @escaping (Pass) -> Void = { _ in },
                      completion: @escaping (ModuleReading) -> Void) {
         dispatchPrecondition(condition: .onQueue(queue))
         func attempt(_ number: Int) {
             guard isCurrent() else { return }
-            let pass = readOnce(wanted, locations: locations, ruleBytes: ruleBytes)
+            let pass = readOnce(wanted, locations: locations)
             eachRead(pass)
             if !pass.unsettled.isEmpty, number <= rereads {
                 queue.asyncAfter(deadline: .now() + spacing) { attempt(number + 1) }
@@ -316,10 +302,7 @@ enum ModuleReader {
      
      
      
-     
-     
-    static func readOnce(_ wanted: [ModuleGlobalManifest.Module], locations: ModuleEngineLocations,
-                         ruleBytes: Int = ModuleReader.maximumRuleBytes) -> Pass {
+    static func readOnce(_ wanted: [ModuleGlobalManifest.Module], locations: ModuleEngineLocations) -> Pass {
         var pass = Pass()
          
         guard !wanted.isEmpty else { return pass }
@@ -348,9 +331,6 @@ enum ModuleReader {
         let listed = list.map { Dictionary($0.modules.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }) }
          
         let sharing = ModuleRuleSharing()
-         
-        let total = min(maximumRuleBytes, max(0, ruleBytes))
-        var budget = total
         for asked in wanted {
             let module: ModuleGlobalManifest.Module
             if let listed {
@@ -364,7 +344,7 @@ enum ModuleReader {
             }
              
              
-            let outcome = autoreleasepool { check(module, locations: locations, budget: &budget, of: total, sharing: sharing) }
+            let outcome = autoreleasepool { check(module, locations: locations, sharing: sharing) }
             pass.items.append((module, outcome))
         }
         return pass
@@ -381,19 +361,15 @@ enum ModuleReader {
      
      
      
-     
     private static func check(_ module: ModuleGlobalManifest.Module, locations: ModuleEngineLocations,
-                              budget: inout Int, of total: Int, sharing: ModuleRuleSharing) -> Pass.Outcome {
+                              sharing: ModuleRuleSharing) -> Pass.Outcome {
         func omitted(_ reason: ModuleEngineReport.OmittedModule.Reason, _ detail: String) -> ModuleEngineReport.OmittedModule {
             ModuleEngineReport.OmittedModule(id: module.id, name: module.name, reason: reason, detail: detail)
         }
         var hasher = SHA256()
-        let left = max(0, budget)
-        var wanted = 0
         var read = ModuleTopLevelJSON.values(
             keeping: { keptIRKeys.contains($0) }, nested: ["manifest": keptManifestKeys], in: locations.moduleManifest(module.id),
-            maximumBytes: .max, maximumValueBytes: left, eachChunk: { hasher.update(data: $0) },
-            valueBytes: { wanted = $0 })
+            maximumBytes: .max, maximumValueBytes: .max, eachChunk: { hasher.update(data: $0) })
         let manifestDigest = hasher.finalize().map { String(format: "%02x", $0) }.joined()
         var kept: [String: Data]
         switch read {
@@ -405,25 +381,8 @@ enum ModuleReader {
             guard manifestDigest == module.irSHA256 else {
                 return .unsettled(omitted(.digestMismatch, "its manifest is \(manifestDigest), the module list names \(module.irSHA256)"))
             }
-            guard case .values(let values, let oversized) = read else {
+            guard case .values(let values, _) = read else {
                 return .leftOut(omitted(.unreadable, "its manifest is not a module this tunnel reads"))
-            }
-            guard oversized.isEmpty else {
-                 
-                 
-                 
-                let size = "what the tunnel keeps of it (its rewrites, engine rules and scripts) is \(wanted) bytes"
-                let limit = total < maximumRuleBytes
-                    ? " (what memory had left at this read)" : ""
-                 
-                 
-                 
-                 
-                 
-                let crowdedOut = wanted <= total && left < total
-                return .leftOut(omitted(crowdedOut ? .overSharedBudget : .overBudget, wanted > total
-                    ? "\(size), more than the \(total) it takes for every module together\(limit)"
-                    : "\(size), more than the \(left) left of the \(total) it takes for every module together\(limit)"))
             }
             kept = values
         }
@@ -461,7 +420,6 @@ enum ModuleReader {
                 continue
             }
         }
-        budget -= keptBytes
         return .read(ir, kept: keptBytes)
     }
 
@@ -628,12 +586,9 @@ enum ModuleTopLevelJSON {
      
      
      
-     
-     
-     
     static func values(keeping: @escaping (String) -> Bool, nested: [String: Set<String>] = [:], in url: URL, maximumBytes: Int,
-                       maximumValueBytes: Int, chunkBytes: Int = ModuleTopLevelJSON.chunkBytes, eachChunk: ((Data) -> Void)? = nil,
-                       valueBytes: ((Int) -> Void)? = nil) -> Outcome {
+                       maximumValueBytes: Int, chunkBytes: Int = ModuleTopLevelJSON.chunkBytes,
+                       eachChunk: ((Data) -> Void)? = nil) -> Outcome {
         guard let handle = try? FileHandle(forReadingFrom: url) else { return .missing }
         defer { try? handle.close() }
         var scanner = Scanner(keeping: keeping, nested: nested, maximumValueBytes: maximumValueBytes)
@@ -651,7 +606,6 @@ enum ModuleTopLevelJSON {
         case .end: break
         }
         guard shaped, scanner.phase == .done else { return .notAnObject }
-        valueBytes?(scanner.wanted)
         return .values(scanner.found, oversized: scanner.oversized)
     }
 
@@ -689,16 +643,6 @@ enum ModuleTopLevelJSON {
         private var kept = 0
          
         private var wantedValue = false
-         
-        private(set) var wanted = 0
-
-         
-         
-         
-        var bytesAsOneObject: Int {
-            let keys = Set(found.keys).union(oversized)
-            return 2 + max(0, keys.count - 1) + keys.reduce(0) { $0 + $1.utf8.count + 3 } + wanted
-        }
 
         init(keeping: @escaping (String) -> Bool, nested: [String: Set<String>] = [:], maximumValueBytes: Int) {
             self.keeping = keeping
@@ -774,8 +718,6 @@ enum ModuleTopLevelJSON {
                             if !innerFailed, scanner.phase == .done {
                                 if scanner.oversized.isEmpty {
                                     let object = ModuleTopLevelJSON.object(scanner.found)
-                                     
-                                    wanted += object.count
                                     if kept + object.count <= maximumValueBytes {
                                         found[currentKey] = object
                                         kept += object.count
@@ -785,10 +727,6 @@ enum ModuleTopLevelJSON {
                                 } else {
                                      
                                      
-                                     
-                                     
-                                     
-                                    wanted += scanner.bytesAsOneObject
                                     oversized.insert(currentKey)
                                 }
                             }
@@ -836,7 +774,6 @@ enum ModuleTopLevelJSON {
                 return
             }
             guard wantedValue else { return }
-            wanted += 1
             guard capture != nil else { return }
             guard kept + capture!.count < maximumValueBytes else {
                 oversized.insert(currentKey)

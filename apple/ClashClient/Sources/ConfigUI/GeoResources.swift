@@ -107,6 +107,15 @@ struct ConfigurationGeoSettings: Equatable {
 
     static let silent = ConfigurationGeoSettings()
 
+     
+     
+     
+     
+    static let autoUpdateKey = "geo-auto-update"
+    static let intervalKey = "geo-update-interval"
+    static let urlsKey = "geox-url"
+    static let readKeys: Set<String> = [autoUpdateKey, intervalKey, urlsKey]
+
     init(autoUpdate: Bool? = nil, intervalHours: Int? = nil, urls: [GeoResource: String] = [:]) {
         self.autoUpdate = autoUpdate
         self.intervalHours = intervalHours
@@ -117,9 +126,9 @@ struct ConfigurationGeoSettings: Equatable {
      
      
     init(document: [String: Any]) {
-        autoUpdate = Self.bool(document["geo-auto-update"])
-        if let hours = Self.int(document["geo-update-interval"]), hours > 0 { intervalHours = hours }
-        if let geox = document["geox-url"] as? [String: Any] {
+        autoUpdate = Self.bool(document[Self.autoUpdateKey])
+        if let hours = Self.int(document[Self.intervalKey]), hours > 0 { intervalHours = hours }
+        if let geox = document[Self.urlsKey] as? [String: Any] {
             for resource in GeoResource.allCases {
                 guard let raw = geox[resource.rawValue] as? String else { continue }
                 let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)

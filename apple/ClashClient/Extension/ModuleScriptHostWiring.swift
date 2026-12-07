@@ -72,6 +72,18 @@ enum ModuleScriptHostWiring {
      
      
      
+     
+    static func tunnelStarting(userInitiated: Bool, container: URL? = ClashAppIdentifiers.appGroupContainer) {
+        guard let container else { return }
+        let log: (String) -> Void = { ClashLogStore.shared.append($0, stream: .app) }
+        ModuleScriptQuarantine(file: container.appendingPathComponent(ModuleScriptQuarantine.fileName))
+            .tunnelStarted(userInitiated: userInitiated, log: log)
+    }
+
+     
+     
+     
+     
     static func makeRunner(container: URL? = ClashAppIdentifiers.appGroupContainer,
                            routing: ModuleScriptRouting = .none) -> ModuleScriptRunning {
         let log: (String) -> Void = { ClashLogStore.shared.append($0, stream: .app) }

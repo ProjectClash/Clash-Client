@@ -133,11 +133,25 @@ final class ModuleH2UpstreamPool {
      
      
      
+     
+     
+     
+     
     final class Ticket {
         fileprivate var leave: (() -> Void)?
         private(set) var isCancelled = false
+        private let onQueued: ((Bool) -> Void)?
+        private var queued = false
 
-        fileprivate init() {}
+        init(onQueued: ((Bool) -> Void)? = nil) {
+            self.onQueued = onQueued
+        }
+
+        fileprivate func waits(_ waits: Bool) {
+            guard queued != waits else { return }
+            queued = waits
+            onQueued?(waits)
+        }
 
         func cancel() {
             guard !isCancelled else { return }
@@ -145,6 +159,7 @@ final class ModuleH2UpstreamPool {
             let leaving = leave
             leave = nil
             leaving?()
+            waits(false)
         }
     }
 
@@ -166,6 +181,7 @@ final class ModuleH2UpstreamPool {
         func take() -> ((Result<Value, ModuleUpstreamFailure>) -> Void)? {
             let taken = completion
             completion = nil
+            ticket.waits(false)
             return taken
         }
 
@@ -290,6 +306,7 @@ final class ModuleH2UpstreamPool {
             }
             let waiter = Waiter(method: method, ticket: ticket, completion)
             waiting[key, default: []].append(waiter)
+            ticket.waits(true)
             ticket.leave = { [weak self, weak waiter] in
                 guard let self, let waiter else { return }
                 self.waiting[key]?.removeAll { $0 === waiter }
@@ -462,6 +479,7 @@ final class ModuleH2UpstreamPool {
         guard http11Open[key, default: 0] < Self.http11ConnectionsPerUpstream else {
             let waiter = Waiter(method: "", ticket: ticket, completion)
             http11Waiting[key, default: []].append(waiter)
+            ticket.waits(true)
             ticket.leave = { [weak self, weak waiter] in
                 guard let self, let waiter else { return }
                 self.http11Waiting[key]?.removeAll { $0 === waiter }
@@ -538,7 +556,7 @@ final class ModuleH2UpstreamPool {
  
  
  
-final class ModuleH2UpstreamRouter: ModuleUpstreamOpening {
+final class ModuleH2UpstreamRouter: ModuleUpstreamQueueing {
     private let pool: ModuleH2UpstreamPool
     private let base: ModuleUpstreamOpening
     private let shared: ModuleH2StreamShared
@@ -563,6 +581,16 @@ final class ModuleH2UpstreamRouter: ModuleUpstreamOpening {
 
     func open(authority: String, serverName: String, tls: Bool,
               completion: @escaping (Result<ModuleStream, ModuleUpstreamFailure>) -> Void) {
+        open(authority: authority, serverName: serverName, tls: tls, queued: nil, completion: completion)
+    }
+
+    func open(authority: String, serverName: String, tls: Bool, whileQueued: @escaping (Bool) -> Void,
+              completion: @escaping (Result<ModuleStream, ModuleUpstreamFailure>) -> Void) {
+        open(authority: authority, serverName: serverName, tls: tls, queued: whileQueued, completion: completion)
+    }
+
+    private func open(authority: String, serverName: String, tls: Bool, queued: ((Bool) -> Void)?,
+                      completion: @escaping (Result<ModuleStream, ModuleUpstreamFailure>) -> Void) {
         let spare = preopened
         preopened = nil
         guard tls else {
@@ -578,7 +606,7 @@ final class ModuleH2UpstreamRouter: ModuleUpstreamOpening {
             }
             Self.letGo(spare.stream)
         }
-        ticket = pool.prepare(key, fresh: opens > 1) { [self] result in
+        ticket = pool.prepare(key, fresh: opens > 1, ticket: ModuleH2UpstreamPool.Ticket(onQueued: queued)) { [self] result in
             ticket = nil
             switch result {
             case .failure(let failure):
@@ -587,7 +615,7 @@ final class ModuleH2UpstreamRouter: ModuleUpstreamOpening {
                 shared.upstreamOpened()
                 completion(.success(stream))
             case .success(.h2):
-                completion(.success(ModuleH2UpstreamEnd(pool: pool, key: key, shared: shared, queue: queue, say: say)))
+                completion(.success(ModuleH2UpstreamEnd(pool: pool, key: key, shared: shared, queue: queue, whileQueued: queued, say: say)))
             }
         }
     }

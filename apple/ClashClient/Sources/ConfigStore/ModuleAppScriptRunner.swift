@@ -76,7 +76,9 @@ struct ModuleAppScriptResult: Equatable, Sendable {
      
     enum Skip: Hashable, Sendable {
          
-        case quarantined
+         
+         
+        case quarantined(Retry)
          
          
         case paused
@@ -85,9 +87,25 @@ struct ModuleAppScriptResult: Equatable, Sendable {
          
         case other
 
+         
+        enum Retry: Hashable, Sendable {
+             
+            case at(Date)
+             
+            case running
+             
+             
+            case nextConnect
+        }
+
         init(_ reason: ModuleScriptSkipReason) {
             switch reason {
-            case .quarantined: self = .quarantined
+            case .paused(let pause):
+                switch pause.waiting {
+                case .until(let date): self = .quarantined(.at(date))
+                case .retryRunning: self = .quarantined(.running)
+                case .tunnelStart: self = .quarantined(.nextConnect)
+                }
             case .stopped: self = .paused
             case .lowMemory: self = .lowMemory
             case .phaseMismatch, .cancelled, .sourceMissing, .sourceMismatch: self = .other

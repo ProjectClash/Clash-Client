@@ -1,4 +1,5 @@
 import CryptoKit
+import ClashClientKit
 import ClashClientUI
 import SwiftUI
 import UniformTypeIdentifiers
@@ -947,6 +948,16 @@ struct ProfileEditView: View {
         if let refused = error as? ConfigurationRuleSourceCheck.Refusal {
             let marked = refused.line.flatMap { line in text.flatMap { CodeEditorDiagnosticParser.markableLine(line, in: $0) } }
             return EditFailure(message: refused.message(locale: .current), words: nil,
+                               diagnostic: marked.map { CodeEditorDiagnostic(line: $0) })
+        }
+         
+         
+         
+         
+         
+        if let refused = error as? ConfigurationRuleGroupError {
+            let marked = text.flatMap { text in refused.line(in: text).flatMap { CodeEditorDiagnosticParser.markableLine($0, in: text) } }
+            return EditFailure(message: ClashCopy.string(for: refused.sourceText(line: marked), locale: .current), words: nil,
                                diagnostic: marked.map { CodeEditorDiagnostic(line: $0) })
         }
         let classified = ConfigurationFailureClassifier.classify(

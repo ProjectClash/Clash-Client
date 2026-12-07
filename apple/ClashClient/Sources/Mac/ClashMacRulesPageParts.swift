@@ -180,15 +180,14 @@ struct ClashMacRulesPageEditHost: View {
 
     private func table(_ actions: ClashMacRuleEditorActions) -> ClashMacRuleEditorSheet {
         let snapshot = library.snapshot
-        let isRecipe = snapshot.recipes.contains { $0.id == profileID }
         let profile = profiles.profiles.first { $0.id == profileID }
         let section = ClashMacRulesPageCustomRulesSection(actions: customRules, customState: ClashMacRulesPage.customRules(of: profile))
         let title: ClashDisplayText? = ClashMacRulesPage.rulesGroupTitle(profileID: profileID, of: library)
-         
-         
-        var saveAs: (@MainActor (String) -> Void)?
-        if isRecipe { saveAs = saveAsScheme }
         let restores: Bool = ClashMacRulesPage.offersRestore(profileID: profileID, in: snapshot)
+         
+         
+         
+        let saveAs = profileID == LocalDefaultProfileProvisioner.profileID ? nil : saveAsScheme
         let page = ClashMacRuleEditorSheet.RulesPage(leading: AnyView(section), title: title, addRequests: commands.addRequests,
                                                      saveAsScheme: saveAs, schemeName: profile?.label ?? "", offersRestore: restores)
          

@@ -51,7 +51,9 @@ struct ModuleEngineInsight: Equatable {
         let grew = min(counters.rulesLeftOutTooLargeThisRun, counters.rulesLeftOutThisRun)
         if counters.rulesLeftOutThisRun > grew { insight.notices.append(Copy.rewritesStopped) }
         if grew > 0 { insight.notices.append(Copy.rewritesTooLarge) }
-        if counters.rewriteOverBudget + counters.scriptOverBudget > 0 { insight.notices.append(Copy.tooManyRewrites) }
+         
+         
+         
         insight.notices += report.omittedModules.map(Copy.leftOut)
          
          
@@ -95,8 +97,6 @@ struct ModuleEngineInsight: Equatable {
          
         static let rewritesTooLarge: AuthoredText =
             .app("Some rewrites made results too large and were stopped; they come back when you reconnect.")
-         
-        static let tooManyRewrites: AuthoredText = .app("Your modules have too many rewrites and scripts, so some were skipped.")
 
          
          
@@ -160,7 +160,7 @@ struct ModuleEngineInsight: Equatable {
         static var every: [AuthoredText] {
             [scriptsOnHold, rewritesAndScriptsOnHold, scriptsUnavailable,
              certificateUnreadable, rewritesStopped,
-             rewritesTooLarge, tooManyRewrites, moduleNotLoaded("A"), moduleTooLarge("A"), tooManyModulesOn("A"),
+             rewritesTooLarge, moduleNotLoaded("A"), moduleTooLarge("A"), tooManyModulesOn("A"),
              leftOut(.init(id: "a", name: "", reason: .unreadable, detail: "")),
              leftOut(.init(id: "a", name: "", reason: .overBudget, detail: "")),
              leftOut(.init(id: "a", name: "", reason: .overSharedBudget, detail: "")), pinned("a.example"),

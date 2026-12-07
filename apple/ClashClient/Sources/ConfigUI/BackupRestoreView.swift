@@ -813,20 +813,11 @@ private struct BackupRestorePreviewSheet: View {
                     .font(ClashPlatformLayout.pageUsesSystemSettingsIdiom ? ClashMacSettingsType.value : .caption)
                     .foregroundStyle(.secondary)
             }
-            Button(role: preview.removedCount > 0 || preview.profileListUnreadable ? .destructive : nil) {
-                onRestore(scope)
-            } label: {
-                Label {
-                    Text(clash: .copy(scope.restoreButtonKey))
-                } icon: {
-                    Image(systemName: ClashSymbol.arrowUturnBackward.name)
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .clashPrimaryActionButtonStyle()
-            .clashCapsuleButtonBorderShape()
-            .controlSize(.regular)
-            .accessibilityIdentifier("backup.preview.restore")
+            BackupRestoreRunButton(
+                scope: scope,
+                destructive: preview.removedCount > 0 || preview.profileListUnreadable,
+                onRestore: onRestore
+            )
         }
     }
 
@@ -846,6 +837,42 @@ private struct BackupRestorePreviewSheet: View {
         case .unchanged: return .secondary
         case .removed: return .red
         }
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+struct BackupRestoreRunButton: View {
+    let scope: BackupRestoreScope
+    let destructive: Bool
+    let onRestore: (BackupRestoreScope) -> Void
+
+    var body: some View {
+        Button(role: destructive ? .destructive : nil) {
+            onRestore(scope)
+        } label: {
+             
+             
+             
+             
+             
+             
+             
+             
+            HStack(alignment: .firstTextBaseline) {
+                Image(systemName: ClashSymbol.arrowUturnBackward.name)
+                    .accessibilityHidden(true)
+                Text(clash: .copy(scope.restoreButtonKey))
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .clashPrimaryActionButtonStyle()
+        .clashCapsuleButtonBorderShape()
+        .controlSize(.regular)
+        .accessibilityIdentifier("backup.preview.restore")
     }
 }
 

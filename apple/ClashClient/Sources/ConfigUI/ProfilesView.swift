@@ -1565,6 +1565,10 @@ final class ProfilesViewModel: ObservableObject {
             .sink { [weak self] _, _ in
                 self?.publishWidgetFacts()
             }
+         
+         
+         
+        vpn.takeTunnelSwitchPublishing(by: self) { [weak self] in await self?.publishForTunnelSwitch() }
 #if !os(macOS)
          
          
@@ -7070,6 +7074,16 @@ final class ProfilesViewModel: ObservableObject {
      
      
      
+    func moduleActivityAttribution() async -> ModuleActivityAttribution? {
+        guard let container else { return nil }
+        return await Task.detached(priority: .userInitiated) {
+            ModuleActivityAttribution.read(ModuleLocations(container: container))
+        }.value
+    }
+
+     
+     
+     
      
      
      
@@ -7423,6 +7437,46 @@ final class ProfilesViewModel: ObservableObject {
               let profile = profiles.first(where: { $0.id == id })
         else { return }
         restage(profile, inUse: id)
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    func publishForTunnelSwitch() async {
+        await waitForPendingActivation()
+        guard let id = activeProfileID, let profile = profiles.first(where: { $0.id == id }) else { return }
+         
+         
+         
+         
+         
+         
+         
+         
+        guard busyProfileID == nil else {
+            if pendingActivation == nil {
+                startActivation(profile, applyToTunnel: false, preferCachedSource: true, inBackground: true,
+                                because: ClashPerf.Reason.tunnelSwitch)
+            }
+            return
+        }
+         
+         
+         
+         
+        startActivation(profile, applyToTunnel: false, preferCachedSource: true, runtimeCarriesChange: true,
+                        inBackground: true, because: ClashPerf.Reason.tunnelSwitch)
+        await waitForPendingActivation()
     }
 
      

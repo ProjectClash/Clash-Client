@@ -55,6 +55,8 @@ extension ModuleIgnoredReason {
             return Self.scriptUnusable
         case .missingArgument(let name):
             return .app("The %@ setting is missing, so this line was skipped.", arguments: [name])
+        case .missingArgumentIn(let parameter, let name):
+            return .app("%@ uses the %@ setting, which is missing, so this line was skipped.", arguments: [parameter, name])
         case .scriptTurnedOff:
             return .app("This script is turned off in the module.")
         case .argumentsOverLimit:
@@ -241,12 +243,12 @@ enum ModuleStoredSentence {
      
      
     private static let addTimeRefusals: [String: ModuleRefusal] = {
-        let all: [ModuleRefusal] = [.quantumultX, .notAModule, .otherPlatform([]), .notText, .tooLarge(0),
+        let all: [ModuleRefusal] = [.quantumultX, .notAModule, .emptyModule, .otherPlatform([]), .notText, .tooLarge(0),
                                            .unreadableYAML(""), .notAnAddress, .requirementNotMet]
         var keys: [String: ModuleRefusal] = [:]
         for refusal in all {
             switch refusal {
-            case .quantumultX, .notAModule, .otherPlatform, .notText, .tooLarge, .unreadableYAML, .notAnAddress,
+            case .quantumultX, .notAModule, .emptyModule, .otherPlatform, .notText, .tooLarge, .unreadableYAML, .notAnAddress,
                  .requirementNotMet:
                 guard case .app(let key, _) = refusal.authoredText,
                       ModuleStore.updateFailureText(for: refusal, linked: true) != refusal.authoredText else { continue }
@@ -444,6 +446,8 @@ extension ModuleRefusal {
          
         case .quantumultX: return .app("This kind of module isn't supported.")
         case .notAModule, .notText: return .app("This isn't a module, so it wasn't added.")
+         
+        case .emptyModule: return .app("This module is empty, so it wasn't added.")
         case .otherPlatform: return .app("This module is for another kind of device, so it wasn't added.")
         case .tooLarge: return .app("This module is too large, so it wasn't added.")
         case .unreadableYAML(let message):
@@ -451,6 +455,22 @@ extension ModuleRefusal {
                         arguments: [ModuleParser.prefix(message, bytes: ModuleParser.maximumShownBytes)])
         case .notAnAddress: return .app("No link found. Paste a module link or the module itself.")
         case .requirementNotMet: return .app("This module needs features Clash doesn't have yet.")
+        }
+    }
+}
+
+extension ModuleRefusal {
+     
+     
+     
+     
+    var savedText: AuthoredText {
+        switch self {
+        case .notAModule, .notText: return .app("This isn't a module, so it wasn't saved.")
+        case .emptyModule: return .app("This module is empty, so it wasn't saved.")
+        case .otherPlatform: return .app("This module is for another kind of device, so it wasn't saved.")
+        case .tooLarge: return .app("This module is too large, so it wasn't saved.")
+        case .quantumultX, .unreadableYAML, .notAnAddress, .requirementNotMet: return authoredText
         }
     }
 }

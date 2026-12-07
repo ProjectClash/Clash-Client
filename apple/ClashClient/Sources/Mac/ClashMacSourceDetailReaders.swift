@@ -13,9 +13,11 @@ enum ClashMacSourceDetailReaders {
         let configurations = profiles.profiles.map {
             LibraryUsage.Configuration(id: $0.id, name: ProfileRowPresentation.label(for: $0, locale: locale))
         }
+        let ownFiles = profiles.ownFileOriginals
         let read = try await Task.detached(priority: .userInitiated) { () throws -> ClashMacSourceReaders? in
             guard let facts = try NodeSourceDetailFacts.read(sourceID: sourceID, configurationID: nil, in: store,
-                                                             configurations: configurations, locale: locale) else { return nil }
+                                                             configurations: configurations, locale: locale,
+                                                             ownFiles: ownFiles) else { return nil }
             return ClashMacSourceReaders(uses: facts.uses.map { ClashMacSourceUse(id: $0.id, name: $0.name, how: $0.how) },
                                          deletionNote: facts.deletionNote(locale: locale))
         }.value

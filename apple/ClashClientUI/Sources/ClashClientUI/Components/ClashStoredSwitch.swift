@@ -118,13 +118,23 @@ public final class ClashStoredValues<Key: Hashable, Value: Equatable>: Observabl
     private var runner: Task<Void, Never>?
     private let readBackTimeout: TimeInterval
     private let turns: ClashWriteTurns?
+     
+     
+    private let wait: @MainActor (TimeInterval) async -> Void
 
      
      
      
-    public init(readBackTimeout: TimeInterval = 2, turns: ClashWriteTurns? = nil) {
+    public convenience init(readBackTimeout: TimeInterval = 2, turns: ClashWriteTurns? = nil) {
+        self.init(readBackTimeout: readBackTimeout, turns: turns) { seconds in
+            try? await Task.sleep(nanoseconds: UInt64(max(0, seconds) * 1_000_000_000))
+        }
+    }
+
+    init(readBackTimeout: TimeInterval, turns: ClashWriteTurns? = nil, wait: @escaping @MainActor (TimeInterval) async -> Void) {
         self.readBackTimeout = readBackTimeout
         self.turns = turns
+        self.wait = wait
     }
 
      
@@ -291,9 +301,9 @@ public final class ClashStoredValues<Key: Hashable, Value: Equatable>: Observabl
 
      
     private func letGo(_ key: Key, press number: Int) {
-        let delay = UInt64(max(0, readBackTimeout) * 1_000_000_000)
+        let wait = self.wait, timeout = readBackTimeout
         Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: delay)
+            await wait(timeout)
             guard let self, self.unread[key] == number else { return }
             self.change(key) { self.settle(key) }
         }

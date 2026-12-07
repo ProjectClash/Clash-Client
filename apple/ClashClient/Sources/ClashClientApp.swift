@@ -893,6 +893,7 @@ struct AppShellView: View {
             Task { await PublishedRuntimeHandover.apply(vpn: vpn, profileID: published.profileID) }
         }
         .onReceive(NotificationCenter.default.publisher(for: .clashProviderContentChanged)) { note in
+            ProviderFirstLoadRetry.recheckFailedRuleSets()
              
              
              
@@ -977,11 +978,11 @@ struct AppShellView: View {
         .environment(\.configurationLinkedPage, ConfigurationLinkedPages(from: [proxyShare, profiles, command, vpn, nodes]) {
             [proxyShare, profiles, command, vpn, nodes] page in
             switch page {
-            case .owner(.lanSharing):
+            case .owner(.lanSharing), .ownedKey(.lanSharing, _):
                 return AnyView(ProxyShareView(model: proxyShare))
-            case .owner(.clientSettings):
+            case .owner(.clientSettings), .ownedKey(.clientSettings, _):
                 return AnyView(ConfigurationClientSettingsPage(profiles: profiles, command: command))
-            case .owner:
+            case .owner, .ownedKey:
                 return nil
              
              
@@ -1425,6 +1426,10 @@ struct AppShellView: View {
                 navigate(to: .utilities(.activity))
             },
             openDNSQuery: { navigate(to: .dnsQuery) },
+             
+            openProviders: { navigate(to: .utilities(.providers)) },
+             
+            openGeoResources: { navigate(to: .more(.geoResources)) },
             rebind: rebind
         )
     }

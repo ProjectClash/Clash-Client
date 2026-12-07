@@ -349,6 +349,9 @@ final class ModuleH2Connection {
     private var lastPeerStream: UInt32 = 0
      
      
+    var askedOn: Bool { lastPeerStream != 0 }
+     
+     
      
      
     private(set) var idledOutUnasked = false

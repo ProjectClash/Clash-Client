@@ -370,6 +370,10 @@ struct ConfigurationCreationAdapter: View {
 
 struct ConfigurationNodeSourceAdapter: View {
     var editorState: CustomNodesEditorState? = nil
+     
+     
+     
+    var hostedSave: ClashHostedSave? = nil
     var isFirstConfigurationStep = false
     var tabHeader: ((Bool) -> AnyView)? = nil
     let accept: (ConfigurationSourcePayload) async throws -> Void
@@ -398,7 +402,8 @@ struct ConfigurationNodeSourceAdapter: View {
     var body: some View {
         CustomNodesView(profile: profile, sourceYAML: emptyNodeDocument,
             dialerCandidates: dialerCandidates,
-            tabHeader: tabHeader, editorState: editorState,
+            ownsNavigationContainer: hostedSave == nil,
+            tabHeader: tabHeader, editorState: editorState, hostedSave: hostedSave,
             loadDraft: { try ProfileProviderDefinitionsDraft(profile: profile, baselineYAML: emptyNodeDocument) },
             saveDraft: { _ in throw ConfigurationLibraryError.unreadable },
             savePayloadAsync: { definition in
@@ -975,6 +980,10 @@ struct ConfigurationSourceLibraryAdapter: View {
     @Environment(\.clashFeedback) private var feedback
     @ObservedObject var model: ProfilesViewModel
     @State var library: ConfigurationLibrarySnapshot
+     
+     
+     
+    @State private var downloaders: [String: Set<String>] = [:]
     let changed: (ConfigurationLibrarySnapshot) -> Void
     let close: () -> Void
      
@@ -1093,8 +1102,8 @@ struct ConfigurationSourceLibraryAdapter: View {
                 pageTitle: embedded ? .copy("Node Library") : nil,
                  
                  
-                usage: { [library, configurations] id in
-                    ClashLibraryUsageCopy.text(library.usage(ofSource: id, profiles: configurations))
+                usage: { [library, configurations, downloaders] id in
+                    ClashLibraryUsageCopy.text(library.usage(ofSource: id, profiles: configurations, downloadedBy: downloaders[id] ?? []))
                 })
             .modifier(ConfigurationSourceUpdateConflictFor(id: $conflictSourceID) { id in updateSource(id, replacingRules: true) })
             .profileQuickAddPresenters(quickAdd)
@@ -1119,6 +1128,15 @@ struct ConfigurationSourceLibraryAdapter: View {
                     else { await reload() }
                 }
                 await loadCollections()
+            }
+             
+             
+             
+             
+             
+            .task(id: "\(library.generation)-\(model.savedConfigurationGeneration)") {
+                let read = await model.nodeSourceDownloaders(library)
+                if !Task.isCancelled { downloaders = read }
             }
             .onReceive(NotificationCenter.default.publisher(for: ConfigurationSourceRefusals.didChange)) { _ in
                 refusals = model.sourceRefusals()
@@ -2808,6 +2826,7 @@ private struct ConfigurationChainDetail: View {
 
 struct ConfigurationNodeSourceEditor: View {
     @Environment(\.locale) private var locale
+    @Environment(\.clashFeedback) private var feedback
     let model: ProfilesViewModel
     let record: ConfigurationSourceRecord
     let changed: (ConfigurationLibrarySnapshot) -> Void
@@ -2826,6 +2845,15 @@ struct ConfigurationNodeSourceEditor: View {
                     guard let text else { return }
                     guard files.isEmpty else { throw CocoaError(.featureUnsupported) }
                     changed(try await model.saveConfigurationNodeSource(version, yaml: text))
+                     
+                     
+                     
+                    let id = record.id
+                    Task { [feedback] in
+                        guard let reach = await model.nodeSourceEditReach(id) else { return }
+                        feedback?.show(.success(title: .copy("Saved"), message: reach,
+                                                accessibilityIdentifier: "feedback.node-source.saved"))
+                    }
                 }
             } else if let errorMessage {
                 Form {
@@ -2900,7 +2928,8 @@ struct ConfigurationTowerManualRuleEditor: View {
                             throw refused
                         }
                         var updated = original
-                        try updated.replaceContents(root)
+                         
+                        try updated.replaceContents(root, requiringGroupTypes: true)
                         return updated
                     }.value
                     try await accept(value)
@@ -3630,13 +3659,10 @@ struct ConfigurationNodeScopeAdapter: View {
                             payload = try store.payload(.init(source))
                         }
                         let document = try OrderedJSON.parse(payload.documentJSON)
-                        let nodes: [ClashConfigurationSelectableNode]
-                        if case .array(let entries) = document.topLevelValue("proxies") {
-                            nodes = entries.compactMap { node in
-                                guard let name = node.topLevelValue("name")?.foundationValue as? String else { return nil }
-                                return .init(name: name, type: node.topLevelValue("type")?.foundationValue as? String ?? "")
-                            }
-                        } else { nodes = [] }
+                         
+                         
+                        let nodes = ConfigurationSourceContents.inlineNodes(in: document)
+                            .map { ClashConfigurationSelectableNode(name: $0.name, type: $0.type) }
                         return (ConfigurationCollection.read(sourceID: source.id, document: document, kind: .nodes), nodes)
                     }.value
                     nodes = result.1
@@ -3992,14 +4018,23 @@ enum ConfigurationCompletionPreview {
         var index = 0
         func row(_ node: OrderedJSON) -> ClashConfigurationReadRow {
             defer { index += 1 }
+             
+             
+            let dialer = (node.topLevelValue("dialer-proxy")?.foundationValue as? String)
+                .flatMap { ConfigurationNodeChain.isEntryName($0) ? nil : $0 }
             return .init(title: node.topLevelValue("name")?.foundationValue as? String ?? String(index + 1),
                 subtitle: node.topLevelValue("type")?.foundationValue as? String,
-                content: node.serialized(), nodeIndex: index,
-                chainedThrough: node.topLevelValue("dialer-proxy")?.foundationValue as? String)
+                content: node.serialized(), nodeIndex: index, chainedThrough: dialer)
         }
         var sections: [ClashConfigurationReadSection] = []
-        if case .array(let values) = document.topLevelValue("proxies"), !values.isEmpty {
-            sections.append(.init(title: "Nodes", rows: values.map(row)))
+         
+         
+         
+        if case .array(let values) = document.topLevelValue("proxies") {
+            let nodes = values.filter {
+                !ConfigurationNodeChain.isEntryName($0.topLevelValue("name")?.foundationValue as? String ?? "")
+            }
+            if !nodes.isEmpty { sections.append(.init(title: "Nodes", rows: nodes.map(row))) }
         }
         let references = prepared.recipe.sources
         let payloads = try references.map { reference in

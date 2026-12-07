@@ -82,6 +82,15 @@ public struct ClashMacRuleEditorActions {
      
      
      
+     
+    public var checkSourceText: ClashMacRuleSourceCheck? = nil
+     
+     
+    public var sourceEditor: (@MainActor (Binding<String>, ClashMacSourceMark?) -> AnyView)? = nil
+     
+     
+     
+     
     public var keptRulesPane: (@MainActor () -> AnyView)? = nil
      
      
@@ -365,6 +374,11 @@ public struct ClashMacRuleEditorSheet: View {
     @State private var sourceText = ""
      
     @State private var shownSourceText = ""
+     
+    @State private var sourceMark: ClashMacSourceMark?
+     
+     
+    @State private var sourceReload = 0
 
      
     @State private var savesAgain = false
@@ -732,8 +746,10 @@ public struct ClashMacRuleEditorSheet: View {
      
      
      
+     
+     
     static func changeNote(_ actions: ClashMacRuleEditorActions, pane: Pane, presentation: Presentation) -> String? {
-        guard presentation == .page, [Pane.rules, .ruleSets, .subRules].contains(pane) else { return nil }
+        guard presentation == .page, [Pane.rules, .ruleSets, .subRules, .groups].contains(pane) else { return nil }
         return actions.changeNote?()
     }
 
@@ -1012,14 +1028,23 @@ public struct ClashMacRuleEditorSheet: View {
     private func sourcePane(_ state: ClashMacRuleEditorState) -> some View {
         let currentJSON = Self.sourceText(state)
         return VStack(spacing: 0) {
-            TextEditor(text: $sourceText)
-                .font(.body.monospaced())
-                .padding(12)
-                .accessibilityIdentifier("configuration-center.rule-editor.source.text")
+            Group {
+                 
+                if let sourceEditor = actions.sourceEditor {
+                    sourceEditor($sourceText, sourceMark)
+                        .id(sourceReload)
+                } else {
+                    TextEditor(text: $sourceText)
+                        .font(.body.monospaced())
+                        .padding(12)
+                }
+            }
+            .accessibilityIdentifier("configuration-center.rule-editor.source.text")
             Divider()
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Button(role: .destructive) { confirmsReset = true } label: { Text(clash: .copy("Reset")) }
+                        .disabled(busy)
                         .accessibilityIdentifier("configuration-center.rule-editor.source.reset")
                     Spacer()
                     Button { applySourceText() } label: { Text(clash: .copy("Done")) }
@@ -1040,6 +1065,8 @@ public struct ClashMacRuleEditorSheet: View {
             let text = await Task.detached { (try? convert?(currentJSON)) ?? currentJSON }.value
             shownSourceText = text
             sourceText = text
+            sourceMark = nil
+            sourceReload += 1
         }
     }
 
@@ -1049,21 +1076,68 @@ public struct ClashMacRuleEditorSheet: View {
     private func applySourceText() {
         let text = sourceText
         let convert = actions.documentFromText
+         
+         
+        let check = actions.checkSourceText
+        let previous = state?.draft.currentDocument() ?? .object([])
+        let readerLocale = locale
         busy = true
         Task {
             defer { busy = false }
             do {
-                let root = try await Task.detached { try OrderedJSON.parse(try convert?(text) ?? text) }.value
-                if case .object(let entries) = root,
-                   entries.contains(where: { !ConfigurationRuleDocument.keys.contains($0.key) }) {
-                    throw ClashMacRuleSourceError.foreignKeys
-                }
-                try mutateThrowing { draft in try draft.replaceContents(root) }
+                let root = try await Task.detached(priority: .userInitiated) {
+                    try Self.sourceDocument(text, convert: convert, check: check, previous: previous, locale: readerLocale)
+                }.value
+                 
+                 
+                 
+                try mutateThrowing { draft in try Self.replaceContents(of: &draft, with: root, text: text, locale: readerLocale) }
+                sourceMark = nil
             } catch ClashMacRuleSourceError.foreignKeys {
                 error = ClashCopy.string("Only rules and policy groups belong here. Add nodes in Node Library.", locale: locale)
+            } catch let refused as ClashMacRuleSourceRefusal {
+                error = refused.message
+                 
+                sourceMark = sourceText == text ? refused.line.map(ClashMacSourceMark.init(line:)) : nil
             } catch {
                 self.error = ClashErrorCopy.message(error, locale: locale)
             }
+        }
+    }
+
+     
+     
+     
+    nonisolated static func sourceDocument(_ text: String, convert: (@Sendable (String) throws -> String)?,
+                                           check: ClashMacRuleSourceCheck?, previous: OrderedJSON,
+                                           locale: Locale) throws -> OrderedJSON {
+        let root = try OrderedJSON.parse(try convert?(text) ?? text)
+        if case .object(let entries) = root,
+           entries.contains(where: { !ConfigurationRuleDocument.keys.contains($0.key) }) {
+            throw ClashMacRuleSourceError.foreignKeys
+        }
+        if let refused = try check?(text, root, previous, locale) { throw refused }
+        return root
+    }
+
+     
+     
+     
+    nonisolated static func sourceRefusal(_ error: Error, text: String, locale: Locale) -> ClashMacRuleSourceRefusal? {
+        guard let refused = error as? ConfigurationRuleGroupError, case .untyped = refused else { return nil }
+        let line = refused.line(in: text)
+        return ClashMacRuleSourceRefusal(line: line, message: ClashCopy.string(for: refused.sourceText(line: line), locale: locale))
+    }
+
+     
+     
+     
+    nonisolated static func replaceContents(of draft: inout ConfigurationRuleDraft, with root: OrderedJSON,
+                                            text: String, locale: Locale) throws {
+        do {
+            try draft.replaceContents(root, requiringGroupTypes: true)
+        } catch {
+            throw sourceRefusal(error, text: text, locale: locale) ?? error
         }
     }
 
@@ -1777,6 +1851,9 @@ public struct ClashMacRuleEditorSheet: View {
             edited = true
             error = nil
             saveOnPage()
+        } catch let refused as ClashMacRuleSourceRefusal {
+             
+            throw refused
         } catch {
             let message = Self.refusal(error, locale: locale)
             self.error = message
@@ -1870,6 +1947,11 @@ public struct ClashMacRuleEditorSheet: View {
         resetPending = presentation == .page
         do {
             try mutateThrowing { draft in try draft.replaceContents(OrderedJSON.parse(state.resetDocument)) }
+             
+             
+            sourceText = shownSourceText
+            sourceMark = nil
+            sourceReload += 1
         } catch {
              
             resetPending = false
@@ -3915,6 +3997,35 @@ struct ClashMacNamePrompt: View {
 }
 
 private enum ClashMacRuleSourceError: Error { case foreignKeys }
+
+ 
+ 
+public typealias ClashMacRuleSourceCheck = @Sendable (_ text: String, _ document: OrderedJSON, _ previous: OrderedJSON,
+                                                      _ locale: Locale) throws -> ClashMacRuleSourceRefusal?
+
+ 
+ 
+ 
+public struct ClashMacRuleSourceRefusal: Error, Equatable, Sendable {
+    public var line: Int?
+    public var message: String
+
+    public init(line: Int?, message: String) {
+        self.line = line
+        self.message = message
+    }
+}
+
+ 
+ 
+public struct ClashMacSourceMark: Equatable, Sendable {
+    public let id = UUID()
+    public let line: Int
+
+    public init(line: Int) {
+        self.line = line
+    }
+}
 
  
 private struct ClashMacEditRefusal: LocalizedError {

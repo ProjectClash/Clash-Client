@@ -12,6 +12,104 @@ private enum ProfileRoutingDestination: String, Identifiable {
  
  
 
+ 
+ 
+ 
+struct ProfileRouteFocus: Equatable {
+    enum Door: Equatable {
+        case excludedRoutes, ruleSetRoutes, tunnelAddresses, behavior
+
+         
+        var tunKeys: [String] {
+            switch self {
+            case .excludedRoutes: ["route-exclude-address"]
+            case .ruleSetRoutes: ["route-address-set", "route-exclude-address-set"]
+            case .tunnelAddresses: ["inet6-address", "loopback-address"]
+            case .behavior: ["strict-route", "endpoint-independent-nat", "udp-timeout", "icmp-timeout"]
+            }
+        }
+    }
+     
+    let door: Door?
+    let key: String
+
+    init(door: Door?, key: String) { self.door = door; self.key = key }
+
+    init?(tunKey key: String) {
+        switch key {
+        case "route-address": door = nil
+        case "route-exclude-address": door = .excludedRoutes
+        case "route-address-set", "route-exclude-address-set": door = .ruleSetRoutes
+        case "inet6-address", "loopback-address": door = .tunnelAddresses
+        case "strict-route", "endpoint-independent-nat", "udp-timeout", "icmp-timeout": door = .behavior
+        default: return nil
+        }
+        self.key = key
+    }
+}
+
+ 
+ 
+ 
+private struct ProfileRouteMark: ViewModifier {
+    let active: Bool
+    @State private var lit = false
+
+    func body(content: Content) -> some View {
+        content
+            .listRowBackground(lit ? Rectangle().fill(.tint.opacity(0.18)) : nil)
+            .task {
+                guard active else { return }
+                lit = true
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                withAnimation(.easeOut(duration: 0.6)) { lit = false }
+            }
+    }
+}
+
+ 
+ 
+ 
+struct ProfileRouteDoorNote {
+     
+    let scopeFooter: ClashDisplayText?
+    let module: String?
+     
+     
+    var deviations: ConfigDeviationReport? = nil
+    var deviationFields: [String] = []
+    var scope: ClashDisplayText { scopeFooter ?? .copy("These settings apply to every profile.") }
+}
+
+private struct ProfileRouteSaveNote: View {
+    let note: ProfileRouteDoorNote
+
+    var body: some View {
+        Section {
+            Label {
+                Text(clash: .copy(note.scopeFooter == nil
+                    ? "Saving applies tunnel and route settings to every profile and may restart the active tunnel."
+                    : "Saving may restart the tunnel."))
+                    .font(ClashPlatformLayout.pageUsesSystemSettingsIdiom ? ClashMacSettingsType.footnote : .footnote)
+                    .foregroundStyle(.secondary)
+            } icon: {
+                Image(systemName: ClashSymbol.checkmarkShieldFill.name)
+                    .foregroundStyle(.green)
+            }
+            .accessibilityIdentifier("profile-route-preset.restart-note")
+        } footer: {
+            if let module = note.module {
+                Text(clash: .format("Module “%@” changes settings in here.", [module]))
+                    .accessibilityIdentifier("profile-route-preset.module-note")
+            }
+        }
+        if !note.deviationFields.isEmpty {
+            ConfigDeviationSection(report: note.deviations, fields: note.deviationFields,
+                                   identifierPrefix: "profile-route-preset.deviation")
+        }
+    }
+}
+
 private enum ProfileRouteCoverageMode: Hashable {
     case profileDefault
     case bypassPrivate
@@ -37,6 +135,10 @@ struct ProfileRoutePresetView: View {
     var ownsNavigationContainer: Bool
      
      
+     
+    var focus: ProfileRouteFocus? = nil
+     
+     
     var scopeFooter: ClashDisplayText?
     @State private var isSaving = false
     let save: (ProfileRoutePresetDraft) async throws -> Void
@@ -59,16 +161,30 @@ struct ProfileRoutePresetView: View {
      
      
     @State private var modules: ModuleGlobalManifest?
+     
+    @State private var markShown = false
+     
+    private var marked: String? { markShown ? nil : focus?.key }
+     
+     
+    private func doorNote(_ door: ProfileRouteFocus.Door) -> ProfileRouteDoorNote {
+        ProfileRouteDoorNote(scopeFooter: scopeFooter, module: routeModule(among: door.tunKeys),
+                             deviations: deviations,
+                              
+                             deviationFields: door.tunKeys.flatMap { ["tun." + $0, "tun." + $0 + "."] })
+    }
 
     init(
         profile: Profile,
         sourceYAML: String? = nil,
         ownsNavigationContainer: Bool = true,
         scopeFooter: ClashDisplayText? = nil,
+        focus: ProfileRouteFocus? = nil,
         save: @escaping (ProfileRoutePresetDraft) async throws -> Void
     ) {
         self.profile = profile
         self.ownsNavigationContainer = ownsNavigationContainer
+        self.focus = focus
         self.scopeFooter = scopeFooter
         self.save = save
         let seed = ProfileRoutePresetDraft(profile: profile, sourceYAML: sourceYAML)
@@ -79,8 +195,13 @@ struct ProfileRoutePresetView: View {
      
      
     private var routeModule: String? {
+        routeModule(among: ["route-exclude-address", "route-address", "inet6-address", "route-address-set", "route-exclude-address-set"])
+    }
+
+     
+    private func routeModule(among keys: [String]) -> String? {
         guard let modules else { return nil }
-        for key in ["route-exclude-address", "route-address", "inet6-address", "route-address-set", "route-exclude-address-set"] {
+        for key in keys {
             if let note = modules.settingNote(at: ["tun", key], in: .object([("tun", .object([(key, .array([]))]))])) {
                 return note.module
             }
@@ -121,7 +242,42 @@ struct ProfileRoutePresetView: View {
         .clashCapturesDismiss(dismiss)
     }
 
-    private var content: some View {
+     
+     
+     
+     
+    @ViewBuilder
+    private var page: some View {
+        switch focus?.door {
+        case .excludedRoutes?:
+            ProfileRouteExcludedRoutesView(routes: $draft.excludedRoutes,
+                                           inheritedRoutes: draft.inheritedListBase("tun.route-exclude-address"),
+                                           note: doorNote(.excludedRoutes))
+        case .ruleSetRoutes?:
+            ProfileRouteRuleSetsView(
+                included: $draft.includedRouteSets,
+                excluded: $draft.excludedRouteSets,
+                inheritedIncluded: draft.inheritedListBase("tun.route-address-set"),
+                inheritedExcluded: draft.inheritedListBase("tun.route-exclude-address-set"),
+                note: doorNote(.ruleSetRoutes)
+            )
+        case .tunnelAddresses?:
+            ProfileTunnelAddressesView(
+                ipv6Addresses: $draft.ipv6Addresses,
+                loopbackAddresses: $draft.loopbackAddresses,
+                inheritedIPv6: draft.inheritedListBase("tun.inet6-address"),
+                inheritedLoopback: draft.inheritedListBase("tun.loopback-address"),
+                marked: marked,
+                note: doorNote(.tunnelAddresses)
+            )
+        case .behavior?:
+            ProfileRouteBehaviorView(draft: $draft, marked: marked, note: doorNote(.behavior))
+        case nil:
+            overview
+        }
+    }
+
+    private var overview: some View {
          
          
          
@@ -142,6 +298,7 @@ struct ProfileRoutePresetView: View {
                         Text("Custom").tag(ProfileRouteCoverageMode.custom)
                     }
                 }
+                .modifier(ProfileRouteMark(active: marked == "route-address"))
 
                 if coverageMode.wrappedValue == .custom {
                     StringListEditor(
@@ -213,18 +370,7 @@ struct ProfileRoutePresetView: View {
                 }
             }
 
-            Section {
-                Label {
-                    Text(clash: .copy(scopeFooter == nil
-                        ? "Saving applies tunnel and route settings to every profile and may restart the active tunnel."
-                        : "Saving may restart the tunnel."))
-                        .font(ClashPlatformLayout.pageUsesSystemSettingsIdiom ? ClashMacSettingsType.footnote : .footnote)
-                        .foregroundStyle(.secondary)
-                } icon: {
-                    Image(systemName: ClashSymbol.checkmarkShieldFill.name)
-                        .foregroundStyle(.green)
-                }
-            }
+            ProfileRouteSaveNote(note: ProfileRouteDoorNote(scopeFooter: scopeFooter, module: nil))
 
             ConfigDeviationSection(
                 report: deviations,
@@ -238,6 +384,23 @@ struct ProfileRoutePresetView: View {
                 }
             }
         }
+        .clashPageTitle("Tunnel & Routes")
+    }
+
+    private var content: some View {
+        page
+            .task {
+                guard focus != nil else { return }
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                markShown = true
+            }
+             
+            .safeAreaInset(edge: .bottom) {
+                if focus?.door != nil, !error.isEmpty {
+                    ClashStatusMessage(text: .copy(error), kind: .error)
+                        .padding()
+                }
+            }
         .task { modules = await ModuleGlobalManifest.published() }
         .task(id: RunningCoreDeviations.taskKey(for: profile)) {
             let profile = profile
@@ -260,7 +423,6 @@ struct ProfileRoutePresetView: View {
                 discard: { draft = openedWith }
             )
         )
-        .clashPageTitle("Tunnel & Routes")
         .clashMacProductModalBar {
             if insideProductModal {
                 ClashModalActionBar(
@@ -479,8 +641,11 @@ private struct ProfileRouteExcludedRoutesView: View {
     @Binding var routes: ProfileStringListOverride
     let inheritedRoutes: InheritedListBase
 
+     
+    var note: ProfileRouteDoorNote? = nil
+
     var body: some View {
-        ClashMacSettingsFormContainer {
+        ClashMacSettingsFormContainer(scopeFooter: note?.scope) {
             Section {
                 sourcePicker("Excluded Routes", value: $routes, inherited: inheritedRoutes, upstreamDefault: UpstreamListDefault.pinned(for: "tun.route-exclude-address"))
             } footer: {
@@ -507,6 +672,7 @@ private struct ProfileRouteExcludedRoutesView: View {
                     Text("Routes Kept Outside Clash")
                 }
             }
+            if let note { ProfileRouteSaveNote(note: note) }
         }
         
         .clashPageTitle("Excluded Routes")
@@ -525,8 +691,11 @@ private struct ProfileRouteRuleSetsView: View {
     let inheritedIncluded: InheritedListBase
     let inheritedExcluded: InheritedListBase
 
+     
+    var note: ProfileRouteDoorNote? = nil
+
     var body: some View {
-        ClashMacSettingsFormContainer {
+        ClashMacSettingsFormContainer(scopeFooter: note?.scope) {
             Section {
                 sourcePicker("Included Rule Sets", value: $included, inherited: inheritedIncluded, upstreamDefault: UpstreamListDefault.pinned(for: "tun.route-address-set"))
                 if included.isOverridden {
@@ -571,6 +740,7 @@ private struct ProfileRouteRuleSetsView: View {
             } footer: {
                 Text("Use IP-CIDR rule-provider names from this profile. Clash resolves them before starting the Network Extension.")
             }
+            if let note { ProfileRouteSaveNote(note: note) }
         }
         
         .clashPageTitle("Rule-Set Routes")
@@ -588,52 +758,70 @@ private struct ProfileTunnelAddressesView: View {
     @Binding var loopbackAddresses: ProfileStringListOverride
     let inheritedIPv6: InheritedListBase
     let inheritedLoopback: InheritedListBase
+     
+    var marked: String? = nil
+
+     
+    var note: ProfileRouteDoorNote? = nil
 
     var body: some View {
-        ClashMacSettingsFormContainer {
-            Section {
-                sourcePicker("Tunnel IPv6 Addresses", value: $ipv6Addresses, inherited: inheritedIPv6, upstreamDefault: UpstreamListDefault.pinned(for: "tun.inet6-address"))
-                if ipv6Addresses.isOverridden {
-                    StringListEditor(
-                        items: $ipv6Addresses.values,
-                        itemTitle: "Address",
-                        placeholder: "fdfe:dcba:9876::1/126",
-                        validate: ipv6PrefixError,
-                        identifier: "profile-route-preset.ipv6-address.add"
+        ScrollViewReader { proxy in
+            ClashMacSettingsFormContainer(scopeFooter: note?.scope) {
+                Section {
+                    sourcePicker("Tunnel IPv6 Addresses", value: $ipv6Addresses, inherited: inheritedIPv6, upstreamDefault: UpstreamListDefault.pinned(for: "tun.inet6-address"))
+                        .modifier(ProfileRouteMark(active: marked == "inet6-address"))
+                        .id("inet6-address")
+                    if ipv6Addresses.isOverridden {
+                        StringListEditor(
+                            items: $ipv6Addresses.values,
+                            itemTitle: "Address",
+                            placeholder: "fdfe:dcba:9876::1/126",
+                            validate: ipv6PrefixError,
+                            identifier: "profile-route-preset.ipv6-address.add"
+                        )
+                    }
+                    InheritedEntriesSection(
+                        title: "Tunnel IPv6 Addresses",
+                        state: listState($ipv6Addresses.wrappedValue, inherited: inheritedIPv6,
+                                         upstreamDefault: UpstreamListDefault.pinned(for: "tun.inet6-address")),
+                        identifier: "profile-route-inherited.inet6-address"
                     )
+                } footer: {
+                    Text("Use an IPv6 prefix assigned to the tunnel. Leave this at the profile default unless the profile documents a required value.")
                 }
-                InheritedEntriesSection(
-                    title: "Tunnel IPv6 Addresses",
-                    state: listState($ipv6Addresses.wrappedValue, inherited: inheritedIPv6,
-                                     upstreamDefault: UpstreamListDefault.pinned(for: "tun.inet6-address")),
-                    identifier: "profile-route-inherited.inet6-address"
-                )
-            } footer: {
-                Text("Use an IPv6 prefix assigned to the tunnel. Leave this at the profile default unless the profile documents a required value.")
-            }
 
-            Section {
-                sourcePicker("Loopback Addresses", value: $loopbackAddresses, inherited: inheritedLoopback, upstreamDefault: UpstreamListDefault.pinned(for: "tun.loopback-address"))
-                 
-                 
-                 
-                if loopbackAddresses.isOverridden {
-                    StringListEditor(
-                        items: $loopbackAddresses.values,
-                        itemTitle: "Address",
-                        placeholder: "10.0.0.1",
-                        validate: ipAddressError,
-                        identifier: "profile-route-preset.loopback-address.add"
+                Section {
+                    sourcePicker("Loopback Addresses", value: $loopbackAddresses, inherited: inheritedLoopback, upstreamDefault: UpstreamListDefault.pinned(for: "tun.loopback-address"))
+                        .modifier(ProfileRouteMark(active: marked == "loopback-address"))
+                        .id("loopback-address")
+                     
+                     
+                     
+                    if loopbackAddresses.isOverridden {
+                        StringListEditor(
+                            items: $loopbackAddresses.values,
+                            itemTitle: "Address",
+                            placeholder: "10.0.0.1",
+                            validate: ipAddressError,
+                            identifier: "profile-route-preset.loopback-address.add"
+                        )
+                    }
+                    InheritedEntriesSection(
+                        title: "Loopback Addresses",
+                        state: listState($loopbackAddresses.wrappedValue, inherited: inheritedLoopback,
+                                         upstreamDefault: UpstreamListDefault.pinned(for: "tun.loopback-address")),
+                        identifier: "profile-route-inherited.loopback-address"
                     )
+                } footer: {
+                    Text("Enter plain IPv4 or IPv6 addresses without a prefix length.")
                 }
-                InheritedEntriesSection(
-                    title: "Loopback Addresses",
-                    state: listState($loopbackAddresses.wrappedValue, inherited: inheritedLoopback,
-                                     upstreamDefault: UpstreamListDefault.pinned(for: "tun.loopback-address")),
-                    identifier: "profile-route-inherited.loopback-address"
-                )
-            } footer: {
-                Text("Enter plain IPv4 or IPv6 addresses without a prefix length.")
+                if let note { ProfileRouteSaveNote(note: note) }
+            }
+             
+            .task {
+                guard let marked else { return }
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                withAnimation { proxy.scrollTo(marked, anchor: .center) }
             }
         }
         
@@ -655,52 +843,74 @@ private struct ProfileTunnelAddressesView: View {
 
 private struct ProfileRouteBehaviorView: View {
     @Binding var draft: ProfileRoutePresetDraft
+     
+    var marked: String? = nil
+
+     
+    var note: ProfileRouteDoorNote? = nil
 
     var body: some View {
-        ClashMacSettingsFormContainer {
-            Section {
-                DNSFieldRows.overrideMenuRow(
-                    "Strict Route Enforcement",
-                    $draft.strictRoute,
-                    inherited: draft.inheritedBase("tun.strict-route"),
-                    upstreamDefault: UpstreamBoolDefault.value(for: "tun.strict-route"),
-                    identifier: "profile-route-preset.strict-route"
-                )
-                DNSFieldRows.overrideMenuRow(
-                    "Endpoint-Independent NAT",
-                    $draft.endpointIndependentNAT,
-                    inherited: draft.inheritedBase("tun.endpoint-independent-nat"),
-                    upstreamDefault: UpstreamBoolDefault.value(for: "tun.endpoint-independent-nat"),
-                    identifier: "profile-route-preset.endpoint-independent-nat"
-                )
-            } header: {
-                Text("Routing")
-            } footer: {
-                Text("Strict routing prevents traffic from escaping the selected tunnel routes. Endpoint-independent NAT changes UDP endpoint mapping behavior.")
-            }
+        ScrollViewReader { proxy in
+            ClashMacSettingsFormContainer(scopeFooter: note?.scope) {
+                Section {
+                    DNSFieldRows.overrideMenuRow(
+                        "Strict Route Enforcement",
+                        $draft.strictRoute,
+                        inherited: draft.inheritedBase("tun.strict-route"),
+                        upstreamDefault: UpstreamBoolDefault.value(for: "tun.strict-route"),
+                        identifier: "profile-route-preset.strict-route"
+                    )
+                    .modifier(ProfileRouteMark(active: marked == "strict-route"))
+                        .id("strict-route")
+                    DNSFieldRows.overrideMenuRow(
+                        "Endpoint-Independent NAT",
+                        $draft.endpointIndependentNAT,
+                        inherited: draft.inheritedBase("tun.endpoint-independent-nat"),
+                        upstreamDefault: UpstreamBoolDefault.value(for: "tun.endpoint-independent-nat"),
+                        identifier: "profile-route-preset.endpoint-independent-nat"
+                    )
+                    .modifier(ProfileRouteMark(active: marked == "endpoint-independent-nat"))
+                        .id("endpoint-independent-nat")
+                } header: {
+                    Text("Routing")
+                } footer: {
+                    Text("Strict routing prevents traffic from escaping the selected tunnel routes. Endpoint-independent NAT changes UDP endpoint mapping behavior.")
+                }
 
-            Section {
-                timeoutField(
-                    "UDP Session Timeout",
-                    text: $draft.udpTimeoutSeconds,
-                    inherited: draft.inheritedNumberBase("tun.udp-timeout"),
-                    upstreamDefault: UpstreamNumberDefault.pinned(for: "tun.udp-timeout"),
-                    identifier: "profile-route-preset.udp-timeout"
-                )
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                OverviewValueRow(title: "ICMP Session Timeout", value: "Answered in the tunnel")
-                    .accessibilityIdentifier("profile-route-preset.icmp-timeout")
-            } header: {
-                Text("Session Timeouts")
-            } footer: {
-                Text("UDP: leave empty to follow the profile, or enter seconds. Zero means the default, not zero seconds. ICMP is answered inside the tunnel.")
+                Section {
+                    timeoutField(
+                        "UDP Session Timeout",
+                        text: $draft.udpTimeoutSeconds,
+                        inherited: draft.inheritedNumberBase("tun.udp-timeout"),
+                        upstreamDefault: UpstreamNumberDefault.pinned(for: "tun.udp-timeout"),
+                        identifier: "profile-route-preset.udp-timeout"
+                    )
+                    .modifier(ProfileRouteMark(active: marked == "udp-timeout"))
+                        .id("udp-timeout")
+                     
+                     
+                     
+                     
+                     
+                     
+                     
+                     
+                    OverviewValueRow(title: "ICMP Session Timeout", value: "Answered in the tunnel")
+                        .accessibilityIdentifier("profile-route-preset.icmp-timeout")
+                        .modifier(ProfileRouteMark(active: marked == "icmp-timeout"))
+                        .id("icmp-timeout")
+                } header: {
+                    Text("Session Timeouts")
+                } footer: {
+                    Text("UDP: leave empty to follow the profile, or enter seconds. Zero means the default, not zero seconds. ICMP is answered inside the tunnel.")
+                }
+                if let note { ProfileRouteSaveNote(note: note) }
+            }
+             
+            .task {
+                guard let marked else { return }
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                withAnimation { proxy.scrollTo(marked, anchor: .center) }
             }
         }
         

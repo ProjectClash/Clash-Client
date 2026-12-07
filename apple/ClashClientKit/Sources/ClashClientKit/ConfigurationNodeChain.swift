@@ -15,6 +15,42 @@ public struct ConfigurationNodeChain: Codable, Equatable, Sendable {
     public var hops: [Hop] { [entry, exit] }
     public init(entry: Hop, exit: Hop) { self.entry = entry; self.exit = exit }
     public static func entryName(for id: String) -> String { "__clash_chain_entry_" + id }
+     
+     
+     
+    public static func isEntryName(_ name: String) -> Bool { name.hasPrefix(entryPrefix) }
+     
+    private static let entryPrefix = entryName(for: "")
+     
+     
+     
+     
+     
+     
+     
+     
+    public static func entriesTaken(byConfiguration id: String?, in snapshot: ConfigurationLibrarySnapshot?,
+                                    payload: (ConfigurationSourceVersion) -> ConfigurationSourcePayload?) -> Int {
+        guard let id, let snapshot, let recipe = snapshot.recipes.first(where: { $0.id == id }),
+              recipe.preservesOriginal != true else { return 0 }
+        return recipe.sources.filter { pin in
+            guard let record = snapshot.sources.first(where: { $0.id == pin.id }), record.nodeChain != nil else { return false }
+            guard let scope = recipe.nodeScopes?[pin.id] else { return true }
+             
+             
+             
+            if let text = payload(pin), let document = try? OrderedJSON.parse(text.documentJSON) {
+                guard let taken = try? scope.applying(to: .init(id: pin.id, document: document)),
+                      case .array(let nodes)? = taken.document.topLevelValue("proxies") else { return false }
+                return nodes.contains { node in
+                    if case .string(let name)? = node.topLevelValue("name") { return isEntryName(name) }
+                    return false
+                }
+            }
+             
+            return scope.choosesNode(named: record.label)
+        }.count
+    }
 
     public func updating(_ record: ConfigurationSourceRecord) -> Self {
         var result = self

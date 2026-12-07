@@ -74,6 +74,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
          
         let userInitiated = (options?[ClashTunnelStart.userInitiatedStartOption] as? NSNumber)?.boolValue ?? false
         #if os(iOS) || os(macOS)
+         
+        ModuleScriptHostWiring.tunnelStarting(userInitiated: userInitiated)
         provider.modulesHooks = modulesHost
         #endif
         do {

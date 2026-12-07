@@ -512,3 +512,253 @@ extension MemorySampleLog {
         }
     }
 }
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+struct ClashPressureWatch: Codable, Equatable, Sendable {
+     
+    var processIdentifier: Int32
+     
+    var lastPressureAt: Date
+     
+     
+    var survivedUntil: Date?
+
+    static let fileName = "clash-pressure-watch.json"
+     
+     
+    static let survivalWindow: TimeInterval = 60
+    static let maxBytes = 1 << 10
+
+     
+     
+    func endedAtPressure(of processIdentifier: Int) -> Bool {
+        Int(self.processIdentifier) == processIdentifier && survivedUntil == nil
+    }
+
+    static func read(in container: URL) -> ClashPressureWatch? {
+        guard let handle = try? FileHandle(forReadingFrom: container.appendingPathComponent(fileName)) else { return nil }
+        defer { try? handle.close() }
+        guard let data = try? handle.read(upToCount: maxBytes + 1), data.count <= maxBytes else { return nil }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .secondsSince1970
+        return try? decoder.decode(ClashPressureWatch.self, from: data)
+    }
+
+    static func write(_ watch: ClashPressureWatch, in container: URL) {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .secondsSince1970
+        guard let data = try? encoder.encode(watch) else { return }
+        try? data.write(to: container.appendingPathComponent(fileName), options: .atomic)
+    }
+
+    static func remove(in container: URL) {
+        try? FileManager.default.removeItem(at: container.appendingPathComponent(fileName))
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+final class ClashPressureWatcher: @unchecked Sendable {
+    private let lock = NSLock()
+    private let processIdentifier: Int32
+    private let now: () -> Date
+    private let save: (ClashPressureWatch) -> Void
+    private let remove: () -> Void
+    private let after: (TimeInterval, @escaping () -> Void) -> Void
+    private var generation: UInt64 = 0
+    private var watch: ClashPressureWatch?
+     
+     
+    private var open = false
+
+    init(processIdentifier: Int32, now: @escaping () -> Date, save: @escaping (ClashPressureWatch) -> Void,
+         remove: @escaping () -> Void, after: @escaping (TimeInterval, @escaping () -> Void) -> Void) {
+        self.processIdentifier = processIdentifier
+        self.now = now
+        self.save = save
+        self.remove = remove
+        self.after = after
+    }
+
+     
+    func started() {
+        lock.lock()
+        open = true
+        lock.unlock()
+    }
+
+     
+    func pressured() {
+        lock.lock()
+        guard open else {
+            lock.unlock()
+            return
+        }
+        generation &+= 1
+        let mine = generation
+        let pressured = ClashPressureWatch(processIdentifier: processIdentifier, lastPressureAt: now(), survivedUntil: nil)
+        watch = pressured
+        save(pressured)
+        lock.unlock()
+        after(ClashPressureWatch.survivalWindow) { [weak self] in self?.checked(mine) }
+    }
+
+     
+    private func checked(_ generation: UInt64) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard generation == self.generation, var survived = watch else { return }
+        survived.survivedUntil = now()
+        watch = survived
+        save(survived)
+    }
+
+     
+     
+    func stopped() {
+        lock.lock()
+        defer { lock.unlock() }
+        open = false
+        generation &+= 1
+        watch = nil
+        remove()
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+enum ClashPreviousRunEnd {
+    static let fileName = "clash-previous-run-end.json"
+     
+    static let recordFileName = "clash-oom-evidence.json"
+    static let recordMaxBytes = 4 << 10
+
+     
+    struct RecordHead: Decodable {
+        let processIdentifier: Int
+        let recordedAtUnix: Int64
+        let pressureLevel: String
+    }
+
+     
+     
+    static let judgedFileName = "clash-judged-record.json"
+
+    struct Judged: Codable, Equatable {
+        var processIdentifier: Int
+        var recordedAtUnix: Int64
+    }
+
+     
+    static let cleanStopFileName = "clash-clean-stop.json"
+
+    struct CleanStop: Codable, Equatable {
+        var processIdentifier: Int32
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    static func verdict(record: Data?, watch: ClashPressureWatch?, cleanlyStopped: Int32? = nil, judged: Judged? = nil,
+                        runningProcessIdentifier: Int32) -> Data? {
+        guard let record, let head = try? JSONDecoder().decode(RecordHead.self, from: record),
+              head.processIdentifier != Int(runningProcessIdentifier),
+               
+              judged != Judged(processIdentifier: head.processIdentifier, recordedAtUnix: head.recordedAtUnix)
+        else { return nil }
+        if head.pressureLevel == "reload" {
+            return cleanlyStopped.map { Int($0) } == head.processIdentifier ? nil : record
+        }
+        guard let watch, watch.endedAtPressure(of: head.processIdentifier),
+               
+              watch.lastPressureAt.timeIntervalSince1970 >= Double(head.recordedAtUnix) - 1
+        else { return nil }
+        return record
+    }
+
+     
+     
+     
+     
+     
+    @discardableResult
+    static func settle(in container: URL, runningProcessIdentifier: Int32) -> Data? {
+        let record = bounded(container.appendingPathComponent(recordFileName), max: recordMaxBytes)
+        let watch = ClashPressureWatch.read(in: container)
+        let judgedURL = container.appendingPathComponent(judgedFileName)
+        let judged = bounded(judgedURL, max: 256).flatMap { try? JSONDecoder().decode(Judged.self, from: $0) }
+        let kept = verdict(record: record, watch: watch, cleanlyStopped: cleanlyStopped(in: container), judged: judged,
+                           runningProcessIdentifier: runningProcessIdentifier)
+        if let kept {
+            try? kept.write(to: container.appendingPathComponent(fileName), options: .atomic)
+        } else {
+            remove(in: container)
+        }
+        if let head = record.flatMap({ try? JSONDecoder().decode(RecordHead.self, from: $0) }),
+           head.processIdentifier != Int(runningProcessIdentifier),
+           let data = try? JSONEncoder().encode(Judged(processIdentifier: head.processIdentifier, recordedAtUnix: head.recordedAtUnix)) {
+            try? data.write(to: judgedURL, options: .atomic)
+        }
+        if let watch, watch.processIdentifier != runningProcessIdentifier {
+            ClashPressureWatch.remove(in: container)
+        }
+        return kept
+    }
+
+    static func read(in container: URL) -> Data? {
+        bounded(container.appendingPathComponent(fileName), max: recordMaxBytes)
+    }
+
+     
+    static func markCleanStop(in container: URL, processIdentifier: Int32) {
+        guard let data = try? JSONEncoder().encode(CleanStop(processIdentifier: processIdentifier)) else { return }
+        try? data.write(to: container.appendingPathComponent(cleanStopFileName), options: .atomic)
+    }
+
+     
+    static func cleanlyStopped(in container: URL) -> Int32? {
+        bounded(container.appendingPathComponent(cleanStopFileName), max: 256)
+            .flatMap { try? JSONDecoder().decode(CleanStop.self, from: $0) }?.processIdentifier
+    }
+
+    static func remove(in container: URL) {
+        try? FileManager.default.removeItem(at: container.appendingPathComponent(fileName))
+    }
+
+    private static func bounded(_ url: URL, max: Int) -> Data? {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+        defer { try? handle.close() }
+        guard let data = try? handle.read(upToCount: max + 1), data.count <= max else { return nil }
+        return data
+    }
+}

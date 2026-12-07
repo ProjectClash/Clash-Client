@@ -197,6 +197,20 @@ public enum ConfigurationComposer {
                         try dependencyGroups.resolveOrPassThrough(dialer, source: source)
                     ))
                 }
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                if source.hiddenNodeNames.contains(name), ConfigurationNodeChain.isEntryName(name) {
+                    value = value.settingTopLevel("x-clash-internal", to: .scalar("true"))
+                }
                 nodes.append(value)
             }
             for pair in source.document.topLevelValue("proxy-providers")?.compositionObject ?? [] {

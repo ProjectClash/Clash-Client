@@ -140,6 +140,18 @@ protocol ModuleScriptRunning: AnyObject {
      
      
      
+    var hasStartedAVirtualMachine: Bool { get }
+     
+     
+     
+    var hasRunALargeBody: Bool { get }
+
+     
+     
+    func observedRunPerByte(_ match: ModuleScriptMatch) -> Double?
+     
+     
+     
      
     func relieve()
      
@@ -149,7 +161,12 @@ protocol ModuleScriptRunning: AnyObject {
 
 extension ModuleScriptRunning {
      
+     
     var hasVirtualMachine: Bool { false }
+    var hasStartedAVirtualMachine: Bool { false }
+    var hasRunALargeBody: Bool { false }
+     
+    func observedRunPerByte(_ match: ModuleScriptMatch) -> Double? { nil }
      
     func cancel(_ requestID: String) {}
      

@@ -284,3 +284,31 @@ struct UnrequestedStopAccount: Equatable {
         bytes.map { .format("It was using %@ before it was stopped.", [ClashStartupExplanation.megabytes($0)]) }
     }
 }
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+enum PreviousRunMemoryRecord {
+     
+     
+    static func isThisRuns(_ record: ClashOOMEvidence, runningProcessIdentifier: Int32) -> Bool {
+        record.processIdentifier == Int(runningProcessIdentifier)
+    }
+
+     
+     
+    static func said(_ ended: ClashOOMEvidence?, runningProcessIdentifier: Int32) -> ClashOOMEvidence? {
+        guard let ended, !isThisRuns(ended, runningProcessIdentifier: runningProcessIdentifier) else { return nil }
+        return ended
+    }
+}

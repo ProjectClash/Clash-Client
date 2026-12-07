@@ -10,10 +10,27 @@ import UIKit
  
  
 struct ConfigurationFailureView: View {
+     
+     
+    enum Kept: Equatable {
+        case configuration
+        case file
+    }
+
     @Environment(\.locale) private var locale
     @Environment(\.clashFeedback) private var feedback
     let failure: ConfigurationFailure
+    var kept: Kept = .configuration
     let recover: (ConfigurationRecoveryAction) -> Void
+
+     
+     
+    static func lastKnownGoodLine(_ kept: Kept) -> ClashDisplayText {
+        switch kept {
+        case .configuration: .copy("The last known good configuration remains published.")
+        case .file: .copy("Still using the last working file.")
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: ClashTheme.Spacing.row) {
@@ -55,7 +72,7 @@ struct ConfigurationFailureView: View {
                     .accessibilityIdentifier("configuration.failure.provider")
             }
             if failure.preservesLastKnownGood {
-                Text("The last known good configuration remains published.")
+                Text(clash: Self.lastKnownGoodLine(kept))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

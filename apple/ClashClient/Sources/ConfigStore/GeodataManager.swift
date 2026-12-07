@@ -14,8 +14,13 @@ final class GeodataManager {
         [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
 
     private let downloader: HTTPFetching
+     
+    private let sourceDefaults: UserDefaults
 
-    init(downloader: HTTPFetching) { self.downloader = downloader }
+    init(downloader: HTTPFetching, sourceDefaults: UserDefaults = GeodataSource.appGroupDefaults) {
+        self.downloader = downloader
+        self.sourceDefaults = sourceDefaults
+    }
 
      
      
@@ -115,6 +120,20 @@ final class GeodataManager {
             }
             try result.data.write(to: namedURL, options: Self.writeOptions)
             written.insert(expectedName)
+             
+             
+             
+             
+            GeodataSource.record(
+                GeodataSourceRecord(url: geo.url, sha256: GeodataSource.sha256(result.data),
+                                    bytes: result.data.count, writtenAt: Date()),
+                fileName: expectedName, defaults: sourceDefaults)
+            ClashLogStore.shared.append("geodata staged \(expectedName)  bytes=\(result.data.count) from=\(geo.url)",
+                                        stream: .app)
+             
+             
+            NotificationCenter.default.post(name: .clashGeodataWritten, object: nil,
+                                            userInfo: [GeodataSource.writtenFileNameKey: expectedName])
         }
         return written
     }

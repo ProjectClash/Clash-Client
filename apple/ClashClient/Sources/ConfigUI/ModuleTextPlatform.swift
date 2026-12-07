@@ -21,12 +21,15 @@ enum ModuleTextPlatform {
         ClashModuleText.platformView = { request in
             AnyView(ModuleTextView(request: request))
         }
+         
+         
+        ClashModuleEditorView.announcer = { ModuleAddModuleSheet.announcer($0) }
     }
 
      
     @MainActor
     static func installIfNeeded() {
-        if ClashModuleText.platformView == nil { install() }
+        if ClashModuleText.platformView == nil || ClashModuleEditorView.announcer == nil { install() }
     }
 }
 

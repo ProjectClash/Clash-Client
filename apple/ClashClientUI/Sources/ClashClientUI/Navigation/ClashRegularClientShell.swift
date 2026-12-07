@@ -185,6 +185,10 @@ public struct ClashRegularClientShell<
      
      
      
+    @State private var rootScrollReportedBy: ClashRootDestination?
+     
+     
+     
      
      
      
@@ -585,6 +589,26 @@ public struct ClashRegularClientShell<
                  
                  
                  
+                 
+                 
+                 
+                 
+                 
+                 
+                .clashRootNavigationBar(
+                    on: sidebarBehavior == .locked,
+                    hidden: navigationState.selectedRoot.regularRootLeavesTheBarEmpty
+                        && !(showsCompensatingInlineRootTitle
+                            && rootScrollReportedBy == navigationState.selectedRoot)
+                )
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
                 .navigationTitle(
                     modalCenter.isPresenting
                         ? "" : regularNavigationTitle.clashLocalized
@@ -596,6 +620,12 @@ public struct ClashRegularClientShell<
                      
                     if rootScrollTopVisible != $0 {
                         rootScrollTopVisible = $0
+                    }
+                     
+                     
+                    if sidebarBehavior == .locked,
+                       rootScrollReportedBy != navigationState.selectedRoot {
+                        rootScrollReportedBy = navigationState.selectedRoot
                     }
                 }
                 .toolbar {
@@ -1707,6 +1737,21 @@ extension View {
          
         if #available(iOS 16.0, macOS 13.0, *) {
             self.toolbar(.hidden, for: .automatic)
+        } else {
+            self
+        }
+    }
+
+     
+     
+     
+     
+     
+     
+    @ViewBuilder
+    func clashRootNavigationBar(on asked: Bool, hidden: Bool) -> some View {
+        if asked, #available(iOS 16.0, macOS 13.0, *) {
+            self.toolbar(hidden ? .hidden : .automatic, for: .automatic)
         } else {
             self
         }

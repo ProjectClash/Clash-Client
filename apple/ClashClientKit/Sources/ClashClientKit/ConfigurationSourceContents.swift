@@ -20,18 +20,26 @@ public enum ConfigurationSourceContents {
     }
 
      
+     
+     
+     
+     
+    public static func inlineNodes(in document: OrderedJSON) -> [Node] {
+        func text(_ value: OrderedJSON?) -> String { value?.foundationValue as? String ?? "" }
+        guard case .array(let entries) = document.topLevelValue("proxies") else { return [] }
+        return entries.compactMap { entry in
+            let name = text(entry.topLevelValue("name"))
+            return name.isEmpty || ConfigurationNodeChain.isEntryName(name) ? nil : Node(name: name, type: text(entry.topLevelValue("type")))
+        }
+    }
+
+     
     public static func group(of record: ConfigurationSourceRecord, scope: ConfigurationNodeScope?,
                              in store: ConfigurationLibraryStore) throws -> Group {
         let payload = try store.payload(.init(record))
         let document = try OrderedJSON.parse(payload.documentJSON)
         func text(_ value: OrderedJSON?) -> String { value?.foundationValue as? String ?? "" }
-        var nodes: [Node] = []
-        if case .array(let entries) = document.topLevelValue("proxies") {
-            nodes = entries.compactMap { entry in
-                let name = text(entry.topLevelValue("name"))
-                return name.isEmpty ? nil : Node(name: name, type: text(entry.topLevelValue("type")))
-            }
-        }
+        var nodes = inlineNodes(in: document)
         var providers: [Node] = []
         if case .object(let entries) = document.topLevelValue("proxy-providers") {
             providers = entries.map { Node(name: $0.key, type: text($0.value.topLevelValue("type"))) }

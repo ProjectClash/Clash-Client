@@ -1210,7 +1210,7 @@ private struct ConfigurationRulesEditListContent: View {
                 ConfigurationTowerManualRuleEditor(draft: draft) { value in
                      
                     let document = value.currentDocument()
-                    editor.change { try $0.replaceContents(document) }
+                    editor.change { try $0.replaceContents(document, requiringGroupTypes: true) }
                 }
             }
             .environment(\.clashProductModalDismiss, { editingText = false })

@@ -959,6 +959,9 @@ return
         if !preserveIntent {
              
             reconnectBackoff.reset()
+             
+             
+            previousOOMEvidence = nil
             trafficReducer = ClashTrafficReducer()
             traffic = ClashTrafficSnapshot()
             publishMemory(MemoryState(inuse: 0, footprint: nil))
@@ -2243,13 +2246,37 @@ return
          
          
          
-        previousOOMEvidence = try? await providerClient.consumeOOMEvidence()
-        if let evidence = previousOOMEvidence {
+         
+         
+         
+         
+         
+         
+         
+         
+        let key = oomEvidenceConsumeTracker.lastProviderKey
+        let container = ClashAppIdentifiers.appGroupContainer
+        let lying = container.flatMap(UnrequestedStopAccount.readRecord(inContainer:))
+        if let lying, PreviousRunMemoryRecord.isThisRuns(lying, runningProcessIdentifier: diagnostics.processIdentifier) {
+             
+        } else if let evidence = try? await providerClient.consumeOOMEvidence() {
+             
              
              
              
              
             ClashLogStore.shared.append(evidence.logLine, stream: .app, level: .warning)
+        }
+         
+         
+         
+         
+         
+         
+        let ended = container.flatMap(ClashPreviousRunEnd.read(in:))
+            .flatMap { try? JSONDecoder().decode(ClashOOMEvidence.self, from: $0) }
+        if oomEvidenceConsumeTracker.lastProviderKey == key, wantsConnection {
+            previousOOMEvidence = PreviousRunMemoryRecord.said(ended, runningProcessIdentifier: diagnostics.processIdentifier)
         }
          
          

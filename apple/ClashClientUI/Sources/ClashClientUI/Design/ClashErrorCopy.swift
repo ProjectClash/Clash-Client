@@ -50,6 +50,16 @@ extension ConfigurationRuleGroupError: ClashAuthoredError {
         case .typeRequired: .copy("Choose a type to use this group.")
         case .unreadable(let name): .format("The group “%@” can’t be read. Its contents were left unchanged.", [name])
         case .unreadableAt(let place): .format("Group %@ can’t be read. Its contents were left unchanged.", [String(place)])
+        case .untyped(let name, _): .format("The group “%@” has no type.", [name])
         }
+    }
+
+     
+     
+     
+     
+    public func sourceText(line: Int?) -> ClashDisplayText {
+        guard case .untyped(let name, _) = self, let line else { return displayText }
+        return .format("Line %@: the group “%@” has no type.", [String(line), name])
     }
 }

@@ -34,16 +34,36 @@ enum GeoSiteCompiler {
         }
         ClashLogStore.shared.append(summary, stream: .app)
     }
+
+     
+    static func prepare(categories: [String]) {
+        var error: NSError?
+        let json = (try? JSONEncoder().encode(categories)).map { String(decoding: $0, as: UTF8.self) } ?? "[]"
+        let summary = AppCore.prepareGeoSiteCacheForCategories(json, &error)
+        guard error == nil else {
+            ClashLogStore.shared.append(
+                "geosite compile skipped  reason=\(error?.localizedDescription ?? "unknown")",
+                stream: .app,
+                level: .warning
+            )
+            return
+        }
+        ClashLogStore.shared.append(summary, stream: .app)
+    }
 }
 
 extension GeoSiteCompiler {
      
      
      
-    static func prepareRulePayloads(in directory: URL, plan: RemoteResourcePlan, readPaths: [String: String] = [:]) {
+     
+     
+    @discardableResult
+    static func prepareRulePayloads(in directory: URL, plan: RemoteResourcePlan, readPaths: [String: String] = [:]) -> String {
         let references = referenceLines(in: directory, plan: plan, readPaths: readPaths)
-        guard !references.isEmpty else { return }
+        guard !references.isEmpty else { return "" }
         prepare(finalYAML: references)
+        return references
     }
 
      

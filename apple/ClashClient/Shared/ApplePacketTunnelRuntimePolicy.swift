@@ -77,7 +77,13 @@ struct ApplePacketTunnelRuntimePolicy: Equatable {
              
              
              
-            Self(runtimeProfile: "iosPacketTunnel", memoryLimit: nil, maxProcs: 1)
+             
+             
+             
+             
+             
+             
+            Self(runtimeProfile: "iosPacketTunnel", memoryLimit: nil, maxProcs: 2)
         case .tvOS:
              
              

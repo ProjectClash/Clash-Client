@@ -24,6 +24,34 @@ public enum ConfigurationUpdateFollowing: String, Codable, Equatable, Sendable {
     case copyWithoutOrigin
 }
 
+ 
+ 
+ 
+ 
+public enum ConfigurationFollowScope: Codable, Equatable, Sendable {
+     
+     
+     
+    case wholeConfiguration
+     
+    case composed(ConfigurationFollowParts)
+}
+
+ 
+public struct ConfigurationFollowParts: OptionSet, Codable, Hashable, Sendable {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
+     
+    public static let nodes = ConfigurationFollowParts(rawValue: 1 << 0)
+     
+    public static let rules = ConfigurationFollowParts(rawValue: 1 << 1)
+     
+    public static let dns = ConfigurationFollowParts(rawValue: 1 << 2)
+     
+    public static let generalSettings = ConfigurationFollowParts(rawValue: 1 << 3)
+    public static let all: ConfigurationFollowParts = [.nodes, .rules, .dns, .generalSettings]
+}
+
 public extension ConfigurationLibrarySnapshot {
      
      
@@ -52,6 +80,36 @@ public extension ConfigurationLibrarySnapshot {
         if linkSchemeCustomized(by: recipe) != nil { return .customizedRules }
         guard recipe.dependencies.contains(where: { isLink($0.id) }) else { return nil }
         return recipe.followsUpdates ? .following : .paused
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    func followScope(ofRecipe id: String) -> ConfigurationFollowScope? {
+        guard let state = updateFollowing(ofRecipe: id), state == .following || state == .paused,
+              let recipe = recipes.first(where: { $0.id == id }) else { return nil }
+        if recipe.preservesOriginal == true { return .wholeConfiguration }
+        var parts: ConfigurationFollowParts = []
+        if recipe.sources.contains(where: { isLink($0.id) }) { parts.insert(.nodes) }
+        let scheme = rules.first(where: { $0.id == recipe.ruleSchemeID })
+        if scheme?.isRetainedSnapshot != true, followedLinkLabel(ofScheme: recipe.ruleSchemeID) != nil {
+            parts.insert(.rules)
+            if let scheme, scheme.takesPage(fromSource: scheme.sourceID) {
+                if recipe.dnsMode != .custom { parts.insert(.dns) }
+                parts.insert(.generalSettings)
+            }
+        }
+        return parts.isEmpty ? nil : .composed(parts)
     }
 
      

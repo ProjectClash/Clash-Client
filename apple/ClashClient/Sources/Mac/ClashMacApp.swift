@@ -300,6 +300,9 @@ struct ClashMacApp: App {
                 },
                  
                  
+                refusalStoppedWhileRunning: { issue in model.reasonSheetSaysADrop(issue) },
+                 
+                 
                 externalIPRoutesPage: { model.externalIPRoutesPage() }
             )
              
@@ -506,6 +509,9 @@ struct ClashMacApp: App {
         WindowGroup("Edit Source", id: "source-editor", for: ClashMacSourceEditorRequest.self) { $request in
             if let request {
                 ClashMacSourceEditorWindow(request: request, profiles: model.profiles)
+                     
+                     
+                    .environment(\.clashFeedback, model.feedback)
             }
         }
         .defaultSize(width: 920, height: 720)
@@ -1199,11 +1205,40 @@ private struct ClashMacCentreUpdateAllButton: View {
     }
 }
 
-private struct ClashMacProxiesGhostChrome: View, Equatable {
-    let model: ClashMacSceneModel
+ 
+ 
+ 
+struct ClashMacProxiesGhostChrome: View, Equatable {
+     
+    struct Wiring {
+         
+        let identity: ObjectIdentifier
+        let onToggleFold: () -> Void
+        let onRefresh: () -> Void
+        let onAdd: (ClashProxiesAddItem) -> Void
+        let applyDisplayPreferences: (ClashProxiesDisplayPreferences) -> Void
+         
+         
+        var readLibraryIfUnread: () async -> Void = {}
+    }
+
+    let wiring: Wiring
     @ObservedObject var channels: ClashRegularRootChannels
      
     @ObservedObject var more: ClashMacProxiesPageMore
+     
+     
+     
+    @ObservedObject var sweep: ClashMacProxiesSweep
+     
+     
+     
+     
+    @ObservedObject var fold: ClashMacProxiesFold
+     
+     
+     
+    @ObservedObject var addRoute: ClashMacProxiesAddRoute
      
      
      
@@ -1214,10 +1249,14 @@ private struct ClashMacProxiesGhostChrome: View, Equatable {
      
     @State private var preferences: ClashProxiesDisplayPreferences
 
-    init(model: ClashMacSceneModel) {
-        self.model = model
-        self.channels = model.proxiesChannels
-        self.more = model.proxiesPageMore
+    init(wiring: Wiring, channels: ClashRegularRootChannels, more: ClashMacProxiesPageMore,
+         fold: ClashMacProxiesFold, sweep: ClashMacProxiesSweep, addRoute: ClashMacProxiesAddRoute) {
+        self.wiring = wiring
+        self.channels = channels
+        self.more = more
+        self.fold = fold
+        self.sweep = sweep
+        self.addRoute = addRoute
         _preferences = State(
             initialValue: ClashProxiesDisplayPreferences.uiTestOverride()
                 ?? ClashProxiesDisplayPreferences.load()
@@ -1228,10 +1267,27 @@ private struct ClashMacProxiesGhostChrome: View, Equatable {
         lhs: ClashMacProxiesGhostChrome,
         rhs: ClashMacProxiesGhostChrome
     ) -> Bool {
-        lhs.model === rhs.model
+        lhs.wiring.identity == rhs.wiring.identity
     }
 
     var body: some View {
+         
+         
+         
+         
+         
+         
+         
+         
+        let updateNodeSources = more.shownNow(\.updateNodeSources)
+        let openNodeSources = more.shownNow(\.openNodeSources)
+        let reorderGroups = more.shownNow(\.reorderGroups)
+         
+        let hasExpandedGroups = fold.hasExpandedGroups
+        let refreshDisabled = sweep.isTesting
+         
+         
+        let addDisabled = openNodeSources == nil && addRoute.mayGoToTheNodesPage
         Color.clear
             .searchable(
                 text: $channels.searchText,
@@ -1240,7 +1296,7 @@ private struct ClashMacProxiesGhostChrome: View, Equatable {
             .clashToolbarUnlessInPanel {
                 ClashProxiesToolbar(
                     showsDismissControl: false,
-                    hasExpandedGroups: model.proxiesHasExpandedGroupsNow,
+                    hasExpandedGroups: hasExpandedGroups,
                      
                      
                      
@@ -1248,34 +1304,60 @@ private struct ClashMacProxiesGhostChrome: View, Equatable {
                      
                      
                     canRefreshCatalog: true,
-                    refreshDisabled: model.isTestingLatencyNow,
+                    refreshDisabled: refreshDisabled,
                     preferences: $preferences,
                     onDismiss: {},
-                    onToggleFold: { [weak model] in
-                        model?.proxiesChannels.foldCommand += 1
-                    },
-                    onRefresh: { [weak model] in
-                        guard let model else { return }
-                        Task { await model.refreshNodes() }
-                    },
+                    onToggleFold: wiring.onToggleFold,
+                    onRefresh: wiring.onRefresh,
                     onShowDisplayOptions: {},
                      
                      
-                    onUpdateNodeSources: more.updateNodeSources,
-                    onReorderGroups: more.reorderGroups,
+                    onUpdateNodeSources: updateNodeSources,
+                    onOpenNodeSources: openNodeSources,
+                    onReorderGroups: reorderGroups,
                      
                     addItems: ClashProxiesAddItem.allCases,
-                    onAdd: { [weak model] item in model?.proxiesAdd(item) },
+                    addDisabled: addDisabled,
+                    onAdd: wiring.onAdd,
                     icon: { ClashSymbolImage(symbol: $0) }
                 )
             }
-            .onChange(of: preferences) { [weak model] value in
-                 
-                 
-                 
-                 
-                model?.applyProxiesDisplayPreferences(value)
+            .onChange(of: preferences) { value in
+                wiring.applyDisplayPreferences(value)
             }
+             
+             
+             
+            .task { await wiring.readLibraryIfUnread() }
+    }
+}
+
+private extension ClashMacProxiesGhostChrome {
+    init(model: ClashMacSceneModel) {
+        self.init(
+            wiring: Wiring(
+                identity: ObjectIdentifier(model),
+                onToggleFold: { [weak model] in
+                    model?.proxiesChannels.foldCommand += 1
+                },
+                onRefresh: { [weak model] in
+                    guard let model else { return }
+                    Task { await model.refreshNodes() }
+                },
+                onAdd: { [weak model] item in model?.proxiesAdd(item) },
+                 
+                 
+                 
+                 
+                applyDisplayPreferences: { [weak model] value in model?.applyProxiesDisplayPreferences(value) },
+                readLibraryIfUnread: { [weak model] in await model?.readConfigurationLibraryIfUnread() }
+            ),
+            channels: model.proxiesChannels,
+            more: model.proxiesPageMore,
+            fold: model.proxiesFold,
+            sweep: model.proxiesSweep,
+            addRoute: model.proxiesAddRoute
+        )
     }
 }
 
@@ -1389,11 +1471,14 @@ private struct ClashMacRulesAddButton: View {
  
 private struct ClashMacConfigurationProxiesPage: View {
     let model: ClashMacSceneModel
+     
+     
+    @ObservedObject var sweep: ClashMacProxiesSweep
     let profileID: String
     let openingGroup: String?
     @StateObject private var channels = ClashRegularRootChannels()
     @StateObject private var more = ClashMacProxiesPageMore()
-    @StateObject private var fold = ClashMacConfigurationProxiesFold()
+    @StateObject private var fold = ClashMacProxiesFold()
      
     @State private var refreshes = 0
      
@@ -1422,7 +1507,7 @@ private struct ClashMacConfigurationProxiesPage: View {
                 showsDismissControl: false,
                 hasExpandedGroups: fold.hasExpandedGroups,
                 canRefreshCatalog: true,
-                refreshDisabled: ProxiesOverviewHost.isCurrent(profileID: profileID, in: model.profiles) && model.isTestingLatencyNow,
+                refreshDisabled: ProxiesOverviewHost.isCurrent(profileID: profileID, in: model.profiles) && sweep.isTesting,
                 preferences: $preferences,
                 onDismiss: {},
                 onToggleFold: { channels.foldCommand += 1 },
@@ -1435,8 +1520,10 @@ private struct ClashMacConfigurationProxiesPage: View {
                 },
                 onShowDisplayOptions: {},
                 onUpdateNodeSources: more.updateNodeSources,
+                onOpenNodeSources: more.openNodeSources,
                 onReorderGroups: more.reorderGroups,
                 addItems: ClashProxiesAddItem.allCases,
+                addDisabled: more.openNodeSources == nil && model.proxiesAddMayGoToTheNodesPage(profileID: profileID),
                 onAdd: { [weak model] item in model?.proxiesAdd(item, profileID: profileID, more: more) },
                 icon: { ClashSymbolImage(symbol: $0) }
             )
@@ -1452,8 +1539,39 @@ private struct ClashMacConfigurationProxiesPage: View {
 
  
  
+ 
+ 
+ 
+ 
 @MainActor
-private final class ClashMacConfigurationProxiesFold: ObservableObject {
+final class ClashMacProxiesAddRoute: ObservableObject {
+    @Published private(set) var mayGoToTheNodesPage = true
+
+    func report(_ may: Bool) {
+        guard mayGoToTheNodesPage != may else { return }
+        mayGoToTheNodesPage = may
+    }
+}
+
+ 
+ 
+ 
+ 
+@MainActor
+final class ClashMacProxiesSweep: ObservableObject {
+    @Published private(set) var isTesting = false
+
+    func report(_ testing: Bool) {
+        guard isTesting != testing else { return }
+        isTesting = testing
+    }
+}
+
+ 
+ 
+ 
+@MainActor
+final class ClashMacProxiesFold: ObservableObject {
     @Published private(set) var hasExpandedGroups = false
     private(set) lazy var sink = ClashBoolSink { [weak self] value in
         guard let self, self.hasExpandedGroups != value else { return }
@@ -2089,6 +2207,10 @@ private final class ClashMacSceneModel: ObservableObject {
                  
                  
                  
+                if self?.productIsVisible == true { model?.refreshDownloaders() }
+                 
+                 
+                 
                  
                  
                  
@@ -2102,8 +2224,23 @@ private final class ClashMacSceneModel: ObservableObject {
         configurationLibraryFollowsCopies = center.publisher(for: ConfigurationCollectionContentBridge.libraryCopiesDidFollow)
             .debounce(for: .milliseconds(400), scheduler: RunLoop.main)
             .sink { [weak model] _ in Task { @MainActor in model?.rereadCollections() } }
+         
+         
+         
+        configurationLibraryFollowsForAdd = Publishers.MergeMany(
+            model.$snapshot.map { _ in () }.eraseToAnyPublisher(),
+            model.$phase.map { _ in () }.eraseToAnyPublisher(),
+            profiles.$profiles.map { _ in () }.eraseToAnyPublisher(),
+            profiles.$activeProfileID.map { _ in () }.eraseToAnyPublisher()
+        )
+        .receive(on: RunLoop.main)
+        .sink { [weak self] in
+            guard let self else { return }
+            proxiesAddRoute.report(proxiesAddMayGoToTheNodesPage(profileID: HomeProfileResolution.workingProfile(in: profiles)?.id))
+        }
         return model
     }()
+    private var configurationLibraryFollowsForAdd: AnyCancellable?
     private var configurationLibraryFollowsProfiles: AnyCancellable?
     private var configurationLibraryFollowsRuntime: AnyCancellable?
     private var configurationLibraryFollowsCopies: AnyCancellable?
@@ -2493,23 +2630,10 @@ private final class ClashMacSceneModel: ObservableObject {
          
          
          
-        actions.customNodesEditor = { [weak self] accept, close in
-            AnyView(
-                 
-                 
-                 
-                 
-                ClashMacDialerCandidatesHost(
-                    load: { [weak self] in await self?.dialerCandidates(excluding: "") ?? .empty }
-                ) { candidates in
-                    ConfigurationNodeSourceAdapter(
-                        accept: accept,
-                        dialerCandidates: candidates
-                    )
-                }
-                .environment(\.clashProductModalDismiss, close)
-            )
-        }
+         
+        actions.customNodesEditor = ClashMacNodesTabEditor.make(
+            candidates: { [weak self] in await self?.dialerCandidates(excluding: "") ?? .empty }
+        )
         return actions
     }
 
@@ -2565,13 +2689,10 @@ private final class ClashMacSceneModel: ObservableObject {
                 payload = try store.payload(.init(source))
             }
             let document = try OrderedJSON.parse(payload.documentJSON)
-            var nodes: [ClashConfigurationSelectableNode] = []
-            if case .array(let entries) = document.topLevelValue("proxies") {
-                nodes = entries.compactMap { node in
-                    guard let name = node.topLevelValue("name")?.foundationValue as? String else { return nil }
-                    return ClashConfigurationSelectableNode(name: name, type: node.topLevelValue("type")?.foundationValue as? String ?? "")
-                }
-            }
+             
+             
+            let nodes = ConfigurationSourceContents.inlineNodes(in: document)
+                .map { ClashConfigurationSelectableNode(name: $0.name, type: $0.type) }
             return ClashMacNodeScopeChoices(
                 collections: ConfigurationCollection.read(sourceID: source.id, document: document, kind: .nodes), nodes: nodes
             )
@@ -2682,6 +2803,9 @@ private final class ClashMacSceneModel: ObservableObject {
          
          
          
+         
+         
+        actions.loadDownloaders = { snapshot in await profiles.nodeSourceDownloaders(snapshot) }
         actions.loadCollections = { snapshot in
             guard let store = await MainActor.run(body: { profiles.configurationLibraryStore }) else { return [] }
             return try await Task.detached { try ConfigurationCollectionContentBridge.catalog(store, snapshot: snapshot) }.value
@@ -3175,16 +3299,7 @@ private final class ClashMacSceneModel: ObservableObject {
                 throw ConfigurationLibraryError.missingDependency(sourceID)
             }
             let payload = try store.payload(.init(source))
-            guard case .array(let values) = try OrderedJSON.parse(payload.documentJSON).topLevelValue("proxies") else { return [] }
-            return values.enumerated().map { index, node in
-                ClashMacSourceNode(
-                    index: index,
-                    name: node.topLevelValue("name")?.foundationValue as? String ?? String(index + 1),
-                    type: node.topLevelValue("type")?.foundationValue as? String ?? "",
-                    server: node.topLevelValue("server")?.foundationValue as? String,
-                    json: node.serialized()
-                )
-            }
+            return ClashMacSourceNode.listed(in: try OrderedJSON.parse(payload.documentJSON))
         }.value
     }
 
@@ -3321,6 +3436,7 @@ private final class ClashMacSceneModel: ObservableObject {
          
          
         .onAppear { [weak self] in self?.followTunnelIntoLibrary() }
+        .onAppear { [weak self] in self?.configurationLibrary.refreshDownloaders() }
          
          
         .onAppear { [weak self] in self?.loadEditorSyntaxOnce() }
@@ -4012,13 +4128,6 @@ private final class ClashMacSceneModel: ObservableObject {
             delete: { [weak self] profileID, name in self?.deletePolicyGroup(profileID: profileID, name: name) },
              
              
-            attach: { [weak more] reorder, update, openNodeSources in
-                more?.reorderGroups = reorder
-                more?.updateNodeSources = update
-                more?.openNodeSources = openNodeSources
-            },
-             
-             
             openNodeSource: { [weak self] id in
                 self?.requestConfigurationCenter(.nodes, then: .source(id))
             },
@@ -4039,11 +4148,28 @@ private final class ClashMacSceneModel: ObservableObject {
                 self?.undoShelf.offerRestoring(title, actionName, label, operation, restore)
             }
         )
+         
+         
+        .handingOver(to: more)
     }
 
      
      
     let proxiesPageMore = ClashMacProxiesPageMore()
+
+     
+     
+     
+     
+    func proxiesAddGoesToTheNodesPage(profileID: String?) -> Bool {
+        profileID.flatMap { id in configurationLibrary.snapshot.recipes.first { $0.id == id } }?.preservesOriginal == true
+    }
+
+     
+     
+    func proxiesAddMayGoToTheNodesPage(profileID: String?) -> Bool {
+        !configurationLibrary.snapshotLanded || proxiesAddGoesToTheNodesPage(profileID: profileID)
+    }
 
      
      
@@ -4057,11 +4183,24 @@ private final class ClashMacSceneModel: ObservableObject {
      
      
     func proxiesAdd(_ item: ClashProxiesAddItem, profileID: String?, more: ClashMacProxiesPageMore) {
-        let recipe = profileID.flatMap { id in configurationLibrary.snapshot.recipes.first { $0.id == id } }
          
          
          
-        if recipe?.preservesOriginal == true {
+         
+         
+         
+         
+        guard configurationLibrary.snapshotLanded else {
+            guard !proxiesAddReadsLibrary else { return }
+            proxiesAddReadsLibrary = true
+            Task { @MainActor in
+                await readConfigurationLibraryIfUnread()
+                proxiesAddReadsLibrary = false
+                if configurationLibrary.snapshotLanded { proxiesAdd(item, profileID: profileID, more: more) }
+            }
+            return
+        }
+        if proxiesAddGoesToTheNodesPage(profileID: profileID) {
             more.openNodeSources?()
             return
         }
@@ -4614,6 +4753,7 @@ private final class ClashMacSceneModel: ObservableObject {
                     schemeChoices: schemeChoices,
                     libraryGeneration: snapshot.generation,
                     updateFollowing: snapshot.updateFollowing(ofRecipe: id.rawValue),
+                    followScope: snapshot.followScope(ofRecipe: id.rawValue),
                     linksToRejoin: snapshot.linksToRejoin(ofRecipe: id.rawValue)
                 )
                 }
@@ -4830,18 +4970,20 @@ private final class ClashMacSceneModel: ObservableObject {
          
          
          
+         
+         
         if section == .inbound {
-            let routes = ClashMacKeyOwner(title: .copy("Tunnel & Routes"), push: { [weak self] in
-                guard let self else { return AnyView(EmptyView()) }
-                return AnyView(GoldenFlowMoreDestinationAdapter(
-                    vpn: self.vpn, command: self.command, preferences: self.preferences,
-                    destination: .tunnelAndRoutes, usesRegularDetailLayout: true, profileID: profileID.rawValue
-                ))
-            })
             for key in ["route-address", "route-exclude-address", "route-address-set", "route-exclude-address-set",
                         "inet6-address", "loopback-address", "strict-route", "endpoint-independent-nat",
                         "udp-timeout", "icmp-timeout"] {
-                owners["tun." + key] = routes
+                owners["tun." + key] = ClashMacKeyOwner(title: .copy("Tunnel & Routes"), push: { [weak self] in
+                    guard let self else { return AnyView(EmptyView()) }
+                    return AnyView(GoldenFlowMoreDestinationAdapter(
+                        vpn: self.vpn, command: self.command, preferences: self.preferences,
+                        destination: .tunnelAndRoutes, usesRegularDetailLayout: true, profileID: profileID.rawValue,
+                        routeFocus: ProfileRouteFocus(tunKey: key)
+                    ))
+                })
             }
         }
         return owners
@@ -4875,7 +5017,8 @@ private final class ClashMacSceneModel: ObservableObject {
     }
 
      
-    static func macLayout(_ layout: ConfigurationSectionLayout, owners: [ConfigurationKeyOwner: ClashMacKeyOwner]) -> ClashMacSectionLayout {
+    static func macLayout(_ layout: ConfigurationSectionLayout, owners: [ConfigurationKeyOwner: ClashMacKeyOwner],
+                          keyOwners: [String: ClashMacKeyOwner] = [:]) -> ClashMacSectionLayout {
         func macRow(_ row: ConfigurationSectionLayout.Row) -> ClashMacSectionLayout.Row {
             let control: ClashMacSectionLayout.Control
             switch row.control {
@@ -4883,7 +5026,11 @@ private final class ClashMacSceneModel: ObservableObject {
             case .page: control = .page
             case .drill: control = .drill
             case .platform(let reason): control = .platform(reason)
-            case .owned(let owner): control = owners[owner].map { .owned($0) } ?? .page
+             
+             
+            case .owned(let owner):
+                control = ClashMacOwnedRows.owner(of: row, owner: owner, keyOwners: keyOwners, pageOwners: owners)
+                    .map { .owned($0) } ?? .page
             }
             return ClashMacSectionLayout.Row(key: row.key, path: row.path, field: row.field, value: row.value,
                                             control: control, conditionalEffective: row.conditionalEffective)
@@ -5121,6 +5268,7 @@ private final class ClashMacSceneModel: ObservableObject {
                 let running = document.running
                 let conditions = profiles.platformConditionsHolding()
                 let pageOwners = list.flatMap { self?.pageOwners(profileID: id, list: $0) } ?? [:]
+                let keyOwners = document.owners
                  
                  
                 let locale = self?.preferences.language.locale ?? .current
@@ -5128,7 +5276,7 @@ private final class ClashMacSceneModel: ObservableObject {
                     Self.macLayout(ConfigurationSectionLayout.make(
                         section: section, basePath: basePath, document: running, catalog: catalog,
                         original: original, conditions: conditions
-                    ).arranged(by: .shared, locale: locale, catalog: catalog, document: running), owners: pageOwners)
+                    ).arranged(by: .shared, locale: locale, catalog: catalog, document: running), owners: pageOwners, keyOwners: keyOwners)
                 }
                 return document
             },
@@ -5427,7 +5575,7 @@ private final class ClashMacSceneModel: ObservableObject {
      
      
     func configurationProxiesPage(profileID: String, openingGroup: String? = nil) -> AnyView {
-        AnyView(ClashMacConfigurationProxiesPage(model: self, profileID: profileID, openingGroup: openingGroup))
+        AnyView(ClashMacConfigurationProxiesPage(model: self, sweep: proxiesSweep, profileID: profileID, openingGroup: openingGroup))
     }
 
      
@@ -5897,9 +6045,7 @@ private final class ClashMacSceneModel: ObservableObject {
         actions.outlineDestination = { [weak self] section in self?.outlineDestination(section, profileID: id) }
          
          
-        if library.snapshot.recipes.contains(where: { $0.id == id.rawValue }) {
-            actions.saveAsScheme = { [weak self] label in self?.saveConfigurationAsScheme(id, label: label) }
-        }
+        actions.saveAsScheme = { [weak self] label in self?.saveConfigurationAsScheme(id, label: label) }
          
          
         actions.settingsSection = settingsSectionActions(id: id, list: list)
@@ -6372,6 +6518,20 @@ private final class ClashMacSceneModel: ObservableObject {
          
          
          
+        if let profileID {
+            let preferences = self.preferences
+            editor.changeNote = {
+                ConfigurationSchemeChangeNote.make(profileID: profileID, library: library.snapshot,
+                                                   profiles: profiles.profiles.map { .init(id: $0.id, name: $0.label) },
+                                                   locale: preferences.language.locale)
+            }
+        }
+         
+         
+         
+         
+         
+         
          
         let targetNodes = RuleTargetNodeSource()
         let targetSearch = ConfigurationRuleTargetSearch(
@@ -6391,6 +6551,7 @@ private final class ClashMacSceneModel: ObservableObject {
         }
         editor.documentText = { try ConfigTransforms.jsonToYAML($0) }
         editor.documentFromText = { try ConfigTransforms.yamlToJSON($0) }
+        editor.checksRulesAsThePhoneDoes()
         return editor
     }
 
@@ -6798,6 +6959,7 @@ private final class ClashMacSceneModel: ObservableObject {
         }
         editor.documentText = { try ConfigTransforms.jsonToYAML($0) }
         editor.documentFromText = { try ConfigTransforms.yamlToJSON($0) }
+        editor.checksRulesAsThePhoneDoes()
         return editor
     }
 
@@ -7106,16 +7268,20 @@ private final class ClashMacSceneModel: ObservableObject {
      
      
     let rulesChannels = ClashRegularRootChannels()
-    @Published private var proxiesHasExpandedGroups = false
      
      
      
-    private lazy var proxiesFoldStateSink = ClashBoolSink { [weak self] value in
-        guard let self, self.proxiesHasExpandedGroups != value else {
-            return
-        }
-        self.proxiesHasExpandedGroups = value
-    }
+     
+    let proxiesFold = ClashMacProxiesFold()
+     
+     
+    let proxiesSweep = ClashMacProxiesSweep()
+     
+     
+    let proxiesAddRoute = ClashMacProxiesAddRoute()
+     
+    private var proxiesAddReadsLibrary = false
+    private var proxiesFoldStateSink: ClashBoolSink { proxiesFold.sink }
      
      
     private lazy var rulesFoldStateSink = ClashBoolSink { _ in }
@@ -7138,10 +7304,6 @@ private final class ClashMacSceneModel: ObservableObject {
      
      
     private let nodeListRereads = NodeListRereads()
-     
-     
-    var proxiesHasExpandedGroupsNow: Bool { proxiesHasExpandedGroups }
-    var isTestingLatencyNow: Bool { nodes.isTestingLatency }
     func refreshNodes() async { await nodes.refresh() }
      
      
@@ -7165,6 +7327,10 @@ private final class ClashMacSceneModel: ObservableObject {
 
     private var revision: UInt64 = 0
     private var cancellables: Set<AnyCancellable> = []
+     
+     
+    private var geoSiteMissingStatus = GeoSiteCoverage.Status.none
+    private var geoSiteMissingInputs: GeoSiteCoverage.Inputs?
      
      
      
@@ -7604,6 +7770,14 @@ private final class ClashMacSceneModel: ObservableObject {
      
      
      
+     
+     
+    func reasonSheetSaysADrop(_ issue: ClashHomeConnectionIssue) -> Bool {
+        MacHomeStartError.reasonSheetSaysADrop(
+            words: issue.coreWords, lastError: vpn.reportableLastError, refusal: vpn.startRefusedByCore,
+            selected: currentProfile?.id, paused: vpn.refusalOfThePause, unrequestedStop: vpn.unrequestedStop)
+    }
+
     func onDemandPauseNote(forTheRefusal issue: ClashHomeConnectionIssue) -> ClashDisplayText? {
         vpn.onDemandPauseNoteForTheReasonSheet(
             refusesConfiguration: issue.refusesConfiguration,
@@ -8553,6 +8727,7 @@ private final class ClashMacSceneModel: ObservableObject {
              
              
              
+             
             AnyView(
                 ClashMacProxiesGhostChrome(model: self).equatable()
             )
@@ -8902,6 +9077,32 @@ private final class ClashMacSceneModel: ObservableObject {
         )
     }
 
+     
+     
+     
+     
+     
+     
+    private func readGeoSiteCoverage(profileID: String?, running: Bool) -> GeoSiteCoverage.Status {
+        let home = GeoCategoryIndex.coreHomeDir()
+         
+         
+        let inputs = GeoSiteCoverage.inputs(profileID: profileID, running: running, homeDir: home,
+                                            defaults: GeodataSource.appGroupDefaults)
+        guard inputs != geoSiteMissingInputs else { return geoSiteMissingStatus }
+        geoSiteMissingInputs = inputs
+        Task { @MainActor [weak self] in
+            let status = await Task.detached(priority: .utility) {
+                GeoSiteCoverage.current(activeProfileID: profileID, tunnelRunning: running, homeDir: home,
+                                        defaults: GeodataSource.appGroupDefaults)
+            }.value
+            guard let self, self.geoSiteMissingInputs == inputs, status != self.geoSiteMissingStatus else { return }
+            self.geoSiteMissingStatus = status
+            self.refreshSnapshot()
+        }
+        return geoSiteMissingStatus
+    }
+
     private func refreshSnapshot(onlyIfChanged: Bool = false) {
          
          
@@ -8912,8 +9113,14 @@ private final class ClashMacSceneModel: ObservableObject {
          
          
          
+         
         let startError = MacHomeStartError.line(lastError: vpn.reportableLastError, refusal: vpn.startRefusedByCore,
-                                                selected: profile?.id, paused: vpn.refusalOfThePause)
+                                                selected: profile?.id, paused: vpn.refusalOfThePause,
+                                                unrequestedStop: vpn.unrequestedStop)
+        let ruleSetsInFront = RuleSetDownloads.shared.inFront
+        let ruleSetsStillComing = RuleSetDownloads.shared.owing.count(for: profile?.id)
+        let ruleSetsFailed = RuleSetDownloads.shared.owing.failed(for: profile?.id)
+        let geoSiteMissing = readGeoSiteCoverage(profileID: profile?.id, running: command.isConnected)
         let selected = profile.flatMap { stored in
             try? ClashClientKit.Profile.ID(stored.id)
         }.map {
@@ -8967,6 +9174,8 @@ private final class ClashMacSceneModel: ObservableObject {
                                 vpn.lastErrorOffersVPNProfileReset,
                              
                             errorSubject: startError.subject,
+                             
+                            errorUnrequestedStop: startError.unrequested,
                             allowsSystemVPNProfileReset:
                                 vpn.systemVPNProfileResetAvailable,
                             isSwitchingProxy:
@@ -8982,7 +9191,17 @@ private final class ClashMacSceneModel: ObservableObject {
                             globalExitWithoutProxy: command.isConnected ? ClashHomeGlobalExit(nodes.globalExit) : nil,
                              
                              
-                            finalRuleRoute: finalRuleRoute(mode: mode)
+                            finalRuleRoute: finalRuleRoute(mode: mode),
+                             
+                            downloadsRuleSetsBeforeStart: ruleSetsInFront,
+                            ruleSetsStillDownloading: ruleSetsStillComing,
+                             
+                            ruleSetsFailedToDownload: ruleSetsFailed,
+                             
+                             
+                             
+                            geoSiteCategoriesMissing: geoSiteMissing.missingForHome.count,
+                            geoSiteMissingRefusesStart: true
                         )
                     ),
                 favoriteCards: HomeFavoriteCardPreferences().load(),
@@ -9366,6 +9585,10 @@ private final class ClashMacSceneModel: ObservableObject {
             navigationRequest = .rules
         case .openRuntimeConfiguration:
             navigationRequest = .runtimeConfiguration
+        case .openProviders:
+            navigationRequest = .utility(.providers)
+        case .openGeoResources:
+            navigationRequest = .more(.geoResources)
         case .setCards(let cards):
             HomeFavoriteCardPreferences().save(
                 ClashHomeCatalog.normalized(cards)
@@ -9805,17 +10028,22 @@ private final class ClashMacSceneModel: ObservableObject {
              
              
             let libraryStore = self.profiles.configurationLibraryStore, locale = self.locale
-            let nodeSourceLabels = await Task.detached(priority: .userInitiated) {
-                ProxiesPageConfiguration.nodeSourceLabels(profileID: profile?.id, library: try? libraryStore?.snapshot(),
-                                                          locale: locale)
+             
+             
+             
+            let (nodeSourceLabels, chainEntries) = await Task.detached(priority: .userInitiated) {
+                let library = try? libraryStore?.snapshot()
+                return (ProxiesPageConfiguration.nodeSourceLabels(profileID: profile?.id, library: library, locale: locale),
+                        ConfigurationNodeChain.entriesTaken(byConfiguration: profile?.id, in: library,
+                                                            payload: { try? libraryStore?.payload($0) }))
             }.value
             self.countHomeRules(projected, libraryNodes: libraryNodes, publication: publication,
-                                nodeSourceLabels: nodeSourceLabels, generation: generation)
+                                nodeSourceLabels: nodeSourceLabels, chainEntries: chainEntries, generation: generation)
         }
     }
 
     private func countHomeRules(_ projected: String?, libraryNodes: Int?, publication: ActiveConfigurationPointer?,
-                                nodeSourceLabels: [String: String], generation: UInt64) {
+                                nodeSourceLabels: [String: String], chainEntries: Int, generation: UInt64) {
         let store = profiles.resourceStoreForHomeTally
          
          
@@ -9828,7 +10056,8 @@ private final class ClashMacSceneModel: ObservableObject {
                 state: container.flatMap {
                     ProviderRefreshState.read(workingDirectory: $0.appendingPathComponent("working"))
                 })
-            let tally = ClashMacHomeTally.make(projected: projected, libraryNodes: libraryNodes, publication: publication)
+            let tally = ClashMacHomeTally.make(projected: projected, libraryNodes: libraryNodes, publication: publication,
+                                               chainEntries: chainEntries)
             let overview = RulesOverviewModel.make(sourceYAML: projected)
             let targets = ClashMacHomeTally.ruleTargets(of: overview)
             let finalRuleTarget = HomeNamedRoute.finalRuleTarget(of: overview)
@@ -9866,6 +10095,8 @@ private final class ClashMacSceneModel: ObservableObject {
             self?.sceneRefresh.ask(drawnOnlyThroughSnapshot: true)
         }
         .store(in: &cancellables)
+        nodes.$isTestingLatency.removeDuplicates().sink { [weak self] testing in self?.proxiesSweep.report(testing) }
+            .store(in: &cancellables)
          
          
          
@@ -10074,12 +10305,21 @@ private final class ClashMacSceneModel: ObservableObject {
 
          
          
+        NotificationCenter.default.publisher(for: RuleSetDownloads.didChange)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.refreshSnapshot() }
+            .store(in: &cancellables)
+
+         
+         
          
          
          
         NotificationCenter.default.publisher(for: .clashProviderContentChanged)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] note in
+                 
+                ProviderFirstLoadRetry.recheckFailedRuleSets()
                 guard let self,
                       PublishedRuntimeHandover.readsNodesAgain(after: note, isConnected: command.isConnected)
                 else { return }
@@ -10157,6 +10397,14 @@ private final class ClashMacSceneModel: ObservableObject {
          
         NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
             .sink { [weak self] _ in Task { await self?.appCameToFront() } }
+            .store(in: &cancellables)
+         
+         
+         
+         
+         
+        NotificationCenter.default.publisher(for: .clashGeodataWritten)
+            .sink { [weak self] _ in Task { @MainActor in self?.refreshSnapshot(onlyIfChanged: true) } }
             .store(in: &cancellables)
          
          
@@ -11863,14 +12111,16 @@ enum ClashMacHomeTally {
 
      
      
+     
+     
     static func make(projected: String?, libraryNodes: Int?,
-                     publication: ActiveConfigurationPointer? = nil) -> ProfileConfigTally? {
+                     publication: ActiveConfigurationPointer? = nil, chainEntries: Int = 0) -> ProfileConfigTally? {
         guard let tally = ProfileConfigTally.make(sourceYAML: projected) else { return nil }
         guard let projected, ConfigTransforms.nodeLibraryPath(in: projected) != nil else {
-            return tally.leavingOutTheEngine(of: publication)
+            return tally.leavingOutTheEngine(of: publication).leavingOut(chainEntries: chainEntries)
         }
-        guard let libraryNodes else { return tally }
-        return tally.counting(proxies: libraryNodes)
+        guard let libraryNodes else { return tally.leavingOut(chainEntries: chainEntries) }
+        return tally.counting(proxies: libraryNodes).leavingOut(chainEntries: chainEntries)
     }
 
      
@@ -12009,6 +12259,68 @@ enum ClashMacFailureListener {
          
         serial.dropFirst().sink { _ in
             if let current = failure() { say(current) }
+        }
+    }
+}
+
+extension ClashMacSourceNode {
+     
+     
+     
+     
+    static func listed(in document: OrderedJSON) -> [ClashMacSourceNode] {
+        guard case .array(let values) = document.topLevelValue("proxies") else { return [] }
+        return values.enumerated().compactMap { index, node in
+            if let name = node.topLevelValue("name")?.foundationValue as? String,
+               ConfigurationNodeChain.isEntryName(name) { return nil }
+            return ClashMacSourceNode(
+                index: index,
+                name: node.topLevelValue("name")?.foundationValue as? String ?? String(index + 1),
+                type: node.topLevelValue("type")?.foundationValue as? String ?? "",
+                server: node.topLevelValue("server")?.foundationValue as? String,
+                json: node.serialized()
+            )
+        }
+    }
+}
+
+ 
+enum ClashMacOwnedRows {
+     
+     
+    static func owner(of row: ConfigurationSectionLayout.Row, owner: ConfigurationKeyOwner,
+                      keyOwners: [String: ClashMacKeyOwner],
+                      pageOwners: [ConfigurationKeyOwner: ClashMacKeyOwner]) -> ClashMacKeyOwner? {
+        keyOwners[row.id] ?? pageOwners[owner]
+    }
+}
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+enum ClashMacNodesTabEditor {
+    static func make(
+        candidates load: @escaping @MainActor () async -> DialerProxyCandidates,
+        editorState: CustomNodesEditorState? = nil
+    ) -> (_ accept: @escaping (ConfigurationSourcePayload) async throws -> Void, _ close: @escaping () -> Void, _ hostedSave: ClashHostedSave) -> AnyView {
+        { accept, close, hostedSave in
+            AnyView(
+                ClashMacDialerCandidatesHost(load: load) { candidates in
+                    ConfigurationNodeSourceAdapter(
+                        editorState: editorState,
+                        hostedSave: hostedSave,
+                        accept: accept,
+                        dialerCandidates: candidates
+                    )
+                }
+                .environment(\.clashProductModalDismiss, close)
+            )
         }
     }
 }

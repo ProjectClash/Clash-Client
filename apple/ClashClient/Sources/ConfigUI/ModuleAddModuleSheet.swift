@@ -1,5 +1,10 @@
 import ClashClientUI
 import SwiftUI
+#if os(iOS)
+import UIKit
+#elseif os(macOS)
+import AppKit
+#endif
 
  
  
@@ -19,6 +24,9 @@ struct ModuleAddModuleSheet: View {
     let refusal: ClashDisplayText?
      
      
+    let refusals: Int
+     
+     
     let offeredLink: String?
      
     let add: (Input, String) -> Void
@@ -35,10 +43,12 @@ struct ModuleAddModuleSheet: View {
      
     @Environment(\.clashInsideProductModalPresentation) private var insideProductModal
 
-    init(mode: ClashModulesAddMode = .link, isAdding: Bool, refusal: ClashDisplayText?, offeredLink: String? = nil,
+    init(mode: ClashModulesAddMode = .link, isAdding: Bool, refusal: ClashDisplayText?, refusals: Int = 0,
+         offeredLink: String? = nil,
          add: @escaping (Input, String) -> Void, cancel: @escaping () -> Void, edited: @escaping () -> Void) {
         self.isAdding = isAdding
         self.refusal = refusal
+        self.refusals = refusals
         self.offeredLink = offeredLink
         self.add = add
         self.cancel = cancel
@@ -68,59 +78,78 @@ struct ModuleAddModuleSheet: View {
 
     var body: some View {
         ClashClientUI.ClashSingleColumnNavigationContainer {
-            Form {
-                Section {
-                    Picker(selection: $mode) {
-                        Text("Link").tag(ClashModulesAddMode.link)
-                        Text("Manual").tag(ClashModulesAddMode.manual)
-                    } label: {
-                        Text("Add Module")
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .disabled(isAdding)
-                    .accessibilityIdentifier("modules.add.mode")
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-                switch mode {
-                case .link: linkSection
-                case .manual: manualSection
-                }
-                Section {
-                    nameField
-                } footer: {
-                    Text("Leave blank to use the source's suggested name.")
-                }
-            }
-            .clashPageTitle("Add Module")
-            .clashToolbarUnlessInPanel {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(action: cancel) {
-                        Text("Cancel")
-                    }
-                    .accessibilityIdentifier("modules.add.cancel")
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    if isAdding {
-                        ProgressView()
-                    } else {
-                        Button(action: confirm) {
-                            Text("Add")
+             
+             
+             
+             
+             
+            ScrollViewReader { proxy in
+                Form {
+                    Section {
+                        Picker(selection: $mode) {
+                            Text("Link").tag(ClashModulesAddMode.link)
+                            Text("Manual").tag(ClashModulesAddMode.manual)
+                        } label: {
+                            Text("Add Module")
                         }
-                        .disabled(input == nil)
-                        .accessibilityIdentifier("modules.add.confirm")
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .disabled(isAdding)
+                        .accessibilityIdentifier("modules.add.mode")
+                    }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                    switch mode {
+                    case .link: linkSection
+                    case .manual: manualSection
+                    }
+                    if let refusal { refusalSection(refusal) }
+                    Section {
+                        nameField
+                    } footer: {
+                        Text("Leave blank to use the source's suggested name.")
                     }
                 }
-            }
-            .clashMacProductModalBar {
-                if insideProductModal {
-                    ClashModalActionBar(primaryTitle: "Add", primaryDisabled: input == nil, isBusy: isAdding,
-                                        onPrimary: confirm)
+                .clashPageTitle("Add Module")
+                .clashToolbarUnlessInPanel {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(action: cancel) {
+                            Text("Cancel")
+                        }
+                        .accessibilityIdentifier("modules.add.cancel")
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        if isAdding {
+                            ProgressView()
+                        } else {
+                            Button(action: confirm) {
+                                Text("Add")
+                            }
+                            .disabled(input == nil)
+                            .accessibilityIdentifier("modules.add.confirm")
+                        }
+                    }
+                }
+                .clashMacProductModalBar {
+                    if insideProductModal {
+                        ClashModalActionBar(primaryTitle: "Add", primaryDisabled: input == nil, isBusy: isAdding,
+                                            onPrimary: confirm)
+                    }
+                }
+                .clashProductModalRoot(title: "Add Module", actionTitle: "Add",
+                                      actionDisabled: isAdding || input == nil, action: confirm)
+                 
+                 
+                 
+                 
+                 
+                .onChange(of: Attempt(count: refusals, refusal: refusal)) { attempt in
+                    guard let refusal = attempt.refusal else { return }
+                     
+                    DispatchQueue.main.async { withAnimation { proxy.scrollTo(Self.refusalID) } }
+                    Self.announce(refusal.resolved(locale: locale))
                 }
             }
-            .clashProductModalRoot(title: "Add Module", actionTitle: "Add",
-                                  actionDisabled: isAdding || input == nil, action: confirm)
         }
          
         .interactiveDismissDisabled(isWriting || isAdding)
@@ -143,7 +172,7 @@ struct ModuleAddModuleSheet: View {
                 .accessibilityIdentifier("modules.add.paste")
             }
         } footer: {
-            refusalOr(Text("Paste a link to a module, or the module itself."))
+            Text("Paste a link to a module, or the module itself.")
         }
     }
 
@@ -179,18 +208,20 @@ struct ModuleAddModuleSheet: View {
                 .accessibilityLabel(Text("Module Content"))
                 .accessibilityIdentifier("modules.add.text")
         } footer: {
-            refusalOr(Text("Write the module's name after #!name= on the first line."))
+            Text("Write the module's name after #!name= on the first line.")
         }
     }
 
-    @ViewBuilder
-    private func refusalOr(_ hint: Text) -> some View {
-        if let refusal {
+     
+     
+     
+    private func refusalSection(_ refusal: ClashDisplayText) -> some View {
+        Section {
             Text(clash: refusal)
                 .foregroundStyle(.red)
                 .accessibilityIdentifier("modules.add.refusal")
-        } else {
-            hint
+                .listRowBackground(Color.clear)
+                .id(Self.refusalID)
         }
     }
 
@@ -213,6 +244,33 @@ struct ModuleAddModuleSheet: View {
             }
         }
         .onSubmit(confirm)
+    }
+
+    static let refusalID = "modules.add.refusal.line"
+
+     
+    private struct Attempt: Equatable {
+        let count: Int
+        let refusal: ClashDisplayText?
+    }
+
+     
+     
+    private static func announce(_ text: String) {
+        guard !text.isEmpty else { return }
+        announcer(text)
+    }
+
+     
+    nonisolated(unsafe) static var announcer: @MainActor (String) -> Void = { post($0) }
+
+    private static func post(_ text: String) {
+#if os(iOS)
+        UIAccessibility.post(notification: .announcement, argument: text)
+#elseif os(macOS)
+        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
+                             userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+#endif
     }
 
      

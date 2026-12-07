@@ -614,6 +614,9 @@ public struct ClashProxiesConfigurationPage: Codable, Equatable, Sendable {
     public var offersNodeSourcesUpdate: Bool
      
      
+    public var offersNodeSources: Bool = false
+     
+     
     public var groupsAwaitingDownload: [String]
      
     public var offersGroupDetails: Bool
@@ -683,6 +686,7 @@ public struct ClashProxiesConfigurationPage: Codable, Equatable, Sendable {
         selfBuiltNodes = try values.decodeIfPresent([String].self, forKey: .selfBuiltNodes) ?? []
         removableNodes = try values.decodeIfPresent([String].self, forKey: .removableNodes) ?? []
         nodeSourceLabels = try values.decodeIfPresent([String: String].self, forKey: .nodeSourceLabels) ?? [:]
+        offersNodeSources = try values.decodeIfPresent(Bool.self, forKey: .offersNodeSources) ?? false
     }
 
      

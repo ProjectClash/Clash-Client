@@ -399,7 +399,14 @@ extension ProfilesViewModel {
             ruleProvider = try container.decode(RuleProvider.self, forKey: .ruleProvider)
             dnsEnhancedModes = try container.decodeIfPresent([String].self, forKey: .dnsEnhancedModes)
             snifferProtocols = try container.decodeIfPresent([String].self, forKey: .snifferProtocols)
-            platformDecidedKeys = try container.decodeIfPresent([PlatformKey].self, forKey: .platformDecidedKeys)
+             
+             
+             
+             
+             
+             
+            platformDecidedKeys = try container.decodeIfPresent([PlatformKey].self, forKey: .platformDecidedKeys)?
+                .map { ConfigDeviationReport.carriedOutByTheApp.contains($0.path) ? $0.honouredByTheApp() : $0 }
              
             fields = (try? container.decodeIfPresent([Lenient<ConfigurationField>].self, forKey: .fields))?
                 .compactMap(\.value)

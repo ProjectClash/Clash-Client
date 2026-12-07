@@ -70,7 +70,10 @@ public struct ClashMacSourceImportActions {
      
      
      
-    public var customNodesEditor: ((_ accept: @escaping (ConfigurationSourcePayload) async throws -> Void, _ close: @escaping () -> Void) -> AnyView)? = nil
+     
+     
+     
+    public var customNodesEditor: ((_ accept: @escaping (ConfigurationSourcePayload) async throws -> Void, _ close: @escaping () -> Void, _ hostedSave: ClashHostedSave) -> AnyView)? = nil
 
     public init(
         fetch: @escaping @MainActor (String, String) async throws -> ConfigurationSourcePayload,
@@ -309,6 +312,8 @@ public struct ClashMacSourceImportSheet: View {
     @State private var resources: [ClashMacImportResourceFile] = []
     @State private var pendingTab: Tab?
     @State private var confirmsTabDiscard = false
+     
+    @StateObject private var hostedSave = ClashHostedSave()
     @State private var importingRuleSet = false
      
      
@@ -412,7 +417,8 @@ public struct ClashMacSourceImportSheet: View {
         switch tab {
         case .link: !url.isEmpty || !label.isEmpty
         case .file: !text.isEmpty || !fileName.isEmpty || !label.isEmpty
-        case .nodes: !nodesText.isEmpty
+         
+        case .nodes: actions.customNodesEditor != nil ? hostedSave.canSave : !nodesText.isEmpty
          
          
         case .manual: false
@@ -422,7 +428,9 @@ public struct ClashMacSourceImportSheet: View {
      
      
     private func requestTab(_ next: Tab) {
-        guard next != tab, !busy else { return }
+         
+         
+        guard next != tab, !busy, !hostedSave.isSaving else { return }
         if tabIsDirty {
             pendingTab = next
             confirmsTabDiscard = true
@@ -465,8 +473,11 @@ public struct ClashMacSourceImportSheet: View {
                      
                      
                      
-                    editor(accept, close)
+                    editor(accept, close, hostedSave)
                         .accessibilityIdentifier("configuration-center.import.nodes")
+                         
+                         
+                        .onAppear { hostedSave.leave = close }
                 } else {
                 ClashMacSheetForm {
                     switch tab {
@@ -518,7 +529,24 @@ public struct ClashMacSourceImportSheet: View {
                 .accessibilityIdentifier("configuration-center.import.original")
             }
         } trailing: {
-            if tab != .nodes || actions.customNodesEditor == nil {
+            if tab == .nodes, actions.customNodesEditor != nil {
+                 
+                 
+                ClashMacSheetButtons(
+                    closeTitle: closeTitle,
+                    closeIdentifier: "configuration-center.import.cancel",
+                    primaryTitle: .copy("Add"),
+                    primaryIdentifier: "configuration-center.import.add",
+                    primaryDisabled: !hostedSave.canSave || hostedSave.isSaving,
+                    isBusy: hostedSave.isSaving,
+                     
+                     
+                     
+                    closeDisabled: hostedSave.isSaving,
+                    onClose: { if let cancel = hostedSave.cancel { cancel() } else { close() } },
+                    onPrimary: { hostedSave.save() }
+                )
+            } else {
                 ClashMacSheetButtons(
                     closeTitle: closeTitle,
                     closeIdentifier: "configuration-center.import.cancel",

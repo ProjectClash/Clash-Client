@@ -31,6 +31,8 @@ public enum ClashSymbol: String, CaseIterable, Sendable {
     case arrowLeftAndRightSquareFill = "arrow.left.and.right.square.fill"
     case arrowTriangleSwap = "arrow.triangle.swap"
     case arrowUp = "arrow.up"
+     
+    case arrowUpToLine = "arrow.up.to.line"
     case arrowUpRightAndArrowDownLeft = "arrow.up.right.and.arrow.down.left"
     case arrowUpArrowDown = "arrow.up.arrow.down"
     case arrowUpArrowDownCircle = "arrow.up.arrow.down.circle"
@@ -38,6 +40,10 @@ public enum ClashSymbol: String, CaseIterable, Sendable {
     case arrowRightToLine = "arrow.right.to.line"
     case arrowUturnBackward = "arrow.uturn.backward"
     case arrowUturnForward = "arrow.uturn.forward"
+     
+     
+     
+    case arrowUturnDown = "arrow.uturn.down"
     case bolt = "bolt"
     case boltHorizontal = "bolt.horizontal"
     case boltHorizontalCircle = "bolt.horizontal.circle"

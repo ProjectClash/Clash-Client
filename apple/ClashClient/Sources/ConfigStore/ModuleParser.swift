@@ -149,6 +149,7 @@ enum ModuleParser {
             case .ruleRefused(let text): reason = .ruleRefused(cut(text))
             case .unsupportedScriptType(let text): reason = .unsupportedScriptType(cut(text))
             case .missingArgument(let text): reason = .missingArgument(cut(text))
+            case .missingArgumentIn(let parameter, let name): reason = .missingArgumentIn(parameter: cut(parameter), name: cut(name))
             case .waitingForKernel(let text): reason = .waitingForKernel(cut(text))
             case .setInClashSettings(let text): reason = .setInClashSettings(cut(text))
             case .jqExpressionInvalid(let text): reason = .jqExpressionInvalid(cut(text))
@@ -383,6 +384,55 @@ enum ModuleParser {
      
      
      
+    static let unreadScriptParameters: Set<String> = ["engine", "debug", "ability", "full-header-mode", "tag"]
+
+     
+     
+     
+     
+     
+     
+     
+    static func droppingUnfilledUnreadParameters(_ line: String) -> String {
+        guard !ModuleLineSyntax.isLoonScriptLine(line), let equals = line.firstIndex(of: "=") else { return line }
+        var rest = Array(line[line.index(after: equals)...])
+        let spans = ModuleLineSyntax.parameterSpans(String(rest))
+            .filter { unreadScriptParameters.contains($0.key) && $0.value.contains("{{{") }
+            .map(\.span)
+         
+        for span in spans.reversed() {
+            var cut = span
+            var before = span.lowerBound - 1
+            while before >= 0, rest[before] == " " { before -= 1 }
+            if before >= 0, rest[before] == "," {
+                cut = before..<span.upperBound
+            } else {
+                var after = span.upperBound
+                while after < rest.count, rest[after] == " " { after += 1 }
+                if after < rest.count, rest[after] == "," { cut = span.lowerBound..<(after + 1) }
+            }
+            rest.removeSubrange(cut)
+        }
+        return String(line[...equals]) + String(rest)
+    }
+
+     
+     
+     
+    static func scriptMissingArgument(in line: String) -> ModuleIgnoredReason? {
+        guard !ModuleLineSyntax.isLoonScriptLine(line), let equals = line.firstIndex(of: "=") else { return nil }
+        if let name = substituting(String(line[..<equals]), defaults: [:]).unresolved.first { return .missingArgument(name) }
+        for parameter in ModuleLineSyntax.parameters(String(line[line.index(after: equals)...])) where parameter.key != "argument" {
+            if let name = substituting(parameter.value, defaults: [:]).unresolved.first {
+                return .missingArgumentIn(parameter: parameter.key, name: name)
+            }
+        }
+        return nil
+    }
+
+     
+     
+     
     static let converterKeys: Set<String> = ["raw-url", "tg-channel", "basedon", "surge_version", "bundleid", "update-url",
                                              "total", "mitm", "reject", "redirect", "updatetime", "edit", "manual"]
      
@@ -394,6 +444,14 @@ enum ModuleParser {
     private static let keysReadElsewhere: Set<String> = ["requirement", "select", "input"]
 
      
+    static func isHeader(_ line: String) -> Bool {
+        guard line.hasPrefix("#!"), let equals = line.firstIndex(of: "=") else { return false }
+        let written = line[line.index(line.startIndex, offsetBy: 2)..<equals].trimmingCharacters(in: .whitespaces)
+         
+        return !written.isEmpty && written.allSatisfy { $0.isLetter || $0.isNumber || "_-.".contains($0) }
+    }
+
+     
      
      
      
@@ -402,10 +460,8 @@ enum ModuleParser {
      
      
     static func readMetadata(_ line: String, loon: Bool, into manifest: inout ModuleManifest) -> ModuleIgnoredReason? {
-        guard line.hasPrefix("#!"), let equals = line.firstIndex(of: "=") else { return nil }
+        guard isHeader(line), let equals = line.firstIndex(of: "=") else { return nil }
         let written = line[line.index(line.startIndex, offsetBy: 2)..<equals].trimmingCharacters(in: .whitespaces)
-         
-        guard !written.isEmpty, written.allSatisfy({ $0.isLetter || $0.isNumber || "_-.".contains($0) }) else { return nil }
         let key = written.lowercased()
         if converterKeys.contains(key) || (loon && loonConverterKeys.contains(key)) || keysReadElsewhere.contains(key) { return nil }
         let value = String(line[line.index(after: equals)...].trimmingCharacters(in: .whitespaces))
@@ -1167,9 +1223,21 @@ enum ModuleParser {
              
              
             if case .success(let line) = filled, line != written, isComment(line) { continue }
-            if case .success(let line) = filled, let name = surge.unresolved.first,
+             
+             
+             
+             
+            var unresolved = surge.unresolved
+            if key(of: current) == "script", case .success(let line) = filled, line.contains("{{{") {
+                let kept = droppingUnfilledUnreadParameters(line)
+                filled = .success(kept)
+                let left = Set(substituting(kept, defaults: [:]).unresolved)
+                unresolved = unresolved.filter(left.contains)
+            }
+            if case .success(let line) = filled, let name = unresolved.first,
                key(of: current) != "script" || !placeholdersOnlyInArgument(line) {
-                filled = .failure(.missingArgument(name))
+                filled = .failure(key(of: current) == "script" ? scriptMissingArgument(in: line) ?? .missingArgument(name)
+                                                               : .missingArgument(name))
             }
              
              
@@ -1216,7 +1284,14 @@ enum ModuleParser {
                 ir.ignored.append(ModuleIgnoredEntry(text: written, reason: reason, origin: origin))
             }
         }
-        guard section != nil else { return .failure(.notAModule) }
+        guard section != nil else {
+             
+             
+             
+            let headed = lines.contains { isHeader($0.trimmingCharacters(in: .whitespaces)) }
+            let nothingElse = lines.allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty || isComment($0) }
+            return .failure(headed && nothingElse ? .emptyModule : .notAModule)
+        }
         for ruleset in rulesets {
             ModuleRuleSetSyntax.takeSection(ruleset.name, lines: ruleset.lines, family: loon ? .loon : .surge, platform: platform,
                                               check: check, into: &ir)

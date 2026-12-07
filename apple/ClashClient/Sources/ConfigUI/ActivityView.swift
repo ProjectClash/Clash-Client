@@ -45,6 +45,8 @@ struct ActivityView: View, Equatable {
     #endif
      
     @State private var labelReads: UInt64 = 0
+     
+    @State private var attributionReads: UInt64 = 0
     @Environment(\.locale) private var locale
 
     init(command: ClashCommandClient, connections: ConnectionsModel, lens: Binding<ClashActivityLens>,
@@ -83,6 +85,18 @@ struct ActivityView: View, Equatable {
          
         guard !Task.isCancelled, read == labelReads else { return }
         if connections.nodeSourceLabels != labels { connections.nodeSourceLabels = labels }
+    }
+
+     
+     
+    @MainActor
+    private func readModuleAttribution() async {
+        guard let profiles else { return }
+        attributionReads &+= 1
+        let read = attributionReads
+        let attribution = await profiles.moduleActivityAttribution()
+        guard !Task.isCancelled, read == attributionReads else { return }
+        if connections.moduleAttribution != attribution { connections.moduleAttribution = attribution }
     }
 
     private var activeProfileChanges: AnyPublisher<Void, Never> {
@@ -126,6 +140,20 @@ struct ActivityView: View, Equatable {
              
              
             .onReceive(activeProfileChanges) { _ in Task { await readNodeSourceLabels() } }
+             
+             
+             
+            .task { await readModuleAttribution() }
+            .onReceive(NotificationCenter.default.publisher(for: ModuleStore.didChange)) { _ in
+                Task { await readModuleAttribution() }
+            }
+             
+             
+             
+             
+            .clashOnScreen { onScreen in
+                if !onScreen, connections.moduleAttribution != nil { connections.moduleAttribution = nil }
+            }
             #if os(iOS)
              
              

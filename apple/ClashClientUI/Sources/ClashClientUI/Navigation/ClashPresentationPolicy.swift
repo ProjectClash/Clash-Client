@@ -238,3 +238,18 @@ public struct ClashPresentationPolicy: Equatable, Sendable {
         }
     }
 }
+
+extension ClashRootDestination {
+     
+     
+     
+     
+     
+     
+    var regularRootLeavesTheBarEmpty: Bool {
+        switch self {
+        case .home, .utilities, .more, .about: true
+        default: false
+        }
+    }
+}

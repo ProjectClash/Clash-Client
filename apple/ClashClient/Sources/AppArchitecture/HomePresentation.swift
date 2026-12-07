@@ -449,6 +449,7 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
              
              
              
+             
             detail: "The API listens at the configured address, TLS included, with the profile's secret and CORS rules applied. A profile that sets external-ui gets its web dashboard, as upstream serves it. Configuration writes stay with the app: the API serves reads, proxy selection and connection close."
         ),
     ]

@@ -25,6 +25,15 @@ extension ModuleUpstreamConnector: ModuleUpstreamOpening {}
  
  
  
+protocol ModuleUpstreamQueueing: ModuleUpstreamOpening {
+    func open(authority: String, serverName: String, tls: Bool, whileQueued: @escaping (Bool) -> Void,
+              completion: @escaping (Result<ModuleStream, ModuleUpstreamFailure>) -> Void)
+}
+
+ 
+ 
+ 
+ 
 protocol ModuleAllowance: AnyObject {
      
     var allowsScripts: Bool { get }
@@ -271,6 +280,9 @@ final class ModuleExchange {
     private var upstream: (route: Route, reader: ModuleStreamReader)?
     private var relay: ModuleRelay?
     private var served = 0
+     
+     
+    private var idleSince: TimeInterval?
     private var ended = false
      
     private var scan = ModuleHTTPHeadScan()
@@ -326,6 +338,9 @@ final class ModuleExchange {
     private var windingDown = false
      
      
+    private let openedAt: TimeInterval
+     
+     
      
      
      
@@ -335,6 +350,10 @@ final class ModuleExchange {
      
      
     private(set) var endedOnLastAnswer = false
+     
+     
+     
+    private(set) var closedForMemory = false
 
 
 
@@ -348,6 +367,7 @@ final class ModuleExchange {
     init(client: ModuleStream, buffered: Data, clientEnded: Bool = false, context: ModuleExchangeContext,
          services: ModuleExchangeServices, newest: (() -> ModuleExchangeServices?)? = nil, oneRequest: Bool = false,
          onEnd: @escaping () -> Void) {
+        openedAt = ModuleEngine.monotonicNow()
         self.client = ModuleStreamReader(client, buffered: buffered, ended: clientEnded)
         self.context = context
         self.oneRequest = oneRequest
@@ -433,10 +453,43 @@ final class ModuleExchange {
      
      
      
+     
     func shed(for rung: ModuleEngineReport.Rung) {
         adoptNewestIfIdle()
         if rung >= .scriptsStopped, !services.allowance.allowsScripts { keptRequestHeaders = nil }
-        if rung >= .engineStopped { windDown() }
+    }
+
+     
+     
+     
+     
+    static let unaskedBeforeClosing: TimeInterval = 5
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    func closeIfIdle(idleFor: TimeInterval) -> ModuleIdleClose? {
+        dispatchPrecondition(condition: .onQueue(services.queue))
+        guard !ended, relay == nil else { return nil }
+        let idle = isIdle && idleSince.map { ModuleEngine.monotonicNow() - $0 >= idleFor } ?? true
+        let unasked = served == 0 && current == nil && waiting == .request && client.buffer.isEmpty && collection == nil && call == nil
+            && ModuleEngine.monotonicNow() - openedAt >= Self.unaskedBeforeClosing
+        guard idle || unasked else { return nil }
+
+
+        say("memory is short: the idle session for \(context.host) is closed")
+         
+         
+        endedOnLastAnswer = true
+        closedForMemory = true
+        close()
+        return ModuleIdleClose(host: context.host, neverAsked: !idle)
     }
 
      
@@ -489,6 +542,7 @@ final class ModuleExchange {
             scan = ModuleHTTPHeadScan()
             disarm()
             served += 1
+            idleSince = nil
             handle(head)
         case .needMore:
             guard !client.ended else { return close() }
@@ -571,6 +625,13 @@ final class ModuleExchange {
             head.target = line.target
         }
         sayHeaderRewrites(requestPlan.headerRewrites, phase: .request, urls: urls)
+         
+        sayHeaderRewrites(requestPlan.answerHeaderRewrites, phase: .response, urls: urls)
+        for stop in requestPlan.endingStops {
+            say("\(stop.kind) \(urls.primary) not applied (\(stop.origin.description)): \(ModuleRewriteProgram.urlTooLong); the request goes on as it came")
+            services.metrics.noteRewriteNotApplied(module: stop.origin.moduleName, url: urls.primary, why: ModuleRewriteProgram.urlTooLong,
+                                                   reason: .tooLargeURL, at: services.now())
+        }
          
         let keepsAlive = head.keepsAlive && !last
         var route = Route(authority: context.target.authority, serverName: context.host, tls: context.scheme == "https")
@@ -723,12 +784,26 @@ final class ModuleExchange {
                 say("header \(phase.rawValue) \(rewrite.what) \(urls.primary) (\(rewrite.origin.description))")
             case .timedOut:
                 say("header \(phase.rawValue) \(rewrite.what) \(urls.primary): its regex ran past its deadline; the header is left as it was (\(rewrite.origin.description))")
+                services.metrics.noteRewriteNotApplied(module: rewrite.origin.moduleName, url: urls.primary,
+                                                       why: ModuleBodyRewriteStop.deadline.words, reason: .deadline, at: services.now())
             case .grewTooLarge:
                 say("header \(phase.rawValue) \(rewrite.what) \(urls.primary): it would have grown the head past its limit; the header is left as it was (\(rewrite.origin.description))")
+                services.metrics.noteRewriteNotApplied(module: rewrite.origin.moduleName, url: urls.primary,
+                                                       why: "it would have grown the head past its limit", reason: .tooLargeHeader, at: services.now())
             case .skipped(let why):
                 say("header \(phase.rawValue) \(rewrite.what) \(urls.primary) not applied (\(rewrite.origin.description)): \(why)")
+                 
+                if why.hasPrefix(ModuleRewriteProgram.longerThanAHead) {
+                    services.metrics.noteRewriteNotApplied(module: rewrite.origin.moduleName, url: urls.primary, why: ModuleRewriteProgram.longerThanAHead,
+                                                           reason: .tooLargeHeader, at: services.now())
+                } else if why == ModuleBodySteps.leftOutForTheRun {
+                    services.metrics.noteRewriteNotApplied(module: rewrite.origin.moduleName, url: urls.primary, why: why,
+                                                           reason: .leftOut, at: services.now())
+                }
             case .budgetSpent:
                 say("header \(phase.rawValue) \(rewrite.what) \(urls.primary) not applied (\(rewrite.origin.description)): the request's processing budget ran out")
+                services.metrics.noteRewriteNotApplied(module: rewrite.origin.moduleName, url: urls.primary,
+                                                       why: ModuleBodyRewriteStop.budget.words, reason: .budget, at: services.now())
             }
         }
     }
@@ -875,7 +950,8 @@ final class ModuleExchange {
             }
         }
         let declared = (try? ModuleHTTPFraming.contentLength(head.headers)) ?? nil
-        let limits = ModuleBodyPlan(steps: steps, script: script, phase: .request, limits: services.budget.limits)
+        let limits = ModuleBodyPlan(steps: steps, script: script, phase: .request, limits: services.budget.limits,
+                                    observedRunPerByte: script.flatMap { services.scripts.observedRunPerByte($0) })
          
          
         waitingModule = steps.first?.origin.moduleName ?? script?.origin.moduleName
@@ -944,6 +1020,10 @@ final class ModuleExchange {
         if result.notText { skip(.notText, urls: urls, script: nil, counted: false) }
         for note in result.notes {
             say("\(note.what) \(phase.rawValue) \(urls.primary) not applied (\(note.origin.description)): \(note.why)")
+        }
+        for stop in result.notApplied {
+            services.metrics.noteRewriteNotApplied(module: stop.origin.moduleName, url: urls.primary, why: stop.why, reason: stop.reason,
+                                                   at: services.now())
         }
         guard let changed = result.body else { return nil }
         services.metrics.update { $0.bodyRewritesTotal += 1 }
@@ -1066,7 +1146,11 @@ final class ModuleExchange {
             say("the request head for \(plan.urls.primary) could not be written as one: \(error)")
             return answer(status: 502)
         }
-        withUpstream(route) { [self] upstream, reused in
+         
+         
+         
+        let paused = body.held.map { held in { [weak held] (waits: Bool) in _ = held?.waitsForUpstream(waits) } }
+        withUpstream(route, whileQueued: paused) { [self] upstream, reused in
              
              
              
@@ -1128,7 +1212,8 @@ final class ModuleExchange {
 
      
      
-    private func withUpstream(_ route: Route, _ body: @escaping (ModuleStreamReader, _ reused: Bool) -> Void) {
+    private func withUpstream(_ route: Route, whileQueued: ((Bool) -> Void)? = nil,
+                              _ body: @escaping (ModuleStreamReader, _ reused: Bool) -> Void) {
         upstreamReusable = false
         if let current = upstream, current.route == route, !current.reader.ended {
             upstreamIdle = false
@@ -1136,7 +1221,7 @@ final class ModuleExchange {
         }
         dropUpstream()
         waitOn(nil)
-        services.upstreams.open(authority: route.authority, serverName: route.serverName, tls: route.tls) { [self] result in
+        let opened = { [self] (result: Result<ModuleStream, ModuleUpstreamFailure>) in
             guard !ended else {
                 if case .success(let stream) = result { stream.cancel() }
                 return
@@ -1156,6 +1241,12 @@ final class ModuleExchange {
                 say("upstream \(route.authority) (\(route.serverName)) failed: \(failure)")
                 answer(status: 502)
             }
+        }
+        if let whileQueued, let queueing = services.upstreams as? ModuleUpstreamQueueing {
+            queueing.open(authority: route.authority, serverName: route.serverName, tls: route.tls, whileQueued: whileQueued,
+                          completion: opened)
+        } else {
+            services.upstreams.open(authority: route.authority, serverName: route.serverName, tls: route.tls, completion: opened)
         }
     }
 
@@ -1354,7 +1445,8 @@ final class ModuleExchange {
         guard codings.count <= 1 else { return passOn(.notDecodable(head.headers.first("Content-Encoding") ?? ""), false, nil) }
         if case .unsupported(let name)? = codings.first { return passOn(.notDecodable(name), false, nil) }
         let declared = (try? ModuleHTTPFraming.contentLength(head.headers)) ?? nil
-        let limits = ModuleBodyPlan(steps: steps, script: script, phase: .response, limits: services.budget.limits)
+        let limits = ModuleBodyPlan(steps: steps, script: script, phase: .response, limits: services.budget.limits,
+                                    observedRunPerByte: script.flatMap { services.scripts.observedRunPerByte($0) })
          
          
         waitingModule = steps.first?.origin.moduleName ?? script?.origin.moduleName
@@ -1480,7 +1572,7 @@ final class ModuleExchange {
             guard !ended else { return held.release() }
             switch result {
             case .failure(let why):
-                skip(why, urls: plan.urls, script: script, counted: true, steps: steps, bytes: Int64(payload.count))
+                skip(why, urls: plan.urls, script: script, counted: true, steps: steps, cameAs: Int64(payload.count))
                 runResponseScript(head, body: nil, framing: framing, plan, only: headOnly, holdingABody: true) { changed, _ in original(changed) }
             case .success(let decoded):
                 rewriteDecoded(decoded)
@@ -1620,6 +1712,7 @@ final class ModuleExchange {
         keptRequestHeaders = nil
         guard let request = current else { return }
         current = nil
+        idleSince = ModuleEngine.monotonicNow()
         let work = services.program.takeNewRegexWork()
         let stops = budget.stops
         if work.executions != 0 || work.timeouts != 0 || stops != 0 {
@@ -1640,6 +1733,13 @@ final class ModuleExchange {
         }
         if stops > 0 {
             say("request \(request.method) \(request.url) ran out of its processing budget: \(stops) step\(stops == 1 ? "" : "s") skipped")
+        }
+         
+         
+        for left in services.program.takeNewlyLeftOutDuringRun() {
+            say("\(left.kind) \(left.origin.description): \(left.reason)")
+            services.metrics.noteRewriteNotApplied(module: left.origin.moduleName, url: request.url, why: ModuleBodySteps.leftOutForTheRun,
+                                                   reason: .leftOut, at: services.now())
         }
     }
 
@@ -1783,8 +1883,10 @@ final class ModuleExchange {
         }
     }
 
+     
+     
     private func skip(_ why: ModuleBodySkip, urls: ModuleRequestURLs, script: ModuleScriptMatch?, counted: Bool,
-                      steps: [ModuleBodyStep] = [], bytes: Int64? = nil) {
+                      steps: [ModuleBodyStep] = [], bytes: Int64? = nil, cameAs: Int64? = nil) {
         let scriptSkipped = script?.script.requiresBody == true
         services.metrics.update {
             if !counted {
@@ -1802,9 +1904,18 @@ final class ModuleExchange {
             if !readers.isEmpty { whose = #" (\#(readers.joined(separator: ", ")))"# }
              
              
-            if let bytes { size = "; the body is \(bytes) bytes" }
+             
+             
+             
+             
+            let judged = why.judgedBytes.flatMap { $0 > 0 ? $0 : nil } ?? bytes ?? cameAs
+            let compressed = cameAs.flatMap { $0 != judged ? $0 : nil }
+            if let judged {
+                size = compressed.map { "; the body is \(judged) bytes decoded, \($0) as it came" } ?? "; the body is \(judged) bytes"
+            }
             let module = steps.first?.origin.moduleName ?? script?.origin.moduleName ?? ""
-            services.metrics.noteOversized(module: module, url: urls.primary, bytes: bytes ?? 0, at: services.now())
+            services.metrics.noteMemorySkipped(module: module, url: urls.primary, bytes: judged ?? 0, compressedBytes: compressed,
+                                               at: services.now())
         }
         say("body skipped \(urls.primary): \(why.description)\(size)\(whose)\(scriptSkipped ? "; script \(script?.script.name ?? "") not run" : "")")
     }

@@ -77,15 +77,30 @@ enum ModuleScriptQuantumultX {
      
      
      
+     
+     
+     
     private static func installBody(on object: JSValue, in context: JSContext, for session: ModuleScriptSession) {
         guard session.declaration.requiresBody, let body = session.body, !body.isEmpty else { return }
-        object.setObject(String(decoding: body, as: UTF8.self), forKeyedSubscript: "body" as NSString)
+        let text: @convention(block) () -> Any = { [weak session] in
+            guard live(session) != nil else { return NSNull() }
+            return String(decoding: body, as: UTF8.self)
+        }
         let make: @convention(block) () -> Any = { [weak session] in
             guard live(session) != nil, let context = JSContext.current() else { return NSNull() }
             return ModuleScriptValues.uint8Array(body, in: context) ?? NSNull()
         }
         let installer = context.evaluateScript(#"""
-        (function (target, make) {
+        (function (target, text, make) {
+          var written, wrote = false;
+          Object.defineProperty(target, "body", {
+            enumerable: true, configurable: true,
+            get: function () {
+              if (!wrote) { wrote = true; var made = text(); written = made === null ? undefined : made; }
+              return written;
+            },
+            set: function (value) { wrote = true; written = value; }
+          });
           var made, read = false;
           Object.defineProperty(target, "bodyBytes", {
             enumerable: true, configurable: true,
@@ -97,7 +112,8 @@ enum ModuleScriptQuantumultX {
           });
         })
         """#)
-        _ = installer?.call(withArguments: [object, ModuleScriptValues.function(make, in: context)])
+        _ = installer?.call(withArguments: [object, ModuleScriptValues.function(text, in: context),
+                                            ModuleScriptValues.function(make, in: context)])
     }
 
      

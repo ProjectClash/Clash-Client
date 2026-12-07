@@ -1167,8 +1167,16 @@ extension ConfigurationLibraryStore {
      
      
      
+     
+     
+     
+     
+     
+     
+     
     public func prepareSaveAsScheme(profileID: String, label: String, expectedGeneration: UInt64,
         extraPage: OrderedJSON? = nil,
+        ownFile: (() throws -> ConfigurationSourcePayload)? = nil,
         resolveInput: (ConfigurationSourcePayload) throws -> ConfigurationInput = {
             .init(id: $0.record.id, document: try OrderedJSON.parse($0.documentJSON))
         }) throws -> PreparedConfigurationSourceUpdate {
@@ -1177,21 +1185,19 @@ extension ConfigurationLibraryStore {
         var candidate = try snapshot()
         guard candidate.generation == expectedGeneration else { throw ConfigurationLibraryError.staleGeneration }
         guard candidate.pendingPublications?.isEmpty ?? true else { throw ConfigurationLibraryError.busy }
-        guard let index = candidate.recipes.firstIndex(where: { $0.id == profileID }) else {
-            throw ConfigurationLibraryError.missingDependency(profileID)
-        }
-        var recipe = candidate.recipes[index]
-        let original = recipe.preservesOriginal == true
+        let index = candidate.recipes.firstIndex(where: { $0.id == profileID })
+        let recipe = index.map { candidate.recipes[$0] }
+        let original = recipe.map { $0.preservesOriginal == true } ?? true
         let rulesSource: ConfigurationSourcePayload
         var page: OrderedJSON
         var template: ConfigurationRuleScheme?
-        if original {
+        if let recipe, original {
             rulesSource = try Self.copyable(payload(recipe.ruleSource))
              
              
             page = ConfigurationSettingsDocument.project(
                 try overlayingAdvancedSettings(of: recipe, onto: OrderedJSON.parse(rulesSource.documentJSON)))
-        } else {
+        } else if let recipe {
             guard let scheme = candidate.rules.first(where: { $0.id == recipe.ruleSchemeID })
                     ?? ConfigurationBuiltins.schemes.first(where: { $0.id == recipe.ruleSchemeID }) else {
                 throw ConfigurationLibraryError.missingDependency(recipe.ruleSchemeID)
@@ -1206,6 +1212,12 @@ extension ConfigurationLibraryStore {
             if recipe.sources.isEmpty, let base = template?.id, ConfigurationBuiltins.isNative(base) {
                 throw ConfigurationLibraryError.missingNodeSource
             }
+        } else {
+             
+             
+            guard let ownFile else { throw ConfigurationLibraryError.missingDependency(profileID) }
+            rulesSource = try Self.copyable(ownFile())
+            page = ConfigurationSettingsDocument.project(try OrderedJSON.parse(rulesSource.documentJSON))
         }
          
          
@@ -1241,7 +1253,7 @@ extension ConfigurationLibraryStore {
         candidate.sources.append(record)
         candidate.rules.append(saved)
         var compositions: [String: ConfigurationComposition] = [:]
-        if !original {
+        if !original, let index, var recipe {
             let previousRules = recipe.ruleSource
             recipe.ruleSchemeID = saved.id
             recipe.ruleSource = .init(record)

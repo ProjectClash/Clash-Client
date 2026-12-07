@@ -347,6 +347,8 @@ enum ProviderFetchBudget: Equatable {
      
      
      
+     
+     
     case connect
 
      
@@ -653,9 +655,19 @@ final class ProviderMaterializer {
     private let credentials: CredentialStore
     private let decryptor: AgeDecryptor
 
+     
+     
+     
+     
+     
+     
+    static let connectWait: TimeInterval = 5
+    private let connectWait: TimeInterval
+
     init(downloader: HTTPFetching, credentials: CredentialStore,
          quickDownloader: HTTPFetching? = nil,
          connectDownloader: HTTPFetching? = nil,
+         connectWait: TimeInterval = ProviderMaterializer.connectWait,
          decryptor: @escaping AgeDecryptor = { payload, key, provider in
               
               
@@ -674,6 +686,7 @@ final class ProviderMaterializer {
             ?? (downloader is ResourceDownloader ? ResourceDownloader.quick() : downloader)
         self.connectDownloader = connectDownloader
             ?? (downloader is ResourceDownloader ? ResourceDownloader.connect() : downloader)
+        self.connectWait = connectWait
         self.credentials = credentials
         self.decryptor = decryptor
     }
@@ -1235,7 +1248,8 @@ final class ProviderMaterializer {
             fetchOnly: fetchOnly,
             round: downloadRound,
             revisionDownloads: revisionDownloads,
-            seeds: payloadStore.map { ProviderSeeds.directory(payloadStore: $0) }
+            seeds: payloadStore.map { ProviderSeeds.directory(payloadStore: $0) },
+            forced: forceRefresh
         )
         var firstLoadPendingNames: [String] = []
 
@@ -1744,7 +1758,10 @@ final class ProviderMaterializer {
         fetchOnly: Set<String>? = nil,
         round: ProviderDownloadRound? = nil,
         revisionDownloads: [Int: (date: Date, file: URL)] = [:],
-        seeds: URL? = nil
+        seeds: URL? = nil,
+         
+         
+        forced: Set<String> = []
     ) async throws -> [Int: AcquiredPayload] {
         let fetcher: HTTPFetching = switch budget {
         case .patient: downloader
@@ -1757,6 +1774,17 @@ final class ProviderMaterializer {
         @Sendable func payload(_ answer: ProviderDownloadRound.Answer, at: Date, name: String, url: String?, cap: Int,
                                sent: RefusedCredential) throws -> AcquiredPayload {
             switch answer {
+            case .failed(let error) where !forced.contains(name)
+                && (error is CancellationError || (error as? URLError)?.code == .cancelled):
+                 
+                 
+                 
+                 
+                 
+                 
+                return AcquiredPayload(data: nil, refreshed: false, subscriptionUserInfo: nil,
+                    failure: ProviderDownloadFailure(provider: name, url: url,
+                                                     underlying: ProviderFetchDeferred(provider: name)))
             case .failed(let error):
                  
                  
@@ -1836,6 +1864,10 @@ final class ProviderMaterializer {
             toFetch.append((index, request, provider.name, provider.url, cap))
         }
         guard !toFetch.isEmpty else { return acquired }
+         
+         
+        if budget == .connect { RuleSetDownloads.shared.beginInFront() }
+        defer { if budget == .connect { RuleSetDownloads.shared.endInFront() } }
 
          
          
@@ -1866,8 +1898,18 @@ final class ProviderMaterializer {
         })
 
         let retained = RetainedBodies()
+         
+         
+        let waitsUntil: TimeInterval? = budget == .connect ? connectWait : nil
         try await withThrowingTaskGroup(of: (Int, ProviderDownloadRound.Answer, Date).self) { group in
             var next = 0
+            var outstanding = leaders.count
+            if let waitsUntil {
+                group.addTask {
+                    try? await Task.sleep(nanoseconds: UInt64(max(0, waitsUntil) * 1_000_000_000))
+                    return (-1, .failed(CancellationError()), Date())
+                }
+            }
             let inFlight = min(budget == .patient || budget == .connect ? Self.concurrentFetches : Self.quickConcurrentFetches,
                                leaders.count)
             func start(_ item: (index: Int, request: URLRequest, name: String, url: String?, cap: Int)) {
@@ -1900,8 +1942,10 @@ final class ProviderMaterializer {
                     }
                      
                      
+                     
+                     
                     let at = Self.receiptClock(item.request.url)
-                    round?.record(answer, for: item.request, limit: limit, at: at)
+                    if !Task.isCancelled { round?.record(answer, for: item.request, limit: limit, at: at) }
                     return (item.index, answer, at)
                 }
             }
@@ -1910,6 +1954,13 @@ final class ProviderMaterializer {
                 next += 1
             }
             for try await (index, answer, at) in group {
+                if index < 0 {
+                     
+                     
+                    group.cancelAll()
+                    break
+                }
+                outstanding -= 1
                 if let leader = leaderItems[index] {
                     acquired[index] = try payload(answer, at: at, name: leader.name, url: leader.url, cap: leader.cap,
                                                   sent: requests[index]?.sent ?? .other)
@@ -1925,7 +1976,31 @@ final class ProviderMaterializer {
                     start(leaders[next])
                     next += 1
                 }
+                if outstanding == 0 {
+                     
+                    group.cancelAll()
+                    break
+                }
             }
+        }
+         
+         
+         
+        var leftToTheCore = 0
+        for leader in leaders where acquired[leader.index] == nil {
+            for (index, name, url) in [(leader.index, leader.name, leader.url)]
+                + (followers[leader.index] ?? []).map({ ($0.index, $0.name, $0.url) }) where acquired[index] == nil {
+                acquired[index] = AcquiredPayload(
+                    data: nil, refreshed: false, subscriptionUserInfo: nil,
+                    failure: ProviderDownloadFailure(provider: name, url: url,
+                                                     underlying: ProviderFetchDeferred(provider: name)))
+                leftToTheCore += 1
+            }
+        }
+        if leftToTheCore > 0, let waitsUntil {
+            ClashLogStore.shared.append(
+                "provider connect: started after \(Int(waitsUntil)) s with \(leftToTheCore) rule set(s) still downloading; they load through the tunnel",
+                stream: .app, level: .info)
         }
         return acquired
     }

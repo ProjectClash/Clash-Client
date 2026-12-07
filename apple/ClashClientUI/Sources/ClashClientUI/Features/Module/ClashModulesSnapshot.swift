@@ -158,10 +158,13 @@ public struct ClashModulesSnapshot: Equatable, Sendable {
          
         public var waitingCount: Int
         public var waitsFor: ClashModuleDecryptionWait?
+         
+         
+        public var health: ClashModuleHealth
 
         public init(id: String, name: String, source: ClashModuleSource, updatedAt: Date?, effectiveCount: Int,
                     ignoredCount: Int, enabled: Bool, failure: ClashDisplayText? = nil, link: String? = nil,
-                    waitingCount: Int = 0, waitsFor: ClashModuleDecryptionWait? = nil) {
+                    waitingCount: Int = 0, waitsFor: ClashModuleDecryptionWait? = nil, health: ClashModuleHealth = .none) {
             self.id = id
             self.name = name
             self.source = source
@@ -173,6 +176,7 @@ public struct ClashModulesSnapshot: Equatable, Sendable {
             self.link = link
             self.waitingCount = waitingCount
             self.waitsFor = waitsFor
+            self.health = health
         }
 
          
@@ -273,9 +277,17 @@ public struct ClashModulesSnapshot: Equatable, Sendable {
         return ids
     }
 
+     
+     
+     
+     
+     
+    public var isReading: Bool
+
     public init(isOn: Bool = false, isBusy: Bool = false, certificate: Certificate? = nil, install: Install? = nil,
                 notices: [Notice] = [], modules: [ModuleRow] = [], editor: ClashModuleEditorSnapshot? = nil,
-                batch: Batch? = nil) {
+                batch: Batch? = nil, isReading: Bool = false) {
+        self.isReading = isReading
         self.isOn = isOn
         self.isBusy = isBusy
         self.certificate = certificate
@@ -287,6 +299,7 @@ public struct ClashModulesSnapshot: Equatable, Sendable {
     }
 
     public static let off = ClashModulesSnapshot()
+    public static let reading = ClashModulesSnapshot(isReading: true)
 }
 
 extension ClashModulesSnapshot.CertificateState {
@@ -550,6 +563,9 @@ public struct ClashModuleDetailSnapshot: Equatable, Sendable {
     public var panels: [Panel] = []
      
      
+    public var health: ClashModuleHealth = .none
+     
+     
      
      
     public var ownName: String? = nil
@@ -621,12 +637,17 @@ public struct ClashModuleEditorSnapshot: Equatable, Sendable, Identifiable {
      
      
     public var refusal: ClashDisplayText?
+     
+     
+    public var refusals: Int
 
-    public init(moduleID: String? = nil, text: String? = nil, isSaving: Bool = false, refusal: ClashDisplayText? = nil) {
+    public init(moduleID: String? = nil, text: String? = nil, isSaving: Bool = false, refusal: ClashDisplayText? = nil,
+                refusals: Int = 0) {
         self.moduleID = moduleID
         self.text = text
         self.isSaving = isSaving
         self.refusal = refusal
+        self.refusals = refusals
     }
 
     public var id: String { moduleID.map { "module|" + $0 } ?? "new" }
@@ -641,5 +662,66 @@ public struct ClashModuleEditorSnapshot: Equatable, Sendable, Identifiable {
      
     public static func canSave(_ text: String) -> Bool {
         !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+public struct ClashModuleHealth: Equatable, Sendable {
+    public enum Kind: String, Equatable, Sendable, CaseIterable {
+        case memorySkipped, ended, notApplied
+    }
+
+    public struct Line: Equatable, Sendable, Identifiable {
+        public var kind: Kind
+        public var text: ClashDisplayText
+        public var id: String { kind.rawValue }
+    }
+
+     
+    public var memorySkipped: Int
+     
+    public var ended: Int
+     
+    public var notApplied: Int
+
+    public init(memorySkipped: Int = 0, ended: Int = 0, notApplied: Int = 0) {
+        self.memorySkipped = memorySkipped
+        self.ended = ended
+        self.notApplied = notApplied
+    }
+
+    public static let none = ClashModuleHealth()
+
+     
+     
+    public func lines(locale: Locale) -> [Line] {
+        Kind.allCases.compactMap { kind in
+            let count = kind == .memorySkipped ? memorySkipped : kind == .ended ? ended : notApplied
+            return count > 0 ? Line(kind: kind, text: Self.text(kind, count: count, locale: locale)) : nil
+        }
+    }
+
+    public static func text(_ kind: Kind, count: Int, locale: Locale) -> ClashDisplayText {
+        switch kind {
+        case .memorySkipped:
+            return count == 1
+                ? "1 response not processed this time because memory was low"
+                : .format("%@ responses not processed this time because memory was low", [ClashCopy.count(count, locale: locale)])
+        case .ended:
+            return count == 1
+                ? "1 request disconnected before it was processed"
+                : .format("%@ requests disconnected before they were processed", [ClashCopy.count(count, locale: locale)])
+        case .notApplied:
+             
+            return count == 1
+                ? "1 rewrite did not apply this time"
+                : .format("%@ rewrites did not apply this time", [ClashCopy.count(count, locale: locale)])
+        }
     }
 }

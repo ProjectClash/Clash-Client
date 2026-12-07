@@ -78,6 +78,15 @@ struct ModulePageHost: View {
              
             noticePlaces: noticePlaces,
             detailResultPlace: Self.detailResultPlace(feedback),
+             
+            healthPage: { id, kind in
+                switch model.healthPage(id: id, kind: kind) {
+                case .memorySkipped(let item)?: return AnyView(RuntimeMemorySkippedResponsePage(item: item))
+                case .ended(let item)?: return AnyView(RuntimeEndedWhileWaitingPage(item: item))
+                case .notApplied(let item)?: return AnyView(RuntimeNotAppliedPage(item: item))
+                case nil: return nil
+                }
+            },
             quickAdd: { open in
                 ModuleQuickAddCard(
                     isAdding: model.isAdding,
@@ -94,6 +103,7 @@ struct ModulePageHost: View {
                 mode: mode,
                 isAdding: model.isAdding,
                 refusal: model.addRefusal,
+                refusals: model.addRefusals,
                 offeredLink: addRequest.link,
                 add: { input, name in
                     Task { if await model.add(input, name: name) { dismiss() } }

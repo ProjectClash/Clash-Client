@@ -265,7 +265,7 @@ public struct ClashMacOriginalProvidersPage: View {
                 } header: {
                     Text(clash: .copy("Node Library"))
                 } footer: {
-                    Text(clash: .copy("A link is added whole and updates as the library sets it to. To take single nodes, use Proxies."))
+                    Text(clash: .copy("A link is added whole, and this configuration downloads it from the link itself: editing the link's nodes in the Node Library does not reach it here. To take single nodes, use Proxies."))
                 }
             }
         } else if let libraryFailure {

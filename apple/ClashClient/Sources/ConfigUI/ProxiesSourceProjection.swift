@@ -1,3 +1,4 @@
+import ClashClientKit
 import Foundation
 import ClashClientUI
 
@@ -364,10 +365,15 @@ struct ProxiesOverviewModel: Equatable, Sendable {
         let json = parsed.json
         let nodesReadHere = reduced == nil && root["x-clash-node-library"] == nil
 
+         
+         
+         
+         
         let proxies: [Proxy] =
             ((root["proxies"] as? [Any]) ?? []).compactMap {
                 guard let dictionary = $0 as? [String: Any],
-                      let name = dictionary["name"] as? String else {
+                      let name = dictionary["name"] as? String,
+                      !ConfigurationNodeChain.isEntryName(name) else {
                     return nil
                 }
                 return Proxy(
@@ -392,7 +398,12 @@ struct ProxiesOverviewModel: Equatable, Sendable {
                   let name = dictionary["name"] as? String,
                   let dialer = (dictionary["dialer-proxy"] as? String)?
                       .trimmingCharacters(in: .whitespacesAndNewlines),
-                  !dialer.isEmpty else { continue }
+                  !dialer.isEmpty,
+                   
+                   
+                   
+                   
+                  !ConfigurationNodeChain.isEntryName(dialer) else { continue }
             nodeDialers[name] = dialer
         }
         let rawGroups =

@@ -66,6 +66,14 @@ struct ProfileConfigTally: Equatable {
         counting(proxies: max(0, proxies - ModuleRouteHiding.enginesAmongNodes(of: publication, locations: locations)))
     }
 
+     
+     
+     
+     
+    func leavingOut(chainEntries: Int) -> ProfileConfigTally {
+        chainEntries > 0 ? counting(proxies: max(0, proxies - chainEntries)) : self
+    }
+
     func counting(proxies: Int) -> ProfileConfigTally {
         ProfileConfigTally(
             proxies: proxies, proxyGroups: proxyGroups, rules: rules, proxyProviders: proxyProviders,

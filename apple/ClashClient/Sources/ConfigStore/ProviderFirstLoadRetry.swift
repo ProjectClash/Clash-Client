@@ -258,7 +258,7 @@ enum ProviderFirstLoadRetry {
      
      
     static func noteActivation(pending: [String], profileID: String) {
-        guard !pending.isEmpty else { return }
+        guard !pending.isEmpty else { RuleSetDownloads.shared.recount(owed: [], missing: [], of: profileID); return }
         ClashLogStore.shared.append(
             "provider first-load: \(pending.count) provider(s) still need local materialization; retry scheduled  profile=\(profileID)",
             stream: .app, level: .info
@@ -267,8 +267,76 @@ enum ProviderFirstLoadRetry {
     }
 
     static func kick(trigger: Trigger) {
+         
+         
+         
+        if trigger == .connected { tunnelDownRounds.cutShort() }
         scheduler(trigger)
     }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    static func recheckFailedRuleSets(in downloads: RuleSetDownloads = .shared,
+                                      tunnelUp: () -> Bool = { ClashAppIdentifiers.appGroupContainer.map(tunnelIsUp(container:)) ?? false },
+                                      asked: RecheckAsked = recheckAsked) {
+        guard downloads.owing.failedSets > 0, tunnelUp(), asked.claim() else { return }
+        scheduler(.scan)
+    }
+
+     
+     
+    final class RecheckAsked: @unchecked Sendable {
+        private let lock = NSLock()
+        private var asked = false
+
+         
+        func claim() -> Bool {
+            lock.lock(); defer { lock.unlock() }
+            guard !asked else { return false }
+            asked = true
+            return true
+        }
+
+        func clear() {
+            lock.lock(); asked = false; lock.unlock()
+        }
+    }
+
+    static let recheckAsked = RecheckAsked()
+
+     
+     
+    final class TunnelDownRounds: @unchecked Sendable {
+        private let lock = NSLock()
+        private var cancels: [UUID: @Sendable () -> Void] = [:]
+
+        func add(cancel: @escaping @Sendable () -> Void) -> UUID {
+            let token = UUID()
+            lock.lock(); cancels[token] = cancel; lock.unlock()
+            return token
+        }
+
+        func remove(_ token: UUID) {
+            lock.lock(); cancels[token] = nil; lock.unlock()
+        }
+
+        func cutShort() {
+            lock.lock()
+            let all = Array(cancels.values)
+            cancels.removeAll()
+            lock.unlock()
+            all.forEach { $0() }
+        }
+    }
+    static let tunnelDownRounds = TunnelDownRounds()
 
      
      
@@ -316,6 +384,8 @@ enum ProviderFirstLoadRetry {
         downloader suppliedDownloader: HTTPFetching? = nil,
         clock: @escaping @Sendable () -> Date = { Date() }
     ) async -> Outcome {
+         
+        if trigger == .scan { recheckAsked.clear() }
         var outcome = Outcome()
         guard let container,
               let store = try? ConfigResourceStore(containerURL: container),
@@ -346,6 +416,8 @@ enum ProviderFirstLoadRetry {
                 ClashLogStore.shared.append(
                     "provider first-load: effective legacy metadata unavailable  \(error.localizedDescription)",
                     stream: .app, level: .info)
+                 
+                RuleSetDownloads.shared.recount(owed: [], of: active.profileID)
                 return outcome
             }
         }
@@ -384,6 +456,16 @@ enum ProviderFirstLoadRetry {
         let backingOff = wanted.filter { backoff.holds(backoffKey($0), now: startedAt, tunnelUp: up) }
         outcome.skippedBackingOff = backingOff.count
         wanted.removeAll { backingOff.contains($0) }
+         
+         
+         
+        let routeSets = catalog.routeSetProviders ?? []
+        let ruleSetNames = Set(catalog.entries.filter { $0.kind == "rule" && !routeSets.contains($0.name) }.map(\.name))
+        func ruleSets<Names: Sequence>(_ names: Names) -> Set<String> where Names.Element == String {
+            ruleSetNames.intersection(names)
+        }
+         
+        RuleSetDownloads.shared.recount(owed: ruleSets(wanted), missing: ruleSets(wanted + backingOff), failing: up ? ruleSets(backingOff) : [], of: active.profileID)
         if !backingOff.isEmpty {
             ClashLogStore.shared.append(
                 "provider first-load: \(backingOff.count) provider(s) failed recently; trying again later",
@@ -445,9 +527,27 @@ enum ProviderFirstLoadRetry {
              
              
              
-            let round = try await coordinator.refreshPendingProviders(
-                profile: profile, names: claimed, fetchBudget: budget, expectedActive: active
-            )
+             
+             
+             
+            let fetch = Task {
+                try await coordinator.refreshPendingProviders(
+                    profile: profile, names: claimed, fetchBudget: budget, expectedActive: active
+                )
+            }
+            let token = up ? nil : tunnelDownRounds.add { fetch.cancel() }
+            defer { token.map(tunnelDownRounds.remove) }
+            let round = try await withTaskCancellationHandler {
+                try await fetch.value
+            } onCancel: {
+                fetch.cancel()
+            }
+            let cutShort = fetch.isCancelled
+            if cutShort {
+                ClashLogStore.shared.append(
+                    #"provider first-load: round cut short (the tunnel came up, or its caller ended); its downloads are asked again"#,
+                    stream: .app, level: .info)
+            }
             if !round.stillPending.isEmpty,
                let published = store.providersDirectory(profileID: round.pointer.profileID, revision: round.pointer.revision),
                let recorded = ProviderCatalog.load(providersDir: published) {
@@ -472,7 +572,22 @@ enum ProviderFirstLoadRetry {
              
              
              
-            backoff.failed(claimed.filter { !cameDown.contains($0) }.map(backoffKey), at: clock(), tunnelUp: up)
+             
+            if !cutShort {
+                backoff.failed(claimed.filter { !cameDown.contains($0) }.map(backoffKey), at: clock(), tunnelUp: up)
+            }
+             
+             
+            RuleSetDownloads.shared.settle(arrived: ruleSets(cameDown),
+                                           failedThroughTunnel: up && !cutShort ? ruleSets(claimed).subtracting(cameDown) : [],
+                                           of: active.profileID)
+        } catch is CancellationError {
+            ClashLogStore.shared.append(
+                #"provider first-load: round cut short before it published; its providers are asked again"#,
+                stream: .app, level: .info
+            )
+             
+            answered = []
         } catch {
              
              
@@ -490,6 +605,7 @@ enum ProviderFirstLoadRetry {
                 answered.insert(name)
             }
             backoff.failed(Array(answered).map(backoffKey), at: clock(), tunnelUp: up)
+            RuleSetDownloads.shared.settle(arrived: [], failedThroughTunnel: up ? ruleSets(answered) : [], of: active.profileID)
         }
         outcome.attempted = claimed.count
         outcome.updated = refreshed
@@ -523,5 +639,122 @@ enum ProviderFirstLoadRetry {
             answers[refusal.provider] = ProviderDownloadActivity.reason(for: refusal, url: url)
         }
         return answers
+    }
+}
+
+ 
+ 
+final class RuleSetDownloads: @unchecked Sendable {
+    static let shared = RuleSetDownloads()
+    static let didChange = Notification.Name("ClashRuleSetDownloadsDidChange")
+
+    private let lock = NSLock()
+    private var waits = 0
+
+     
+     
+    var inFront: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return waits > 0
+    }
+
+    func beginInFront() {
+        lock.lock(); waits += 1; lock.unlock()
+        changed()
+    }
+
+    func endInFront() {
+        lock.lock(); waits = max(0, waits - 1); lock.unlock()
+        changed()
+    }
+
+     
+     
+     
+     
+     
+     
+    private var owed: Set<String> = []
+     
+     
+     
+    private var owedProfileID: String?
+     
+     
+    private var failed: Set<String> = []
+
+     
+    struct Owing: Equatable, Sendable {
+        static let none = Owing(profileID: nil, sets: 0)
+        let profileID: String?
+        let sets: Int
+         
+         
+         
+        func count(for profileID: String?) -> Int {
+            profileID != nil && profileID == self.profileID ? sets : 0
+        }
+         
+         
+         
+        var failedSets = 0
+        func failed(for profileID: String?) -> Int {
+            profileID != nil && profileID == self.profileID ? failedSets : 0
+        }
+    }
+
+    var owing: Owing {
+        lock.lock(); defer { lock.unlock() }
+        return Owing(profileID: owedProfileID, sets: owed.count, failedSets: failed.count)
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    func recount(owed names: Set<String>, missing: Set<String>? = nil, failing: Set<String> = [], of profileID: String) {
+        lock.lock()
+        let failedBefore = failed
+        if profileID != owedProfileID { failed = [] }
+        failed.formUnion(failing)
+        if let missing { failed.formIntersection(missing) }
+        let next = names.subtracting(failed)
+        let changes = profileID != owedProfileID || next != owed || failed != failedBefore
+        owedProfileID = profileID
+        owed = next
+        lock.unlock()
+        if changes { changed() }
+    }
+
+     
+     
+     
+     
+    func settle(arrived: Set<String>, failedThroughTunnel: Set<String>, of profileID: String) {
+        lock.lock()
+        guard profileID == owedProfileID else { lock.unlock(); return }
+        let before = owed.count, failedBefore = failed
+        owed.subtract(arrived)
+        owed.subtract(failedThroughTunnel)
+        failed.subtract(arrived)
+        failed.formUnion(failedThroughTunnel)
+         
+         
+         
+        let changes = owed.count != before || failed != failedBefore
+        lock.unlock()
+        if changes { changed() }
+    }
+
+     
+     
+    private func changed() {
+        DispatchQueue.main.async { NotificationCenter.default.post(name: Self.didChange, object: self) }
     }
 }

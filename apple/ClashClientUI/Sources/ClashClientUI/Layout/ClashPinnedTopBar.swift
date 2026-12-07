@@ -62,63 +62,6 @@ public extension View {
         )
 #endif
     }
-
-     
-     
-     
-     
-     
-     
-     
-    @ViewBuilder
-    func clashStablePinnedTopBar<Footprint: View, Bar: View>(
-        @ViewBuilder footprint: @escaping () -> Footprint,
-        @ViewBuilder bar: @escaping () -> Bar
-    ) -> some View {
-        if ClashPinnedTopBarPolicy.usesSystemScrollPocket {
-            clashPinnedTopBar {
-                footprint()
-                    .hidden()
-                    .accessibilityHidden(true)
-                    .allowsHitTesting(false)
-                    .overlay(alignment: .top) {
-                        bar()
-                    }
-            }
-             
-             
-             
-             
-             
-             
-             
-            .overlay(alignment: .top) {
-                 
-                 
-                 
-                 
-                bar()
-                    .opacity(0.001)
-                    .allowsHitTesting(true)
-                    .accessibilityHidden(true)
-                    .accessibilityRepresentation { Color.clear }
-            }
-        } else {
-            clashPinnedTopBar {
-                footprint()
-                    .hidden()
-                    .accessibilityHidden(true)
-                    .allowsHitTesting(false)
-                    .overlay(alignment: .top) {
-                         
-                         
-                         
-                         
-                        bar().modifier(ClashPreScrollEdgeBarGround())
-                    }
-            }
-        }
-    }
 }
 
  

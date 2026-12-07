@@ -124,11 +124,15 @@ enum ClashActivityIOSAdapter {
         activeProfileLogLevel: String? = nil,
         logLevelDirective: String? = nil
     ) -> AppleClientSnapshot {
+         
+         
+         
+        let named = { (connection: ClashConnection) in model?.decryptionNamed(connection) ?? connection }
         let connections =
-            model?.activityConnections ?? []
+            (model?.activityConnections ?? []).map(named)
         let requests = model?.requestLog.map { entry in
             ClashActivityRequestSnapshot(
-                connection: entry.connection,
+                connection: named(entry.connection),
                 firstSeen: entry.firstSeen,
                 lastSeen: entry.lastSeen,
                 closedAt: entry.closedAt,

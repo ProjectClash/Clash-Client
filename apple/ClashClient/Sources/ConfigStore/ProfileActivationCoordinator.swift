@@ -1615,6 +1615,7 @@ final class ProfileActivationCoordinator {
           
           
          logDefaults: UserDefaults = UserDefaults(suiteName: ClashAppIdentifiers.defaultsSuite) ?? .standard,
+         geoSiteCoverageDefaults: UserDefaults = UserDefaults(suiteName: ClashAppIdentifiers.defaultsSuite) ?? .standard,
          profileScript: ((String?, String, String) throws -> String)? = nil,
          configScript: ((String, String) throws -> String)? = nil,
          postMergeScript: ((String?, String, String) throws -> String)? = nil,
@@ -1660,6 +1661,7 @@ final class ProfileActivationCoordinator {
         self.runtimeOverride = runtimeOverride
         self.downloadIdentity = downloadIdentity
         self.logDefaults = logDefaults
+        self.geoSiteCoverageDefaults = geoSiteCoverageDefaults
         self.profileScript = profileScript
         self.configScript = configScript
         self.postMergeScript = postMergeScript
@@ -2527,6 +2529,10 @@ final class ProfileActivationCoordinator {
     private var lastListenerKeysSetByApp: Set<String> = []
      
     private let logDefaults: UserDefaults
+     
+     
+     
+    private let geoSiteCoverageDefaults: UserDefaults
 
      
      
@@ -2787,6 +2793,9 @@ final class ProfileActivationCoordinator {
         var unchanged: ActiveConfigurationPointer?
         var publishedPreflight: PreflightOutcome?
         var publishedNotices: [String]?
+         
+         
+        var publishedGeoSiteNames: String?
         var publishedModule: ModulePublication?
          
          
@@ -3290,18 +3299,30 @@ final class ProfileActivationCoordinator {
              
              
              
-            GeoSiteCompiler.prepare(finalYAML: finalYAML)
+             
+             
+             
+            if let categories = publication.geoSiteCategories {
+                GeoSiteCompiler.prepare(categories: categories)
+            } else {
+                GeoSiteCompiler.prepare(finalYAML: finalYAML)
+            }
              
              
              
              
              
              
-            GeoSiteCompiler.prepareRulePayloads(
+            let ruleSetGeoSiteLines = GeoSiteCompiler.prepareRulePayloads(
                 in: candidate.stagingProvidersDirectory,
                 plan: plan,
                 readPaths: materialized.seedPaths
             )
+             
+             
+            publishedGeoSiteNames = (publication.geoSiteCategories?.joined(separator: "\n")
+                                     ?? AppCore.geoSiteCategoryLines(finalYAML))
+                + (ruleSetGeoSiteLines.isEmpty ? "" : "\n" + AppCore.geoSiteCategoryLines(ruleSetGeoSiteLines))
              
              
              
@@ -3507,6 +3528,7 @@ final class ProfileActivationCoordinator {
         )
         lastPublicationPreflight = publishedPreflight.map { (published, $0) }
         lastPublicationNotices = publishedNotices.map { (published, $0) }
+        if let publishedGeoSiteNames { recordGeoSiteCoverage(published, names: publishedGeoSiteNames) }
         lastPublicationModule = publishedModule.map { (published, $0) }
         return ProfilePublicationResult(
             pointer: published,
@@ -3515,6 +3537,21 @@ final class ProfileActivationCoordinator {
             firstLoadPending: firstLoadPending,
             publishedRouteNames: publishedRouteNames
         )
+    }
+
+     
+     
+     
+     
+     
+    private func recordGeoSiteCoverage(_ published: ActiveConfigurationPointer, names: String) {
+        let dat = coreHomeDir.appendingPathComponent(GeoResource.geosite.fileName)
+        let record = GeoSiteCoverage.activationRecord(profileID: published.profileID, categoryLines: names, datURL: dat)
+        GeoSiteCoverage.store(record, defaults: geoSiteCoverageDefaults)
+        let bytes = ((try? FileManager.default.attributesOfItem(atPath: dat.path))?[.size] as? NSNumber)?.intValue ?? 0
+        if let warning = GeoSiteCoverage.activationWarning(record, datBytes: bytes) {
+            ClashLogStore.shared.append(warning, stream: .app, level: .warning)
+        }
     }
 
      
@@ -3533,13 +3570,15 @@ final class ProfileActivationCoordinator {
                                       givingBackAfter mergedYAML: String) throws {
         let (preflight, geodataMode, ports, portsAnswered, notices) = (publication.preflight,
             publication.geodataMode, publication.listenerPorts, publication.listenerPortsAnswered, publication.notices)
+         
+        let categories = publication.geoSiteCategories
         var text = publication.text
         publication = .init(text: "", preflight: preflight, geodataMode: geodataMode, listenerPorts: ports,
-                            listenerPortsAnswered: portsAnswered, notices: notices)
+                            listenerPortsAnswered: portsAnswered, notices: notices, geoSiteCategories: categories)
         try ConfigTransforms.carryGlobalUA(identity, into: &text,
                                            beforeGrowing: { AppCore.returnFreeMemoryNow(after: mergedYAML) })
         publication = .init(text: text, preflight: preflight, geodataMode: geodataMode, listenerPorts: ports,
-                            listenerPortsAnswered: portsAnswered, notices: notices)
+                            listenerPortsAnswered: portsAnswered, notices: notices, geoSiteCategories: categories)
     }
 
     private struct FinalizedText {

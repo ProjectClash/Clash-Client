@@ -22,6 +22,71 @@ enum ModuleScriptFootprint {
  
  
  
+ 
+ 
+final class ModuleScriptPeakWatch: @unchecked Sendable {
+    private let read: () -> Int64
+    private let now: () -> UInt64
+    private let deadline: UInt64
+    private let lock = NSLock()
+    private var highest: Int64
+    private var stopped = false
+
+    init(read: @escaping () -> Int64, now: @escaping () -> UInt64, limit: UInt64) {
+        self.read = read
+        self.now = now
+        let start = now()
+        deadline = start > UInt64.max - limit ? UInt64.max : start + limit
+        highest = read()
+    }
+
+     
+     
+    @discardableResult
+    func sample() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !stopped, now() <= deadline else { return false }
+        highest = max(highest, read())
+        return true
+    }
+
+     
+    func stop() -> Int64 {
+        lock.lock()
+        defer { lock.unlock() }
+        if !stopped {
+            stopped = true
+            highest = max(highest, read())
+        }
+        return highest
+    }
+
+     
+     
+     
+    static func start(_ read: @escaping () -> Int64, every: TimeInterval = 0.002,
+                      for limit: TimeInterval = 5) -> () -> Int64 {
+        let watch = ModuleScriptPeakWatch(read: read, now: { DispatchTime.now().uptimeNanoseconds },
+                                          limit: UInt64(max(0, limit) * 1_000_000_000))
+        let interval = DispatchTimeInterval.microseconds(max(1, Int(every * 1_000_000)))
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now() + interval, repeating: interval, leeway: .microseconds(500))
+        timer.setEventHandler { if !watch.sample() { timer.cancel() } }
+        timer.resume()
+        return {
+            timer.cancel()
+            return watch.stop()
+        }
+    }
+
+     
+    private static let queue = DispatchQueue(label: "clash.script.peak", qos: .utility)
+}
+
+ 
+ 
+ 
 struct ModuleScriptSourceCache {
     let byteLimit: Int
     private var entries: [String: (text: String, bytes: Int)] = [:]
@@ -69,6 +134,7 @@ struct ModuleScriptSourceCache {
  
  
  
+ 
 final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
      
      
@@ -82,7 +148,20 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
         var sourceCacheBytes: Int
          
          
-        var overrunGrace: Double = 0.05
+         
+         
+         
+         
+        var overrunGraceFloor: Double = 1
+        var overrunGraceShare: Double = 0.2
+         
+         
+         
+        var heldThreadsStoppingRetries = 2
+
+        func overrunGrace(forTimeout timeout: Double) -> Double {
+            max(overrunGraceFloor, overrunGraceShare * timeout)
+        }
         var session: ModuleScriptSessionLimits
 
          
@@ -124,6 +203,9 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
          
          
         let cancelled: ModuleScriptFlag
+         
+         
+        var retrying: ModuleScriptQuarantine.Entry?
         private let lock = NSLock()
         private var completion: ((ModuleScriptHostOutcome) -> Void)?
 
@@ -179,6 +261,22 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
     private final class SessionHandle {
         var session: ModuleScriptSession?
         let settled = ModuleScriptFlag()
+         
+         
+         
+         
+        var learnFrom: Int64?
+         
+         
+         
+        var peak: (() -> Int64)?
+
+         
+        func stopWatching() -> Int64? {
+            let watch = peak
+            peak = nil
+            return watch?()
+        }
     }
 
     private struct Running {
@@ -188,6 +286,11 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
         let lane: Lane
         let startedAt: UInt64
         let footprintAtStart: Int64
+         
+         
+         
+        let warmAndAlone: Bool
+        let startsBefore: Int
         let sessionID: String
          
          
@@ -202,6 +305,32 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
 
      
     static let scriptsTracked = 64
+
+     
+     
+    static let measuredBodyBytes = 256 << 10
+     
+     
+     
+    static let observedRunPerByteCap = 6.0
+
+     
+     
+    static let readingsKept = 8
+
+     
+    static let readingsCounted = 4
+
+     
+     
+     
+     
+     
+     
+    static func runPerByteFigure(_ readings: [Double]) -> Double? {
+        guard readings.count >= readingsCounted else { return nil }
+        return readings.sorted(by: >)[1]
+    }
 
      
      
@@ -221,7 +350,13 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
     private let services: ModuleScriptServices
     private let makeVirtualMachine: () -> JSVirtualMachine?
     private let footprint: () -> Int64
+     
+     
+    private let watchPeak: (@escaping () -> Int64) -> () -> Int64
     private let now: () -> UInt64
+     
+     
+    private let date: () -> Date
     private let onStop: (ModuleScriptStopReason) -> Void
 
      
@@ -234,7 +369,12 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
     private var heldLanes = 0
     private var stopReason: ModuleScriptStopReason?
     private var hasRuntime = false {
-        didSet { if !hasRuntime { ranOnRuntime = false } }
+        didSet {
+            if !hasRuntime {
+                ranOnRuntime = false
+                ranALargeBodyOnRuntime = false
+            }
+        }
     }
      
      
@@ -248,11 +388,23 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
     }
      
      
+    private var ranALargeBodyOnRuntime = false {
+        didSet {
+            shared.lock()
+            storedRanALargeBody = ranALargeBodyOnRuntime
+            shared.unlock()
+        }
+    }
+     
+     
     private var collecting = false
      
      
     private var baseline: Int64 = 0
     private var running: [UUID: Running] = [:]
+     
+     
+    private var starts = 0
     private var sources: ModuleScriptSourceCache
     private var idleTrim: DispatchWorkItem?
     private var residueRead: DispatchWorkItem?
@@ -274,6 +426,7 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
     private var storedMetrics = ModuleScriptHostMetrics()
     private var storedCollections = 0
     private var storedHasRuntime = false
+    private var storedRanALargeBody = false
 
     init(
         configuration: Configuration = .platformDefault,
@@ -282,7 +435,9 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
         quarantine: ModuleScriptQuarantine,
         makeVirtualMachine: @escaping () -> JSVirtualMachine? = { JSVirtualMachine() },
         footprint: @escaping () -> Int64 = ModuleScriptFootprint.current,
+        watchPeak: @escaping (@escaping () -> Int64) -> () -> Int64 = { ModuleScriptPeakWatch.start($0) },
         now: @escaping () -> UInt64 = { DispatchTime.now().uptimeNanoseconds },
+        date: @escaping () -> Date = { Date() },
         onStop: @escaping (ModuleScriptStopReason) -> Void = { _ in }
     ) {
         self.configuration = configuration
@@ -291,7 +446,9 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
         self.quarantine = quarantine
         self.makeVirtualMachine = makeVirtualMachine
         self.footprint = footprint
+        self.watchPeak = watchPeak
         self.now = now
+        self.date = date
         self.onStop = onStop
         sources = ModuleScriptSourceCache(byteLimit: configuration.sourceCacheBytes)
         storedMetrics.quarantined = quarantine.all.count
@@ -399,6 +556,23 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
 
      
      
+    var hasStartedAVirtualMachine: Bool {
+        shared.lock()
+        defer { shared.unlock() }
+        return storedMetrics.virtualMachinesCreated > 0
+    }
+
+     
+     
+     
+    var hasRunALargeBody: Bool {
+        shared.lock()
+        defer { shared.unlock() }
+        return storedRanALargeBody
+    }
+
+     
+     
      
     func liveContexts() async -> Int {
         await withCheckedContinuation { continuation in
@@ -428,13 +602,43 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
         if let stopReason { return end(job, .skipped(.stopped(stopReason)), measured: nil) }
         guard Self.fits(job) else { return end(job, .skipped(.phaseMismatch), measured: nil) }
         let digest = job.declaration.sourceSHA256.lowercased()
-        if quarantine.entry(for: digest) != nil {
-            return end(job, .skipped(.quarantined(digest)), measured: nil)
+        if let paused = quarantine.entry(for: digest) {
+            if let hold = retryHold(paused, digest: digest) {
+                let pause = ModuleScriptPause(sha256: digest, since: paused.pausedSince, timeoutSeconds: paused.timeoutSeconds,
+                                              waiting: hold)
+                return end(job, .skipped(.paused(pause)), measured: nil)
+            }
+            job.retrying = paused
+            services.log(#"[script] \#(job.declaration.name): retried after its pause (caught \#(paused.strikes) time(s) in a row)"#)
         }
          
          
          
         start(job)
+    }
+
+     
+     
+     
+     
+     
+    private func retryHold(_ paused: ModuleScriptQuarantine.Entry, digest: String) -> ModuleScriptPause.Waiting? {
+         
+         
+        if let retryAt = paused.retryAt, case let now = date(), now < retryAt,
+           retryAt.timeIntervalSince(now) <= ModulePauseBackoff.delays.last ?? 0 {
+            return .until(retryAt)
+        }
+         
+         
+        if running.values.contains(where: { !$0.settled && $0.job.retrying != nil && $0.job.declaration.sourceSHA256.lowercased() == digest }) {
+            return .retryRunning
+        }
+        guard heldLanes < configuration.heldThreadsStoppingRetries else {
+            if !paused.waitsForTunnelStart { quarantine.markWaitingForThreads(digest, log: services.log) }
+            return .tunnelStart(heldThreads: heldLanes)
+        }
+        return nil
     }
 
     private func start(_ job: Job) {
@@ -458,10 +662,20 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
         let handle = SessionHandle()
         let sessionID = Self.sessionID()
         let lane = self.lane
+        let warmAndAlone = ranOnRuntime && !running.values.contains { $0.lane === lane }
+        starts &+= 1
         running[id] = Running(job: job, handle: handle, lane: lane, startedAt: now(), footprintAtStart: reading,
-                              sessionID: sessionID)
-        let watchAt = job.deadline + UInt64(configuration.overrunGrace * 1_000_000_000)
-        control.asyncAfter(deadline: DispatchTime(uptimeNanoseconds: watchAt)) { [weak self] in self?.watch(id) }
+                              warmAndAlone: warmAndAlone, startsBefore: starts, sessionID: sessionID)
+         
+         
+         
+        if job.timeout < ModuleScriptDefaults.neverSeconds {
+            let grace = min(configuration.overrunGrace(forTimeout: job.timeout), ModuleScriptDefaults.neverSeconds)
+            let (watchAt, overflowed) = job.deadline.addingReportingOverflow(UInt64(grace * 1_000_000_000))
+            if !overflowed {
+                control.asyncAfter(deadline: DispatchTime(uptimeNanoseconds: watchAt)) { [weak self] in self?.watch(id) }
+            }
+        }
         let limits = configuration.session
         lane.thread.async { [weak self] in
             self?.open(job, handle: handle, lane: lane, source: source, limits: limits, sessionID: sessionID)
@@ -477,6 +691,7 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
             control.async { [weak self] in self?.released(id) }
             return
         }
+        let cold = lane.runtime == nil
         if lane.runtime == nil {
             do {
                 lane.runtime = try ModuleScriptRuntime(makeVirtualMachine: makeVirtualMachine)
@@ -500,6 +715,13 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
         }
         lane.contexts.add(context)
         noteContexts(lane)
+         
+         
+         
+        if !cold, (job.body?.count ?? 0) >= Self.measuredBodyBytes {
+            handle.learnFrom = footprint()
+            handle.peak = watchPeak(footprint)
+        }
         let session = ModuleScriptSession(
             declaration: job.declaration, request: job.request, response: job.response,
             body: job.body, context: context, thread: lane.thread, monitor: lane.monitor, runID: id, store: store,
@@ -532,6 +754,8 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
      
      
      
+     
+     
     private func watch(_ id: UUID) {
         guard let entry = running[id] else { return }
         guard entry.lane.monitor.isInside(id) else {
@@ -542,12 +766,26 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
         let declaration = entry.job.declaration
         let digest = declaration.sourceSHA256.lowercased()
         let seconds = entry.job.timeout
+        _ = entry.handle.stopWatching()
         running[id] = nil
-        services.log(#"[Script Timeout] \#(declaration.name): still running synchronous code after \#(seconds) s; "#
-                     + #"its body \#(digest) is quarantined and the other scripts go on on a new thread"#)
+        let caught = date()
+         
+         
+        let previous = quarantine.entry(for: digest).flatMap { $0.retryAt == nil ? nil : $0 }
+        let strikes = (previous?.strikes ?? 0) + 1
+        let retryAt = caught.addingTimeInterval(ModulePauseBackoff.delay(afterStrike: strikes))
+        let module = declaration.module
+        let url = entry.job.request?.url
+        let grace = configuration.overrunGrace(forTimeout: seconds)
+        let place = (module.map { #" of 「\#($0.name)」"# } ?? "") + (url.map { #" on \#($0)"# } ?? "")
+        services.log(#"[Script Timeout] \#(declaration.name)\#(place): still running synchronous code \#(grace) s past its "#
+                     + #"\#(seconds) s timeout; its body \#(digest) is paused for \#(ModulePauseBackoff.words(afterStrike: strikes)), "#
+                     + #"retried at \#(ModuleScriptPause.timeText(retryAt)), and the other scripts go on on a new thread"#)
         quarantine.add(ModuleScriptQuarantine.Entry(
-            sha256: digest, scriptName: declaration.name, scriptPath: declaration.scriptPath, at: Date(),
-            timeoutSeconds: seconds, reason: #"ran synchronous code past its \#(seconds) s timeout"#), log: services.log)
+            sha256: digest, scriptName: declaration.name, scriptPath: declaration.scriptPath, at: caught,
+            timeoutSeconds: seconds, reason: #"ran synchronous code past its \#(seconds) s timeout"#,
+            moduleID: module?.id, moduleName: module?.name, url: url, since: previous?.pausedSince ?? caught,
+            strikes: strikes, retryAt: retryAt), log: services.log)
         let count = quarantine.all.count
         updateMetrics { $0.quarantined = count }
         giveUp(entry.lane, held: entry.handle,
@@ -564,10 +802,12 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
      
      
      
+     
     private func giveUp(_ given: Lane, held: SessionHandle, stoppedBy reason: ModuleScriptStopReason) {
         var handles = [held]
         for (id, entry) in running where entry.lane === given {
             settle(id, .skipped(.stopped(reason)))
+            _ = entry.handle.stopWatching()
             handles.append(entry.handle)
             running[id] = nil
         }
@@ -588,6 +828,9 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
     private func laneCameBack() {
         heldLanes -= 1
         services.log(#"[script] a script past its timeout returned; \#(heldLanes) script thread(s) still held"#)
+         
+         
+        if heldLanes < configuration.heldThreadsStoppingRetries { quarantine.threadsFreed(log: services.log) }
     }
 
      
@@ -606,9 +849,17 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
         entry.lane.thread.async { handle.session?.end(outcome) }
     }
 
+    private func endPause(of job: Job) {
+        quarantine.remove(sha256: job.declaration.sourceSHA256, log: services.log,
+                          saying: { #"[script] \#($0.scriptName) came back on its retry: no longer paused"# })
+        let count = quarantine.all.count
+        updateMetrics { $0.quarantined = count }
+    }
+
      
     private func released(_ id: UUID) {
         guard let entry = running[id], entry.settled else { return }
+        _ = entry.handle.stopWatching()
         running[id] = nil
         let lane = entry.lane
         lane.thread.async { [weak self] in self?.noteContexts(lane) }
@@ -618,9 +869,16 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
 
     private func sessionEnded(_ id: UUID, _ outcome: ModuleScriptHostOutcome) {
         guard let entry = running[id] else { return }
+         
+         
+        if entry.job.retrying != nil { endPause(of: entry.job) }
+        let peak = entry.handle.stopWatching()
         if entry.settled { return released(id) }
         running[id] = nil
-        if hasRuntime, entry.lane === lane { ranOnRuntime = true }
+        if hasRuntime, entry.lane === lane {
+            ranOnRuntime = true
+            if (entry.job.body?.count ?? 0) >= Self.measuredBodyBytes { ranALargeBodyOnRuntime = true }
+        }
         let milliseconds = Int((now() &- entry.startedAt) / 1_000_000)
         let current = footprint()
         log(outcome, entry.job.declaration.name, entry.sessionID, milliseconds)
@@ -629,7 +887,14 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
             metrics.footprintBytes = over
             metrics.footprintBytesPeak = max(metrics.footprintBytesPeak, over)
         }
-        end(entry.job, outcome, measured: (milliseconds, current - entry.footprintAtStart))
+        let alone = entry.warmAndAlone && starts == entry.startsBefore
+         
+         
+        let learned = entry.handle.learnFrom.flatMap { from -> Double? in
+            guard alone, let peak, let bytes = entry.job.body?.count, bytes > 0 else { return nil }
+            return min(Double(max(0, peak - from)) / Double(bytes), Self.observedRunPerByteCap)
+        }
+        end(entry.job, outcome, measured: (milliseconds, current - entry.footprintAtStart), learned: learned)
         let lane = entry.lane
         lane.thread.async { [weak self] in self?.noteContexts(lane) }
         guard stopReason == nil else { return }
@@ -637,9 +902,9 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
     }
 
     private func end(_ job: Job, _ outcome: ModuleScriptHostOutcome,
-                     measured: (milliseconds: Int, footprintDelta: Int64)?, say: Bool = true) {
+                     measured: (milliseconds: Int, footprintDelta: Int64)?, learned: Double? = nil, say: Bool = true) {
         if say, measured == nil, case .skipped(let reason) = outcome {
-            services.log(#"[script] \#(job.declaration.name) not run: \#(reason)"#)
+            services.log(#"[script] \#(job.declaration.name) not run: \#(Self.words(reason))"#)
         }
          
         let storeBytes = store.knownTotalBytes
@@ -670,10 +935,21 @@ final class ModuleScriptHost: ModuleScriptHosting, @unchecked Sendable {
             if let measured {
                 script.lastMilliseconds = measured.milliseconds
                 script.footprintDeltaPeakBytes = max(script.footprintDeltaPeakBytes, measured.footprintDelta)
+                 
+                if let learned {
+                    script.runPerByteReadings = Array((script.runPerByteReadings + [learned]).suffix(Self.readingsKept))
+                }
             }
             metrics.scripts[path] = script
         }
         job.finish(outcome)
+    }
+
+     
+     
+    static func words(_ reason: ModuleScriptSkipReason) -> String {
+        if case .paused(let pause) = reason { return pause.description }
+        return "\(reason)"
     }
 
      

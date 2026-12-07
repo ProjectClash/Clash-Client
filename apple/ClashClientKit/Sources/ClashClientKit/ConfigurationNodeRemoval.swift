@@ -334,7 +334,9 @@ public extension ConfigurationLibraryStore {
                 scope.providerKeys = nodeSets.filter(taken.contains) + scope.providerKeys.filter { !nodeSets.contains($0) && taken.contains($0) }
             }
         }
-        let inline = Self.inlineNodeNames(in: document)
+         
+         
+        let inline = Self.inlineNodeNames(in: document).filter { !ConfigurationNodeChain.isEntryName($0) }
         guard inline.contains(where: { scope.choosesNode(named: $0) }) || !scope.providerKeys.isEmpty else {
             throw ConfigurationSourceTickError.lastTick(sourceID: sourceID)
         }

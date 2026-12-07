@@ -122,7 +122,9 @@ public struct ConfigurationRuleTargetCandidates: Equatable, Sendable {
         return proxies.compactMap { node in
             guard let name = node["name"] as? String else { return nil }
             let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-            return trimmed.isEmpty ? nil : trimmed
+             
+             
+            return trimmed.isEmpty || ConfigurationNodeChain.isEntryName(trimmed) ? nil : trimmed
         }
     }
 

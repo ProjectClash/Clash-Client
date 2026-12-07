@@ -99,9 +99,17 @@ public extension ClashProfileSnapshot {
      
      
      
-    static func sourceUpdatesNote(_ state: ConfigurationUpdateFollowing, canPickLink: Bool = false) -> ClashDisplayText? {
+     
+    static func sourceUpdatesNote(_ state: ConfigurationUpdateFollowing, canPickLink: Bool = false,
+                                  scope: ConfigurationFollowScope? = nil) -> ClashDisplayText? {
         switch state {
-        case .following, .paused: return nil
+        case .following, .paused:
+            switch scope {
+            case nil: return nil
+            case .wholeConfiguration?:
+                return .copy("When the link updates, the whole configuration becomes the link’s content; the advanced settings, custom rules and override scripts changed here stay.")
+            case .composed(let parts)?: return followNote(parts)
+            }
         case .ownCopy:
             return .copy("Changed here, so it runs its own copy and the link’s updates don’t reach it. Turn this on to go back to the link’s content.")
         case .customizedRules:
@@ -112,6 +120,24 @@ public extension ClashProfileSnapshot {
             return canPickLink
                 ? .copy("Changed here, so it runs its own copy. Turn this on to choose a link to follow.")
                 : .copy("Changed here, so it runs its own copy and no longer follows its link. To follow the link again, add it again.")
+        }
+    }
+
+     
+     
+     
+     
+     
+    static func followNote(_ parts: ConfigurationFollowParts) -> ClashDisplayText? {
+        switch parts.intersection(.all).rawValue {
+        case 1: return .copy("When the link updates, only the nodes follow it; the rules, DNS and general configuration stay as they are.")
+        case 2: return .copy("When the link updates, only the rules follow it; the nodes, DNS and general configuration stay as they are.")
+        case 3: return .copy("When the link updates, the nodes and rules follow it; the DNS and general configuration stay as they are.")
+        case 10: return .copy("When the link updates, the rules and general configuration follow it; the nodes and DNS stay as they are.")
+        case 11: return .copy("When the link updates, the nodes, rules and general configuration follow it; the DNS stays as it is.")
+        case 14: return .copy("When the link updates, the rules, DNS and general configuration follow it; the nodes stay as they are.")
+        case 15: return .copy("When the link updates, the nodes, rules, DNS and general configuration all follow it.")
+        default: return nil
         }
     }
 
@@ -164,6 +190,10 @@ public struct ClashProfileSnapshot:
      
      
     public let configurationUpdateFollowing: ConfigurationUpdateFollowing?
+     
+     
+     
+    public let configurationFollowScope: ConfigurationFollowScope?
      
      
     public let configurationLinksToRejoin: [ClashProfileLinkChoice]?
@@ -225,6 +255,7 @@ public struct ClashProfileSnapshot:
         configurationSourceNames: [String]? = nil, configurationRuleName: String? = nil,
         followsConfigurationSourceUpdates: Bool? = nil,
         configurationUpdateFollowing: ConfigurationUpdateFollowing? = nil,
+        configurationFollowScope: ConfigurationFollowScope? = nil,
         configurationLinksToRejoin: [ClashProfileLinkChoice]? = nil,
         overrideScriptName: String? = nil,
         customRulesCount: Int = 0,
@@ -240,6 +271,7 @@ public struct ClashProfileSnapshot:
         self.customRulesCount = max(0, customRulesCount)
         self.followsConfigurationSourceUpdates = followsConfigurationSourceUpdates
         self.configurationUpdateFollowing = configurationUpdateFollowing
+        self.configurationFollowScope = configurationFollowScope
         self.configurationLinksToRejoin = configurationLinksToRejoin
         self.isComposed = isComposed
         self.canUseOriginalConfiguration = canUseOriginalConfiguration

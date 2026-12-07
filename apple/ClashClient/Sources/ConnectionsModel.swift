@@ -359,7 +359,8 @@ extension ClashActivityConnectionSnapshot {
             sourceGeoIP: sourceGeoIP, destinationGeoIP: destinationGeoIP,
             destinationIPASN: destinationIPASN, sourceIPASN: sourceIPASN,
             specialRules: specialRules, specialProxy: specialProxy, chains: chains,
-            rulePayload: rulePayload, uploadSpeed: uploadSpeed, downloadSpeed: downloadSpeed
+            rulePayload: rulePayload, uploadSpeed: uploadSpeed, downloadSpeed: downloadSpeed,
+            decryptingModules: decryptingModules
         )
     }
 }
@@ -486,6 +487,44 @@ final class ConnectionsModel: ObservableObject {
      
      
     @Published var nodeSourceLabels: [String: String] = [:]
+     
+     
+     
+    @Published var moduleAttribution: ModuleActivityAttribution?
+     
+     
+     
+     
+    private var decryptionNames: [String: [String]] = [:]
+    static let decryptionNameLimit = 8_192
+
+     
+     
+     
+     
+    func decryptionNamed(_ connection: ClashConnection) -> ClashConnection {
+        guard ModuleActivityAttribution.isEngineHop(connection) else { return connection }
+        let names: [String]
+        if let kept = decryptionNames[connection.id] {
+            names = kept
+        } else {
+            names = moduleAttribution?.modules(of: connection) ?? []
+            if !names.isEmpty {
+                if decryptionNames.count >= Self.decryptionNameLimit { keepDecryptionNamesOfTheRowsShown() }
+                decryptionNames[connection.id] = names
+            }
+        }
+        return connection.decryptingModules == names ? connection : connection.decrypted(by: names)
+    }
+
+     
+     
+     
+    private func keepDecryptionNamesOfTheRowsShown() {
+        let shown = Set(activityConnections.map(\.id)).union(requestLog.map(\.connection.id))
+        decryptionNames = decryptionNames.filter { shown.contains($0.key) }
+        if decryptionNames.count >= Self.decryptionNameLimit { decryptionNames.removeAll(keepingCapacity: true) }
+    }
 
      
      

@@ -762,6 +762,9 @@ struct ProfileCenterAdapter: View {
                 configurationLibrary.recipes.first(where: { $0.id == profile.id })?.followsUpdates
             },
             configurationUpdateFollowing: shownFollowing,
+             
+             
+            configurationFollowScope: shownFollowing.flatMap { _ in configurationLibrary.followScope(ofRecipe: profile.id) },
             configurationLinksToRejoin: linksToRejoin.map { ClashProfileLinkChoice(id: $0.id, label: $0.label) },
             overrideScriptName: profile.overwriteMode == .script
                 ? scripts.first { $0.id == profile.selectedScriptID }?.label : nil,

@@ -134,9 +134,12 @@ public struct ConfigurationNodeScope: Codable, Equatable, Sendable {
         var path: [(identity: String, viaIncludeAll: Bool)] = []
          
          
-        let publicNodes = includesInlineNodes
+         
+         
+         
+        let publicNodes: Set<String> = includesInlineNodes
             ? Set(inlineNodeNames ?? allNodes.compactMap { string($0.topLevelValue("name")) })
-                .subtracting(excludedNodeNames ?? []) : []
+                .subtracting(excludedNodeNames ?? []).filter { !ConfigurationNodeChain.isEntryName($0) } : []
         func missing(_ name: String) -> ConfigurationCompositionError { .unresolvedDependency(source: input.id, name: name) }
         let availableNodes = Set(nodesByName.keys)
         if let unavailable = publicNodes.subtracting(availableNodes).sorted().first { throw missing(unavailable) }

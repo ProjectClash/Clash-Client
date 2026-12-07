@@ -31,6 +31,38 @@ final class ModuleSessionTable {
     var count: Int { entries.count }
      
      
+    fileprivate var waiting: [ModuleWaitingSession] = []
+     
+    fileprivate var handshaking = 0
+    fileprivate var admitting = false
+    fileprivate var recheckScheduled = false
+     
+     
+    fileprivate var forcedSinceRecheck = 0
+     
+     
+     
+    fileprivate var firstsSinceRecheck = 0
+    fileprivate var firstsWindowStart: TimeInterval = -.infinity
+     
+    fileprivate var spell: (count: Int, longest: Int)?
+     
+    fileprivate var onRemoved: (() -> Void)?
+     
+     
+    fileprivate var live: [String: Int] = [:]
+     
+    func isLive(_ host: String) -> Bool { (live[host] ?? 0) > 0 }
+
+     
+     
+     
+    var longestWait: TimeInterval = 1
+     
+    var waitRecheck: TimeInterval = ModuleInterceptor.waitRecheck
+    var waitingCount: Int { waiting.count }
+     
+     
     fileprivate(set) var services: ModuleExchangeServices?
 
     fileprivate func add(_ exchange: ModuleTableSession, caFingerprint: String?) {
@@ -40,19 +72,38 @@ final class ModuleSessionTable {
 
     fileprivate func remove(_ key: ObjectIdentifier) {
         dispatchPrecondition(condition: .onQueue(queue))
-        entries.removeValue(forKey: key)
+        guard entries.removeValue(forKey: key) != nil else { return }
+        onRemoved?()
+    }
+
+     
+    fileprivate func endWaiting(where ends: (ModuleWaitingSession) -> Bool) {
+        let ending = waiting.filter(ends)
+        waiting.removeAll(where: ends)
+        for session in ending { session.end() }
     }
 
      
      
-    func closeDecrypted(notOf fingerprint: String) {
+     
+    @discardableResult
+    func closeDecrypted(notOf fingerprint: String) -> (closed: Int, ended: Int) {
         dispatchPrecondition(condition: .onQueue(queue))
-        for entry in entries.values where entry.caFingerprint != nil && entry.caFingerprint != fingerprint { entry.exchange.close() }
+        let other = { (ca: String?) in ca != nil && ca != fingerprint }
+        var closed = 0
+        for entry in entries.values where other(entry.caFingerprint) {
+            entry.exchange.close()
+            closed += 1
+        }
+        let ended = waiting.filter { other($0.caFingerprint) }.count
+        endWaiting { other($0.caFingerprint) }
+        return (closed, ended)
     }
 
     func closeAll() {
         dispatchPrecondition(condition: .onQueue(queue))
         for entry in entries.values { entry.exchange.close() }
+        endWaiting { _ in true }
     }
 
      
@@ -67,10 +118,186 @@ final class ModuleSessionTable {
      
      
      
-     
     func shed(for rung: ModuleEngineReport.Rung) {
         dispatchPrecondition(condition: .onQueue(queue))
         for entry in entries.values { entry.exchange.shed(for: rung) }
+    }
+
+     
+     
+     
+    func closeIdle() -> [ModuleIdleClose] {
+        dispatchPrecondition(condition: .onQueue(queue))
+        return entries.values.compactMap { $0.exchange.closeIfIdle(idleFor: idleBeforeClosing) }
+    }
+
+     
+     
+    var idleBeforeClosing = ModuleIdleClose.idleBeforeClosing
+}
+
+ 
+ 
+ 
+ 
+ 
+final class ModuleHeldClient: ModuleStream {
+    private let base: ModuleStream
+    private let queue: DispatchQueue
+     
+     
+    private let hasRequest: Bool
+    private var kept = Data()
+    private var ended = false
+    private var failure: Error?
+    private var reading = false
+    private var asked: (maximum: Int, completion: (Data?, Bool, Error?) -> Void)?
+     
+    var onEnd: (() -> Void)?
+     
+     
+     
+    static let keptAtMost = 64 << 10
+    var keptBytes: Int { kept.count }
+
+    init(_ base: ModuleStream, queue: DispatchQueue, hasRequest: Bool = false) {
+        self.base = base
+        self.queue = queue
+        self.hasRequest = hasRequest
+    }
+
+     
+    func watch() {
+        guard !reading, !ended, failure == nil, kept.count < Self.keptAtMost else { return }
+        reading = true
+        base.receive(maximumLength: 16 * 1_024) { [self] data, isComplete, error in
+            reading = false
+            if let data { kept += data }
+            if isComplete { ended = true }
+            if let error { failure = error }
+            if let pending = asked {
+                asked = nil
+                return serve(pending.maximum, pending.completion)
+            }
+            guard onEnd != nil else { return }
+             
+             
+            if failure != nil || (ended && !hasRequest && kept.isEmpty) {
+                let end = onEnd
+                onEnd = nil
+                end?()
+            } else if !ended {
+                watch()
+            }
+        }
+    }
+
+     
+     
+    func takeAllIfEnded() -> Data? {
+        guard ended, failure == nil, !reading, asked == nil else { return nil }
+        onEnd = nil
+        let all = kept
+        kept = Data()
+        return all
+    }
+
+    func receive(maximumLength: Int, _ completion: @escaping (Data?, Bool, Error?) -> Void) {
+        onEnd = nil
+        if !kept.isEmpty || ended || failure != nil {
+            return queue.async { [self] in serve(maximumLength, completion) }
+        }
+        guard reading else { return base.receive(maximumLength: maximumLength, completion) }
+        asked = (maximumLength, completion)
+    }
+
+    private func serve(_ maximum: Int, _ completion: (Data?, Bool, Error?) -> Void) {
+        guard kept.isEmpty else {
+            let piece = Data(kept.prefix(maximum))
+            kept = Data(kept.dropFirst(piece.count))
+            return completion(piece, kept.isEmpty && ended, nil)
+        }
+        completion(nil, ended, failure)
+    }
+
+    func send(_ data: Data, isFinal: Bool, _ completion: @escaping (Error?) -> Void) {
+        base.send(data, isFinal: isFinal, completion)
+    }
+
+    func cancel() {
+        onEnd = nil
+        base.cancel()
+    }
+}
+
+ 
+ 
+ 
+final class ModuleHostSlot {
+    private weak var table: ModuleSessionTable?
+    private let host: String
+    private var counted = false
+
+    fileprivate init(_ table: ModuleSessionTable, host: String) {
+        self.table = table
+        self.host = host
+    }
+
+    fileprivate func begin() {
+        guard !counted, let table else { return }
+        counted = true
+        table.live[host, default: 0] += 1
+    }
+
+    fileprivate func end() {
+        guard counted, let table else { return }
+        counted = false
+        let left = (table.live[host] ?? 1) - 1
+        table.live[host] = left > 0 ? left : nil
+    }
+}
+
+ 
+ 
+ 
+final class ModuleWaitingSession {
+    let host: String
+    let caFingerprint: String?
+    let since: TimeInterval
+    let client: ModuleHeldClient
+     
+    fileprivate var held = false
+     
+    fileprivate var firstHeldBack = false
+    private var go: ((ModuleStream) -> Void)?
+    private var ended: (() -> Void)?
+
+    fileprivate init(host: String, caFingerprint: String?, since: TimeInterval, client: ModuleHeldClient,
+                     go: @escaping (ModuleStream) -> Void, ended: @escaping () -> Void) {
+        self.host = host
+        self.caFingerprint = caFingerprint
+        self.since = since
+        self.client = client
+        self.go = go
+        self.ended = ended
+    }
+
+     
+    fileprivate func start() {
+        client.onEnd = nil
+        let going = go
+        go = nil
+        ended = nil
+        going?(client)
+    }
+
+     
+    fileprivate func end() {
+        client.cancel()
+        go = nil
+        let ending = ended
+        ended = nil
+        ending?()
     }
 }
 
@@ -114,6 +341,8 @@ final class ModuleInterceptor: ModuleIntercepting {
         self.onPinning = onPinning
         self.onIdentityFailure = onIdentityFailure
         self.onIdentityWorked = onIdentityWorked
+         
+        self.sessions.onRemoved = { [weak self] in self?.admitWaitingSoon() }
     }
 
      
@@ -128,14 +357,8 @@ final class ModuleInterceptor: ModuleIntercepting {
      
      
      
-     
-     
     func shed(for rung: ModuleEngineReport.Rung) {
         dispatchPrecondition(condition: .onQueue(services.queue))
-        if rung >= .engineStopped {
-            services.program = .empty
-            sessions.services = services
-        }
         sessions.shed(for: rung)
     }
     var ownLoopHostCount: Int { ownLoop.count }
@@ -163,8 +386,20 @@ final class ModuleInterceptor: ModuleIntercepting {
              
              
              
-            run(client, buffered: buffered, clientEnded: clientEnded,
-                context: ModuleExchangeContext(scheme: "http", host: host, target: target), caFingerprint: nil) { _ in onEnd() }
+            let slot = ModuleHostSlot(sessions, host: host)
+            hold(client, host: host, caFingerprint: nil, clientEnded: clientEnded, hasRequest: !buffered.isEmpty, ended: onEnd) { [self] client in
+                slot.begin()
+                 
+                 
+                 
+                 
+                let sent = (client as? ModuleHeldClient)?.takeAllIfEnded()
+                run(client, buffered: buffered + (sent ?? Data()), clientEnded: clientEnded || sent != nil,
+                    context: ModuleExchangeContext(scheme: "http", host: host, target: target), caFingerprint: nil) { _, _ in
+                    slot.end()
+                    onEnd()
+                }
+            }
             return true
         case .tls(let serverName):
             guard let leaves, let engine else { return false }
@@ -191,106 +426,344 @@ final class ModuleInterceptor: ModuleIntercepting {
                 onIdentityWorked = nil
                 worked()
             }
-            services.metrics.update {
-                $0.mitmSessions += 1
-                $0.mitmSessionsTotal += 1
-                $0.mitmSessionsPeak = max($0.mitmSessionsPeak, $0.mitmSessions)
-            }
-            var over = false
              
              
-             
-            let metrics = services.metrics, log = services.log, queue = services.queue, grace = services.finalSendTimeout
-
-
-            let sessionEnded = {
-                guard !over else { return }
-                over = true
-
-
-                lease.end()
-                metrics.update { $0.mitmSessions = max(0, $0.mitmSessions - 1) }
-                onEnd()
-            }
-            let fingerprint = leaves.caFingerprint
-            let revision = self.revision
-             
-            let protocols = engine.offersHTTP2(serverName: serverName, target: target)
-                ? ModuleTLSFront.http2Protocols : ModuleTLSFront.http11Protocols
-            ModuleTLSFront.open(client: client, buffered: buffered, clientEnded: clientEnded, identity: identity,
-                                 queue: queue, applicationProtocols: protocols) { [weak self, weak engine] result in
-                 
-                 
-                 
-                 
-                let successor = (engine?.interceptor as? ModuleInterceptor).flatMap {
-                    $0.revision == revision && $0.leaves?.caFingerprint == fingerprint ? $0 : nil
-                }
-                let serving = self ?? successor
-                switch result {
-                case .failure(let failure):
-                    if let signal = ModulePinningSignal.of(failure, hello: buffered) { serving?.suspect(serverName, signal) }
-                    log.say("TLS with \(serverName) failed: \(failure)")
-
-
-                    sessionEnded()
-                case .success(let front):
-
-
-                    guard let serving else {
-                         
-                         
-                        log.say("TLS with \(serverName) finished after its configuration was replaced: closed")
-
-
-                        front.close()
-                        return sessionEnded()
-                    }
-                    front.onClosedWithoutAsking = { [weak serving] in serving?.suspect(serverName, .closedWithoutAsking) }
-                     
-                    front.onAsked = { [weak serving] in serving?.pinning.asked(serverName) }
-                    let context = ModuleExchangeContext(scheme: "https", host: serverName, target: target)
-                     
-                    let ended = { (drainWithin: TimeInterval?) in
-                        guard let drainWithin else {
-                            front.close()
-                            return sessionEnded()
-                        }
-                         
-                        front.closeAfterDraining(within: drainWithin, queue: queue) { sessionEnded() }
-                    }
-
-
-                     
-                    if front.negotiatedProtocol == #"h2"# {
-                         
-                         
-                         
-                        serving.runHTTP2(front.plaintext, context: context, caFingerprint: fingerprint) { drains, unasked in
-                            ended(drains ? (unasked ? min(grace, ModuleH2Limits.unaskedDrain) : grace) : nil)
-                        }
-                    } else {
-                        serving.run(front.plaintext, buffered: Data(), clientEnded: false, context: context, caFingerprint: fingerprint) {
-                            ended($0 ? grace : nil)
-                        }
-                    }
-                }
+            let slot = ModuleHostSlot(sessions, host: serverName)
+            hold(client, host: serverName, caFingerprint: leaves.caFingerprint, clientEnded: clientEnded,
+                 ended: { lease.end(); onEnd() }) { [self] client in
+                slot.begin()
+                handshake(client, serverName: serverName, target: target, buffered: buffered, clientEnded: clientEnded,
+                          identity: identity, lease: lease, onEnd: {
+                    slot.end()
+                    onEnd()
+                })
             }
             return true
         }
     }
 
      
+    private func handshake(_ client: ModuleStream, serverName: String, target: ModuleConnectTarget, buffered: Data, clientEnded: Bool,
+                           identity: SecIdentity, lease: ModuleIdentityLease, onEnd: @escaping () -> Void) {
+        guard let leaves, let engine else {
+            client.cancel()
+            lease.end()
+            return onEnd()
+        }
+        let table = sessions
+        table.handshaking += 1
+        var handshook = false
+        let handshakeOver = {
+            guard !handshook else { return }
+            handshook = true
+            table.handshaking -= 1
+        }
+        services.metrics.update {
+            $0.mitmSessions += 1
+            $0.mitmSessionsTotal += 1
+            $0.mitmSessionsPeak = max($0.mitmSessionsPeak, $0.mitmSessions)
+        }
+        var over = false
+         
+         
+         
+        let metrics = services.metrics, log = services.log, queue = services.queue, grace = services.finalSendTimeout
+
+
+        let sessionEnded = {
+            guard !over else { return }
+            over = true
+
+
+            lease.end()
+            metrics.update { $0.mitmSessions = max(0, $0.mitmSessions - 1) }
+            onEnd()
+        }
+        let fingerprint = leaves.caFingerprint
+        let revision = self.revision
+         
+        let protocols = engine.offersHTTP2(serverName: serverName, target: target)
+            ? ModuleTLSFront.http2Protocols : ModuleTLSFront.http11Protocols
+        ModuleTLSFront.open(client: client, buffered: buffered, clientEnded: clientEnded, identity: identity,
+                             queue: queue, applicationProtocols: protocols) { [weak self, weak engine] result in
+             
+             
+             
+             
+            let successor = (engine?.interceptor as? ModuleInterceptor).flatMap {
+                $0.revision == revision && $0.leaves?.caFingerprint == fingerprint ? $0 : nil
+            }
+            let serving = self ?? successor
+            handshakeOver()
+            switch result {
+            case .failure(let failure):
+                if let signal = ModulePinningSignal.of(failure, hello: buffered) { serving?.suspect(serverName, signal) }
+                log.say("TLS with \(serverName) failed: \(failure)")
+
+
+                sessionEnded()
+            case .success(let front):
+
+
+                guard let serving else {
+                     
+                     
+                    log.say("TLS with \(serverName) finished after its configuration was replaced: closed")
+
+
+                    front.close()
+                    return sessionEnded()
+                }
+                front.onClosedWithoutAsking = { [weak serving] in serving?.suspect(serverName, .closedWithoutAsking) }
+                 
+                front.onAsked = { [weak serving] in serving?.pinning.asked(serverName) }
+                let context = ModuleExchangeContext(scheme: "https", host: serverName, target: target)
+                 
+                let ended = { (drainWithin: TimeInterval?) in
+                    guard let drainWithin else {
+                        front.close()
+                        return sessionEnded()
+                    }
+                     
+                    front.closeAfterDraining(within: drainWithin, queue: queue) { sessionEnded() }
+                }
+
+
+                 
+                if front.negotiatedProtocol == #"h2"# {
+                     
+                     
+                     
+                    serving.runHTTP2(front.plaintext, context: context, caFingerprint: fingerprint) { drains, brief in
+                        ended(drains ? (brief ? min(grace, ModuleH2Limits.unaskedDrain) : grace) : nil)
+                    }
+                } else {
+                     
+                    serving.run(front.plaintext, buffered: Data(), clientEnded: false, context: context, caFingerprint: fingerprint) { drains, brief in
+                        ended(drains ? (brief ? min(grace, ModuleH2Limits.unaskedDrain) : grace) : nil)
+                    }
+                }
+            }
+             
+            table.onRemoved?()
+        }
+    }
+
+     
+
+     
+     
+     
+     
+    static let sessionCost: Int64 = 133 << 10
+     
+    static let waitRecheck: TimeInterval = 1
+     
+    static let forcedAtOnce = 4
+     
+     
+     
+    static let firstsAtOnce = 8
+
+     
+     
+     
+     
+     
+     
+    static func goesInAllTheSame(waited: TimeInterval, longestWait: TimeInterval, waitRecheck: TimeInterval,
+                                 forcedSinceRecheck: Int, handshaking: Int) -> Bool {
+        guard waited >= longestWait, forcedSinceRecheck < forcedAtOnce else { return false }
+        return forcedSinceRecheck > 0 || handshaking == 0 || waited >= longestWait + waitRecheck
+    }
+
+     
+     
+     
+     
+    static func roomForWaiting(left: Int64?, floor: Int64, handshaking: Int) -> Int64? {
+        left.map { $0 - floor - Int64(handshaking) * sessionCost }
+    }
+
+     
+     
+     
+     
+     
+    private func hold(_ client: ModuleStream, host: String, caFingerprint: String?, clientEnded: Bool, hasRequest: Bool = false,
+                      ended: @escaping () -> Void, start: @escaping (ModuleStream) -> Void) {
+        let rung = engine?.ladder?.rung ?? .normal
+        guard rung >= .engineStopped || !sessions.waiting.isEmpty else { return start(client) }
+        let held = ModuleHeldClient(client, queue: services.queue, hasRequest: caFingerprint == nil && hasRequest)
+        let waiting = ModuleWaitingSession(host: host, caFingerprint: caFingerprint, since: ModuleEngine.monotonicNow(), client: held,
+                                           go: start, ended: ended)
+        sessions.waiting.append(waiting)
+        if !clientEnded {
+            held.onEnd = { [weak self, weak waiting] in
+                guard let self, let waiting else { return }
+                self.leftWhileWaiting(waiting)
+            }
+            held.watch()
+        }
+        admitWaiting()
+    }
+
+     
+     
+     
+     
+     
+    func admitWaiting() {
+        dispatchPrecondition(condition: .onQueue(services.queue))
+        guard !sessions.admitting, !sessions.waiting.isEmpty else { return endWaitSpell() }
+        sessions.admitting = true
+        defer { sessions.admitting = false }
+        var room: Int64?
+        if let ladder = engine?.ladder, ladder.rung >= .engineStopped {
+            let left = ladder.headroomNow()
+             
+            if ladder.rung >= .engineStopped {
+                room = Self.roomForWaiting(left: left, floor: ladder.floor, handshaking: sessions.handshaking)
+            }
+        }
+        while let next = sessions.waiting.first {
+            if let left = room, left < Self.sessionCost {
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                let waited = ModuleEngine.monotonicNow() - next.since
+                if Self.goesInAllTheSame(waited: waited, longestWait: sessions.longestWait, waitRecheck: sessions.waitRecheck,
+                                         forcedSinceRecheck: sessions.forcedSinceRecheck, handshaking: sessions.handshaking) {
+                    sessions.forcedSinceRecheck += 1
+                    let mib = { (bytes: Int64) in String(format: #"%.1f MiB"#, Double(bytes) / 1_048_576) }
+                    services.log.say(String(format: #"a new session for %@ goes in after %.1f s with %@ left: memory did not come back"#,
+                                            next.host, waited, mib(max(0, left + (engine?.ladder?.floor ?? 0)))))
+                    admit(next)
+                    continue
+                }
+                guard sessions.count == 0, sessions.handshaking == 0 else { break }
+                let mib = { (bytes: Int64) in String(format: #"%.1f MiB"#, Double(bytes) / 1_048_576) }
+                services.log.say(#"a new session for \#(next.host) goes in with \#(mib(max(0, left + (engine?.ladder?.floor ?? 0)))) left: nothing else is being worked on to wait for"#)
+                admit(next)
+                break
+            }
+            room = room.map { $0 - Self.sessionCost }
+            admit(next)
+        }
+         
+         
+         
+         
+         
+         
+        let now = ModuleEngine.monotonicNow()
+        if now - sessions.firstsWindowStart >= sessions.waitRecheck {
+            sessions.firstsWindowStart = now
+            sessions.firstsSinceRecheck = 0
+        }
+        for session in sessions.waiting where !sessions.isLive(session.host) {
+            guard sessions.firstsSinceRecheck < Self.firstsAtOnce else {
+                if !session.firstHeldBack {
+                    session.firstHeldBack = true
+                    services.log.say("a new session for \(session.host) waits: \(Self.firstsAtOnce) first sessions for their hosts went in this second")
+                }
+                continue
+            }
+            sessions.firstsSinceRecheck += 1
+            if session.held {
+                 
+                 
+                services.log.say(String(format: #"a new session for %@ goes in after %.1f s: now the first for its host"#,
+                                        session.host, now - session.since))
+            } else {
+                services.metrics.update { $0.mitmSessionsFirstForHostTotal += 1 }
+                services.log.say("a new session for \(session.host) goes in at once: the first for its host while memory is short")
+            }
+            admit(session)
+        }
+        guard !sessions.waiting.isEmpty else { return endWaitSpell() }
+        for session in sessions.waiting where !session.held {
+            session.held = true
+            if sessions.spell == nil {
+                sessions.spell = (0, 0)
+                let mib = { (bytes: Int64?) in bytes.map { String(format: #"%.1f MiB"#, Double($0) / 1_048_576) } ?? #"unknown"# }
+                services.log.say(#"memory is short: new decrypted sessions wait for room (\#(mib(room.map { $0 + (engine?.ladder?.floor ?? 0) })) left, \#(sessions.count) sessions open)"#)
+            }
+        }
+        scheduleRecheck()
+    }
+
+    func admitWaitingSoon() {
+        guard !sessions.waiting.isEmpty else { return }
+        services.queue.async { [weak engine] in (engine?.interceptor as? ModuleInterceptor)?.admitWaiting() }
+    }
+
+    private func scheduleRecheck() {
+        guard !sessions.recheckScheduled else { return }
+        sessions.recheckScheduled = true
+        let table = sessions
+        services.queue.asyncAfter(deadline: .now() + table.waitRecheck) { [weak engine] in
+            table.recheckScheduled = false
+            table.forcedSinceRecheck = 0
+            (engine?.interceptor as? ModuleInterceptor)?.admitWaiting()
+        }
+    }
+
+    private func admit(_ session: ModuleWaitingSession) {
+        sessions.waiting.removeAll { $0 === session }
+        if session.held { countWait(session) }
+        session.start()
+    }
+
+     
+    @discardableResult
+    private func countWait(_ session: ModuleWaitingSession) -> Int {
+        let waited = Int(((ModuleEngine.monotonicNow() - session.since) * 1_000).rounded())
+        services.metrics.update {
+            $0.mitmSessionsWaitedTotal += 1
+            $0.mitmSessionWaitMsPeak = max($0.mitmSessionWaitMsPeak, waited)
+        }
+        if let current = sessions.spell { sessions.spell = (current.count + 1, max(current.longest, waited)) }
+        return waited
+    }
+
+     
+    private func leftWhileWaiting(_ session: ModuleWaitingSession) {
+        guard sessions.waiting.contains(where: { $0 === session }) else { return }
+        sessions.waiting.removeAll { $0 === session }
+        let waited = countWait(session)
+        services.metrics.update { $0.mitmSessionsWaitEndedTotal += 1 }
+        services.metrics.noteSession(.endedWhileWaiting, host: session.host, waitedMs: waited, at: services.now())
+        services.log.say(String(format: #"a new session for %@ waited %.1f s for memory and its app left first"#,
+                                session.host, Double(waited) / 1_000))
+        session.end()
+        if sessions.waiting.isEmpty { endWaitSpell() }
+    }
+
+    private func endWaitSpell() {
+        guard sessions.waiting.isEmpty else { return }
+        sessions.forcedSinceRecheck = 0
+        guard let ended = sessions.spell else { return }
+        sessions.spell = nil
+        services.log.say(#"new decrypted sessions no longer wait for memory: \#(ended.count) waited, the longest \#(ended.longest) ms"#)
+    }
+
+     
      
     private func run(_ client: ModuleStream, buffered: Data, clientEnded: Bool, context: ModuleExchangeContext, caFingerprint: String?,
-                     onEnd: @escaping (_ drains: Bool) -> Void) {
+                     onEnd: @escaping (_ drains: Bool, _ brief: Bool) -> Void) {
         var key: ObjectIdentifier?
         weak var made: ModuleExchange?
          
         let exchange = ModuleExchange(client: client, buffered: buffered, clientEnded: clientEnded, context: context,
                                        services: services, newest: { [weak sessions] in sessions?.services }) { [sessions] in
             if let key { sessions.remove(key) }
-            onEnd(made?.endedOnLastAnswer ?? false)
+            onEnd(made?.endedOnLastAnswer ?? false, made?.closedForMemory == true)
         }
         made = exchange
         key = ObjectIdentifier(exchange)
@@ -301,21 +774,22 @@ final class ModuleInterceptor: ModuleIntercepting {
          
          
          
-        let rung = engine?.ladder?.rung ?? (engine?.passThroughCauses.contains(.memory) == true ? .engineStopped : .normal)
+        let rung = engine?.ladder?.rung ?? .normal
         if rung > .normal { exchange.shed(for: rung) }
     }
 
      
      
     private func runHTTP2(_ client: ModuleStream, context: ModuleExchangeContext, caFingerprint: String?,
-                          onEnd: @escaping (_ drains: Bool, _ unasked: Bool) -> Void) {
+                          onEnd: @escaping (_ drains: Bool, _ brief: Bool) -> Void) {
         var key: ObjectIdentifier?
         weak var made: ModuleH2Session?
         let session = ModuleH2Session(client: client, context: context, services: services, limits: services.http2AppLimits,
                                       newest: { [weak sessions] in sessions?.services }) { [sessions] drains in
-            let unasked = made?.idledOutUnasked == true
+             
+            let brief = made?.idledOutUnasked == true || made?.closedForMemory == true
             if let key { sessions.remove(key) }
-            onEnd(drains, unasked)
+            onEnd(drains, brief)
         }
         key = ObjectIdentifier(session)
         made = session
@@ -323,7 +797,7 @@ final class ModuleInterceptor: ModuleIntercepting {
 
         sessions.add(session, caFingerprint: caFingerprint)
         session.start()
-        let rung = engine?.ladder?.rung ?? (engine?.passThroughCauses.contains(.memory) == true ? .engineStopped : .normal)
+        let rung = engine?.ladder?.rung ?? .normal
         if rung > .normal { session.shed(for: rung) }
     }
 
@@ -391,10 +865,7 @@ enum ModuleEngineAssembly {
         let previous = engine.interceptor as? ModuleInterceptor
         if previous == nil { sweepBodies(storage.bodies) }
          
-         
-         
-        let program = engine.passThroughCauses.contains(.memory) ? ModuleRewriteProgram.empty
-            : ModuleRewriteProgram(published: inputs.modules, leavingOut: previous?.services.program.leftOutDuringRun ?? [],
+        let program = ModuleRewriteProgram(published: inputs.modules, leavingOut: previous?.services.program.leftOutDuringRun ?? [:],
                                     grownTooLarge: previous?.services.program.grewTooLargeDuringRun ?? [],
                                     scriptFile: { id, sha in locations.script(id, sha256: sha) },
                                     moduleFile: { id, sha in locations.moduleFile(id, sha256: sha) },
@@ -449,6 +920,10 @@ enum ModuleEngineAssembly {
                                                  }
                                                  relieve(engine: engine, scripts: scripts)
                                              })
+             
+            ladder.onShort = { [weak engine] reading in
+                reclaim(engine: engine, why: "rung 3", headroom: reading.headroom ?? thresholds.assumedLimit.map { $0 - reading.footprint })
+            }
             if let make = ladderSeams.pressureSource { ladder.watchPressure(on: engine.queue, source: make) }
              
             ladder.recheck = { [queue = engine.queue] seconds, work in
@@ -466,7 +941,15 @@ enum ModuleEngineAssembly {
             budget: previous?.services.budget ?? ModuleBodyBudget(limits: .current, metrics: engine.metrics, spillDirectory: storage.bodies,
                                                                   relieve: { [weak engine] in relieve(engine: engine, scripts: scripts) },
                                                                    
+                                                                  reclaim: { [weak engine] in reclaim(engine: engine, why: "bodies wait", headroom: nil) },
+                                                                   
                                                                   scriptsWarm: { [weak scripts] in scripts.map { !$0.isAvailable || $0.hasVirtualMachine } ?? false },
+                                                                   
+                                                                  scriptsStarted: { [weak scripts] in scripts?.hasStartedAVirtualMachine ?? false },
+                                                                   
+                                                                  scriptsRanALargeBody: { [weak scripts] in
+                                                                      scripts.map { !$0.isAvailable || $0.hasRunALargeBody } ?? true
+                                                                  },
                                                                    
                                                                   later: { [weak engine] delay, work in
                                                                       engine?.queue.asyncAfter(deadline: .now() + delay, execute: work)
@@ -517,11 +1000,13 @@ enum ModuleEngineAssembly {
             $0.rewriteGateBytes = rewrites.gateBytes
             $0.rewriteUngated = rewrites.ungated
             $0.rewriteUnsupported = program.unsupported.count
-            $0.rewriteOverBudget = rewrites.overBudget
             $0.scriptRules = scriptsGate.rules
             $0.scriptGateLiterals = scriptsGate.gateLiterals
             $0.scriptUngated = scriptsGate.ungated
-            $0.scriptOverBudget = scriptsGate.overBudget
+             
+             
+             
+
              
             let handed = program.takeNewStops()
             $0.rulesLeftOutThisRun = handed?.leftOutThisRun ?? 0
@@ -536,12 +1021,16 @@ enum ModuleEngineAssembly {
                                              ModuleRewriteProgram.carriedForMemoryReason]
         let forMemory = rewrites.overBudget + scriptsGate.overBudget > 0
             ? program.leftOut.filter { forMemoryReasons.contains($0.reason) } : []
+        let grouped = Dictionary(grouping: forMemory, by: \.origin.moduleName)
         if forMemory.isEmpty {
             engine.log.say("compiled as built: \(taken) of \(room)")
         } else {
-            let byModule = Dictionary(grouping: forMemory, by: \.origin.moduleName).map { "\($0.key) \($0.value.count)" }.sorted()
-            engine.log.say("compiled as built: \(taken) of \(room); left out for memory: \(byModule.joined(separator: ", "))")
+            let byModule = grouped.map { "\($0.key) \($0.value.count)" }.sorted()
+            engine.log.say("compiled as built: \(taken) of \(room); left out for memory: \(byModule.joined(separator: ", ")) -- memory came down to \(ModuleEngineBudget.compileBackstop >> 20) MiB left; they are compiled once more is left")
         }
+         
+        engine.metrics.keepLeftUncompiledForMemory(grouped.map { (module: $0.key, count: $0.value.count, why: $0.value.last?.reason ?? "") },
+                                                    at: Date())
     }
 
      
@@ -567,7 +1056,10 @@ enum ModuleEngineAssembly {
          
          
          
-        previous?.sessions.closeDecrypted(notOf: fingerprint)
+         
+        if case let (closed, ended)? = previous?.sessions.closeDecrypted(notOf: fingerprint), closed + ended > 0 {
+            engine.log.say("the certificate changed: \(closed) decrypted session\(closed == 1 ? "" : "s") of the one before closed, \(ended) waiting for memory ended")
+        }
         let store: ModuleLeafStore
         do {
             store = try ModuleLeafStore(directory: directory, ca: material, caFingerprint: fingerprint,

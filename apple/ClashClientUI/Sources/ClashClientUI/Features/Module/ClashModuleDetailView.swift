@@ -19,6 +19,9 @@ public struct ClashModuleDetailView: View {
     private let writes: ClashModulesWrites
     private let perform: (ClashModulesAction) -> Void
     private let close: () -> Void
+     
+     
+    private let healthPage: ((ClashModuleHealth.Kind) -> AnyView?)?
     @State private var confirmsDelete = false
      
     @State private var nameDraft = ClashModuleNameDraft()
@@ -32,17 +35,21 @@ public struct ClashModuleDetailView: View {
      
      
     @State private var macScript: String?
+     
+    @State private var macHealth: ClashModuleHealth.Kind?
 #endif
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     public init(snapshot: ClashModuleDetailSnapshot?, editor: ClashModuleEditorSnapshot? = nil,
                 writes: ClashModulesWrites,
-                perform: @escaping (ClashModulesAction) -> Void, close: @escaping () -> Void) {
+                perform: @escaping (ClashModulesAction) -> Void,
+                healthPage: ((ClashModuleHealth.Kind) -> AnyView?)? = nil, close: @escaping () -> Void) {
         self.snapshot = snapshot
         self.editor = editor
         self.writes = writes
         self.perform = perform
+        self.healthPage = healthPage
         self.close = close
     }
 
@@ -102,6 +109,8 @@ public struct ClashModuleDetailView: View {
             List {
                 headerSection(snapshot)
                  
+                healthSection(snapshot)
+                 
                  
                  
                 notUpdatedSection(snapshot)
@@ -152,6 +161,37 @@ public struct ClashModuleDetailView: View {
             List {}
                 .modifier(ClashModulesListStyle())
         }
+    }
+
+     
+     
+    @ViewBuilder
+    private func healthSection(_ snapshot: ClashModuleDetailSnapshot) -> some View {
+        let lines = snapshot.health.lines(locale: locale)
+        if !lines.isEmpty {
+            Section {
+                ForEach(lines) { line in
+                     
+                    if let page = healthPage?(line.kind) {
+                        NavigationLink {
+                            page
+                                .clashPushedDetailPage()
+                                .clashNativePushBoundary()
+                        } label: {
+                            healthLine(line)
+                        }
+                    } else {
+                        healthLine(line)
+                    }
+                }
+            }
+        }
+    }
+
+    private func healthLine(_ line: ClashModuleHealth.Line) -> some View {
+        Text(clash: line.text)
+            .font(.subheadline)
+            .accessibilityIdentifier("modules.detail.health.\(line.id)")
     }
 
      
@@ -695,6 +735,8 @@ extension ClashModuleDetailView {
         VStack(spacing: 0) {
             if let snapshot, let id = macScript, let script = Self.macScript(id, in: snapshot) {
                 macScriptPage(script, snapshot)
+            } else if let kind = macHealth, let page = healthPage?(kind) {
+                page
             } else {
                 macLines
             }
@@ -750,6 +792,8 @@ extension ClashModuleDetailView {
                             .clashMacGroupRow(first: index == 0, last: index == facts.count - 1)
                     }
                      
+                    macHealthGroup(snapshot)
+                     
                     macNotUpdatedSection(snapshot)
                     if !snapshot.panels.isEmpty {
                         ClashModuleMacPanelsGroup(panels: snapshot.panels) { perform(.refreshPanel(id: $0)) }
@@ -771,7 +815,10 @@ extension ClashModuleDetailView {
              
             .environment(\.defaultMinListRowHeight, 0)
              
-            .onAppear { macScript = nil }
+            .onAppear {
+                macScript = nil
+                macHealth = nil
+            }
     }
 
      
@@ -936,6 +983,49 @@ extension ClashModuleDetailView {
     }
 
      
+     
+    @ViewBuilder
+    private func macHealthGroup(_ snapshot: ClashModuleDetailSnapshot) -> some View {
+        let lines = snapshot.health.lines(locale: locale)
+        if !lines.isEmpty {
+            Color.clear
+                .frame(height: Mac.groupGap)
+                .clashMacPlainRow()
+            ForEach(Array(lines.enumerated()), id: \.element.id) { index, line in
+                macHealthRow(line)
+                    .clashMacGroupRow(first: index == 0, last: index == lines.count - 1)
+            }
+        }
+    }
+
+     
+    @ViewBuilder
+    private func macHealthRow(_ line: ClashModuleHealth.Line) -> some View {
+        let text = Text(clash: line.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        if healthPage?(line.kind) != nil {
+            Button {
+                macHealth = line.kind
+            } label: {
+                HStack(spacing: ClashTheme.Spacing.compact) {
+                    text
+                    Image(systemName: ClashSymbol.chevronForward.rawValue)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("modules.detail.health.\(line.id)")
+        } else {
+            text
+                .accessibilityIdentifier("modules.detail.health.\(line.id)")
+        }
+    }
+
+     
     @ViewBuilder
     private func macNotUpdatedSection(_ snapshot: ClashModuleDetailSnapshot) -> some View {
         if let section = snapshot.sections.first(where: \.isSentences) {
@@ -1043,9 +1133,10 @@ extension ClashModuleDetailView {
      
     private var macBar: some View {
         HStack(spacing: ClashTheme.Spacing.row) {
-            if macScript != nil {
+            if macScript != nil || macHealth != nil {
                 Button {
                     macScript = nil
+                    macHealth = nil
                 } label: {
                     Text("Back")
                 }

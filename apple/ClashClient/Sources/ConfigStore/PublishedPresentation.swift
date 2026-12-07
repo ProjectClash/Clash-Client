@@ -61,6 +61,10 @@ enum PublishedPresentation {
         var configScriptBody: String
         var scripts: [ConfigScript]
         var udpFallback: String
+         
+         
+         
+        var excludeAPNsRoute = false
 
          
         static func live() -> Settings {
@@ -70,7 +74,10 @@ enum PublishedPresentation {
                 configScriptEnabled: ScriptSettings.enabled(),
                 configScriptBody: ScriptSettings.body(),
                 scripts: ScriptLibrary.load(),
-                udpFallback: String(describing: UDPFallbackSettings.policy())
+                udpFallback: String(describing: UDPFallbackSettings.policy()),
+                excludeAPNsRoute: ClashTunnelRouteShaping.Switches.read(
+                    from: UDPFallbackSettings.appGroupDefaults
+                ).excludeAPNsRoute
             )
         }
     }
@@ -142,6 +149,12 @@ enum PublishedPresentation {
         add(Data(settings.configScriptBody.utf8))
         add(scriptLibrary)
         add(Data(settings.udpFallback.utf8))
+         
+         
+         
+         
+         
+        if settings.excludeAPNsRoute { add(Data("excludeAPNsRoute".utf8)) }
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 

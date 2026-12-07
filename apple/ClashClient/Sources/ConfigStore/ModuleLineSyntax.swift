@@ -543,8 +543,16 @@ enum ModuleLineSyntax {
      
      
     static func parameters(_ text: String) -> [(key: String, value: String)] {
+        parameterSpans(text).map { (key: $0.key, value: $0.value) }
+    }
+
+     
+     
+     
+     
+    static func parameterSpans(_ text: String) -> [(key: String, value: String, span: Range<Int>)] {
         let characters = Array(text)
-        var out: [(key: String, value: String)] = []
+        var out: [(key: String, value: String, span: Range<Int>)] = []
         func isKeyCharacter(_ character: Character) -> Bool {
             character.isASCII && (character.isLetter || character.isNumber || character == "-" || character == "_")
         }
@@ -568,6 +576,7 @@ enum ModuleLineSyntax {
             var value = ""
             while index < characters.count, characters[index] == " " { index += 1 }
             var quotedValue: String?
+            var end = index
             if index < characters.count, characters[index] == "\"" {
                  
                 var scan = index + 1
@@ -584,6 +593,7 @@ enum ModuleLineSyntax {
                                 || characters[(after + 1)...].allSatisfy { $0 == " " }))
                         if ends {
                             quotedValue = String(characters[(index + 1)..<scan]).replacingOccurrences(of: "\\\"", with: "\"")
+                            end = scan + 1
                             index = after
                             break
                         }
@@ -600,8 +610,9 @@ enum ModuleLineSyntax {
                     index += 1
                 }
                 value = value.trimmingCharacters(in: .whitespaces)
+                end = index
             }
-            if !key.isEmpty { out.append((key: key, value: value)) }
+            if !key.isEmpty { out.append((key: key, value: value, span: keyStart..<end)) }
         }
         return out
     }

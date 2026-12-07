@@ -2,6 +2,7 @@ import ClashClientKit
 import ClashClientUI
 import ClashMacClient
 import Foundation
+import SwiftUI
 
  
  
@@ -127,5 +128,45 @@ enum ClashMacSessionRuleEditor {
 
     private static func refusal(_ session: ConfigurationSchemeDraftSession) -> Refusal {
         Refusal(message: session.failure ?? ClashErrorCopy.message(ConfigurationLibraryError.unreadable, locale: session.locale))
+    }
+}
+
+ 
+ 
+ 
+ 
+enum ClashMacRuleSourceEditing {
+     
+     
+    static let check: ClashMacRuleSourceCheck = { text, root, previous, locale in
+        let before = ConfigurationRuleSourceCheck.rules(of: previous)
+        guard let refused = try ConfigurationRuleSourceCheck.refusal(text: text, document: root, previous: before) else { return nil }
+        return ClashMacRuleSourceRefusal(line: refused.line, message: refused.message(locale: locale))
+    }
+}
+
+extension ClashMacRuleEditorActions {
+     
+     
+    mutating func checksRulesAsThePhoneDoes() {
+        checkSourceText = ClashMacRuleSourceEditing.check
+        sourceEditor = { text, mark in AnyView(ClashMacRuleSourceEditor(text: text, mark: mark)) }
+    }
+}
+
+ 
+ 
+ 
+struct ClashMacRuleSourceEditor: View {
+    @Binding var text: String
+    let mark: ClashMacSourceMark?
+    @State private var diagnostic: CodeEditorDiagnostic?
+
+    var body: some View {
+        CodeEditorPanel(text: $text, language: .yaml, minHeight: 200, diagnostic: diagnostic,
+                        expandsVertically: true, chrome: .minimal)
+            .onChange(of: mark) { mark in
+                diagnostic = mark.map { CodeEditorDiagnostic(line: $0.line) }
+            }
     }
 }

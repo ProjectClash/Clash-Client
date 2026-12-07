@@ -87,7 +87,9 @@ enum ModulePageSnapshotBuilder {
         let rows = facts.state.modules.map { record in
              
             let counted = facts.modules[record.id].map { counted(facts, record: record, ir: $0) }
-            return row(record, ir: counted?.published, locale: locale, decryption: decryption, written: counted?.written)
+            var row = row(record, ir: counted?.published, locale: locale, decryption: decryption, written: counted?.written)
+            row.health = health(of: record, facts)
+            return row
         }
         let install = install(facts)
         guard facts.state.enabled else {
@@ -634,6 +636,26 @@ enum ModulePageSnapshotBuilder {
             ignoredCount: ir?.ignoredCount ?? 0, enabled: record.enabled,
             failure: failure, link: link,
             waitingCount: waiting, waitsFor: waiting > 0 ? decryption.wait : nil)
+    }
+
+     
+     
+     
+     
+     
+     
+     
+    static func health(of record: ModuleRecord, _ facts: ModulePageFacts) -> ClashModuleHealth {
+        guard facts.isConnected, let report = facts.report, report.runStartedAt != nil else { return .none }
+        let name = record.displayName
+        return ClashModuleHealth(
+            memorySkipped: report.memorySkippedResponses.filter { $0.module == name }.reduce(0) { $0 + $1.count },
+            ended: report.endedWhileWaiting.filter { $0.module == name }.reduce(0) { $0 + $1.count },
+             
+             
+            notApplied: report.rewritesNotApplied.filter { $0.module == name }.reduce(0) {
+                $0 + max(0, $1.count - ($1.byReason[RuntimeModulesPresentation.memoryKey] ?? 0))
+            })
     }
 
      

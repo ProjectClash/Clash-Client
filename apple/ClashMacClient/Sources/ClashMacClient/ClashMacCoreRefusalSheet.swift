@@ -13,16 +13,46 @@ struct ClashMacCoreRefusalSheet: View {
      
      
     var onDemandPausedNote: ClashDisplayText? = nil
+     
+     
+     
+    var stoppedWhileRunning = false
     let onDone: () -> Void
+
+     
+    static func title(stoppedWhileRunning: Bool) -> ClashDisplayText {
+        stoppedWhileRunning ? .copy("The Connection Stopped") : .copy("Can’t Connect")
+    }
+
+     
+     
+     
+    static func lead(for issue: ClashHomeConnectionIssue, stoppedWhileRunning: Bool) -> ClashDisplayText {
+        stoppedWhileRunning
+            ? .copy("The connection stopped. The reason is below.")
+            : ClashCoreRefusalAccount.lead(refusesConfiguration: issue.refusesConfiguration)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(clash: .copy("Can’t Connect"))
+            Text(clash: Self.title(stoppedWhileRunning: stoppedWhileRunning))
                 .font(.headline)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
             Form {
-                ClashCoreRefusalAccount(issue: issue)
+                 
+                 
+                 
+                if stoppedWhileRunning {
+                    Section {
+                        Text(clash: Self.lead(for: issue, stoppedWhileRunning: true))
+                            .font(.subheadline)
+                            .accessibilityIdentifier("connection.issue.reason")
+                    }
+                    ClashCoreRefusalAccount(wordsOf: issue)
+                } else {
+                    ClashCoreRefusalAccount(issue: issue)
+                }
                  
                  
                  

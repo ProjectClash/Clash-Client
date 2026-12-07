@@ -125,6 +125,10 @@ public enum ClashProxiesCommand: Codable, Equatable, Sendable {
      
      
      
+    case openNodeSources
+     
+     
+     
     case inspectGroup(name: String)
      
     case newGroup

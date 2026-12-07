@@ -434,6 +434,17 @@ struct ConfigDeviationReport: Decodable, Equatable, Sendable {
      
     static let knownSchemaVersion = 1
 
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    static var carriedOutByTheApp: Set<String> { ConfigurationGeoSettings.readKeys }
+
     var isEmpty: Bool { deviations.isEmpty }
 
      
@@ -528,6 +539,11 @@ extension ConfigDeviationReport {
         deviations = try container
             .decode([FailableRow<ConfigDeviation>].self, forKey: .deviations)
             .compactMap(\.value)
+             
+             
+            .filter { row in
+                !Self.carriedOutByTheApp.contains { row.configKey == $0 || row.configKey.hasPrefix($0 + ".") }
+            }
     }
 }
 

@@ -49,6 +49,13 @@ public struct ClashActivityConnectionSnapshot:
     public let rulePayload: String
     public let uploadSpeed: Int64?
     public let downloadSpeed: Int64?
+     
+     
+     
+     
+     
+     
+    public let decryptingModules: [String]?
 
     public init(
         id: String,
@@ -79,7 +86,8 @@ public struct ClashActivityConnectionSnapshot:
         chains: [String] = [],
         rulePayload: String = "",
         uploadSpeed: Int64? = nil,
-        downloadSpeed: Int64? = nil
+        downloadSpeed: Int64? = nil,
+        decryptingModules: [String]? = nil
     ) {
         self.id = id
         self.destination = destination
@@ -110,6 +118,7 @@ public struct ClashActivityConnectionSnapshot:
         self.rulePayload = rulePayload
         self.uploadSpeed = uploadSpeed.map { max(0, $0) }
         self.downloadSpeed = downloadSpeed.map { max(0, $0) }
+        self.decryptingModules = decryptingModules
     }
 
     public var total: Int64 {
@@ -132,7 +141,27 @@ public struct ClashActivityConnectionSnapshot:
             destinationGeoIP: destinationGeoIP, destinationIPASN: destinationIPASN,
             sourceIPASN: sourceIPASN, specialRules: specialRules,
             specialProxy: specialProxy, chains: chains, rulePayload: rulePayload,
-            uploadSpeed: uploadSpeed, downloadSpeed: downloadSpeed
+            uploadSpeed: uploadSpeed, downloadSpeed: downloadSpeed,
+            decryptingModules: decryptingModules
+        )
+    }
+
+     
+     
+    public func decrypted(by modules: [String]?) -> Self {
+        Self(
+            id: id, destination: destination, source: source, network: network,
+            route: route, rule: rule, upload: upload, download: download,
+            start: start, uid: uid, host: host, sourceIP: sourceIP,
+            sourcePort: sourcePort, destinationIP: destinationIP,
+            destinationPort: destinationPort, dnsMode: dnsMode,
+            process: process, processPath: processPath,
+            remoteDestination: remoteDestination, sourceGeoIP: sourceGeoIP,
+            destinationGeoIP: destinationGeoIP, destinationIPASN: destinationIPASN,
+            sourceIPASN: sourceIPASN, specialRules: specialRules,
+            specialProxy: specialProxy, chains: chains, rulePayload: rulePayload,
+            uploadSpeed: uploadSpeed, downloadSpeed: downloadSpeed,
+            decryptingModules: modules
         )
     }
 
@@ -377,17 +406,27 @@ public struct ClashActivityChainSummary:
     public let connectionCount: Int
     public let upload: Int64
     public let download: Int64
+     
+     
+     
+    public var decrypted = false
+
+    private enum CodingKeys: String, CodingKey {
+        case chains, connectionCount, upload, download
+    }
 
     public init(
         chains: [String],
         connectionCount: Int,
         upload: Int64,
-        download: Int64
+        download: Int64,
+        decrypted: Bool = false
     ) {
         self.chains = chains
         self.connectionCount = max(0, connectionCount)
         self.upload = max(0, upload)
         self.download = max(0, download)
+        self.decrypted = decrypted
     }
 
     public var id: String {
@@ -520,6 +559,7 @@ public enum ClashActivityProjection {
                         connection.network,
                         connection.route,
                         connection.ruleDescription,
+                        connection.decryptingModules?.joined(separator: " ") ?? "",
                         connection.process,
                         connection.destinationIPASN,
                     ].contains {
@@ -594,6 +634,7 @@ public enum ClashActivityProjection {
             var count = 0
             var upload: Int64 = 0
             var download: Int64 = 0
+            var decrypted = false
         }
         var grouped: [[String]: Accumulator] = [:]
         for connection in connections
@@ -601,6 +642,7 @@ public enum ClashActivityProjection {
             var value =
                 grouped[connection.chains] ?? Accumulator()
             value.count += 1
+            value.decrypted = value.decrypted || connection.decryptingModules != nil
             value.upload = adding(
                 value.upload,
                 connection.upload
@@ -616,7 +658,8 @@ public enum ClashActivityProjection {
                 chains: chains,
                 connectionCount: value.count,
                 upload: value.upload,
-                download: value.download
+                download: value.download,
+                decrypted: value.decrypted
             )
         }
         .sorted { lhs, rhs in
@@ -641,6 +684,8 @@ public enum ClashActivityProjection {
             connection.source,
             connection.route,
             connection.ruleDescription,
+             
+            connection.decryptingModules?.joined(separator: " ") ?? "",
             connection.network,
             connection.host,
             connection.destinationIP,

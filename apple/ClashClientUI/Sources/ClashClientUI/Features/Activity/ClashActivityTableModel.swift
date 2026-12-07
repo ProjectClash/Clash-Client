@@ -168,11 +168,87 @@ extension ClashActivityTableRow {
     ]
 }
 
+extension ClashActivityTableRow {
+     
+    public var isDecrypted: Bool { connection.decryptingModules != nil }
+
+     
+     
+     
+     
+     
+     
+     
+    public func shownRule(locale: Locale) -> String {
+        guard let modules = connection.decryptingModules else { return connection.ruleDescription }
+        guard !modules.isEmpty else { return ClashCopy.string(Self.decryption, locale: locale) }
+        return ClashCopy.format("HTTPS Decryption · %@", locale: locale,
+                                ClashTowerGroupDeletionCopy.quoted(modules, locale: locale, closing: true))
+    }
+
+     
+     
+    public func shownProxy(locale: Locale) -> String {
+        isDecrypted ? ClashCopy.string(Self.decryption, locale: locale) : proxy
+    }
+
+     
+     
+    public func shownChains(locale: Locale) -> [String] {
+        guard isDecrypted else { return shownChains }
+        return shownChains.enumerated().map { $0.offset == 0 ? shownProxy(locale: locale) : $0.element }
+    }
+
+     
+    public func shownProxyPath(locale: Locale) -> String {
+        guard isDecrypted, !connection.chains.isEmpty else { return proxyPath }
+        return shownChains(locale: locale).joined(separator: " → ")
+    }
+
+     
+     
+    public var originalRule: String? { isDecrypted ? connection.ruleDescription : nil }
+
+     
+    static let decryption = "HTTPS Decryption"
+
+     
+     
+     
+     
+    public static func shown(_ hop: String, _ nodeSourceLabels: [String: String], decrypted: Set<String>,
+                             locale: Locale) -> String {
+        decrypted.contains(hop) ? ClashCopy.string(decryption, locale: locale) : shown(hop, nodeSourceLabels)
+    }
+}
+
 extension ClashActivityChainSummary {
      
      
     public func shownChains(_ nodeSourceLabels: [String: String]) -> [String] {
         chains.map { ClashActivityTableRow.shown($0, nodeSourceLabels) }
+    }
+
+     
+     
+    public func shownChains(_ nodeSourceLabels: [String: String], locale: Locale) -> [String] {
+        var hops = shownChains(nodeSourceLabels)
+        if decrypted, !hops.isEmpty { hops[0] = ClashCopy.string(ClashActivityTableRow.decryption, locale: locale) }
+        return hops
+    }
+}
+
+extension Collection where Element == ClashActivityChainSummary {
+     
+    public var decryptedHops: Set<String> {
+        Set(filter(\.decrypted).compactMap(\.chains.first))
+    }
+}
+
+extension Collection where Element == ClashActivityConnectionSnapshot {
+     
+    public var decryptedHops: Set<String> {
+        Set(filter { $0.decryptingModules != nil }.compactMap(\.chains.first))
     }
 }
 
@@ -318,7 +394,8 @@ public enum ClashActivityTableColumn: String, CaseIterable, Sendable {
     public func text(
         of row: ClashActivityTableRow,
         bytes: ByteCountFormatter,
-        time: (Date) -> String
+        time: (Date) -> String,
+        locale: Locale = .current
     ) -> String {
         let connection = row.connection
         switch self {
@@ -327,7 +404,7 @@ public enum ClashActivityTableColumn: String, CaseIterable, Sendable {
         case .host: return connection.destination
         case .process: return connection.process
         case .rule: return connection.ruleDescription
-        case .proxy: return row.proxy
+        case .proxy: return row.shownProxy(locale: locale)
         case .network: return row.trafficProtocol.label
          
         case .download: return connection.download == 0 ? "–" : bytes.string(fromByteCount: connection.download)
@@ -369,8 +446,10 @@ public enum ClashActivityTableColumn: String, CaseIterable, Sendable {
         case .time: return old.time != new.time
         case .host: return a.destination != b.destination
         case .process: return a.process != b.process || a.processPath != b.processPath
-        case .rule: return a.rule != b.rule || a.rulePayload != b.rulePayload
-        case .proxy: return a.chains != b.chains || a.route != b.route || old.nodeSourceLabels != new.nodeSourceLabels
+        case .rule: return a.rule != b.rule || a.rulePayload != b.rulePayload || a.decryptingModules != b.decryptingModules
+        case .proxy:
+            return a.chains != b.chains || a.route != b.route || old.nodeSourceLabels != new.nodeSourceLabels
+                || a.decryptingModules != b.decryptingModules
         case .network: return old.trafficProtocol != new.trafficProtocol
         case .download: return a.download != b.download
         case .upload: return a.upload != b.upload
