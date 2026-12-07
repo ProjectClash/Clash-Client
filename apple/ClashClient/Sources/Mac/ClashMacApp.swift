@@ -9178,8 +9178,6 @@ private final class ClashMacSceneModel: ObservableObject {
                             errorUnrequestedStop: startError.unrequested,
                             allowsSystemVPNProfileReset:
                                 vpn.systemVPNProfileResetAvailable,
-                            isSwitchingProxy:
-                                nodes.isSwitchingProxy,
                             mode: mode.rawValue,
                             selectedProxyName: route.name.map(homeNodeName),
                             selectedProxyDelayMilliseconds:
@@ -10323,6 +10321,13 @@ private final class ClashMacSceneModel: ObservableObject {
                 guard let self,
                       PublishedRuntimeHandover.readsNodesAgain(after: note, isConnected: command.isConnected)
                 else { return }
+                nodeListRereads.ask { [nodes] in await nodes.refresh() }
+            }
+            .store(in: &cancellables)
+        command.$selectionAnnouncements
+            .dropFirst()
+            .sink { [weak self] _ in
+                guard let self, command.isConnected else { return }
                 nodeListRereads.ask { [nodes] in await nodes.refresh() }
             }
             .store(in: &cancellables)

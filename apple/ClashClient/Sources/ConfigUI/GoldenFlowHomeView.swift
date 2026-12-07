@@ -1467,7 +1467,6 @@ struct GoldenFlowHomeAdapter: View {
                 errorUnrequestedStop: line.unrequestedStop,
                 allowsSystemVPNProfileReset:
                     vpn.systemVPNProfileResetAvailable,
-                isSwitchingProxy: nodes.isSwitchingProxy,
                 recoveryMode: .none,
                 mode: configuredMode.rawValue,
                  

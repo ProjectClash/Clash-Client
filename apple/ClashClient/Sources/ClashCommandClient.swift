@@ -2452,6 +2452,10 @@ return
     }
 
     func select(group: String, name: String) async -> Bool {
+        await select(group: group, name: name, readBack: .catalog).confirmed
+    }
+
+    func select(group: String, name: String, readBack: SelectionReadBack) async -> SelectionReceipt {
         recordRouteControl(
             kind: .selectionRequested,
             selectionGroup: group,
@@ -2466,18 +2470,57 @@ return
                 requestedMember: name,
                 failureCategory: "control-unavailable"
             )
-            return false
+            return .refused
         }
         let token = generation
         do {
+            let began = DispatchTime.now().uptimeNanoseconds
             try await Task.detached { try client.selectProxy(group, name: name) }.value
-            let readFresh = await refreshMetadataReadingProxies()
+            ClashPerf.span(
+                "pick.put",
+                milliseconds: Double(DispatchTime.now().uptimeNanoseconds - began) / 1_000_000,
+                detail: "readBack=\(readBack)"
+            )
+            if readBack == .none {
+                await refreshConfigs()
+                guard token == generation, self.client === client, isConnected else {
+                    lastSelectionFailure = .notAnswered
+                    return .refused
+                }
+                clearLastError()
+                recordRouteControl(
+                    kind: .selectionConfirmed,
+                    selectionGroup: group,
+                    requestedMember: name,
+                    confirmedMember: name
+                )
+                return SelectionReceipt(confirmed: true, reading: .none)
+            }
+            let readBegan = DispatchTime.now().uptimeNanoseconds
+            var summary: NodeSummary?
+            if readBack == .summary { summary = await selectionSummary() }
+            var readFresh = summary != nil
+            if !readFresh { readFresh = await refreshMetadataReadingProxies() }
             let sameSession = token == generation && self.client === client && isConnected
-             
-            let confirmedGroup = readFresh
-                ? NodeInventory.parse(proxiesData).0.first(where: { $0.name == group })
-                : nil
-             
+
+            let confirmedGroup: ProxyGroup?
+            if let summary {
+                confirmedGroup = summary.groups[group].map {
+                    ProxyGroup(name: $0.name, type: $0.type, now: $0.now ?? "", members: [], fixed: $0.fixed)
+                }
+            } else {
+                confirmedGroup = readFresh
+                    ? NodeInventory.parse(proxiesData).0.first(where: { $0.name == group })
+                    : nil
+            }
+            var reading = SelectionReading.none
+            if sameSession, readFresh { reading = summary.map { SelectionReading.summary($0) } ?? .catalog }
+            ClashPerf.span(
+                "pick.readback",
+                milliseconds: Double(DispatchTime.now().uptimeNanoseconds - readBegan) / 1_000_000,
+                detail: summary != nil ? "summary" : "catalog"
+            )
+
              
              
              
@@ -2497,7 +2540,7 @@ return
                     resolvedMember: confirmedGroup?.resolvedNow,
                     failureCategory: "catalog-unconfirmed"
                 )
-                return false
+                return SelectionReceipt(confirmed: false, reading: reading)
             }
             clearLastError()
             recordRouteControl(
@@ -2507,12 +2550,12 @@ return
                 confirmedMember: confirmedGroup?.now,
                 resolvedMember: confirmedGroup?.resolvedNow
             )
-            return true
+            return SelectionReceipt(confirmed: true, reading: reading)
         } catch {
             guard token == generation,
                   self.client === client else {
                 lastSelectionFailure = .notAnswered
-                return false
+                return .refused
             }
             lastError = error.localizedDescription
             lastSelectionFailure = Self.selectionFailure(from: error)
@@ -2522,8 +2565,19 @@ return
                 requestedMember: name,
                 failureCategory: lastSelectionFailure == .notListed ? "core-refused-member" : "core-rejected"
             )
-            return false
+            return .refused
         }
+    }
+
+    private func refreshConfigs() async {
+        guard let client else { return }
+        let token = generation
+        let modeWritesAtRequest = localModeWrites
+        configsRequests &+= 1
+        let request = configsRequests
+        guard let json = try? await Task.detached(operation: { try Self.getConfigs(client) }).value,
+              token == generation, self.client === client, isConnected else { return }
+        applyConfigs(json, source: "configs-poll", modeWritesAtRequest: modeWritesAtRequest, request: request)
     }
 
      
@@ -2548,21 +2602,56 @@ return
      
      
      
-    func closeConnectionsMoved(by picks: [ProxyGroupPick]) async {
-        await closeOnTheCoreChannel { client in
+    func closeConnectionsMoved(by picks: [ProxyGroupPick], tickets: [ProxySelectionConnections.Ticket]) async {
+        guard let client, isConnected, tickets.count == picks.count else { return }
+        let token = generation
+        let began = DispatchTime.now().uptimeNanoseconds
+        let movers = await Task.detached { () -> [ProxySelectionConnections.Mover]? in
             var error: NSError?
             let table = client.getConnections(&error)
-            guard error == nil,
-                  let ids = ProxySelectionConnections.ids(in: Data(table.utf8), movedBy: picks) else {
-                try client.closeConnections()
-                return
-            }
-            let refusals = ProxySelectionConnections.Refusals()
-            DispatchQueue.concurrentPerform(iterations: ids.count) { index in
-                do { try client.closeConnection(ids[index]) } catch { refusals.note(error) }
-            }
-            if !ids.isEmpty, let last = refusals.all(of: ids.count) { throw last }
+            guard error == nil else { return nil }
+            return ProxySelectionConnections.movers(in: Data(table.utf8), movedBy: picks)
+        }.value
+        guard token == generation, self.client === client, isConnected else { return }
+        guard let movers else {
+            ClashLogStore.shared.append(
+                "moved connections not read  none closed  picks=\(picks.count)",
+                stream: .app, level: .warning)
+            return
         }
+        guard !movers.isEmpty, tickets.contains(where: { !$0.isCancelled }) else { return }
+        let refusals = ProxySelectionConnections.Refusals()
+        await Task.detached {
+            let lanes = min(ProxySelectionConnections.closingLanes, movers.count)
+            DispatchQueue.concurrentPerform(iterations: lanes) { lane in
+                for index in stride(from: lane, to: movers.count, by: lanes) {
+                    guard movers[index].picks.contains(where: { !tickets[$0].isCancelled }) else { continue }
+                    do {
+                        try client.closeConnection(movers[index].id)
+                        refusals.note(nil)
+                    } catch {
+                        refusals.note(error)
+                    }
+                }
+            }
+        }.value
+        ClashPerf.span(
+            "pick.close",
+            milliseconds: Double(DispatchTime.now().uptimeNanoseconds - began) / 1_000_000,
+            detail: "connections=\(movers.count)"
+        )
+        if let refused = refusals.allRefused {
+            ClashLogStore.shared.append(
+                "moved connections not closed  tried=\(refused.tries)  core=\(refused.last.localizedDescription)",
+                stream: .app, level: .warning)
+        }
+    }
+
+    private func selectionSummary() async -> NodeSummary? {
+        guard pageRoutesAbsentGeneration != generation,
+              let data = try? await nodePage(Self.summaryPageLabel, { try Self.getProxiesSummary($0) })
+        else { return nil }
+        return await Task.detached { try? data.decoded(NodeSummary.self) }.value
     }
 
      
@@ -4733,10 +4822,29 @@ struct ProxyGroupPick: Equatable, Sendable {
  
  
 enum ProxySelectionConnections {
+    static let closingLanes = 2
+
+    final class Ticket: @unchecked Sendable {
+        private let lock = NSLock()
+        private var cancelled = false
+        var isCancelled: Bool {
+            lock.lock(); defer { lock.unlock() }
+            return cancelled
+        }
+        func cancel() {
+            lock.lock(); defer { lock.unlock() }
+            cancelled = true
+        }
+    }
      
      
      
-    static func ids(in table: Data, movedBy picks: [ProxyGroupPick]) -> [String]? {
+    struct Mover: Sendable {
+        let id: String
+        let picks: [Int]
+    }
+
+    static func movers(in table: Data, movedBy picks: [ProxyGroupPick]) -> [Mover]? {
         guard let root = try? JSONSerialization.jsonObject(with: table) as? [String: Any] else { return nil }
         let connections: [[String: Any]]
         switch root["connections"] {
@@ -4748,10 +4856,11 @@ enum ProxySelectionConnections {
         var seen = Set<String>()
         return connections.compactMap { connection in
             guard let id = connection["id"] as? String, !id.isEmpty, !seen.contains(id),
-                  let chains = connection["chains"] as? [String],
-                  picks.contains(where: { moved(chains, by: $0) }) else { return nil }
+                  let chains = connection["chains"] as? [String] else { return nil }
+            let movedBy = picks.indices.filter { moved(chains, by: picks[$0]) }
+            guard !movedBy.isEmpty else { return nil }
             seen.insert(id)
-            return id
+            return Mover(id: id, picks: movedBy)
         }
     }
 
@@ -4764,18 +4873,22 @@ enum ProxySelectionConnections {
     final class Refusals: @unchecked Sendable {
         private let lock = NSLock()
         private var count = 0
+        private var tries = 0
         private var last: Error?
 
-        func note(_ error: Error) {
+        func note(_ error: Error?) {
             lock.lock(); defer { lock.unlock() }
+            tries += 1
+            guard let error else { return }
             count += 1
             last = error
         }
 
          
-        func all(of attempts: Int) -> Error? {
+        var allRefused: (tries: Int, last: Error)? {
             lock.lock(); defer { lock.unlock() }
-            return count == attempts ? last : nil
+            guard tries > 0, count == tries, let last else { return nil }
+            return (tries, last)
         }
     }
 }
