@@ -4,6 +4,7 @@ import SwiftUI
 enum AppLanguage: String, CaseIterable, Identifiable {
     case system
     case english
+    case japanese
     case simplifiedChinese
      
      
@@ -16,6 +17,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         switch self {
         case .system: return "System Default"
         case .english: return "English"
+        case .japanese: return "Japanese"
         case .simplifiedChinese: return "Simplified Chinese"
         case .traditionalChinese: return "Traditional Chinese"
         }
@@ -38,6 +40,8 @@ enum AppLanguage: String, CaseIterable, Identifiable {
             return Locale(identifier: Locale.preferredLanguages.first ?? "en")
         case .english:
             return Locale(identifier: "en")
+        case .japanese:
+            return Locale(identifier: "ja")
         case .simplifiedChinese:
             return Locale(identifier: "zh-Hans")
         case .traditionalChinese:
@@ -136,6 +140,8 @@ enum AppPreferences {
             standard.removeObject(forKey: bundleLanguageKey)
         case .english:
             standard.set(["en"], forKey: bundleLanguageKey)
+        case .japanese:
+            standard.set(["ja"], forKey: bundleLanguageKey)
         case .simplifiedChinese:
             standard.set(["zh-Hans"], forKey: bundleLanguageKey)
         case .traditionalChinese:
