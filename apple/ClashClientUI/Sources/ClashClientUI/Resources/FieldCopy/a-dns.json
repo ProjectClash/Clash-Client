@@ -1,284 +1,317 @@
 {
   "dns": {
-    "title": {"en": "DNS", "zh-Hans": "DNS", "zh-Hant": "DNS"},
+    "title": {"en": "DNS", "zh-Hans": "DNS", "zh-Hant": "DNS", "ja": "DNS"},
     "summary": {"en": "How the core resolves domain names.",
                 "zh-Hans": "内核如何解析域名。",
-                "zh-Hant": "核心如何解析網域。"}
+                "zh-Hant": "核心如何解析網域。",
+                "ja": "コアがドメイン名をどう解決するか。"}
   },
   "dns.fallback-filter": {
-    "title": {"en": "Fallback Filter", "zh-Hans": "备用 DNS 条件", "zh-Hant": "備用 DNS 條件"},
+    "title": {"en": "Fallback Filter", "zh-Hans": "备用 DNS 条件", "zh-Hant": "備用 DNS 條件", "ja": "フォールバック条件"},
     "summary": {"en": "When the fallback servers' answer is used instead.",
                 "zh-Hans": "什么情况下改用备用服务器的结果。",
-                "zh-Hant": "什麼情況下改用備用伺服器的結果。"}
+                "zh-Hant": "什麼情況下改用備用伺服器的結果。",
+                "ja": "フォールバックサーバの応答に切り替える条件。"}
   },
   "dns.enable": {
-    "title": {"en": "Built-in DNS", "zh-Hans": "启用 DNS", "zh-Hant": "啟用 DNS"},
+    "title": {"en": "Built-in DNS", "zh-Hans": "启用 DNS", "zh-Hant": "啟用 DNS", "ja": "組み込みDNS"},
     "summary": {"en": "The core answers DNS queries itself; off leaves them to the system's DNS.",
                 "zh-Hans": "由内核处理 DNS 查询；关闭则用系统 DNS。",
-                "zh-Hant": "由核心處理 DNS 查詢；關閉則用系統 DNS。"},
-    "platform": {"en": "Always on here: Clash answers every lookup the tunnel takes over.", "zh-Hans": "这里始终开启：由 Clash 回答隧道接管的每个域名查询。", "zh-Hant": "這裡始終開啟：由 Clash 回答通道接管的每個網域查詢。"}
+                "zh-Hant": "由核心處理 DNS 查詢；關閉則用系統 DNS。",
+                "ja": "コアがDNSクエリに自ら答えます。オフにするとシステムのDNSに任せます。"},
+    "platform": {"en": "Always on here: Clash answers every lookup the tunnel takes over.", "zh-Hans": "这里始终开启：由 Clash 回答隧道接管的每个域名查询。", "zh-Hant": "這裡始終開啟：由 Clash 回答通道接管的每個網域查詢。", "ja": "ここでは常時オンです。トンネルが引き受ける名前解決はすべてClashが答えます。"}
   },
   "dns.prefer-h3": {
-    "title": {"en": "Prefer HTTP/3", "zh-Hans": "优先 HTTP/3", "zh-Hant": "優先 HTTP/3"},
+    "title": {"en": "Prefer HTTP/3", "zh-Hans": "优先 HTTP/3", "zh-Hant": "優先 HTTP/3", "ja": "HTTP/3を優先"},
     "summary": {"en": "DoH servers are reached over HTTP/3 first when they support it.",
                 "zh-Hans": "DoH 服务器支持时优先用 HTTP/3 连接。",
-                "zh-Hant": "DoH 伺服器支援時優先用 HTTP/3 連線。"}
+                "zh-Hant": "DoH 伺服器支援時優先用 HTTP/3 連線。",
+                "ja": "DoHサーバが対応していれば、HTTP/3で先に接続します。"}
   },
   "dns.ipv6": {
-    "title": {"en": "Resolve IPv6", "zh-Hans": "解析 IPv6", "zh-Hant": "解析 IPv6"},
+    "title": {"en": "Resolve IPv6", "zh-Hans": "解析 IPv6", "zh-Hant": "解析 IPv6", "ja": "IPv6を解決"},
     "summary": {"en": "Whether IPv6 addresses are looked up; off answers every AAAA query empty.",
                 "zh-Hans": "是否查询 IPv6 地址；关闭时 AAAA 查询返回空。",
-                "zh-Hant": "是否查詢 IPv6 位址；關閉時 AAAA 查詢回傳空白。"}
+                "zh-Hant": "是否查詢 IPv6 位址；關閉時 AAAA 查詢回傳空白。",
+                "ja": "IPv6アドレスを引くかどうか。オフにするとAAAAクエリには空で答えます。"}
   },
   "dns.ipv6-timeout": {
-    "title": {"en": "IPv6 Wait", "zh-Hans": "IPv6 等待时间", "zh-Hant": "IPv6 等待時間"},
+    "title": {"en": "IPv6 Wait", "zh-Hans": "IPv6 等待时间", "zh-Hant": "IPv6 等待時間", "ja": "IPv6の待ち時間"},
     "summary": {"en": "Once the IPv4 answer is in, how much longer to wait for the IPv6 one.",
                 "zh-Hans": "拿到 IPv4 结果后，再等多久 IPv6 的结果。",
-                "zh-Hant": "拿到 IPv4 結果後，再等多久 IPv6 的結果。"},
-    "unset": {"en": "100 ms", "zh-Hans": "100 毫秒", "zh-Hant": "100 毫秒"}
+                "zh-Hant": "拿到 IPv4 結果後，再等多久 IPv6 的結果。",
+                "ja": "IPv4の応答が届いてから、IPv6の応答をさらにどれだけ待つか。"},
+    "unset": {"en": "100 ms", "zh-Hans": "100 毫秒", "zh-Hant": "100 毫秒", "ja": "100 ms"}
   },
   "dns.use-hosts": {
-    "title": {"en": "Use Hosts", "zh-Hans": "使用 Hosts 映射", "zh-Hant": "使用 Hosts 對應"},
+    "title": {"en": "Use Hosts", "zh-Hans": "使用 Hosts 映射", "zh-Hant": "使用 Hosts 對應", "ja": "Hostsを使う"},
     "summary": {"en": "Answers from the configuration's own Hosts list first.",
                 "zh-Hans": "查询时先看配置里的本地域名映射。",
-                "zh-Hant": "查詢時先看設定檔裡的本機網域對應。"}
+                "zh-Hant": "查詢時先看設定檔裡的本機網域對應。",
+                "ja": "まず構成内のHostsの対応表から答えます。"}
   },
   "dns.use-system-hosts": {
-    "title": {"en": "Use System Hosts", "zh-Hans": "使用系统 Hosts", "zh-Hant": "使用系統 Hosts"},
+    "title": {"en": "Use System Hosts", "zh-Hans": "使用系统 Hosts", "zh-Hant": "使用系統 Hosts", "ja": "システムのHostsを使う"},
     "summary": {"en": "Also consults the system's hosts file.",
                 "zh-Hans": "查询时也参考系统的 hosts 文件。",
-                "zh-Hant": "查詢時也參考系統的 hosts 檔案。"}
+                "zh-Hant": "查詢時也參考系統的 hosts 檔案。",
+                "ja": "システムのhostsファイルも参照します。"}
   },
   "dns.respect-rules": {
-    "title": {"en": "DNS Follows Rules", "zh-Hans": "DNS 遵循路由规则", "zh-Hant": "DNS 遵循路由規則"},
+    "title": {"en": "DNS Follows Rules", "zh-Hans": "DNS 遵循路由规则", "zh-Hant": "DNS 遵循路由規則", "ja": "DNSもルールに従う"},
     "summary": {"en": "DNS queries go through a proxy or direct as the rules say; needs a proxy-server DNS.",
                 "zh-Hans": "DNS 查询也按规则走代理或直连，需同时填写节点域名 DNS。",
-                "zh-Hant": "DNS 查詢也依規則走代理或直連，需同時填寫節點網域 DNS。"}
+                "zh-Hant": "DNS 查詢也依規則走代理或直連，需同時填寫節點網域 DNS。",
+                "ja": "DNSクエリもルールに従ってプロキシ経由か直接接続で送ります。プロキシサーバ用DNSの設定が必要です。"}
   },
   "dns.nameserver": {
-    "title": {"en": "DNS Servers", "zh-Hans": "DNS 服务器", "zh-Hant": "DNS 伺服器"},
+    "title": {"en": "DNS Servers", "zh-Hans": "DNS 服务器", "zh-Hant": "DNS 伺服器", "ja": "DNSサーバ"},
     "summary": {"en": "The servers that resolve domains by default.",
                 "zh-Hans": "默认用来解析域名的服务器。",
-                "zh-Hant": "預設用來解析網域的伺服器。"},
-    "unset": {"en": "Built-in servers", "zh-Hans": "内置服务器", "zh-Hant": "內建伺服器"},
+                "zh-Hant": "預設用來解析網域的伺服器。",
+                "ja": "既定でドメインを解決するサーバです。"},
+    "unset": {"en": "Built-in servers", "zh-Hans": "内置服务器", "zh-Hant": "內建伺服器", "ja": "組み込みのサーバ"},
     "example": "https://dns.alidns.com/dns-query",
     "presets": [
-      {"value": "https://dns.alidns.com/dns-query", "label": {"en": "AliDNS (DoH)", "zh-Hans": "阿里 DNS（DoH）", "zh-Hant": "阿里 DNS（DoH）"}},
-      {"value": "https://doh.pub/dns-query", "label": {"en": "DNSPod (DoH)", "zh-Hans": "腾讯 DNSPod（DoH）", "zh-Hant": "騰訊 DNSPod（DoH）"}},
-      {"value": "https://cloudflare-dns.com/dns-query", "label": {"en": "Cloudflare (DoH)", "zh-Hans": "Cloudflare（DoH）", "zh-Hant": "Cloudflare（DoH）"}},
-      {"value": "https://dns.google/dns-query", "label": {"en": "Google (DoH)", "zh-Hans": "Google（DoH）", "zh-Hant": "Google（DoH）"}}
+      {"value": "https://dns.alidns.com/dns-query", "label": {"en": "AliDNS (DoH)", "zh-Hans": "阿里 DNS（DoH）", "zh-Hant": "阿里 DNS（DoH）", "ja": "AliDNS（DoH）"}},
+      {"value": "https://doh.pub/dns-query", "label": {"en": "DNSPod (DoH)", "zh-Hans": "腾讯 DNSPod（DoH）", "zh-Hant": "騰訊 DNSPod（DoH）", "ja": "DNSPod（DoH）"}},
+      {"value": "https://cloudflare-dns.com/dns-query", "label": {"en": "Cloudflare (DoH)", "zh-Hans": "Cloudflare（DoH）", "zh-Hant": "Cloudflare（DoH）", "ja": "Cloudflare（DoH）"}},
+      {"value": "https://dns.google/dns-query", "label": {"en": "Google (DoH)", "zh-Hans": "Google（DoH）", "zh-Hant": "Google（DoH）", "ja": "Google（DoH）"}}
     ]
   },
   "dns.fallback": {
-    "title": {"en": "Fallback Servers", "zh-Hans": "备用 DNS 服务器", "zh-Hant": "備用 DNS 伺服器"},
+    "title": {"en": "Fallback Servers", "zh-Hans": "备用 DNS 服务器", "zh-Hant": "備用 DNS 伺服器", "ja": "フォールバックサーバ"},
     "summary": {"en": "Used when the main servers' answer can't be trusted; pick servers outside mainland China.",
                 "zh-Hans": "主服务器的结果不可信时改用这些，建议选境外服务器。",
-                "zh-Hant": "主伺服器的結果不可信時改用這些，建議選境外伺服器。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無"},
+                "zh-Hant": "主伺服器的結果不可信時改用這些，建議選境外伺服器。",
+                "ja": "メインのサーバの応答を信頼できないときに使います。中国本土以外のサーバを選んでください。"},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
     "example": "tls://1.1.1.1",
     "presets": [
-      {"value": "https://cloudflare-dns.com/dns-query", "label": {"en": "Cloudflare (DoH)", "zh-Hans": "Cloudflare（DoH）", "zh-Hant": "Cloudflare（DoH）"}},
-      {"value": "tls://1.1.1.1", "label": {"en": "Cloudflare (DoT)", "zh-Hans": "Cloudflare（DoT）", "zh-Hant": "Cloudflare（DoT）"}},
-      {"value": "https://dns.google/dns-query", "label": {"en": "Google (DoH)", "zh-Hans": "Google（DoH）", "zh-Hant": "Google（DoH）"}},
-      {"value": "tls://8.8.4.4", "label": {"en": "Google (DoT)", "zh-Hans": "Google（DoT）", "zh-Hant": "Google（DoT）"}}
+      {"value": "https://cloudflare-dns.com/dns-query", "label": {"en": "Cloudflare (DoH)", "zh-Hans": "Cloudflare（DoH）", "zh-Hant": "Cloudflare（DoH）", "ja": "Cloudflare（DoH）"}},
+      {"value": "tls://1.1.1.1", "label": {"en": "Cloudflare (DoT)", "zh-Hans": "Cloudflare（DoT）", "zh-Hant": "Cloudflare（DoT）", "ja": "Cloudflare（DoT）"}},
+      {"value": "https://dns.google/dns-query", "label": {"en": "Google (DoH)", "zh-Hans": "Google（DoH）", "zh-Hant": "Google（DoH）", "ja": "Google（DoH）"}},
+      {"value": "tls://8.8.4.4", "label": {"en": "Google (DoT)", "zh-Hans": "Google（DoT）", "zh-Hant": "Google（DoT）", "ja": "Google（DoT）"}}
     ]
   },
   "dns.fallback-filter.geoip": {
-    "title": {"en": "Check by GeoIP", "zh-Hans": "按 GeoIP 判断", "zh-Hant": "依 GeoIP 判斷"},
+    "title": {"en": "Check by GeoIP", "zh-Hans": "按 GeoIP 判断", "zh-Hant": "依 GeoIP 判斷", "ja": "GeoIPで判定"},
     "summary": {"en": "When an answer's IP isn't in the chosen country, the fallback servers' answer is used.",
                 "zh-Hans": "结果 IP 不属于指定国家时，改用备用服务器的结果。",
-                "zh-Hant": "結果 IP 不屬於指定國家時，改用備用伺服器的結果。"}
+                "zh-Hant": "結果 IP 不屬於指定國家時，改用備用伺服器的結果。",
+                "ja": "応答のIPが選んだ国にないときは、フォールバックサーバの応答を使います。"}
   },
   "dns.fallback-filter.geoip-code": {
-    "title": {"en": "Trusted Country", "zh-Hans": "信任的国家", "zh-Hant": "信任的國家"},
+    "title": {"en": "Trusted Country", "zh-Hans": "信任的国家", "zh-Hant": "信任的國家", "ja": "信頼する国"},
     "summary": {"en": "Answers with an IP in this country are used as they are; others go to the fallback servers.",
                 "zh-Hans": "属于这个国家的 IP 结果直接采用，其余改用备用服务器。",
-                "zh-Hant": "屬於這個國家的 IP 結果直接採用，其餘改用備用伺服器。"},
-    "unset": {"en": "China mainland", "zh-Hans": "中国大陆", "zh-Hant": "中國大陸"},
+                "zh-Hant": "屬於這個國家的 IP 結果直接採用，其餘改用備用伺服器。",
+                "ja": "この国のIPを含む応答はそのまま使い、それ以外はフォールバックサーバに回します。"},
+    "unset": {"en": "China mainland", "zh-Hans": "中国大陆", "zh-Hant": "中國大陸", "ja": "中国本土"},
     "example": "CN",
     "presets": [
-      {"value": "CN", "label": {"en": "China mainland", "zh-Hans": "中国大陆", "zh-Hant": "中國大陸"}}
+      {"value": "CN", "label": {"en": "China mainland", "zh-Hans": "中国大陆", "zh-Hant": "中國大陸", "ja": "中国本土"}}
     ]
   },
   "dns.fallback-filter.ipcidr": {
-    "title": {"en": "Suspicious Ranges", "zh-Hans": "可疑的 IP 段", "zh-Hant": "可疑的 IP 段"},
+    "title": {"en": "Suspicious Ranges", "zh-Hans": "可疑的 IP 段", "zh-Hant": "可疑的 IP 段", "ja": "疑わしい範囲"},
     "summary": {"en": "An answer in these ranges counts as tampered, so the fallback servers' answer is used.",
                 "zh-Hans": "结果落在这些网段时视为被污染，改用备用服务器的结果。",
-                "zh-Hant": "結果落在這些網段時視為被污染，改用備用伺服器的結果。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無"},
+                "zh-Hant": "結果落在這些網段時視為被污染，改用備用伺服器的結果。",
+                "ja": "この範囲の応答は改ざんとみなし、フォールバックサーバの応答を使います。"},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
     "example": "240.0.0.0/4"
   },
   "dns.fallback-filter.domain": {
-    "title": {"en": "Fallback-Only Domains", "zh-Hans": "只用备用的域名", "zh-Hant": "只用備用的網域"},
+    "title": {"en": "Fallback-Only Domains", "zh-Hans": "只用备用的域名", "zh-Hant": "只用備用的網域", "ja": "フォールバック専用のドメイン"},
     "summary": {"en": "These domains are resolved only by the fallback servers.",
                 "zh-Hans": "这些域名只用备用服务器解析。",
-                "zh-Hant": "這些網域只用備用伺服器解析。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無"},
+                "zh-Hant": "這些網域只用備用伺服器解析。",
+                "ja": "これらのドメインはフォールバックサーバだけが解決します。"},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
     "example": "+.google.com"
   },
   "dns.fallback-filter.geosite": {
-    "title": {"en": "Fallback-Only Categories", "zh-Hans": "只用备用的分类", "zh-Hant": "只用備用的分類"},
+    "title": {"en": "Fallback-Only Categories", "zh-Hans": "只用备用的分类", "zh-Hant": "只用備用的分類", "ja": "フォールバック専用のカテゴリ"},
     "summary": {"en": "Domains in these GeoSite categories use only the fallback servers (deprecated).",
                 "zh-Hans": "这些 GeoSite 分类的域名只用备用服务器解析（已废弃）。",
-                "zh-Hant": "這些 GeoSite 分類的網域只用備用伺服器解析（已廢棄）。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無"},
+                "zh-Hant": "這些 GeoSite 分類的網域只用備用伺服器解析（已廢棄）。",
+                "ja": "これらのGeoSiteカテゴリのドメインはフォールバックサーバだけを使います（非推奨）。"},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
     "example": "gfw"
   },
   "dns.fallback-lazy-query": {
-    "title": {"en": "Ask Only When Needed", "zh-Hans": "按需查询备用", "zh-Hant": "依需查詢備用"},
+    "title": {"en": "Ask Only When Needed", "zh-Hans": "按需查询备用", "zh-Hant": "依需查詢備用", "ja": "必要なときだけ問い合わせ"},
     "summary": {"en": "Checks the main servers' answer first and asks the fallback servers only if it fails the check.",
                 "zh-Hans": "先检查主服务器的结果，不可信时才查询备用服务器。",
-                "zh-Hant": "先檢查主伺服器的結果，不可信時才查詢備用伺服器。"}
+                "zh-Hant": "先檢查主伺服器的結果，不可信時才查詢備用伺服器。",
+                "ja": "まずメインのサーバの応答を検査し、検査に通らないときだけフォールバックサーバに問い合わせます。"}
   },
   "dns.listen": {
-    "title": {"en": "DNS Service Address", "zh-Hans": "DNS 服务监听", "zh-Hant": "DNS 服務監聽"},
+    "title": {"en": "DNS Service Address", "zh-Hans": "DNS 服务监听", "zh-Hant": "DNS 服務監聽", "ja": "DNSサービスのアドレス"},
     "summary": {"en": "Runs a DNS service at this address for this device or others on your network.",
                 "zh-Hans": "在这个地址开一个 DNS 服务，供本机或局域网使用。",
-                "zh-Hant": "在這個位址開一個 DNS 服務，供本機或區域網路使用。"},
-    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉"},
+                "zh-Hant": "在這個位址開一個 DNS 服務，供本機或區域網路使用。",
+                "ja": "このアドレスで、このデバイスや同じネットワーク上の機器にDNSサービスを提供します。"},
+    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ"},
     "example": "127.0.0.1:1053",
     "presets": [
-      {"value": "127.0.0.1:1053", "label": {"en": "This device only", "zh-Hans": "仅本机", "zh-Hant": "僅本機"}},
-      {"value": "0.0.0.0:1053", "label": {"en": "Devices on your network", "zh-Hans": "局域网内的设备", "zh-Hant": "區域網路內的裝置"}}
+      {"value": "127.0.0.1:1053", "label": {"en": "This device only", "zh-Hans": "仅本机", "zh-Hant": "僅本機", "ja": "このデバイスのみ"}},
+      {"value": "0.0.0.0:1053", "label": {"en": "Devices on your network", "zh-Hans": "局域网内的设备", "zh-Hant": "區域網路內的裝置", "ja": "ネットワーク上の機器"}}
     ]
   },
   "dns.listen-routing-mark": {
-    "title": {"en": "DNS Service Routing Mark", "zh-Hans": "DNS 服务路由标记", "zh-Hant": "DNS 服務路由標記"},
+    "title": {"en": "DNS Service Routing Mark", "zh-Hans": "DNS 服务路由标记", "zh-Hant": "DNS 服務路由標記", "ja": "DNSサービスのルーティングマーク"},
     "summary": {"en": "Puts this Linux routing mark on the DNS service's sockets.",
                 "zh-Hans": "给 DNS 服务的连接打上 Linux 路由标记。",
-                "zh-Hant": "給 DNS 服務的連線加上 Linux 路由標記。"},
-    "unset": {"en": "None", "zh-Hans": "不标记", "zh-Hant": "不標記"},
-    "platform": {"en": "Routing marks are a Linux feature; none is set here.", "zh-Hans": "路由标记是 Linux 的功能，这里不会设置。", "zh-Hant": "路由標記是 Linux 的功能，這裡不會設定。"}
+                "zh-Hant": "給 DNS 服務的連線加上 Linux 路由標記。",
+                "ja": "DNSサービスのソケットに、このLinuxのルーティングマークを付けます。"},
+    "unset": {"en": "None", "zh-Hans": "不标记", "zh-Hant": "不標記", "ja": "なし"},
+    "platform": {"en": "Routing marks are a Linux feature; none is set here.", "zh-Hans": "路由标记是 Linux 的功能，这里不会设置。", "zh-Hant": "路由標記是 Linux 的功能，這裡不會設定。", "ja": "ルーティングマークはLinuxの機能です。ここでは設定されません。"}
   },
   "dns.enhanced-mode": {
-    "title": {"en": "DNS Mode", "zh-Hans": "DNS 模式", "zh-Hant": "DNS 模式"},
+    "title": {"en": "DNS Mode", "zh-Hans": "DNS 模式", "zh-Hant": "DNS 模式", "ja": "DNSモード"},
     "summary": {"en": "Answer apps with a fake IP, which connects faster, or with the real IP.",
                 "zh-Hans": "给 App 返回虚拟 IP（连接更快）还是真实 IP。",
-                "zh-Hant": "給 App 回傳虛擬 IP（連線更快）還是真實 IP。"},
+                "zh-Hant": "給 App 回傳虛擬 IP（連線更快）還是真實 IP。",
+                "ja": "アプリへの応答を、接続の速いFake-IPで返すか、実際のIPで返すかを選びます。"},
     "presets": [
-      {"value": "fake-ip", "label": {"en": "Fake IP (fake-ip)", "zh-Hans": "虚拟 IP（fake-ip）", "zh-Hant": "虛擬 IP（fake-ip）"}},
-      {"value": "redir-host", "label": {"en": "Real IP (redir-host)", "zh-Hans": "真实 IP（redir-host）", "zh-Hant": "真實 IP（redir-host）"}},
-      {"value": "normal", "label": {"en": "Plain", "zh-Hans": "普通", "zh-Hant": "一般"}}
+      {"value": "fake-ip", "label": {"en": "Fake IP (fake-ip)", "zh-Hans": "虚拟 IP（fake-ip）", "zh-Hant": "虛擬 IP（fake-ip）", "ja": "Fake-IP（fake-ip）"}},
+      {"value": "redir-host", "label": {"en": "Real IP (redir-host)", "zh-Hans": "真实 IP（redir-host）", "zh-Hant": "真實 IP（redir-host）", "ja": "実際のIP（redir-host）"}},
+      {"value": "normal", "label": {"en": "Plain", "zh-Hans": "普通", "zh-Hant": "一般", "ja": "通常"}}
     ]
   },
   "dns.fake-ip-range": {
-    "title": {"en": "IPv4 Range", "zh-Hans": "IPv4 网段", "zh-Hant": "IPv4 網段"},
+    "title": {"en": "IPv4 Range", "zh-Hans": "IPv4 网段", "zh-Hant": "IPv4 網段", "ja": "IPv4の範囲"},
     "summary": {"en": "Fake IPs are handed out from this IPv4 range.",
                 "zh-Hans": "虚拟 IP 从这个 IPv4 网段里分配。",
-                "zh-Hant": "虛擬 IP 從這個 IPv4 網段裡分配。"},
-    "unset": {"en": "198.18.0.1/16", "zh-Hans": "198.18.0.1/16", "zh-Hant": "198.18.0.1/16"},
+                "zh-Hant": "虛擬 IP 從這個 IPv4 網段裡分配。",
+                "ja": "Fake-IPはこのIPv4の範囲から割り当てます。"},
+    "unset": {"en": "198.18.0.1/16", "zh-Hans": "198.18.0.1/16", "zh-Hant": "198.18.0.1/16", "ja": "198.18.0.1/16"},
     "example": "198.18.0.1/16"
   },
   "dns.fake-ip-range6": {
-    "title": {"en": "IPv6 Range", "zh-Hans": "IPv6 网段", "zh-Hant": "IPv6 網段"},
+    "title": {"en": "IPv6 Range", "zh-Hans": "IPv6 网段", "zh-Hant": "IPv6 網段", "ja": "IPv6の範囲"},
     "summary": {"en": "The IPv6 range fake IPs are handed out from.",
                 "zh-Hans": "虚拟 IP 使用的 IPv6 网段。",
-                "zh-Hant": "虛擬 IP 使用的 IPv6 網段。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無"},
+                "zh-Hant": "虛擬 IP 使用的 IPv6 網段。",
+                "ja": "Fake-IPを割り当てるIPv6の範囲です。"},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
     "example": "fdfe:dcba:9876::1/64"
   },
   "dns.fake-ip-filter": {
-    "title": {"en": "Skipped Domains", "zh-Hans": "不用虚拟 IP 的域名", "zh-Hant": "不用虛擬 IP 的網域"},
+    "title": {"en": "Skipped Domains", "zh-Hans": "不用虚拟 IP 的域名", "zh-Hant": "不用虛擬 IP 的網域", "ja": "対象外のドメイン"},
     "summary": {"en": "In the default filter mode, these domains get their real IP instead of a fake one.",
                 "zh-Hans": "默认过滤模式下，这些域名返回真实 IP 而不是虚拟 IP。",
-                "zh-Hant": "預設過濾模式下，這些網域回傳真實 IP 而不是虛擬 IP。"},
-    "unset": {"en": "A few built-in domains", "zh-Hans": "内置少量域名", "zh-Hant": "內建少量網域"},
+                "zh-Hant": "預設過濾模式下，這些網域回傳真實 IP 而不是虛擬 IP。",
+                "ja": "既定のフィルタモードでは、これらのドメインにはFake-IPではなく実際のIPを返します。"},
+    "unset": {"en": "A few built-in domains", "zh-Hans": "内置少量域名", "zh-Hant": "內建少量網域", "ja": "組み込みのドメイン数件"},
     "example": "+.lan"
   },
   "dns.fake-ip-filter-mode": {
-    "title": {"en": "Filter Mode", "zh-Hans": "过滤模式", "zh-Hant": "過濾模式"},
+    "title": {"en": "Filter Mode", "zh-Hans": "过滤模式", "zh-Hant": "過濾模式", "ja": "フィルタモード"},
     "summary": {"en": "Whether the domain list above is excluded from fake IPs, the only one given them, or read as rules.",
                 "zh-Hans": "上面的域名列表是排除、仅包含，还是按规则判断。",
-                "zh-Hant": "上面的網域清單是排除、僅包含，還是依規則判斷。"},
-    "unset": {"en": "Listed get real IPs", "zh-Hans": "列表内用真实 IP", "zh-Hant": "清單內用真實 IP"},
+                "zh-Hant": "上面的網域清單是排除、僅包含，還是依規則判斷。",
+                "ja": "上のドメイン一覧を、Fake-IPの対象から外すのか、それだけを対象にするのか、ルールとして読むのかを選びます。"},
+    "unset": {"en": "Listed get real IPs", "zh-Hans": "列表内用真实 IP", "zh-Hant": "清單內用真實 IP", "ja": "一覧のドメインは実際のIP"},
     "presets": [
-      {"value": "blacklist", "label": {"en": "Listed get real IPs", "zh-Hans": "列表内用真实 IP", "zh-Hant": "清單內用真實 IP"}},
-      {"value": "whitelist", "label": {"en": "Only listed get fake IPs", "zh-Hans": "只有列表内用虚拟 IP", "zh-Hant": "只有清單內用虛擬 IP"}},
-      {"value": "rule", "label": {"en": "By rules", "zh-Hans": "按规则判断", "zh-Hant": "依規則判斷"}}
+      {"value": "blacklist", "label": {"en": "Listed get real IPs", "zh-Hans": "列表内用真实 IP", "zh-Hant": "清單內用真實 IP", "ja": "一覧のドメインは実際のIP"}},
+      {"value": "whitelist", "label": {"en": "Only listed get fake IPs", "zh-Hans": "只有列表内用虚拟 IP", "zh-Hant": "只有清單內用虛擬 IP", "ja": "一覧のドメインだけFake-IP"}},
+      {"value": "rule", "label": {"en": "By rules", "zh-Hans": "按规则判断", "zh-Hant": "依規則判斷", "ja": "ルールで指定"}}
     ]
   },
   "dns.fake-ip-ttl": {
-    "title": {"en": "TTL", "zh-Hans": "有效期", "zh-Hant": "有效期"},
+    "title": {"en": "TTL", "zh-Hans": "有效期", "zh-Hant": "有效期", "ja": "TTL"},
     "summary": {"en": "The TTL on fake-IP answers; leave it alone unless you have a reason.",
                 "zh-Hans": "虚拟 IP 响应的 TTL，没有必要不要改。",
-                "zh-Hant": "虛擬 IP 回應的 TTL，沒有必要不要改。"},
-    "unset": {"en": "1 second", "zh-Hans": "1 秒", "zh-Hant": "1 秒"}
+                "zh-Hant": "虛擬 IP 回應的 TTL，沒有必要不要改。",
+                "ja": "Fake-IPの応答に付けるTTLです。理由がなければ変更しないでください。"},
+    "unset": {"en": "1 second", "zh-Hans": "1 秒", "zh-Hant": "1 秒", "ja": "1秒"}
   },
   "dns.default-nameserver": {
-    "title": {"en": "Bootstrap DNS", "zh-Hans": "引导 DNS", "zh-Hant": "引導 DNS"},
+    "title": {"en": "Bootstrap DNS", "zh-Hans": "引导 DNS", "zh-Hant": "引導 DNS", "ja": "ブートストラップDNS"},
     "summary": {"en": "Resolves the domain names of the other DNS servers; must be IP addresses.",
                 "zh-Hans": "用来解析其他 DNS 服务器的域名，必须填 IP。",
-                "zh-Hant": "用來解析其他 DNS 伺服器的網域，必須填 IP。"},
-    "unset": {"en": "Built-in servers", "zh-Hans": "内置服务器", "zh-Hant": "內建伺服器"},
+                "zh-Hant": "用來解析其他 DNS 伺服器的網域，必須填 IP。",
+                "ja": "ほかのDNSサーバのドメイン名を解決します。IPアドレスで指定してください。"},
+    "unset": {"en": "Built-in servers", "zh-Hans": "内置服务器", "zh-Hant": "內建伺服器", "ja": "組み込みのサーバ"},
     "example": "223.5.5.5",
     "presets": [
-      {"value": "223.5.5.5", "label": {"en": "AliDNS", "zh-Hans": "阿里 DNS", "zh-Hant": "阿里 DNS"}},
-      {"value": "119.29.29.29", "label": {"en": "DNSPod", "zh-Hans": "腾讯 DNSPod", "zh-Hant": "騰訊 DNSPod"}},
-      {"value": "1.1.1.1", "label": {"en": "Cloudflare", "zh-Hans": "Cloudflare", "zh-Hant": "Cloudflare"}},
-      {"value": "8.8.8.8", "label": {"en": "Google", "zh-Hans": "Google", "zh-Hant": "Google"}}
+      {"value": "223.5.5.5", "label": {"en": "AliDNS", "zh-Hans": "阿里 DNS", "zh-Hant": "阿里 DNS", "ja": "AliDNS"}},
+      {"value": "119.29.29.29", "label": {"en": "DNSPod", "zh-Hans": "腾讯 DNSPod", "zh-Hant": "騰訊 DNSPod", "ja": "DNSPod"}},
+      {"value": "1.1.1.1", "label": {"en": "Cloudflare", "zh-Hans": "Cloudflare", "zh-Hant": "Cloudflare", "ja": "Cloudflare"}},
+      {"value": "8.8.8.8", "label": {"en": "Google", "zh-Hans": "Google", "zh-Hant": "Google", "ja": "Google"}}
     ]
   },
   "dns.cache-algorithm": {
-    "title": {"en": "DNS Cache Policy", "zh-Hans": "DNS 缓存算法", "zh-Hant": "DNS 快取演算法"},
+    "title": {"en": "DNS Cache Policy", "zh-Hans": "DNS 缓存算法", "zh-Hant": "DNS 快取演算法", "ja": "DNSキャッシュの方針"},
     "summary": {"en": "Which records the DNS cache drops first when it's full.",
                 "zh-Hans": "DNS 缓存满了以后先淘汰哪些记录。",
-                "zh-Hant": "DNS 快取滿了以後先淘汰哪些紀錄。"},
-    "unset": {"en": "Least recently used", "zh-Hans": "最近最少使用", "zh-Hant": "最近最少使用"},
+                "zh-Hant": "DNS 快取滿了以後先淘汰哪些紀錄。",
+                "ja": "DNSキャッシュがいっぱいになったとき、どのレコードから捨てるかを選びます。"},
+    "unset": {"en": "Least recently used", "zh-Hans": "最近最少使用", "zh-Hant": "最近最少使用", "ja": "最も古く使われたものから"},
     "presets": [
-      {"value": "lru", "label": {"en": "Least recently used", "zh-Hans": "最近最少使用", "zh-Hant": "最近最少使用"}},
-      {"value": "arc", "label": {"en": "Adaptive", "zh-Hans": "自适应", "zh-Hant": "自適應"}}
+      {"value": "lru", "label": {"en": "Least recently used", "zh-Hans": "最近最少使用", "zh-Hant": "最近最少使用", "ja": "最も古く使われたものから"}},
+      {"value": "arc", "label": {"en": "Adaptive", "zh-Hans": "自适应", "zh-Hant": "自適應", "ja": "適応型"}}
     ]
   },
   "dns.cache-max-size": {
-    "title": {"en": "DNS Cache Size", "zh-Hans": "DNS 缓存条数", "zh-Hant": "DNS 快取筆數"},
+    "title": {"en": "DNS Cache Size", "zh-Hans": "DNS 缓存条数", "zh-Hant": "DNS 快取筆數", "ja": "DNSキャッシュのサイズ"},
     "summary": {"en": "The most DNS records the cache keeps.",
                 "zh-Hans": "最多缓存多少条 DNS 记录。",
-                "zh-Hant": "最多快取多少筆 DNS 紀錄。"},
-    "platform": {"en": "Unwritten, the cache keeps up to 1024 records to save memory; what you write is used as is.", "zh-Hans": "不写时最多缓存 1024 条，更省内存；写了就按你写的。", "zh-Hant": "不寫時最多快取 1024 筆，更省記憶體；寫了就依你寫的。"}
+                "zh-Hant": "最多快取多少筆 DNS 紀錄。",
+                "ja": "キャッシュが保持するDNSレコードの上限です。"},
+    "platform": {"en": "Unwritten, the cache keeps up to 1024 records to save memory; what you write is used as is.", "zh-Hans": "不写时最多缓存 1024 条，更省内存；写了就按你写的。", "zh-Hant": "不寫時最多快取 1024 筆，更省記憶體；寫了就依你寫的。", "ja": "未設定なら、メモリを節約するため最大1024件まで保持します。値を書いた場合はそのまま使います。"}
   },
   "dns.nameserver-policy": {
-    "title": {"en": "DNS by Domain", "zh-Hans": "分域名 DNS", "zh-Hant": "分網域 DNS"},
+    "title": {"en": "DNS by Domain", "zh-Hans": "分域名 DNS", "zh-Hant": "分網域 DNS", "ja": "ドメイン別DNS"},
     "summary": {"en": "Picks the DNS server for particular domains or categories, ahead of the default servers.",
                 "zh-Hans": "指定某些域名或分类用哪台 DNS 服务器，优先于默认服务器。",
-                "zh-Hant": "指定某些網域或分類用哪台 DNS 伺服器，優先於預設伺服器。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無"}
+                "zh-Hant": "指定某些網域或分類用哪台 DNS 伺服器，優先於預設伺服器。",
+                "ja": "特定のドメインやカテゴリに使うDNSサーバを、既定のサーバより優先して指定します。"},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"}
   },
   "dns.proxy-server-nameserver": {
-    "title": {"en": "Proxy Server DNS", "zh-Hans": "节点域名 DNS", "zh-Hant": "節點網域 DNS"},
+    "title": {"en": "Proxy Server DNS", "zh-Hans": "节点域名 DNS", "zh-Hant": "節點網域 DNS", "ja": "プロキシサーバ用DNS"},
     "summary": {"en": "Resolves only the domain names of your proxy servers; empty uses the default servers.",
                 "zh-Hans": "只用来解析代理节点的域名；不填则用默认服务器。",
-                "zh-Hant": "只用來解析代理節點的網域；不填則用預設伺服器。"},
-    "unset": {"en": "Default servers", "zh-Hans": "默认服务器", "zh-Hant": "預設伺服器"},
+                "zh-Hant": "只用來解析代理節點的網域；不填則用預設伺服器。",
+                "ja": "プロキシサーバのドメイン名だけを解決します。空欄なら既定のサーバを使います。"},
+    "unset": {"en": "Default servers", "zh-Hans": "默认服务器", "zh-Hant": "預設伺服器", "ja": "既定のサーバ"},
     "example": "https://doh.pub/dns-query",
     "presets": [
-      {"value": "https://dns.alidns.com/dns-query", "label": {"en": "AliDNS (DoH)", "zh-Hans": "阿里 DNS（DoH）", "zh-Hant": "阿里 DNS（DoH）"}},
-      {"value": "https://doh.pub/dns-query", "label": {"en": "DNSPod (DoH)", "zh-Hans": "腾讯 DNSPod（DoH）", "zh-Hant": "騰訊 DNSPod（DoH）"}}
+      {"value": "https://dns.alidns.com/dns-query", "label": {"en": "AliDNS (DoH)", "zh-Hans": "阿里 DNS（DoH）", "zh-Hant": "阿里 DNS（DoH）", "ja": "AliDNS（DoH）"}},
+      {"value": "https://doh.pub/dns-query", "label": {"en": "DNSPod (DoH)", "zh-Hans": "腾讯 DNSPod（DoH）", "zh-Hant": "騰訊 DNSPod（DoH）", "ja": "DNSPod（DoH）"}}
     ]
   },
   "dns.proxy-server-nameserver-policy": {
-    "title": {"en": "Proxy Server DNS by Domain", "zh-Hans": "分域名节点 DNS", "zh-Hant": "分網域節點 DNS"},
+    "title": {"en": "Proxy Server DNS by Domain", "zh-Hans": "分域名节点 DNS", "zh-Hant": "分網域節點 DNS", "ja": "プロキシサーバ用DNS（ドメイン別）"},
     "summary": {"en": "Picks the server that resolves particular proxy domains; needs Proxy Server DNS to be set.",
                 "zh-Hans": "按域名指定解析节点的服务器，填了节点域名 DNS 才生效。",
-                "zh-Hant": "依網域指定解析節點的伺服器，填了節點網域 DNS 才生效。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無"}
+                "zh-Hant": "依網域指定解析節點的伺服器，填了節點網域 DNS 才生效。",
+                "ja": "特定のプロキシドメインを解決するサーバを指定します。プロキシサーバ用DNSの設定が必要です。"},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"}
   },
   "dns.direct-nameserver": {
-    "title": {"en": "Direct DNS", "zh-Hans": "直连 DNS", "zh-Hant": "直連 DNS"},
+    "title": {"en": "Direct DNS", "zh-Hans": "直连 DNS", "zh-Hant": "直連 DNS", "ja": "直接接続用DNS"},
     "summary": {"en": "Resolves domains for direct connections; empty uses the default servers.",
                 "zh-Hans": "直连的连接用这些服务器解析；不填则用默认服务器。",
-                "zh-Hant": "直連的連線用這些伺服器解析；不填則用預設伺服器。"},
-    "unset": {"en": "Default servers", "zh-Hans": "默认服务器", "zh-Hant": "預設伺服器"},
+                "zh-Hant": "直連的連線用這些伺服器解析；不填則用預設伺服器。",
+                "ja": "直接接続のドメインを解決します。空欄なら既定のサーバを使います。"},
+    "unset": {"en": "Default servers", "zh-Hans": "默认服务器", "zh-Hant": "預設伺服器", "ja": "既定のサーバ"},
     "example": "system",
     "presets": [
-      {"value": "system", "label": {"en": "System DNS", "zh-Hans": "系统 DNS", "zh-Hant": "系統 DNS"}},
-      {"value": "https://dns.alidns.com/dns-query", "label": {"en": "AliDNS (DoH)", "zh-Hans": "阿里 DNS（DoH）", "zh-Hant": "阿里 DNS（DoH）"}},
-      {"value": "https://doh.pub/dns-query", "label": {"en": "DNSPod (DoH)", "zh-Hans": "腾讯 DNSPod（DoH）", "zh-Hant": "騰訊 DNSPod（DoH）"}}
+      {"value": "system", "label": {"en": "System DNS", "zh-Hans": "系统 DNS", "zh-Hant": "系統 DNS", "ja": "システムDNS"}},
+      {"value": "https://dns.alidns.com/dns-query", "label": {"en": "AliDNS (DoH)", "zh-Hans": "阿里 DNS（DoH）", "zh-Hant": "阿里 DNS（DoH）", "ja": "AliDNS（DoH）"}},
+      {"value": "https://doh.pub/dns-query", "label": {"en": "DNSPod (DoH)", "zh-Hans": "腾讯 DNSPod（DoH）", "zh-Hant": "騰訊 DNSPod（DoH）", "ja": "DNSPod（DoH）"}}
     ]
   },
   "dns.direct-nameserver-follow-policy": {
-    "title": {"en": "Direct DNS Follows Policy", "zh-Hans": "直连 DNS 按分域名", "zh-Hant": "直連 DNS 依分網域"},
+    "title": {"en": "Direct DNS Follows Policy", "zh-Hans": "直连 DNS 按分域名", "zh-Hant": "直連 DNS 依分網域", "ja": "直接接続用DNSもポリシーに従う"},
     "summary": {"en": "Direct DNS also picks servers by the DNS-by-domain settings.",
                 "zh-Hans": "直连 DNS 也按分域名 DNS 的设置选服务器。",
-                "zh-Hant": "直連 DNS 也依分網域 DNS 的設定選伺服器。"}
+                "zh-Hant": "直連 DNS 也依分網域 DNS 的設定選伺服器。",
+                "ja": "直接接続用DNSも、ドメイン別DNSの設定に従ってサーバを選びます。"}
   }
 }

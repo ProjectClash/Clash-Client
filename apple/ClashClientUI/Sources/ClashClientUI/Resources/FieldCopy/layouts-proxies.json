@@ -6,12 +6,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -25,12 +27,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "password",
@@ -42,12 +46,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "plugin",
@@ -61,12 +67,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "client-fingerprint"
@@ -77,12 +85,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -99,12 +109,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -115,7 +127,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -128,12 +141,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -147,12 +162,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "password",
@@ -164,12 +181,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "obfs",
@@ -183,12 +202,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -205,12 +226,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -221,7 +244,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -234,12 +258,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -253,12 +279,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "password",
@@ -270,12 +298,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "tls",
@@ -291,12 +321,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -313,12 +345,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -329,7 +363,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -342,12 +377,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -361,12 +398,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "password",
@@ -378,12 +417,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "headers"
@@ -394,12 +435,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "tls",
@@ -416,12 +459,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "tfo",
@@ -437,12 +482,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -453,7 +500,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -466,12 +514,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -485,12 +535,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "uuid",
@@ -503,12 +555,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "network",
@@ -530,12 +584,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "tls",
@@ -560,12 +616,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -582,12 +640,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -598,7 +658,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -611,12 +672,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -630,12 +693,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "uuid",
@@ -647,12 +712,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "network",
@@ -672,12 +739,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "tls",
@@ -702,12 +771,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -724,12 +795,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -740,7 +813,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -753,12 +827,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -772,12 +848,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "psk",
@@ -789,12 +867,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "obfs-opts",
@@ -808,12 +888,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "client-fingerprint"
@@ -824,12 +906,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -846,12 +930,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -862,7 +948,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -875,12 +962,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -894,12 +983,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "password"
@@ -910,12 +1001,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "network",
@@ -929,12 +1022,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "sni",
@@ -957,12 +1052,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -979,12 +1076,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -995,7 +1094,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1008,12 +1108,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -1029,12 +1131,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "auth",
@@ -1046,12 +1150,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "obfs",
@@ -1064,12 +1170,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "sni",
@@ -1087,12 +1195,14 @@
         "title": {
           "en": "Speed & QUIC",
           "zh-Hans": "速度与 QUIC",
-          "zh-Hant": "速度與 QUIC"
+          "zh-Hant": "速度與 QUIC",
+          "ja": "速度とQUIC"
         },
         "footer": {
           "en": "Bandwidth, congestion control and QUIC settings; leave them at the defaults if unsure.",
           "zh-Hans": "带宽、拥塞控制和 QUIC 参数，不清楚就保持默认。",
-          "zh-Hant": "頻寬、壅塞控制和 QUIC 參數，不清楚就保持預設。"
+          "zh-Hant": "頻寬、壅塞控制和 QUIC 參數，不清楚就保持預設。",
+          "ja": "帯域幅、輻輳制御、QUICの設定です。迷う場合は既定のままにしてください。"
         },
         "keys": [
           "up",
@@ -1110,12 +1220,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "tfo",
@@ -1131,12 +1243,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -1147,7 +1261,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1160,12 +1275,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -1181,12 +1298,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "password"
@@ -1197,12 +1316,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "obfs",
@@ -1217,12 +1338,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "sni",
@@ -1240,12 +1363,14 @@
         "title": {
           "en": "Speed & QUIC",
           "zh-Hans": "速度与 QUIC",
-          "zh-Hant": "速度與 QUIC"
+          "zh-Hant": "速度與 QUIC",
+          "ja": "速度とQUIC"
         },
         "footer": {
           "en": "Bandwidth, congestion control and QUIC settings; leave them at the defaults if unsure.",
           "zh-Hans": "带宽、拥塞控制和 QUIC 参数，不清楚就保持默认。",
-          "zh-Hant": "頻寬、壅塞控制和 QUIC 參數，不清楚就保持預設。"
+          "zh-Hant": "頻寬、壅塞控制和 QUIC 參數，不清楚就保持預設。",
+          "ja": "帯域幅、輻輳制御、QUICの設定です。迷う場合は既定のままにしてください。"
         },
         "keys": [
           "up",
@@ -1265,12 +1390,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "tfo",
@@ -1286,12 +1413,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -1302,7 +1431,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1315,12 +1445,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -1334,12 +1466,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "public-key",
@@ -1353,12 +1487,14 @@
         "title": {
           "en": "Tunnel Network",
           "zh-Hans": "隧道网络",
-          "zh-Hant": "隧道網路"
+          "zh-Hant": "隧道網路",
+          "ja": "トンネルのネットワーク"
         },
         "footer": {
           "en": "The virtual interface's addresses, routes and DNS, as your provider's config says.",
           "zh-Hans": "虚拟网卡的地址、路由和 DNS，照服务商给的配置填。",
-          "zh-Hant": "虛擬網卡的位址、路由和 DNS，照服務商給的設定填。"
+          "zh-Hant": "虛擬網卡的位址、路由和 DNS，照服務商給的設定填。",
+          "ja": "仮想インターフェースのアドレス、経路、DNSです。プロバイダの設定のとおりに入力します。"
         },
         "keys": [
           "ip",
@@ -1380,12 +1516,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -1402,12 +1540,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -1418,7 +1558,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1431,12 +1572,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -1451,12 +1594,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "uuid",
@@ -1469,12 +1614,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "udp-over-stream",
@@ -1486,12 +1633,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "sni",
@@ -1510,12 +1659,14 @@
         "title": {
           "en": "Speed & QUIC",
           "zh-Hans": "速度与 QUIC",
-          "zh-Hant": "速度與 QUIC"
+          "zh-Hant": "速度與 QUIC",
+          "ja": "速度とQUIC"
         },
         "footer": {
           "en": "Bandwidth, congestion control and QUIC settings; leave them at the defaults if unsure.",
           "zh-Hans": "带宽、拥塞控制和 QUIC 参数，不清楚就保持默认。",
-          "zh-Hant": "頻寬、壅塞控制和 QUIC 參數，不清楚就保持預設。"
+          "zh-Hant": "頻寬、壅塞控制和 QUIC 參數，不清楚就保持預設。",
+          "ja": "帯域幅、輻輳制御、QUICの設定です。迷う場合は既定のままにしてください。"
         },
         "keys": [
           "congestion-controller",
@@ -1539,12 +1690,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "tfo",
@@ -1560,12 +1713,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -1576,7 +1731,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1589,12 +1745,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -1608,12 +1766,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "password",
@@ -1625,12 +1785,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "udp-over-stream"
@@ -1641,12 +1803,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "sni",
@@ -1658,12 +1822,14 @@
         "title": {
           "en": "Speed & QUIC",
           "zh-Hans": "速度与 QUIC",
-          "zh-Hant": "速度與 QUIC"
+          "zh-Hant": "速度與 QUIC",
+          "ja": "速度とQUIC"
         },
         "footer": {
           "en": "Bandwidth, congestion control and QUIC settings; leave them at the defaults if unsure.",
           "zh-Hans": "带宽、拥塞控制和 QUIC 参数，不清楚就保持默认。",
-          "zh-Hant": "頻寬、壅塞控制和 QUIC 參數，不清楚就保持預設。"
+          "zh-Hant": "頻寬、壅塞控制和 QUIC 參數，不清楚就保持預設。",
+          "ja": "帯域幅、輻輳制御、QUICの設定です。迷う場合は既定のままにしてください。"
         },
         "keys": [
           "up",
@@ -1686,12 +1852,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "tfo",
@@ -1707,12 +1875,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -1723,7 +1893,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1736,12 +1907,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -1755,12 +1928,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "password",
@@ -1772,12 +1947,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "forward"
@@ -1788,12 +1965,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "tls",
@@ -1811,12 +1990,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -1833,12 +2014,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux",
@@ -1850,7 +2033,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1863,12 +2047,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Connects straight to the target, without a proxy.",
           "zh-Hans": "不走代理，直接连目标。",
-          "zh-Hant": "不走代理，直接連目標。"
+          "zh-Hant": "不走代理，直接連目標。",
+          "ja": "プロキシを使わず、宛先に直接接続します。"
         },
         "keys": [
           "name",
@@ -1880,12 +2066,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "tfo",
@@ -1901,12 +2089,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -1917,7 +2107,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1930,12 +2121,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Hands DNS queries to Clash's own DNS.",
           "zh-Hans": "把 DNS 查询交给 Clash 自己的 DNS 处理。",
-          "zh-Hant": "把 DNS 查詢交給 Clash 自己的 DNS 處理。"
+          "zh-Hant": "把 DNS 查詢交給 Clash 自己的 DNS 處理。",
+          "ja": "DNSクエリをClash自身のDNSに渡します。"
         },
         "keys": [
           "name",
@@ -1947,12 +2140,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "tfo",
@@ -1968,12 +2163,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -1984,7 +2181,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1997,12 +2195,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Every connection sent to this node is refused.",
           "zh-Hans": "发到这个节点的连接一律拒绝。",
-          "zh-Hant": "送到這個節點的連線一律拒絕。"
+          "zh-Hant": "送到這個節點的連線一律拒絕。",
+          "ja": "このノードに送られた接続はすべて拒否されます。"
         },
         "keys": [
           "name",
@@ -2014,12 +2214,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "tfo",
@@ -2035,12 +2237,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -2051,7 +2255,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -2064,12 +2269,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Sends the connection through the rules again, as set below.",
           "zh-Hans": "让连接按下面指定的规则重新匹配一遍。",
-          "zh-Hant": "讓連線按下面指定的規則重新比對一遍。"
+          "zh-Hant": "讓連線按下面指定的規則重新比對一遍。",
+          "ja": "下の設定に従って、接続をもう一度ルールに通します。"
         },
         "keys": [
           "name",
@@ -2083,12 +2290,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "tfo",
@@ -2104,12 +2313,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -2120,7 +2331,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -2133,12 +2345,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -2152,12 +2366,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "password",
@@ -2173,12 +2389,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "tfo",
@@ -2194,12 +2412,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -2210,7 +2430,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -2223,12 +2444,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -2243,12 +2466,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "password",
@@ -2260,12 +2485,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server. On iPhone and iPad, the system may cut the connection under heavy traffic when the UDP transport is used; use TCP if the server offers it.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。在 iPhone 和 iPad 上，UDP 传输在流量很大时可能被系统断开；服务器也提供 TCP 时建议用 TCP。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。在 iPhone 和 iPad 上，UDP 傳輸在流量很大時可能被系統中斷；伺服器也提供 TCP 時建議用 TCP。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。在 iPhone 和 iPad 上，UDP 傳輸在流量很大時可能被系統中斷；伺服器也提供 TCP 時建議用 TCP。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。iPhoneとiPadでは、UDPトランスポートを使うと通信量の多い場面でシステムが接続を切ることがあります。サーバが対応していればTCPを使ってください。"
         },
         "keys": [
           "transport",
@@ -2278,12 +2505,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -2300,12 +2529,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux",
@@ -2317,7 +2548,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -2330,12 +2562,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -2349,12 +2583,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "password"
@@ -2365,12 +2601,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "sni",
@@ -2392,12 +2630,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -2414,12 +2654,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux",
@@ -2434,7 +2676,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -2447,12 +2690,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -2466,12 +2711,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "key",
@@ -2483,12 +2730,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "table-type",
@@ -2510,12 +2759,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "tfo",
@@ -2531,12 +2782,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux",
@@ -2549,7 +2802,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -2562,12 +2816,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -2582,12 +2838,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "public-key",
@@ -2599,12 +2857,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "network"
@@ -2615,12 +2875,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "sni",
@@ -2633,12 +2895,14 @@
         "title": {
           "en": "Speed & QUIC",
           "zh-Hans": "速度与 QUIC",
-          "zh-Hant": "速度與 QUIC"
+          "zh-Hant": "速度與 QUIC",
+          "ja": "速度とQUIC"
         },
         "footer": {
           "en": "Bandwidth, congestion control and QUIC settings; leave them at the defaults if unsure.",
           "zh-Hans": "带宽、拥塞控制和 QUIC 参数，不清楚就保持默认。",
-          "zh-Hant": "頻寬、壅塞控制和 QUIC 參數，不清楚就保持預設。"
+          "zh-Hant": "頻寬、壅塞控制和 QUIC 參數，不清楚就保持預設。",
+          "ja": "帯域幅、輻輳制御、QUICの設定です。迷う場合は既定のままにしてください。"
         },
         "keys": [
           "congestion-controller",
@@ -2652,12 +2916,14 @@
         "title": {
           "en": "Tunnel Network",
           "zh-Hans": "隧道网络",
-          "zh-Hant": "隧道網路"
+          "zh-Hant": "隧道網路",
+          "ja": "トンネルのネットワーク"
         },
         "footer": {
           "en": "The virtual interface's addresses, routes and DNS, as your provider's config says.",
           "zh-Hans": "虚拟网卡的地址、路由和 DNS，照服务商给的配置填。",
-          "zh-Hant": "虛擬網卡的位址、路由和 DNS，照服務商給的設定填。"
+          "zh-Hant": "虛擬網卡的位址、路由和 DNS，照服務商給的設定填。",
+          "ja": "仮想インターフェースのアドレス、経路、DNSです。プロバイダの設定のとおりに入力します。"
         },
         "keys": [
           "ip",
@@ -2673,12 +2939,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -2695,12 +2963,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -2711,7 +2981,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -2724,12 +2995,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -2743,12 +3016,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "password",
@@ -2760,12 +3035,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "quic"
@@ -2776,12 +3053,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "sni",
@@ -2800,12 +3079,14 @@
         "title": {
           "en": "Speed & QUIC",
           "zh-Hans": "速度与 QUIC",
-          "zh-Hant": "速度與 QUIC"
+          "zh-Hant": "速度與 QUIC",
+          "ja": "速度とQUIC"
         },
         "footer": {
           "en": "Bandwidth, congestion control and QUIC settings; leave them at the defaults if unsure.",
           "zh-Hans": "带宽、拥塞控制和 QUIC 参数，不清楚就保持默认。",
-          "zh-Hant": "頻寬、壅塞控制和 QUIC 參數，不清楚就保持預設。"
+          "zh-Hant": "頻寬、壅塞控制和 QUIC 參數，不清楚就保持預設。",
+          "ja": "帯域幅、輻輳制御、QUICの設定です。迷う場合は既定のままにしてください。"
         },
         "keys": [
           "congestion-controller",
@@ -2821,12 +3102,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -2843,12 +3126,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -2859,7 +3144,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -2872,12 +3158,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -2891,12 +3179,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "password",
@@ -2919,12 +3209,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "proto",
@@ -2936,12 +3228,14 @@
         "title": {
           "en": "Tunnel Network",
           "zh-Hans": "隧道网络",
-          "zh-Hant": "隧道網路"
+          "zh-Hant": "隧道網路",
+          "ja": "トンネルのネットワーク"
         },
         "footer": {
           "en": "The virtual interface's addresses, routes and DNS, as your provider's config says.",
           "zh-Hans": "虚拟网卡的地址、路由和 DNS，照服务商给的配置填。",
-          "zh-Hant": "虛擬網卡的位址、路由和 DNS，照服務商給的設定填。"
+          "zh-Hant": "虛擬網卡的位址、路由和 DNS，照服務商給的設定填。",
+          "ja": "仮想インターフェースのアドレス、経路、DNSです。プロバイダの設定のとおりに入力します。"
         },
         "keys": [
           "mtu",
@@ -2957,12 +3251,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -2979,12 +3275,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -2995,7 +3293,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -3008,12 +3307,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Joins a virtual network and uses it as an outbound.",
           "zh-Hans": "加入一个虚拟局域网，把它当出站用。",
-          "zh-Hant": "加入一個虛擬區域網路，把它當出站用。"
+          "zh-Hant": "加入一個虛擬區域網路，把它當出站用。",
+          "ja": "仮想ネットワークに参加し、アウトバウンドとして使います。"
         },
         "keys": [
           "name",
@@ -3027,12 +3328,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "auth-key"
@@ -3043,12 +3346,14 @@
         "title": {
           "en": "Tunnel Network",
           "zh-Hans": "隧道网络",
-          "zh-Hant": "隧道網路"
+          "zh-Hant": "隧道網路",
+          "ja": "トンネルのネットワーク"
         },
         "footer": {
           "en": "The virtual interface's addresses, routes and DNS, as your provider's config says.",
           "zh-Hans": "虚拟网卡的地址、路由和 DNS，照服务商给的配置填。",
-          "zh-Hant": "虛擬網卡的位址、路由和 DNS，照服務商給的設定填。"
+          "zh-Hant": "虛擬網卡的位址、路由和 DNS，照服務商給的設定填。",
+          "ja": "仮想インターフェースのアドレス、経路、DNSです。プロバイダの設定のとおりに入力します。"
         },
         "keys": [
           "accept-routes",
@@ -3061,12 +3366,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -3083,12 +3390,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -3099,7 +3408,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -3112,12 +3422,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Joins a virtual network and uses it as an outbound.",
           "zh-Hans": "加入一个虚拟局域网，把它当出站用。",
-          "zh-Hant": "加入一個虛擬區域網路，把它當出站用。"
+          "zh-Hant": "加入一個虛擬區域網路，把它當出站用。",
+          "ja": "仮想ネットワークに参加し、アウトバウンドとして使います。"
         },
         "keys": [
           "name",
@@ -3130,12 +3442,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "identity-secret"
@@ -3146,12 +3460,14 @@
         "title": {
           "en": "Tunnel Network",
           "zh-Hans": "隧道网络",
-          "zh-Hant": "隧道網路"
+          "zh-Hant": "隧道網路",
+          "ja": "トンネルのネットワーク"
         },
         "footer": {
           "en": "The virtual interface's addresses, routes and DNS, as your provider's config says.",
           "zh-Hans": "虚拟网卡的地址、路由和 DNS，照服务商给的配置填。",
-          "zh-Hant": "虛擬網卡的位址、路由和 DNS，照服務商給的設定填。"
+          "zh-Hant": "虛擬網卡的位址、路由和 DNS，照服務商給的設定填。",
+          "ja": "仮想インターフェースのアドレス、経路、DNSです。プロバイダの設定のとおりに入力します。"
         },
         "keys": [
           "mtu",
@@ -3173,12 +3489,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -3195,12 +3513,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -3211,7 +3531,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -3224,12 +3545,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Joins a virtual network and uses it as an outbound.",
           "zh-Hans": "加入一个虚拟局域网，把它当出站用。",
-          "zh-Hant": "加入一個虛擬區域網路，把它當出站用。"
+          "zh-Hant": "加入一個虛擬區域網路，把它當出站用。",
+          "ja": "仮想ネットワークに参加し、アウトバウンドとして使います。"
         },
         "keys": [
           "name",
@@ -3243,12 +3566,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "network-secret",
@@ -3264,12 +3589,14 @@
         "title": {
           "en": "Tunnel Network",
           "zh-Hans": "隧道网络",
-          "zh-Hant": "隧道網路"
+          "zh-Hant": "隧道網路",
+          "ja": "トンネルのネットワーク"
         },
         "footer": {
           "en": "The virtual interface's addresses, routes and DNS, as your provider's config says.",
           "zh-Hans": "虚拟网卡的地址、路由和 DNS，照服务商给的配置填。",
-          "zh-Hant": "虛擬網卡的位址、路由和 DNS，照服務商給的設定填。"
+          "zh-Hant": "虛擬網卡的位址、路由和 DNS，照服務商給的設定填。",
+          "ja": "仮想インターフェースのアドレス、経路、DNSです。プロバイダの設定のとおりに入力します。"
         },
         "keys": [
           "ipv4",
@@ -3298,12 +3625,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -3320,12 +3649,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux"
@@ -3336,7 +3667,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -3349,12 +3681,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Fill these in from your provider's node details; the name is up to you.",
           "zh-Hans": "照服务商给的节点信息填写，名称可以自己取。",
-          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。"
+          "zh-Hant": "照服務商給的節點資訊填寫，名稱可以自己取。",
+          "ja": "プロバイダが配布するノードの情報に沿って入力します。名前は自由に決められます。"
         },
         "keys": [
           "name",
@@ -3372,12 +3706,14 @@
         "title": {
           "en": "Authentication & Encryption",
           "zh-Hans": "认证与加密",
-          "zh-Hant": "認證與加密"
+          "zh-Hant": "認證與加密",
+          "ja": "認証と暗号化"
         },
         "footer": {
           "en": "The account, password, keys and encryption for the server, as your provider gives them.",
           "zh-Hans": "连服务器用的账号、密码、密钥和加密方式，照服务商给的填。",
-          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。"
+          "zh-Hant": "連伺服器用的帳號、密碼、金鑰和加密方式，照服務商給的填。",
+          "ja": "サーバのアカウント、パスワード、鍵、暗号化です。プロバイダの案内どおりに入力します。"
         },
         "keys": [
           "uuid",
@@ -3423,12 +3759,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels over the network; it must match the server.",
           "zh-Hans": "数据怎么在网络上传，要和服务器一致。",
-          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。"
+          "zh-Hant": "資料怎麼在網路上傳，要和伺服器一致。",
+          "ja": "ネットワーク上のデータの運び方です。サーバと合わせる必要があります。"
         },
         "keys": [
           "network",
@@ -3491,12 +3829,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The name, certificate checks and disguise for the encrypted connection; they must match the server.",
           "zh-Hans": "加密连接用的域名、证书校验和伪装，要和服务器一致。",
-          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。"
+          "zh-Hant": "加密連線用的網域、憑證驗證和偽裝，要和伺服器一致。",
+          "ja": "暗号化接続の名前、証明書の確認、偽装の設定です。サーバと合わせる必要があります。"
         },
         "keys": [
           "tls",
@@ -3523,12 +3863,14 @@
         "title": {
           "en": "Speed & QUIC",
           "zh-Hans": "速度与 QUIC",
-          "zh-Hant": "速度與 QUIC"
+          "zh-Hant": "速度與 QUIC",
+          "ja": "速度とQUIC"
         },
         "footer": {
           "en": "Bandwidth, congestion control and QUIC settings; leave them at the defaults if unsure.",
           "zh-Hans": "带宽、拥塞控制和 QUIC 参数，不清楚就保持默认。",
-          "zh-Hant": "頻寬、壅塞控制和 QUIC 參數，不清楚就保持預設。"
+          "zh-Hant": "頻寬、壅塞控制和 QUIC 參數，不清楚就保持預設。",
+          "ja": "帯域幅、輻輳制御、QUICの設定です。迷う場合は既定のままにしてください。"
         },
         "keys": [
           "up",
@@ -3571,12 +3913,14 @@
         "title": {
           "en": "Tunnel Network",
           "zh-Hans": "隧道网络",
-          "zh-Hant": "隧道網路"
+          "zh-Hant": "隧道網路",
+          "ja": "トンネルのネットワーク"
         },
         "footer": {
           "en": "The virtual interface's addresses, routes and DNS, as your provider's config says.",
           "zh-Hans": "虚拟网卡的地址、路由和 DNS，照服务商给的配置填。",
-          "zh-Hant": "虛擬網卡的位址、路由和 DNS，照服務商給的設定填。"
+          "zh-Hant": "虛擬網卡的位址、路由和 DNS，照服務商給的設定填。",
+          "ja": "仮想インターフェースのアドレス、経路、DNSです。プロバイダの設定のとおりに入力します。"
         },
         "keys": [
           "ip",
@@ -3629,12 +3973,14 @@
         "title": {
           "en": "Connection",
           "zh-Hans": "连接",
-          "zh-Hant": "連線"
+          "zh-Hant": "連線",
+          "ja": "接続"
         },
         "footer": {
           "en": "UDP, IP version, the outgoing interface, and which node to go through first.",
           "zh-Hans": "UDP、IP 版本、出口网卡，以及先经过哪个节点再连。",
-          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。"
+          "zh-Hant": "UDP、IP 版本、出口網卡，以及先經過哪個節點再連。",
+          "ja": "UDPの扱い、IPのバージョン、送信に使うインターフェース、先に通すノードです。"
         },
         "keys": [
           "udp",
@@ -3651,12 +3997,14 @@
         "title": {
           "en": "Multiplexing",
           "zh-Hans": "多路复用",
-          "zh-Hant": "多工"
+          "zh-Hant": "多工",
+          "ja": "多重化"
         },
         "footer": {
           "en": "Several connections share one channel; the server must support it too.",
           "zh-Hans": "多个连接共用一条通道，服务器也要开启才行。",
-          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。"
+          "zh-Hant": "多個連線共用一條通道，伺服器也要開啟才行。",
+          "ja": "複数の接続で1つのチャネルを共有します。サーバ側も対応している必要があります。"
         },
         "keys": [
           "smux",
@@ -3671,7 +4019,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"

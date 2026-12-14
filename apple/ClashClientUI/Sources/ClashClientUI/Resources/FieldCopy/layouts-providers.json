@@ -6,12 +6,14 @@
         "title": {
           "en": "Source",
           "zh-Hans": "来源",
-          "zh-Hant": "來源"
+          "zh-Hant": "來源",
+          "ja": "取得元"
         },
         "footer": {
           "en": "Where the nodes come from: a link, a local file, or written right here.",
           "zh-Hans": "节点从哪里来：链接、本机文件，或直接写在这里。",
-          "zh-Hant": "節點從哪裡來：連結、本機檔案，或直接寫在這裡。"
+          "zh-Hant": "節點從哪裡來：連結、本機檔案，或直接寫在這裡。",
+          "ja": "ノードの出どころです。リンク、ローカルファイル、ここへの直接入力のいずれかです。"
         },
         "keys": [
           "type",
@@ -26,12 +28,14 @@
         "title": {
           "en": "Download",
           "zh-Hans": "下载",
-          "zh-Hant": "下載"
+          "zh-Hant": "下載",
+          "ja": "ダウンロード"
         },
         "footer": {
           "en": "How the link is fetched: the outbound, the headers, and the key to decrypt it.",
           "zh-Hans": "下载链接走哪个出站、带什么请求头，以及解密用的密钥。",
-          "zh-Hant": "下載連結走哪個出站、帶什麼請求標頭，以及解密用的金鑰。"
+          "zh-Hant": "下載連結走哪個出站、帶什麼請求標頭，以及解密用的金鑰。",
+          "ja": "リンクの取得方法です。アウトバウンド、ヘッダー、復号に使う鍵を指定します。"
         },
         "keys": [
           "proxy",
@@ -45,12 +49,14 @@
         "title": {
           "en": "Node Testing",
           "zh-Hans": "节点测试",
-          "zh-Hant": "節點測試"
+          "zh-Hant": "節點測試",
+          "ja": "ノードの測定"
         },
         "footer": {
           "en": "Tests the set's nodes regularly and marks the ones that don't work.",
           "zh-Hans": "定期测试集合里的节点，把不能用的标出来。",
-          "zh-Hant": "定期測試集合裡的節點，把不能用的標出來。"
+          "zh-Hant": "定期測試集合裡的節點，把不能用的標出來。",
+          "ja": "セット内のノードを定期的に測定し、使えないものに印を付けます。"
         },
         "keys": [
           "health-check"
@@ -61,12 +67,14 @@
         "title": {
           "en": "Filter",
           "zh-Hans": "筛选",
-          "zh-Hant": "篩選"
+          "zh-Hant": "篩選",
+          "ja": "フィルタ"
         },
         "footer": {
           "en": "Keeps only the nodes whose name or type matches.",
           "zh-Hans": "只保留名字或类型符合条件的节点。",
-          "zh-Hant": "只保留名稱或類型符合條件的節點。"
+          "zh-Hant": "只保留名稱或類型符合條件的節點。",
+          "ja": "名前や種類が一致するノードだけを残します。"
         },
         "keys": [
           "filter",
@@ -79,12 +87,14 @@
         "title": {
           "en": "Change Every Node",
           "zh-Hans": "统一修改",
-          "zh-Hant": "統一修改"
+          "zh-Hant": "統一修改",
+          "ja": "すべてのノードを変更"
         },
         "footer": {
           "en": "Changes settings on every node in the set, such as a name prefix or a node to go through first.",
           "zh-Hans": "对集合里每个节点统一改设置，比如加名字前缀、指定前置节点。",
-          "zh-Hant": "對集合裡每個節點統一改設定，比如加名稱前綴、指定前置節點。"
+          "zh-Hant": "對集合裡每個節點統一改設定，比如加名稱前綴、指定前置節點。",
+          "ja": "セット内のすべてのノードの設定を変えます。名前の接頭辞や、先に通すノードなどです。"
         },
         "keys": [
           "override",
@@ -96,7 +106,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -109,12 +120,14 @@
         "title": {
           "en": "Source",
           "zh-Hans": "来源",
-          "zh-Hant": "來源"
+          "zh-Hant": "來源",
+          "ja": "取得元"
         },
         "footer": {
           "en": "Where the rules come from, and whether the file holds domains, IP ranges or full rules.",
           "zh-Hans": "规则从哪里来，以及文件里装的是域名、IP 段还是完整规则。",
-          "zh-Hant": "規則從哪裡來，以及檔案裡裝的是網域、IP 段還是完整規則。"
+          "zh-Hant": "規則從哪裡來，以及檔案裡裝的是網域、IP 段還是完整規則。",
+          "ja": "ルールの出どころと、ファイルがドメイン、IPの範囲、完全なルールのどれを持つかです。"
         },
         "keys": [
           "type",
@@ -132,12 +145,14 @@
         "title": {
           "en": "Download",
           "zh-Hans": "下载",
-          "zh-Hant": "下載"
+          "zh-Hant": "下載",
+          "ja": "ダウンロード"
         },
         "footer": {
           "en": "How the rule file is fetched: the outbound, the headers, and the size limit.",
           "zh-Hans": "下载规则文件走哪个出站、带什么请求头、最大多大。",
-          "zh-Hant": "下載規則檔案走哪個出站、帶什麼請求標頭、最大多大。"
+          "zh-Hant": "下載規則檔案走哪個出站、帶什麼請求標頭、最大多大。",
+          "ja": "ルールファイルの取得方法です。アウトバウンド、ヘッダー、サイズの上限を指定します。"
         },
         "keys": [
           "proxy",
@@ -150,7 +165,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
