@@ -29,6 +29,9 @@ public struct ClashDNSCapabilities: Sendable {
      
      
     public let ruleProviders: ClashDNSRuleProviders
+    #if os(macOS)
+    public var policyQuery: (@MainActor @Sendable (String) -> AnyView)?
+    #endif
 
     public init(
         probe: @escaping Probe,
@@ -1150,11 +1153,23 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
      
     var saving: ClashDoorSaving? = nil
 
+    // On Mac the door's Save button reads the advanced draft before the door disappears.
+    @ViewBuilder
+    private func policyDraft<Value, Content: View>(
+        source: Binding<Value>, @ViewBuilder content: @escaping (Binding<Value>) -> Content
+    ) -> some View {
+        #if os(macOS)
+        content(source)
+        #else
+        ClashDeferredDraftHost(source: source, content: content)
+        #endif
+    }
+
     @ViewBuilder
     private func doorDestination(_ route: DNSDoorRoute) -> some View {
         switch route {
         case .policy:
-                    ClashDeferredDraftHost(source: $draft.nameserverPolicy) { entries in
+                    policyDraft(source: $draft.nameserverPolicy) { entries in
                      
                      
                      
@@ -1275,7 +1290,7 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                     }
                     .clashPushedDetailPage()
         case .proxyServer:
-                    ClashDeferredDraftHost(source: $draft) { local in
+                    policyDraft(source: $draft) { local in
                         ClashDNSProxyResolverSlotView(
                             draft: local,
                             inherited: snapshot.inherited,
@@ -2553,7 +2568,22 @@ private struct ClashDNSPolicyListSection<
     let capabilities: ClashDNSCapabilities
     let icon: (ClashSymbol) -> Icon
 
-    @Environment(\.clashPopRoute) private var popRoute
+    #if os(macOS)
+    @State private var draggedID: String?
+    @State private var dropTarget: ClashReorderDropTarget?
+    @State private var editing: ClashDNSPolicyEditRequest?
+    @State private var testing: ClashDNSPolicyEntry?
+
+    private func drop(_ source: String, _ target: String, _ edge: ClashReorderDropEdge) {
+        guard let from = UUID(uuidString: source), let to = UUID(uuidString: target) else { return }
+        rows.movePolicy(from, relativeTo: to, after: edge == .after, in: &entries)
+    }
+
+    private func step(_ id: UUID, _ offset: Int) {
+        guard let index = rows.index(of: id), entries.indices.contains(index + offset) else { return }
+        rows.swapAt(index, index + offset, in: &entries)
+    }
+    #endif
      
      
      
@@ -2573,8 +2603,7 @@ private struct ClashDNSPolicyListSection<
     var body: some View {
         Section {
             ForEach(rows.current(for: entries)) { row in
-                let entry = rows.index(of: row.id).map { entries[$0] }
-                    ?? ClashDNSPolicyEntry(key: "", resolvers: [])
+                let entry = entries[row.index]
                 ClashMacDeletableRow(onDelete: {
                     rows.remove(row.id, from: &entries)
                 }) {
@@ -2605,6 +2634,25 @@ private struct ClashDNSPolicyListSection<
                     "\(identifier).item.\(row.index)"
                 )
                 }
+                #if os(macOS)
+                .clashDirectReorderRow(
+                    id: row.id.uuidString, label: entry.key, enabled: entries.count > 1,
+                    draggedID: $draggedID, dropTarget: $dropTarget,
+                    canMoveUp: row.index > 0, canMoveDown: row.index + 1 < entries.count,
+                    onMove: drop, onMoveUp: { step(row.id, -1) }, onMoveDown: { step(row.id, 1) }
+                ) {
+                    if entries.count > 1 { Divider() }
+                    Button("Edit Match") {
+                        editing = ClashDNSPolicyEditRequest(rowID: row.id, entry: entry)
+                    }
+                    Button("Test DNS") { testing = entry }
+                        .disabled(capabilities.policyQuery == nil)
+                }
+                .accessibilityAction(named: "Edit Match") {
+                    editing = ClashDNSPolicyEditRequest(rowID: row.id, entry: entry)
+                }
+                .accessibilityAction(named: "Test DNS") { testing = entry }
+                #endif
             }
             .onDelete {
                 rows.removeOffsets($0, from: &entries)
@@ -2653,6 +2701,27 @@ private struct ClashDNSPolicyListSection<
             Text(clash: .copy(footnote))
             .clashMacSettingsFootnote()
         }
+        #if os(macOS)
+        .clashSheet(item: $editing) { request in
+            ClashDNSPolicyMatchSheet(
+                request: request, entries: $entries, rows: rows, identifier: identifier,
+                ruleSets: ruleSets, capabilities: capabilities, icon: icon
+            )
+            .clashModalPresentation(.form)
+        }
+        .clashSheet(item: $testing) { entry in
+            VStack {
+                capabilities.policyQuery?(entry.key)
+                HStack {
+                    Spacer()
+                    Button("Done") { testing = nil }.keyboardShortcut(.cancelAction)
+                }
+                .padding()
+            }
+            .frame(minWidth: 480, minHeight: 420)
+            .clashModalPresentation(.page)
+        }
+        #endif
     }
 
     @ViewBuilder
@@ -2683,17 +2752,72 @@ private struct ClashDNSPolicyListSection<
     }
 }
 
+#if os(macOS)
 private struct ClashDNSPolicyEditRequest: Identifiable {
     let id = UUID()
-     
-     
-    let rowID: UUID?
+    let rowID: UUID
     let entry: ClashDNSPolicyEntry
 }
 
- 
- 
- 
+private struct ClashDNSPolicyMatchSheet<Icon: View>: View {
+    let request: ClashDNSPolicyEditRequest
+    @Binding var entries: [ClashDNSPolicyEntry]
+    let rows: ClashIdentifiedRows
+    let identifier: String
+    let ruleSets: [String]
+    let capabilities: ClashDNSCapabilities
+    let icon: (ClashSymbol) -> Icon
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var changed: ClashDNSPolicyEntry?
+
+    private var key: String { changed?.key ?? request.entry.key }
+
+    private var currentIndex: Int? {
+        guard let index = rows.index(of: request.rowID), entries.indices.contains(index),
+              entries[index] == request.entry else { return nil }
+        return index
+    }
+
+    private var error: ClashDisplayText? {
+        guard let index = currentIndex else { return .copy("This DNS policy has changed. Reopen the editor.") }
+        return ClashDNSPolicyKey.editError(
+            for: key, replacing: index, in: entries, ruleProviders: capabilities.ruleProviders
+        )
+    }
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text("Edit Match").font(.headline)
+            ClashSingleColumnNavigationContainer {
+                ClashDNSPolicyEntryView(
+                    title: "Edit Match",
+                    entry: Binding(get: { changed ?? request.entry }, set: { changed = $0 }),
+                    identifier: "\(identifier).match", ruleSets: ruleSets,
+                    capabilities: capabilities, icon: icon, matchOnly: true
+                )
+            }
+            if let error {
+                Text(clash: error).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Save") {
+                    guard let index = currentIndex, error == nil else { return }
+                    entries[index].key = key
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(key == request.entry.key || error != nil)
+            }
+        }
+        .padding()
+        .frame(minWidth: 440, minHeight: 300)
+    }
+}
+#endif
+
 private struct ClashDNSPolicyEntrySheet<Icon: View>: View {
     @Environment(\.clashProductChromeApplied) private var chromeApplied
     let title: String
@@ -2961,6 +3085,7 @@ private struct ClashDNSPolicyEntryView<
     let capabilities: ClashDNSCapabilities
     let icon: (ClashSymbol) -> Icon
 
+    private let matchOnly: Bool
     @State private var kind: ClashDNSPolicyMatchKind
     @State private var matchValue: String
     @State private var resolvers: [String]
@@ -2971,8 +3096,10 @@ private struct ClashDNSPolicyEntryView<
         identifier: String,
         ruleSets: [String],
         capabilities: ClashDNSCapabilities,
-        icon: @escaping (ClashSymbol) -> Icon
+        icon: @escaping (ClashSymbol) -> Icon,
+        matchOnly: Bool = false
     ) {
+        self.matchOnly = matchOnly
         self.title = title
         _entry = entry
         self.identifier = identifier
@@ -3012,6 +3139,7 @@ private struct ClashDNSPolicyEntryView<
                 .accessibilityIdentifier(
                     "\(identifier).kind"
                 )
+                .disabled(matchOnly)
                  
                  
                  
@@ -3080,16 +3208,18 @@ private struct ClashDNSPolicyEntryView<
                 .clashMacSettingsFootnote()
             }
 
-            ClashDNSResolverListView(
-                items: $resolvers,
-                identifier: "\(identifier).resolvers",
-                title: "Resolvers for these domains",
-                footnote: "Matching queries go here first.",
-                emptyState:
-                    "Without a resolver this policy does nothing.",
-                capabilities: capabilities,
-                icon: icon
-            )
+            if !matchOnly {
+                ClashDNSResolverListView(
+                    items: $resolvers,
+                    identifier: "\(identifier).resolvers",
+                    title: "Resolvers for these domains",
+                    footnote: "Matching queries go here first.",
+                    emptyState:
+                        "Without a resolver this policy does nothing.",
+                    capabilities: capabilities,
+                    icon: icon
+                )
+            }
         }
         
         .clashPageTitle(.copy(title))
@@ -3128,7 +3258,8 @@ private struct ClashDNSPolicyEntryView<
                 kind: kind,
                 value: matchValue
             ),
-            resolvers: resolvers
+            resolvers: resolvers,
+            valueWasArray: entry.valueWasArray
         )
     }
 }

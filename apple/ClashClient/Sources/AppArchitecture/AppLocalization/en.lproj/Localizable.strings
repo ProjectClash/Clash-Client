@@ -4687,3 +4687,10 @@
 "“%@”: the link can't be downloaded right now, so the script included in the module is used." = "“%@”: the link can't be downloaded right now, so the script included in the module is used.";
 "↑%@ · ↓%@" = "↑%1$@ · ↓%2$@";
 "≈ figures are estimates: entry count × a measured slope, or the staged file's size on disk." = "≈ figures are estimates, from the entry count or the file’s size on disk.";
+
+"Edit Match" = "Edit Match";
+"Test DNS" = "Test DNS";
+"Enter a specific hostname to test with the running configuration." = "Enter a specific hostname to test with the running configuration.";
+"This match is already used by another DNS policy." = "This match is already used by another DNS policy.";
+"This DNS policy has changed. Reopen the editor." = "This DNS policy has changed. Reopen the editor.";
+"Check the DNS policy matches and resolvers before saving." = "Check the DNS policy matches and resolvers before saving.";

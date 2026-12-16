@@ -290,6 +290,9 @@ struct ProfileDNSSettingsAdapter: View {
                 DNSQueryView(command: command)
             }
         }
+        #if os(macOS)
+        .id(profile.id)
+        #endif
         .task(id: derivationKey) { await prepareDerivation() }
         .task(id: observationKey) {
              
@@ -372,9 +375,7 @@ struct ProfileDNSSettingsAdapter: View {
                     derived?.platformFooter
                         ?? "Clash runs DNS inside the packet tunnel and removes raw listener settings.",
                 selfCheckAvailable: command != nil,
-                canQueryRuntime:
-                    command?.isConnected == true
-                        && openDNSQuery != nil,
+                canQueryRuntime: connected && (openDNSQuery != nil || ClashPlatformLayout.pageUsesSystemSettingsIdiom),
                 configurationScope: configurationScope
             ),
             capabilities: AppleClientCapabilities([
@@ -398,15 +399,20 @@ struct ProfileDNSSettingsAdapter: View {
                 }
                 openDNSQuery()
             case .saveSettings(let value):
-                var source = DNSOverrideDraft(
+                let source = DNSOverrideDraft(
                     patchJSON: profile.override.patchJSON,
                     dnsOverridesProfiles:
                         profile.override.dnsOverridesProfiles ?? false
                 )
-                source.apply(value)
                 var draft = ProfileDNSDraft(profile: profile)
-                draft.patchJSON = source.buildPatchJSON()
-                draft.dnsOverridesProfiles = source.overrideDNS
+                #if os(macOS)
+                draft.patchJSON = try source.patchJSON(applying: value)
+                #else
+                var updated = source
+                updated.apply(value)
+                draft.patchJSON = updated.buildPatchJSON()
+                #endif
+                draft.dnsOverridesProfiles = value.overrideDNS
                 do {
                     try await save(draft)
                 } catch {
@@ -450,7 +456,7 @@ struct ProfileDNSSettingsAdapter: View {
         } else {
             selfCheck = nil
         }
-        return ClashDNSCapabilities(
+        var capabilities = ClashDNSCapabilities(
             probe: {
                 await DNSResolverReachability.shared.probe($0)
             },
@@ -489,6 +495,14 @@ struct ProfileDNSSettingsAdapter: View {
             inherited: derived?.inheritedFacts.inherited ?? .none,
             ruleProviders: derived?.inheritedFacts.ruleProviders ?? .unknown
         )
+        #if os(macOS)
+        if let command {
+            capabilities.policyQuery = { key in
+                AnyView(DNSQueryView(command: command, policyKey: key))
+            }
+        }
+        #endif
+        return capabilities
     }
 
 

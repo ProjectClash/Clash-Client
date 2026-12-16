@@ -99,8 +99,13 @@ public enum ClashDNSPolicyMatchKind:
         _ key: String
     ) -> (kind: ClashDNSPolicyMatchKind, value: String) {
         let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        #if os(macOS)
+        let candidate = trimmed.lowercased()
+        #else
+        let candidate = trimmed
+        #endif
         for kind in [ClashDNSPolicyMatchKind.geosite, .ruleSet]
-        where trimmed.hasPrefix(kind.prefix) {
+        where candidate.hasPrefix(kind.prefix) {
             return (
                 kind,
                 String(trimmed.dropFirst(kind.prefix.count))
@@ -127,9 +132,13 @@ public struct ClashDNSPolicyEntry:
     public var key: String
     public var resolvers: [String]
 
+    // A one-element YAML sequence must remain a sequence even after a rename.
+    public var valueWasArray: Bool?
+
     public var id: String { key }
 
-    public init(key: String, resolvers: [String]) {
+    public init(key: String, resolvers: [String], valueWasArray: Bool? = nil) {
+        self.valueWasArray = valueWasArray
         self.key = key
         self.resolvers = resolvers
     }
@@ -447,6 +456,14 @@ public enum ClashDNSPolicyKey {
             separator: ".",
             omittingEmptySubsequences: false
         )
+        #if os(macOS)
+        // Match the pinned core's DomainTrie wildcard placement rules.
+        guard !domain.contains(where: { $0.isWhitespace || ":/\\?#".contains($0) }) else { return false }
+        for (index, part) in parts.enumerated() {
+            if part.contains("+") && (part != "+" || index != 0 || parts.count == 1) { return false }
+            if part.contains("*") && part != "*" { return false }
+        }
+        #endif
         guard parts.count > 1 else { return !parts.isEmpty && !parts[0].isEmpty }
         return parts.dropFirst().allSatisfy { !$0.isEmpty }
     }

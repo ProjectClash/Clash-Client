@@ -140,9 +140,11 @@ struct ActiveRulesView: View {
  
 struct DNSQueryView: View {
     @ObservedObject var command: ClashCommandClient
+    var policyKey: String? = nil
 
     var body: some View {
         ClashDNSQueryView(
+            policyKey: policyKey,
             isConnected: command.isConnected,
             capabilities: ClashDNSQueryCapabilities(
                 query: { name, type in

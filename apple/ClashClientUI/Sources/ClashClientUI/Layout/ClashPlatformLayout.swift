@@ -351,7 +351,7 @@ public extension View {
      
      
      
-    internal func clashDirectReorderRow(
+    internal func clashDirectReorderRow<Menu: View>(
         id: String,
         label: String,
         enabled: Bool,
@@ -365,7 +365,8 @@ public extension View {
             _ edge: ClashReorderDropEdge
         ) -> Void,
         onMoveUp: @escaping () -> Void,
-        onMoveDown: @escaping () -> Void
+        onMoveDown: @escaping () -> Void,
+        @ViewBuilder menu: @escaping () -> Menu = { EmptyView() }
     ) -> some View {
         modifier(ClashDirectReorderRowModifier(
             id: id,
@@ -377,7 +378,8 @@ public extension View {
             canMoveDown: canMoveDown,
             onMove: onMove,
             onMoveUp: onMoveUp,
-            onMoveDown: onMoveDown
+            onMoveDown: onMoveDown,
+            menu: menu
         ))
     }
 
@@ -402,7 +404,7 @@ public extension View {
     }
 }
 
-private struct ClashDirectReorderRowModifier: ViewModifier {
+private struct ClashDirectReorderRowModifier<Menu: View>: ViewModifier {
     let id: String
     let label: String
     let enabled: Bool
@@ -413,6 +415,7 @@ private struct ClashDirectReorderRowModifier: ViewModifier {
     let onMove: (String, String, ClashReorderDropEdge) -> Void
     let onMoveUp: () -> Void
     let onMoveDown: () -> Void
+    let menu: () -> Menu
 
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -456,9 +459,12 @@ private struct ClashDirectReorderRowModifier: ViewModifier {
                         .disabled(!canMoveUp)
                     Button("Move Down", action: onMoveDown)
                         .disabled(!canMoveDown)
+                    menu()
                 }
                 .accessibilityAction(named: "Move Up", onMoveUp)
                 .accessibilityAction(named: "Move Down", onMoveDown)
+        } else if Menu.self != EmptyView.self {
+            content.contextMenu(menuItems: menu)
         } else {
             content
         }

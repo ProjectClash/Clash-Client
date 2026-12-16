@@ -409,6 +409,22 @@ targets:
       - $(TARGET_BUILD_DIR)/$(PUBLIC_HEADERS_FOLDER_PATH)/Clash.objc.h
       - $(TARGET_BUILD_DIR)/$(PUBLIC_HEADERS_FOLDER_PATH)/Universe.objc.h
       - $(TARGET_BUILD_DIR)/$(PUBLIC_HEADERS_FOLDER_PATH)/Clash.h
+  ClashDNSPolicyTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+    - Tests/DNSPolicy
+    - Sources/ConfigStore/OrderedJSON.swift
+    - Sources/ConfigUI/OverridePatch.swift
+    - Sources/ConfigUI/DNSOverrideEditorView.swift
+    dependencies:
+    - package: ClashClientKit
+    - package: ClashClientUI
+    - target: ClashMacCore
+      embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(CLASH_BUNDLE_BASE).dns-policy-tests
   ClashmacOS:
     type: application
     platform: macOS
@@ -904,6 +920,14 @@ targets:
       embed: false
     - sdk: NetworkExtension.framework
 schemes:
+  ClashDNSPolicyTests:
+    build:
+      targets:
+        ClashDNSPolicyTests:
+        - test
+    test:
+      targets:
+      - ClashDNSPolicyTests
   ClashiOS:
     build:
       targets:

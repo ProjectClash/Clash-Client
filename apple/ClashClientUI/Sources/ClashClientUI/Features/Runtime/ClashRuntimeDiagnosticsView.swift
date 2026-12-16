@@ -690,6 +690,10 @@ public struct ClashDNSQueryCapabilities {
 }
 
 public struct ClashDNSQueryView: View {
+    private let policyKey: String?
+    #if os(macOS)
+    @State private var lastQuery: (host: String, type: String, milliseconds: Int)?
+    #endif
     private let isConnected: Bool
     private let capabilities: ClashDNSQueryCapabilities
 
@@ -705,9 +709,14 @@ public struct ClashDNSQueryView: View {
     @State private var maintenanceResult: String?
 
     public init(
+        policyKey: String? = nil,
         isConnected: Bool,
         capabilities: ClashDNSQueryCapabilities
     ) {
+        self.policyKey = policyKey
+        #if os(macOS)
+        _name = State(initialValue: policyKey.flatMap(ClashDNSPolicyKey.queryHost) ?? "")
+        #endif
         self.isConnected = isConnected
         self.capabilities = capabilities
     }
@@ -715,6 +724,16 @@ public struct ClashDNSQueryView: View {
     public var body: some View {
         List {
             Section {
+                #if os(macOS)
+                if let policyKey {
+                    Text(verbatim: policyKey).font(.body.monospaced())
+                    Text("Enter a specific hostname to test with the running configuration.")
+                        .foregroundStyle(.secondary)
+                    if !isConnected {
+                        Text("Connect Clash first").foregroundStyle(.secondary)
+                    }
+                }
+                #endif
                  
                  
                  
@@ -781,6 +800,15 @@ public struct ClashDNSQueryView: View {
                 explainSection(explain, answerSource: answerSource)
             }
 
+            #if os(macOS)
+            if let lastQuery, result != nil {
+                LabeledContent {
+                    Text(clash: .format("%@ ms", [String(lastQuery.milliseconds)]))
+                } label: {
+                    Text(verbatim: "\(lastQuery.host) · \(lastQuery.type)")
+                }
+            }
+            #endif
             if let result {
                 resultSections(result)
             }
@@ -1056,13 +1084,16 @@ public struct ClashDNSQueryView: View {
     }
 
     private var normalizedName: String {
-        name.trimmingCharacters(
-            in: .whitespacesAndNewlines
-        )
+        #if os(macOS)
+        if policyKey != nil { return ClashDNSPolicyKey.queryHost(name) ?? "" }
+        #endif
+        return name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private func runQuery() async {
-        guard !normalizedName.isEmpty else { return }
+        let host = normalizedName
+        let recordType = type
+        guard !host.isEmpty, !isQuerying, isConnected else { return }
         isQuerying = true
          
          
@@ -1088,10 +1119,19 @@ public struct ClashDNSQueryView: View {
          
          
         if let explainer = capabilities.explain {
-            explain = await explainer(normalizedName, type)
+            explain = await explainer(host, recordType)
         }
 
-        let answer = await capabilities.query(normalizedName, type)
+        #if os(macOS)
+        let start = ContinuousClock.now
+        #endif
+        let answer = await capabilities.query(host, recordType)
+        #if os(macOS)
+        if policyKey != nil {
+            let elapsed = start.duration(to: .now).components
+            lastQuery = (host, recordType, Int(elapsed.seconds * 1_000 + elapsed.attoseconds / 1_000_000_000_000_000))
+        }
+        #endif
         result = answer.result
         answerSource = answer.answerSource
 

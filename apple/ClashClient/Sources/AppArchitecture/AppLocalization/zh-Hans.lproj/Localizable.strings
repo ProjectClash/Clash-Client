@@ -4687,3 +4687,10 @@
 "“%@”: the link can't be downloaded right now, so the script included in the module is used." = "「%@」的链接暂时下载不了，先用模块里写的脚本";
 "↑%@ · ↓%@" = "↑%1$@ · ↓%2$@";
 "≈ figures are estimates: entry count × a measured slope, or the staged file's size on disk." = "≈ 为估算值：按条数估算，或按文件在磁盘上的大小";
+
+"Edit Match" = "编辑匹配目标";
+"Test DNS" = "测试 DNS";
+"Enter a specific hostname to test with the running configuration." = "请输入具体主机名。查询使用当前运行中的配置。";
+"This match is already used by another DNS policy." = "另一条 DNS 策略已使用此匹配目标。";
+"This DNS policy has changed. Reopen the editor." = "此 DNS 策略已更改，请重新打开编辑器。";
+"Check the DNS policy matches and resolvers before saving." = "请检查 DNS 策略的匹配目标和解析器后再保存。";
