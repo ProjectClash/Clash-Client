@@ -21,6 +21,9 @@ enum ProfileDNSDraftError: LocalizedError, Equatable {
 struct ProfileDNSDraft: Equatable {
     let profileID: String
     var patchJSON: String
+    #if os(macOS)
+    private let originalDNS: OrderedJSON?
+    #endif
      
      
     var dnsOverridesProfiles: Bool?
@@ -29,6 +32,9 @@ struct ProfileDNSDraft: Equatable {
         profileID = profile.id
         dnsOverridesProfiles = profile.override.dnsOverridesProfiles
         patchJSON = profile.override.patchJSON
+        #if os(macOS)
+        originalDNS = OverridePatch(patchJSON: profile.override.patchJSON).topLevelNode("dns")
+        #endif
     }
 
     func applying(
@@ -41,6 +47,11 @@ struct ProfileDNSDraft: Equatable {
 
         var settings = facade.snapshot(for: profile)
         var latestPatch = OverridePatch(patchJSON: settings.override.patchJSON)
+        #if os(macOS)
+        guard latestPatch.topLevelNode("dns") == originalDNS else {
+            throw ProfileDNSDraftError.profileChanged
+        }
+        #endif
         latestPatch.replaceDNS(with: OverridePatch(patchJSON: patchJSON))
         settings.override.patchJSON = latestPatch.patchJSON
         return facade.applying(settings, to: profile)

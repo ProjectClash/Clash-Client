@@ -29,7 +29,6 @@ typealias DNSOverrideTriState = ClashDNSTriState
  
 struct DNSOverrideDraft {
     static let inheritedMode = ClashDNSOverrideDraft.inheritedMode
-    static let policySeparator = " | "
 
      
 
@@ -177,11 +176,11 @@ struct DNSOverrideDraft {
     var fakeIPFilterMode: String
     var fakeIPTTL: String
     var defaultNameserver: [String]
-    var nameserverPolicy: [KeyValueListEditor.Entry]
+    var nameserverPolicy: [ClashDNSPolicyEntry]
     var nameserver: [String]
     var fallback: [String]
     var proxyServerNameserver: [String]
-    var proxyServerNameserverPolicy: [KeyValueListEditor.Entry]
+    var proxyServerNameserverPolicy: [ClashDNSPolicyEntry]
     var directNameserver: [String]
     var directNameserverFollowPolicy: DNSOverrideTriState
     var cacheAlgorithm: String
@@ -415,23 +414,11 @@ struct DNSOverrideDraft {
         result.fakeIPFilterMode = fakeIPFilterMode
         result.fakeIPTTL = fakeIPTTL
         result.defaultNameserver = defaultNameserver
-        result.nameserverPolicy = nameserverPolicy.map {
-            ClashDNSPolicyEntry(
-                key: $0.key,
-                resolvers: Self.policyServers($0.value)
-            )
-        }
+        result.nameserverPolicy = nameserverPolicy
         result.nameserver = nameserver
         result.fallback = fallback
         result.proxyServerNameserver = proxyServerNameserver
-        result.proxyServerNameserverPolicy =
-            proxyServerNameserverPolicy.map {
-                ClashDNSPolicyEntry(
-                    key: $0.key,
-                    resolvers:
-                        Self.policyServers($0.value)
-                )
-            }
+        result.proxyServerNameserverPolicy = proxyServerNameserverPolicy
         result.directNameserver = directNameserver
         result.directNameserverFollowPolicy =
             directNameserverFollowPolicy
@@ -446,9 +433,6 @@ struct DNSOverrideDraft {
     }
 
     mutating func apply(_ value: ClashDNSOverrideDraft) {
-        let previousNameserverPolicy = nameserverPolicy
-        let previousProxyPolicy = proxyServerNameserverPolicy
-
         overrideDNS = value.overrideDNS
         preferH3 = value.preferH3
         ipv6 = value.ipv6
@@ -464,30 +448,11 @@ struct DNSOverrideDraft {
         fakeIPFilterMode = value.fakeIPFilterMode
         fakeIPTTL = value.fakeIPTTL
         defaultNameserver = value.defaultNameserver
-        nameserverPolicy = value.nameserverPolicy.map { entry in
-            Self.policyEntry(
-                key: entry.key,
-                resolvers: entry.resolvers,
-                valueWasArray:
-                    previousNameserverPolicy.first { previous in
-                        previous.key == entry.key
-                    }?.valueWasArray ?? false
-            )
-        }
+        nameserverPolicy = value.nameserverPolicy
         nameserver = value.nameserver
         fallback = value.fallback
         proxyServerNameserver = value.proxyServerNameserver
-        proxyServerNameserverPolicy =
-            value.proxyServerNameserverPolicy.map { entry in
-                Self.policyEntry(
-                    key: entry.key,
-                    resolvers: entry.resolvers,
-                    valueWasArray:
-                        previousProxyPolicy.first { previous in
-                            previous.key == entry.key
-                        }?.valueWasArray ?? false
-                )
-            }
+        proxyServerNameserverPolicy = value.proxyServerNameserverPolicy
         directNameserver = value.directNameserver
         directNameserverFollowPolicy =
             value.directNameserverFollowPolicy
@@ -531,80 +496,77 @@ struct DNSOverrideDraft {
 
     private static func policyEntries(
         _ entries: [(key: String, value: OrderedJSON)]?
-    ) -> [KeyValueListEditor.Entry] {
+    ) -> [ClashDNSPolicyEntry] {
         (entries ?? []).compactMap { key, value in
             switch value {
             case .string(let text):
-                KeyValueListEditor.Entry(
-                    key: key,
-                    value: text
-                )
+                return ClashDNSPolicyEntry(key: key, resolvers: [text])
             case .array(let items):
-                KeyValueListEditor.Entry(
-                    key: key,
-                    value: items.compactMap {
-                        if case .string(let text) = $0 {
-                            return text
-                        }
-                        return nil
-                    }.joined(separator: policySeparator),
-                    valueWasArray: true
-                )
+                let servers = items.compactMap { item -> String? in
+                    guard case .string(let text) = item else { return nil }
+                    return text
+                }
+                return ClashDNSPolicyEntry(key: key, resolvers: servers, valueWasArray: true)
             default:
-                nil
+                return nil
             }
         }
-    }
-
-    private static func policyServers(
-        _ value: String
-    ) -> [String] {
-        value.components(separatedBy: policySeparator)
-            .map {
-                $0.trimmingCharacters(
-                    in: .whitespacesAndNewlines
-                )
-            }
-            .filter { !$0.isEmpty }
-    }
-
-    private static func policyEntry(
-        key: String,
-        resolvers: [String],
-        valueWasArray: Bool
-    ) -> KeyValueListEditor.Entry {
-        KeyValueListEditor.Entry(
-            key: key,
-            value: resolvers.joined(
-                separator: policySeparator
-            ),
-            valueWasArray:
-                valueWasArray || resolvers.count > 1
-        )
     }
 
     private static func policyOrdered(
-        _ entries: [KeyValueListEditor.Entry]
+        _ entries: [ClashDNSPolicyEntry]
     ) -> [(key: String, value: OrderedJSON)]? {
-        var result: [(key: String, value: OrderedJSON)] = []
-        var seen = Set<String>()
-        for entry in entries {
-            let key = entry.key.trimmingCharacters(
-                in: .whitespacesAndNewlines
-            )
-            let resolvers = policyServers(entry.value)
-            guard !key.isEmpty,
-                  !resolvers.isEmpty,
-                  seen.insert(key).inserted
-            else {
-                continue
+        guard !entries.isEmpty else { return nil }
+        return entries.map { entry in
+            let value: OrderedJSON
+            if entry.valueWasArray != true, entry.resolvers.count == 1 {
+                value = .string(entry.resolvers[0])
+            } else {
+                value = .array(entry.resolvers.map(OrderedJSON.string))
             }
-            let value: OrderedJSON =
-                entry.valueWasArray || resolvers.count > 1
-                ? .array(resolvers.map(OrderedJSON.string))
-                : .string(resolvers[0])
-            result.append((key, value))
+            return (entry.key.trimmingCharacters(in: .whitespacesAndNewlines), value)
         }
-        return result.isEmpty ? nil : result
     }
+
+    #if os(macOS)
+    // A policy-only save must not normalize other DNS settings or the sibling mapping.
+    func patchJSON(applying value: ClashDNSOverrideDraft) throws -> String {
+        let original = sharedDraft
+        var otherSettings = value
+        otherSettings.nameserverPolicy = original.nameserverPolicy
+        otherSettings.proxyServerNameserverPolicy = original.proxyServerNameserverPolicy
+        var patch = OverridePatch(patchJSON: sourcePatchJSON)
+        let policies = [
+            ("nameserver-policy", original.nameserverPolicy, value.nameserverPolicy),
+            ("proxy-server-nameserver-policy", original.proxyServerNameserverPolicy, value.proxyServerNameserverPolicy),
+        ]
+        for (field, previous, updated) in policies {
+            guard previous != updated || otherSettings != original else { continue }
+            // Refuse a lossy rewrite of an unsupported mapping (e.g. mixed value types).
+            if let node = patch.topLevelNode("dns")?.node(at: [field]),
+               node != .object(Self.policyOrdered(previous) ?? []) {
+                throw PolicyWriteError.invalidMapping
+            }
+            var seen = Set<String>()
+            for entry in updated {
+                let key = entry.key.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard seen.insert(key).inserted, ClashDNSPolicyKey.rejectionReason(key) == nil,
+                      !entry.resolvers.isEmpty else { throw PolicyWriteError.invalidMapping }
+            }
+            patch.setDNSPolicy(field, Self.policyOrdered(updated))
+        }
+        if otherSettings == original { return patch.patchJSON }
+        var combined = self
+        combined.apply(value)
+        return combined.buildPatchJSON()
+    }
+
+    enum PolicyWriteError: LocalizedError {
+        case invalidMapping
+
+        var errorDescription: String? {
+            NSLocalizedString("Check the DNS policy matches and resolvers before saving.", comment: "")
+        }
+    }
+    #endif
 }

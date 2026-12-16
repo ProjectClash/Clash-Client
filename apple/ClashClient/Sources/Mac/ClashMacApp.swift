@@ -5156,7 +5156,7 @@ private final class ClashMacSceneModel: ObservableObject {
             return configurationPage { profile in
                 AnyView(CurrentConfigurationSettingsHost(profiles: profiles, profile: profile) { settings, reread in
                     ProfileProjectionLoader(profile: profile, model: profiles) { projected in
-                        ProfileDNSSettingsAdapter(profile: settings.profile, sourceYAML: projected,
+                        ProfileDNSSettingsAdapter(profile: settings.profile, command: self.command, sourceYAML: projected,
                                                   saveHosts: {
                                                       try await profiles.updateHosts($0, readAs: settings)
                                                       await reread()
