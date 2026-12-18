@@ -147,6 +147,10 @@ struct ProxiesOverviewModel: Equatable, Sendable {
          
          
         var allowsOfflineConfiguredRoute: Bool { isManual || configuredSelection != nil }
+
+        func mayHold(_ name: String) -> Bool {
+            memberTotal != nil || members.contains { $0.name == name }
+        }
     }
 
     struct Provider: Identifiable, Hashable, Sendable {
@@ -808,11 +812,7 @@ struct ProxiesOverviewModel: Equatable, Sendable {
             proxies: proxies,
             groups: groups.map { group in
                 guard !group.isSynthesized else { return group }
-                let stored = selectedMap[group.name].flatMap { selected in
-                    group.members.contains(where: { $0.name == selected })
-                        ? selected
-                        : nil
-                }
+                let stored = selectedMap[group.name].flatMap { group.mayHold($0) ? $0 : nil }
                 let selection = stored ?? group.defaultSelection
                 guard selection != group.configuredSelection else {
                     return group
@@ -829,7 +829,9 @@ struct ProxiesOverviewModel: Equatable, Sendable {
                     hidden: group.hidden,
                     isSynthesized: group.isSynthesized,
                     icon: group.icon,
-                    drawsFromProviders: group.drawsFromProviders
+                    drawsFromProviders: group.drawsFromProviders,
+                    memberTotal: group.memberTotal,
+                    carriedSelection: group.carriedSelection
                 )
             },
             providers: providers,

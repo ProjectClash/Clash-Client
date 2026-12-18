@@ -7543,7 +7543,7 @@ final class ProfilesViewModel: ObservableObject {
         } else {
             guard let targetGroup = catalog.groups.first(where: { $0.name == group }),
                   ProxyGroupControlKind(rawType: targetGroup.type).acceptsMemberChoice,
-                  targetGroup.members.contains(where: { $0.name == member }) else {
+                  targetGroup.mayHold(member) else {
                 throw PipelineError.sourceUnavailable("the selected proxy is no longer available")
             }
         }
