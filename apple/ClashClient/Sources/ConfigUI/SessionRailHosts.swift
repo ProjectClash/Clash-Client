@@ -71,7 +71,7 @@ struct ProxiesNoConfigurationPage: View {
         ClashEmptyState(
             title: "No Profile",
             message:
-                "Add a profile before browsing its proxies.",
+                "Add a profile first.",
             symbol: .exclamationmarkTriangle
         )
         .modifier(ProxiesMacMoreHandOver(pages: macGroupPages, configuration: 0) {
@@ -208,15 +208,32 @@ struct ProxiesOverviewHost: View {
      
      
     @State private var ownRefusals: [String: ClashGroupActionRefusal] = [:]
+     
+     
+    @State private var signInPrompt: NodeSignInPrompt?
+     
+     
+    @State private var changeNodeRequest = ProxiesPageOpenRequest()
+    @Environment(\.clashRegularRootOpenGroup) private var openRequest
 
     var body: some View {
         ClashPerf.measure("proxies.host.body") {
             hosted
+                .environment(\.clashRegularRootOpenGroup, changeNodeRequest.signal(beside: openRequest))
+                .onChange(of: openRequest) { request in changeNodeRequest.heard(request) }
                 .clashProductModal(item: $inspectingNode, role: .form) { inspection in
                     nodeDetailSheet(for: inspection)
                 }
                 .clashProductModal(item: $scriptRun, role: .form) { run in
                     scriptResultSheet(run)
+                }
+                .nodeSignInPrompt($signInPrompt)
+                 
+                 
+                .onChange(of: nodes.signInsFinished) { _ in
+                    guard isCurrent else { return }
+                    feedback?.show(.success(title: .copy("Signed in to Tailscale"), accessibilityIdentifier: "feedback.node.sign-in"),
+                                   operation: "node.sign-in")
                 }
                  
                  
@@ -457,6 +474,9 @@ struct ProxiesOverviewHost: View {
                 : nil,
             inspectMember: { name in inspectingNode = ProxyNodeInspection(name: name) },
              
+             
+            signIn: wiring.signIn,
+             
             nodeScripts: current ? offeredNodeScripts : [],
             runNodeScript: current ? nodeScriptRunner : nil,
             initiallyExpandedGroup: initiallyExpandedGroup,
@@ -489,7 +509,7 @@ struct ProxiesOverviewHost: View {
             Text(clash: providerUpdateFailure ?? .verbatim(""))
         }
         .alert(
-            "Update applies at the next activation",
+            "Updates the next time you connect",
             isPresented: Binding(
                 get: { providerUpdateDeferred != nil },
                 set: { if !$0 { providerUpdateDeferred = nil } }
@@ -583,6 +603,7 @@ struct RulesOverviewHost: View {
      
     let openProxiesGroup: ((String) -> Void)?
     var ownsNavigationContainer = true
+     
      
      
      
@@ -1385,6 +1406,11 @@ struct SessionRulesRailRoot: View {
                 profile: profile,
                 openProxiesGroup: openProxiesGroup,
                 ownsNavigationContainer: false,
+                 
+                 
+                 
+                 
+                profileID: macPage == nil ? profile.id : nil,
                 macPage: macPage
             )
         } else {
@@ -1467,10 +1493,17 @@ extension ProxiesOverviewHost {
      
     @MainActor
     static func runtimeFacts(of nodes: NodesModel, isConnected: Bool, profileID: String) -> ProxiesRuntimeFacts {
-        ProxiesRuntimeFacts(
-            delays: nodes.delays,
+         
+         
+         
+        let measuresHere = nodes.measuresOffline && (isConnected || !nodes.tunnelIsUp)
+        let own = measuresHere && !isConnected && nodes.offlineReadings.profileID == profileID
+            ? nodes.offlineReadings : OfflineNodeReadings()
+        let urls = own.delays.isEmpty ? [] : NodeInventory.readingURLs(of: nodes.groups)
+        return ProxiesRuntimeFacts(
+            delays: own.over(nodes.delays, readingURLs: urls),
             defaultDelayTestURL: nodes.defaultDelayTestURL,
-            failureReasons: nodes.failureReasons,
+            failureReasons: own.over(reasons: nodes.failureReasons, readingURLs: urls),
             coreFailureReasons: nodes.coreFailureReasons,
              
              
@@ -1487,7 +1520,9 @@ extension ProxiesOverviewHost {
             catalog: isConnected || nodes.offlineGroupsProfileID == profileID ? nodes.groups : [],
             runtimeNodes: nodes.runtimeProxies,
             providerCatalog: nodes.runtimeProviderCatalog,
-            isAuthoritative: nodes.isRuntimeAvailable
+            isAuthoritative: nodes.isRuntimeAvailable,
+            offlineConfiguration: measuresHere ? profileID : nil,
+            offlineTesting: own.profileID == nil ? [] : nodes.offlineTesting
         )
     }
 
@@ -1585,6 +1620,14 @@ extension ProxiesOverviewHost {
          
         let again = reprepare
         var sheet = made
+         
+         
+         
+         
+        if isCurrent, nodes.signInLink(for: inspection.name) != nil {
+            let name = inspection.name
+            sheet.signIn = { signIn(name) }
+        }
          
          
         sheet.shownName = ConfigurationComposer.displayName(forComposedName: inspection.name,
@@ -1704,6 +1747,7 @@ extension ProxiesOverviewHost {
         var refreshCatalog: (() -> Void)?
         var unpinGroup: ((String) -> Void)?
         var testMember: ((String, String?) -> Void)?
+        var signIn: ((String) -> Void)?
     }
 
     fileprivate var liveWiring: LiveWiring {
@@ -1737,7 +1781,11 @@ extension ProxiesOverviewHost {
         wiring.cancelLatency = { Task { await nodes.cancelLatencyTests(reason: .requested) } }
         wiring.refreshCatalog = { Task { await nodes.refresh() } }
         wiring.unpinGroup = { group in Task { await nodes.unfix(group: group) } }
-        wiring.testMember = { name, group in Task { await nodes.test(name, inGroup: group) } }
+        let shown = profile.id
+        wiring.testMember = { name, group in
+            Task { await nodes.test(name, inGroup: group, offlineProfileID: shown) }
+        }
+        wiring.signIn = { node in signInPrompt = signIn(node) }
         return wiring
     }
 
@@ -1772,6 +1820,19 @@ extension ProxiesOverviewHost {
         guard !Task.isCancelled else { return }
         pageConfiguration = ProxiesPageConfiguration.make(profileID: id, name: name, workingProfileID: working,
                                                           library: library, locale: locale)
+    }
+
+     
+     
+     
+    fileprivate func signIn(_ node: String) -> NodeSignInPrompt? {
+        let nodes = nodes
+        let open = { nodes.signIn(node: node, open: ModulePageModel.openInSystem) }
+        guard let group = nodes.groupToSwitchBeforeSignIn(of: node) else {
+            open()
+            return nil
+        }
+        return NodeSignInPrompt(group: group, change: { changeNodeRequest.open(group, after: openRequest) }, open: open)
     }
 
      

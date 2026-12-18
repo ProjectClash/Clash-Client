@@ -30,6 +30,10 @@ struct ConfigurationCreationAdapter: View {
     var changed: ((ConfigurationLibrarySnapshot) -> Void)? = nil
     var editingProfileID: String? = nil
     var editingStep: ConfigurationCreationDraft.Step? = nil
+     
+     
+     
+    var takesEveryNode = false
 
      
      
@@ -220,6 +224,7 @@ struct ConfigurationCreationAdapter: View {
              
              
             legacyPayloads = try await model.configurationLegacyNodeSources(in: library)
+            if editingProfileID == nil, takesEveryNode { _ = draft.takeEveryNode(in: library) }
              
              
             baseline = draft
@@ -345,6 +350,7 @@ struct ConfigurationCreationAdapter: View {
                                                       renames: candidate.label != baseline.label)
                 } else {
                     _ = try await model.createConfiguration(candidate,generation:library.generation,id:creationID)
+                    await model.useFirstConfiguration(creationID)
                 }
                  
                  
@@ -376,6 +382,8 @@ struct ConfigurationNodeSourceAdapter: View {
     var hostedSave: ClashHostedSave? = nil
     var isFirstConfigurationStep = false
     var tabHeader: ((Bool) -> AnyView)? = nil
+     
+    var joining: CustomNodesJoining? = nil
     let accept: (ConfigurationSourcePayload) async throws -> Void
      
      
@@ -421,6 +429,7 @@ struct ConfigurationNodeSourceAdapter: View {
             },
             onSaved: { if !isFirstConfigurationStep { dismiss.closeModalOrDismiss() } },
             libraryDraft: true, isFirstConfigurationStep: isFirstConfigurationStep,
+            joining: joining,
             renameNode: { _, _ in })
         .clashProductModalRoot(title: .copy(isFirstConfigurationStep ? "Create Nodes 1/2" : ClashConfigurationAddition.nodes.title))
         .clashCapturesDismiss(dismiss)
@@ -498,6 +507,12 @@ enum ConfigurationSourceUpdate {
 
      
      
+    struct NotUsed: ClashAuthoredError {
+        var displayText: ClashDisplayText { .copy(ProfilesViewModel.putBackKey) }
+    }
+
+     
+     
      
     private static func sourceAndItsCollections(_ source: ConfigurationSourceRecord, replacingRules: Bool,
                                                 model: ProfilesViewModel, locale: Locale,
@@ -534,7 +549,14 @@ enum ConfigurationSourceUpdate {
                 + (await model.applyUpdatedCollectionsToConfigurationInUse(
                     downloaded.updatedEntries, failed: downloaded.failedEntries, coreOwned: downloaded.coreOwned,
                     scripts: .surfaced, locale: locale))
-            await model.restageConfigurationInUseOwedBySourceRefresh()
+            let owed = await model.restageOwedBySourceRefreshAnswered()
+             
+             
+             
+             
+             
+             
+            if owed.refused, !owed.putBack.contains(source.id) { throw NotUsed() }
             return (failures, outcome == .updated || !downloaded.updatedEntries.isEmpty)
         } catch {
             await model.restageConfigurationInUseOwedBySourceRefresh()
@@ -550,13 +572,13 @@ struct ConfigurationSourceUpdateConflict: ViewModifier {
     let replace: () -> Void
 
     func body(content: Content) -> some View {
-        content.confirmationDialog("Update Conflict", isPresented: $isPresented, titleVisibility: .visible) {
-            Button("Use Profile URL Rules", role: .destructive, action: replace)
+        content.confirmationDialog("This Update Replaces Your Rules", isPresented: $isPresented, titleVisibility: .visible) {
+            Button("Update Anyway", role: .destructive, action: replace)
             Button("Cancel", role: .cancel) {}
         } message: { Text(Self.message) }
     }
 
-    static let message: LocalizedStringKey = "Your rule edits conflict with this update. Use the profile URL rules to replace your edits, or cancel to keep the current profile. You can copy your rule scheme before updating."
+    static let message: LocalizedStringKey = "To keep them, cancel and copy the rule scheme, then update."
 }
 
  
@@ -568,10 +590,10 @@ struct ConfigurationSourceUpdateConflictFor: ViewModifier {
     let replace: (String) -> Void
 
     func body(content: Content) -> some View {
-        content.confirmationDialog("Update Conflict",
+        content.confirmationDialog("This Update Replaces Your Rules",
                                    isPresented: Binding(get: { id != nil }, set: { if !$0 { id = nil } }),
                                    titleVisibility: .visible, presenting: id) { presented in
-            Button("Use Profile URL Rules", role: .destructive) { replace(presented) }
+            Button("Update Anyway", role: .destructive) { replace(presented) }
             Button("Cancel", role: .cancel) {}
         } message: { _ in Text(ConfigurationSourceUpdateConflict.message) }
     }
@@ -848,7 +870,7 @@ struct ConfigurationSourceImportAdapter: View {
                 pendingKind = nil
             }
             Button("Keep Editing", role: .cancel) { pendingKind = nil }
-        } message: { Text("Switching tabs discards what you have not saved.") }
+        } message: { Text("If you switch now, unsaved changes are lost.") }
     }
     private func close() { if let finishImport { finishImport() } else { dismiss.closeModalOrDismiss() } }
 }
@@ -998,6 +1020,9 @@ struct ConfigurationSourceLibraryAdapter: View {
      
     @StateObject private var quickAdd: ProfileQuickAddController
 
+     
+    @StateObject private var newcomer: NewcomerHomeModel
+
     init(model: ProfilesViewModel, library: ConfigurationLibrarySnapshot,
          changed: @escaping (ConfigurationLibrarySnapshot) -> Void, close: @escaping () -> Void,
          embedded: Bool = false, showsClose: Bool = true,
@@ -1007,6 +1032,7 @@ struct ConfigurationSourceLibraryAdapter: View {
         self.changed = changed; self.close = close
         self.embedded = embedded; self.showsClose = showsClose; self.browseCache = browseCache
         _quickAdd = StateObject(wrappedValue: ProfileQuickAddController(model: model, target: .source))
+        _newcomer = StateObject(wrappedValue: NewcomerHomeModel(profiles: model))
         _running = StateObject(wrappedValue: RunningProvidersReader(container: { [model] in model.appGroupContainer }))
     }
     @State private var ready = false
@@ -1102,11 +1128,15 @@ struct ConfigurationSourceLibraryAdapter: View {
                 pageTitle: embedded ? .copy("Node Library") : nil,
                  
                  
+                lead: embedded ? newcomer.nodesCard(tunnelIsActive: false) : nil,
+                 
+                 
                 usage: { [library, configurations, downloaders] id in
                     ClashLibraryUsageCopy.text(library.usage(ofSource: id, profiles: configurations, downloadedBy: downloaders[id] ?? []))
                 })
             .modifier(ConfigurationSourceUpdateConflictFor(id: $conflictSourceID) { id in updateSource(id, replacingRules: true) })
             .profileQuickAddPresenters(quickAdd)
+            .newcomerWizard(newcomer)
             .onAppear {
                 quickAdd.onSourceAdded = { updated in added(updated) }
             }
@@ -1309,13 +1339,14 @@ struct ConfigurationSourceLibraryAdapter: View {
             Section { addDoor("quick-add.new.node", symbol: .docBadgePlus, identifier: "configuration.library.add.node") { showsNewNode = true } }
             Section { addDoor("New Proxy Chain", symbol: .link, identifier: "configuration.library.add.chain") { showsNewChain = true } }
         } label: {
-            Image(systemName: ClashSymbol.plusCircle.rawValue).clashToolbarGlyph()
+             
+            ClashAddDoorLabel(.node)
         }
          
          
          
         .disabled(busy || libraryHeldByRun || updatingSource || !ready)
-        .accessibilityLabel(ClashCopy.key("Add Nodes"))
+        .accessibilityLabel(ClashCopy.key("Add Node"))
         .accessibilityIdentifier("configuration.library.add")
     }
 
@@ -1590,7 +1621,7 @@ private struct RuleAddPage: View {
         .alert("Discard Changes?", isPresented: $confirmsDiscard) {
             Button("Keep Editing", role: .cancel) { pendingDoor = nil }
             Button("Discard Changes", role: .destructive) { if let next = pendingDoor { door = next }; pendingDoor = nil }
-        } message: { Text("Switching tabs discards what you have not saved.") }
+        } message: { Text("If you switch now, unsaved changes are lost.") }
     }
 
     private func doors(dirty: Bool) -> some View {
@@ -2092,10 +2123,10 @@ struct ConfigurationRuleLibraryAdapter: View {
              
             Section { ruleDoor("Import Rule Set", symbol: .listBulletRectangle, identifier: "configuration.library.rules.add.rule-set") { showsRuleSetImport = true } }
         } label: {
-            Image(systemName: ClashSymbol.plusCircle.rawValue).clashToolbarGlyph()
+            ClashAddDoorLabel(.ruleScheme)
         }
         .disabled(busy || model.isNodeLibraryHeld)
-        .accessibilityLabel(ClashCopy.key("Add Rules"))
+        .accessibilityLabel(ClashCopy.key("Add Rule Scheme"))
         .accessibilityIdentifier("configuration.library.rules.add")
     }
 
@@ -2594,10 +2625,56 @@ private struct ConfigurationTowerRuleImportAdapter: View {
     }
 }
 
-private struct ConfigurationChainChoice: Identifiable, Sendable {
+struct ConfigurationChainChoice: Identifiable, Sendable {
     let hop: ConfigurationNodeChain.Hop
     let sourceLabel: String
+     
+     
+     
+    var refusal: ClashDisplayText? = nil
     var id: String { hop.source.id + "/" + hop.nodeName }
+
+     
+     
+    static func choices(in snapshot: ConfigurationLibrarySnapshot, locale: Locale,
+                        payload: (ConfigurationSourceRecord) throws -> ConfigurationSourcePayload) throws -> [ConfigurationChainChoice] {
+        var choices: [ConfigurationChainChoice] = []
+        func add(_ record: ConfigurationSourceRecord, refusing refusal: (OrderedJSON) -> ClashDisplayText?) throws {
+            guard case .array(let nodes) = try OrderedJSON.parse(payload(record).documentJSON).topLevelValue("proxies") else { return }
+            for node in nodes {
+                guard case .string(let name) = node.topLevelValue("name"), !ConfigurationNodeChain.isEntryName(name) else { continue }
+                choices.append(.init(hop: .init(source: .init(record), nodeName: name),
+                                     sourceLabel: record.displayLabel(locale: locale), refusal: refusal(node)))
+            }
+        }
+         
+         
+         
+        for record in snapshot.availableSources where record.suppliesNodes {
+            try add(record) { node in
+                if record.nodeChain != nil { return .copy("Pick a single node.") }
+                if case .string(let dialer) = node.topLevelValue("dialer-proxy"), !dialer.isEmpty, dialer != "DIRECT" {
+                    return .copy("Remove its Dialer Proxy first.")
+                }
+                return nil
+            }
+        }
+         
+         
+         
+         
+         
+        let listed = Set(choices.map(\.hop.nodeName))
+        for record in snapshot.sources where record.isRetainedSnapshot != true && record.suppliesNodes {
+            guard let owner = record.privateToConfigurationID,
+                  let configuration = snapshot.recipes.first(where: { $0.id == owner }) else { continue }
+            let before = choices.count
+            try add(record) { _ in .format("In “%@”. Add it to Node Library first.", [configuration.label]) }
+            let own = choices[before...].filter { !listed.contains($0.hop.nodeName) }
+            choices.removeSubrange(before...); choices += own
+        }
+        return choices
+    }
 }
 
  
@@ -2692,21 +2769,28 @@ struct ConfigurationChainEditor: View {
             .clashProductModal(isPresented: Binding(get: { pickingEntry != nil }, set: { if !$0 { pickingEntry = nil } }), role: .page) {
                 ClashFeatureNavigationContainer {
                     List {
-                        ForEach(choices.filter { search.isEmpty || $0.hop.nodeName.localizedCaseInsensitiveContains(search) || $0.sourceLabel.localizedCaseInsensitiveContains(search) }) { choice in
-                            Button {
-                                if pickingEntry == true { entry = choice.hop } else { exit = choice.hop }
-                                pickingEntry = nil
-                            } label: {
-                                HStack {
-                                    VStack(alignment: .leading) {
-                                        Text(verbatim: choice.hop.nodeName).foregroundStyle(.primary)
-                                        Text(verbatim: choice.sourceLabel).font(.caption).foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
-                                    Image(systemName: (pickingEntry == true ? entry : exit) == choice.hop ? ClashSymbol.checkmarkCircleFill.name : ClashSymbol.circle.name)
-                                        .foregroundStyle(.tint)
-                                }.contentShape(Rectangle())
-                            }.buttonStyle(.plain)
+                        Section {
+                            ForEach(choices.filter { search.isEmpty || $0.hop.nodeName.localizedCaseInsensitiveContains(search) || $0.sourceLabel.localizedCaseInsensitiveContains(search) }) { choice in
+                                Button {
+                                    if pickingEntry == true { entry = choice.hop } else { exit = choice.hop }
+                                    pickingEntry = nil
+                                } label: {
+                                    HStack {
+                                        VStack(alignment: .leading) {
+                                            Text(verbatim: choice.hop.nodeName).foregroundStyle(choice.refusal == nil ? .primary : .secondary)
+                                            Text(verbatim: choice.sourceLabel).font(.caption).foregroundStyle(.secondary)
+                                            if let refusal = choice.refusal { Text(clash: refusal).font(.caption).foregroundStyle(.secondary) }
+                                        }
+                                        Spacer()
+                                        if choice.refusal == nil {
+                                            Image(systemName: (pickingEntry == true ? entry : exit) == choice.hop ? ClashSymbol.checkmarkCircleFill.name : ClashSymbol.circle.name)
+                                                .foregroundStyle(.tint)
+                                        }
+                                    }.contentShape(Rectangle())
+                                }.buttonStyle(.plain).disabled(choice.refusal != nil)
+                            }
+                        } footer: {
+                            Text("Can't find your node? Add it to Node Library first.")
                         }
                     }
                     .clashProductModalSearchable(text: $search)
@@ -2736,17 +2820,7 @@ struct ConfigurationChainEditor: View {
             let locale = locale
             let loaded = try await Task.detached {
                 let snapshot = try store.snapshot()
-                var choices: [ConfigurationChainChoice] = []
-                for record in snapshot.availableSources where record.suppliesNodes && record.nodeChain == nil {
-                    let payload = try store.payload(.init(record))
-                    guard case .array(let nodes) = try OrderedJSON.parse(payload.documentJSON).topLevelValue("proxies") else { continue }
-                    for node in nodes {
-                        guard case .string(let name) = node.topLevelValue("name") else { continue }
-                        if case .string(let dialer) = node.topLevelValue("dialer-proxy"), !dialer.isEmpty, dialer != "DIRECT" { continue }
-                        choices.append(.init(hop: .init(source: .init(record), nodeName: name),
-                                             sourceLabel: record.displayLabel(locale: locale)))
-                    }
-                }
+                let choices = try ConfigurationChainChoice.choices(in: snapshot, locale: locale) { try store.payload(.init($0)) }
                 return (choices, snapshot.generation)
             }.value
             choices = loaded.0; loadedGeneration = loaded.1
@@ -3680,7 +3754,7 @@ func updateIssueMessage(_ library: ConfigurationLibrarySnapshot, sourceID: Strin
         library.recipes.first { $0.id == issue.itemID }?.label
             ?? library.sources.first { $0.id == issue.itemID }.map { $0.displayLabel(locale: locale) } ?? issue.itemID
     }
-    return ClashCopy.string("Some references are unavailable. Previous versions were kept:", locale: locale)
+    return ClashCopy.string("These weren’t updated and are still the old version:", locale: locale)
         + " " + names.joined(separator: ", ")
 }
 
@@ -3796,7 +3870,7 @@ struct ConfigurationCollectionAdapter: View {
         }
         .clashDeleteConfirmation(entry.collection.name, isPresented: $deleting,
             actionTitle: .copy("Delete Collection"),
-            message: .copy("Remove this collection from its source. Profiles that reference it must choose another collection first."),
+            message: .copy("If a profile still uses it, switch that profile to another one first."),
             identifier: "configuration.collection.delete.confirm") {
                 Task {
                     do { changed(try await model.saveConfigurationCollection(entry, definitionJSON: nil)); close() }

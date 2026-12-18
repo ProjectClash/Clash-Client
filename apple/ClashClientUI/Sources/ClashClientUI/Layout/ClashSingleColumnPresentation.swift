@@ -403,6 +403,12 @@ private struct ClashModernSingleColumnNavigationHost<Content: View>: View {
     }
 
     private func discardRoutes() {
+#if os(iOS)
+         
+         
+         
+        if !insideModal, !path.isEmpty { return }
+#endif
          
          
         for route in hostedRoutes {

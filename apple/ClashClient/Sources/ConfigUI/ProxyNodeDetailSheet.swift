@@ -260,6 +260,10 @@ struct ProxyNodeDetailSheet: View {
      
      
      
+    var signIn: (() -> NodeSignInPrompt?)? = nil
+     
+     
+     
      
     var trailingSections: AnyView? = nil
 
@@ -285,6 +289,9 @@ struct ProxyNodeDetailSheet: View {
     var body: some View {
         ClashFeatureNavigationContainer {
             Form {
+                if let signIn {
+                    ProxyNodeSignInSection(signIn: signIn, leave: { dismiss.closeModalOrDismiss() })
+                }
                 if !loaded {
                     ProgressView()
                         .frame(maxWidth: .infinity)
@@ -323,7 +330,7 @@ struct ProxyNodeDetailSheet: View {
                     ClashEmptyState(
                         title: ClashCopy.string("No Details", locale: .current),
                         message: ClashCopy.string(
-                            "Not downloaded yet — downloads after you connect",
+                            "Downloads when you connect",
                             locale: .current
                         ),
                         symbol: .infoCircle
@@ -333,7 +340,7 @@ struct ProxyNodeDetailSheet: View {
                     ClashEmptyState(
                         title: ClashCopy.string("No Details", locale: .current),
                         message: ClashCopy.string(
-                            "This node is not in the configuration or in any of its providers.",
+                            "This node isn’t in the profile in use.",
                             locale: .current
                         ),
                         symbol: .infoCircle
@@ -455,7 +462,11 @@ struct ProxyNodeDetailSheet: View {
              
              
              
-            Text(ClashCopy.key(details.summary))
+             
+             
+            if !details.summary.isEmpty {
+                Text(ClashCopy.key(details.summary))
+            }
         }
     }
 
@@ -480,8 +491,12 @@ struct ProxyNodeDetailSheet: View {
 
      
      
+     
+     
     private func valueText(_ row: ProxyProtocolDetailRow, _ written: String) -> Text {
-        row.kind == .toggle ? Text(ClashCopy.key(written)) : Text(verbatim: written)
+        if row.kind == .toggle { return Text(ClashCopy.key(written)) }
+        if let shown = row.shown, written == row.value { return Text(clash: shown) }
+        return Text(verbatim: written)
     }
 
      
@@ -576,6 +591,103 @@ struct ProxyNodeDetailSheet: View {
  
  
  
+struct ProxyNodeSignInSection: View {
+    let signIn: () -> NodeSignInPrompt?
+     
+     
+    let leave: () -> Void
+    @State private var prompt: NodeSignInPrompt?
+
+    var body: some View {
+        ClashSection("") {
+            Button { prompt = signIn().map(leaving) } label: {
+                HStack(spacing: ClashClientUI.ClashTheme.Spacing.compact) {
+                    Text(ClashCopy.key("Sign In"))
+                        .foregroundStyle(.tint)
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity, minHeight: ClashClientUI.ClashTheme.Control.fullWidthRowMinHeightOnItsOwnPlatform)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("proxy-detail.sign-in")
+            .nodeSignInPrompt($prompt)
+        } footer: {
+            Text(ClashCopy.key("Sign in to Tailscale to use this node."))
+        }
+    }
+
+     
+     
+     
+    private func leaving(_ asked: NodeSignInPrompt) -> NodeSignInPrompt {
+        NodeSignInPrompt(group: asked.group, change: {
+            asked.change()
+            DispatchQueue.main.asyncAfter(deadline: .now() + ProxyNodeDetailsView.afterTheQuestionHasGone) { leave() }
+        }, open: asked.open)
+    }
+}
+
+ 
+ 
+ 
+struct NodeSignInPrompt {
+    let group: String
+     
+    let change: () -> Void
+    let open: () -> Void
+}
+
+extension View {
+    func nodeSignInPrompt(_ prompt: Binding<NodeSignInPrompt?>) -> some View {
+        alert(
+            Text(ClashCopy.key("Change Node Before Signing In")),
+            isPresented: Binding(get: { prompt.wrappedValue != nil }, set: { if !$0 { prompt.wrappedValue = nil } }),
+            presenting: prompt.wrappedValue
+        ) { asked in
+            Button(ClashCopy.key("Change Node"), role: .cancel, action: asked.change)
+            Button(ClashCopy.key("Open Anyway"), action: asked.open)
+        } message: { asked in
+            Text(clash: .format("“%@” is using this node, so the sign-in page may not load.", [asked.group]))
+        }
+    }
+}
+
+ 
+ 
+ 
+struct ProxiesPageOpenRequest: Equatable {
+    private var asked = 0
+    private var group: String?
+     
+    private var after = 0
+     
+    private var latest: Int?
+
+     
+    mutating func heard(_ shell: ClashClientUI.ClashRootOpenGroupSignal) {
+        latest = shell.token
+    }
+
+     
+     
+    mutating func open(_ group: String, after shell: ClashClientUI.ClashRootOpenGroupSignal) {
+        asked &+= 1
+        self.group = group
+        after = latest ?? shell.token
+    }
+
+     
+    func signal(beside shell: ClashClientUI.ClashRootOpenGroupSignal) -> ClashClientUI.ClashRootOpenGroupSignal {
+        guard asked > 0 else { return shell }
+         
+        return .init(token: shell.token &+ asked, group: shell.token == after ? group : shell.group, opening: shell.opening)
+    }
+}
+
+ 
+ 
+ 
  
 struct ProxyNodeEditorSheet: View {
     let nodeName: String
@@ -615,6 +727,9 @@ struct ProxyNodeEditorSheet: View {
      
      
     var library: ProxyNodeLibraryContext? = nil
+     
+     
+    var signIn: (() -> NodeSignInPrompt?)? = nil
     @StateObject private var libraryActions = ProxyNodeLibraryActions()
 
     private func closeModal() {
@@ -660,7 +775,8 @@ struct ProxyNodeEditorSheet: View {
                         onDone: { closeModal() },
                         drawsClose: true,
                         shownName: shownName,
-                        trailingSections: librarySections
+                        trailingSections: librarySections,
+                        signIn: signIn
                     )
                      
 #if os(macOS)
@@ -680,6 +796,7 @@ struct ProxyNodeEditorSheet: View {
                     resolved: resolution,
                     failureCategory: failureCategory,
                     failureMessage: failureMessage,
+                    signIn: signIn,
                     trailingSections: librarySections
                 )
             }

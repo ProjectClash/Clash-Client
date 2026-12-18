@@ -44,7 +44,7 @@ struct MemoryBillSection: View {
              
              
             if lines.contains(where: { $0.id == "geo" }) {
-                Text(clash: .copy("GEO Rules shows the compiled artifacts' size on disk — a trim price tag; their memory is already inside Config Parse."))
+                Text(clash: .copy("GEO Rules shows the storage it takes up. The memory it uses is counted in Config Parse."))
             }
         }
     }
@@ -270,9 +270,9 @@ extension MemoryBillSection {
             out.append(Line(
                 id: "unprobed",
                 name: inFlight.map {
-                    .format("Loading “%@” When It Stopped", [$0])
+                    .format("Stopped While Loading “%@”", [$0])
                 } ?? (endedInRuleSets
-                      ? .copy("Rule Sets, Not Yet Itemised")
+                      ? .copy("Rule Sets (Total)")
                       : .copy("Unprobed")),
                 count: nil, bytes: gap, detail: .unprobed
             ))

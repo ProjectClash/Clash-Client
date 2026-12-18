@@ -9,6 +9,8 @@ import ClashClientKit
  
  
  
+ 
+ 
 public struct ClashHomeProfileChipPresentation: Equatable, Sendable {
     public enum Accessory: Equatable, Sendable {
          
@@ -36,7 +38,7 @@ public enum ClashHomeProfileChipPresenter {
             return .init(title: .copy("Not Set Up"), accessory: .picker)
         }
         if isSystemFallback {
-            return .init(title: .copy("Profile Center"), accessory: .add)
+            return .init(title: .copy("No Profile Yet"), accessory: .add)
         }
          
         return .init(title: .verbatim(selectedProfile.label), accessory: .picker)

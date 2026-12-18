@@ -58,8 +58,9 @@ final class NodeProfilePreferencesStore {
         }
     }
 
-    func load() -> ActiveNodeProfileState? {
-        guard let id = activeProfileID(),
+     
+    func load(profileID: String? = nil) -> ActiveNodeProfileState? {
+        guard let id = profileID ?? activeProfileID(),
               let profile = profileStore.load().first(where: { $0.id == id }) else { return nil }
         return ActiveNodeProfileState(
             profileID: id,
@@ -72,8 +73,10 @@ final class NodeProfilePreferencesStore {
     }
 
      
-    func saveSelection(group: String, proxy: String) {
-        updateActive { profile in
+     
+     
+    func saveSelection(group: String, proxy: String, profileID: String? = nil) {
+        update(profileID) { profile in
             profile.noteReaderPick(group: group, member: proxy)
         }
     }
@@ -96,8 +99,8 @@ final class NodeProfilePreferencesStore {
      
      
     @discardableResult
-    func clearSelection(group: String) -> Bool {
-        updateActive { profile in
+    func clearSelection(group: String, profileID: String? = nil) -> Bool {
+        update(profileID) { profile in
             profile.selectedMap.removeValue(forKey: group)
             if group == Self.globalGroupName { profile.globalPickedByReader = nil }
         }
@@ -113,8 +116,8 @@ final class NodeProfilePreferencesStore {
      
      
     @discardableResult
-    func restoreSelection(group: String, proxy: String) -> Bool {
-        updateActive { profile in
+    func restoreSelection(group: String, proxy: String, profileID: String? = nil) -> Bool {
+        update(profileID) { profile in
             profile.selectedMap[group] = proxy
         }
     }
@@ -128,7 +131,13 @@ final class NodeProfilePreferencesStore {
 
     @discardableResult
     private func updateActive(_ mutate: (inout Profile) -> Void) -> Bool {
-        guard let id = activeProfileID() else { return false }
+        update(nil, mutate)
+    }
+
+     
+    @discardableResult
+    private func update(_ profileID: String?, _ mutate: (inout Profile) -> Void) -> Bool {
+        guard let id = profileID ?? activeProfileID() else { return false }
         do {
              
              

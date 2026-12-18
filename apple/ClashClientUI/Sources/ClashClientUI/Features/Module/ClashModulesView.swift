@@ -146,7 +146,7 @@ public struct ClashModulesView<AddModule: View, QuickAdd: View>: View {
                 macToolbarControls
             }
 #else
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItemGroup(placement: .primaryAction) {
                 toolbarControls
             }
 #endif
@@ -348,33 +348,30 @@ public struct ClashModulesView<AddModule: View, QuickAdd: View>: View {
 
      
      
+    @ViewBuilder
     private var toolbarControls: some View {
-        let reorders = snapshot.modules.count > 1
-        return ControlGroup {
-            if reorders {
+        if snapshot.modules.count > 1 {
+            ControlGroup {
                 Button {
                     showsReorder = true
                 } label: {
                     Image(systemName: ClashSymbol.arrowUpArrowDown.rawValue)
                         .clashToolbarGlyph()
-                        .clashToolbarCapsuleEnd(.leading)
                 }
                 .accessibilityLabel(Text("Reorder Modules"))
                 .accessibilityIdentifier("modules.reorder")
-                ClashToolbarDivider()
             }
-            Button {
-                addMode = .link
-            } label: {
-                Image(systemName: ClashSymbol.plusCircle.rawValue)
-                    .clashToolbarGlyph()
-                    .clashToolbarCapsuleEnd(reorders ? .trailing : [])
-            }
-            .accessibilityLabel(Text("Add Module"))
-            .accessibilityIdentifier("modules.add.toolbar")
+            .disabled(snapshot.isBusy)
+            .clashReaderControlGroupStyle()
+        }
+        Button {
+            addMode = .link
+        } label: {
+            ClashAddDoorLabel(.module)
         }
         .disabled(snapshot.isBusy)
-        .clashReaderControlGroupStyle()
+        .accessibilityLabel(Text("Add Module"))
+        .accessibilityIdentifier("modules.add.toolbar")
     }
 
 #if os(macOS)
@@ -386,9 +383,10 @@ public struct ClashModulesView<AddModule: View, QuickAdd: View>: View {
         Button {
             addMode = .link
         } label: {
-            Label { Text("Add Module") } icon: { Image(systemName: ClashSymbol.plus.rawValue) }
+             
+             
+            Text("Add Module")
         }
-        .help(Text("Add Module"))
         .disabled(snapshot.isBusy)
         .accessibilityIdentifier("modules.add.toolbar")
         if snapshot.canRefreshAll {
@@ -416,8 +414,10 @@ public struct ClashModulesView<AddModule: View, QuickAdd: View>: View {
 #if os(macOS)
          
          
+         
         return Section {
             rows
+                .onMove(perform: dragsTheOrder)
         } header: {
             Text("Modules")
         } footer: {
@@ -512,6 +512,16 @@ public struct ClashModulesView<AddModule: View, QuickAdd: View>: View {
 
 #if os(macOS)
      
+     
+     
+    private var dragsTheOrder: ((IndexSet, Int) -> Void)? {
+        guard snapshot.modules.count > 1 else { return nil }
+        let snapshot = self.snapshot, perform = self.perform
+        return { offsets, destination in
+            if let order = snapshot.order(moving: offsets, to: destination) { perform(.moveModules(order)) }
+        }
+    }
+
      
      
      

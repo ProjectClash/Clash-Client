@@ -353,8 +353,8 @@ enum NodeSourceDetailCopy {
      
      
     static func deletionKeepsChains(_ count: Int) -> ClashDisplayText {
-        count == 1 ? .copy("A configuration using it through a proxy chain keeps this link's current nodes and no longer follows it.")
-                   : .format("The %@ configurations using it through proxy chains keep this link's current nodes and no longer follow it.", [String(count)])
+        count == 1 ? .copy("A profile uses this link in a proxy chain. It keeps the nodes it has, but they no longer update.")
+                   : .format("%@ profiles use this link in proxy chains. They keep the nodes they have, but those no longer update.", [String(count)])
     }
 
     static let builtinCannotBeDeleted: ClashDisplayText = .copy("Built-in node sources can’t be deleted.")
@@ -643,20 +643,20 @@ enum NodeSourceEditReach {
                                     : "The change reaches no configuration; %@ original configurations download straight from the link.", [m])
             }
             if rulesOnly > 0 { return .copy("The change reaches no configuration: those using this source read only its rules.") }
-            return .copy("No configuration uses this source; the change does not affect the running configuration.")
+            return .copy("No profile uses this source yet, so your connection isn’t affected.")
         }
         guard isLink else {
             return .format(one ? "The change is used in %@ configuration." : "The change is used in %@ configurations.", [n])
         }
         guard downloading > 0 else {
-            return .format(one ? "The change is used in %@ configuration; the link's next update brings back the link's own content."
-                               : "The change is used in %@ configurations; the link's next update brings back the link's own content.", [n])
+            return .format(one ? "Profiles that get this change: %@. The link’s next update undoes it."
+                               : "Profiles that get this change: %@. The link’s next update undoes it.", [n])
         }
         switch (one, oneM) {
-        case (true, true): return .format("The change is used in %@ configuration; the link's next update brings back the link's own content. %@ more original configuration downloads this link directly, and the change here does not reach it.", [n, m])
-        case (true, false): return .format("The change is used in %@ configuration; the link's next update brings back the link's own content. %@ more original configurations download this link directly, and the change here does not reach them.", [n, m])
-        case (false, true): return .format("The change is used in %@ configurations; the link's next update brings back the link's own content. %@ more original configuration downloads this link directly, and the change here does not reach it.", [n, m])
-        case (false, false): return .format("The change is used in %@ configurations; the link's next update brings back the link's own content. %@ more original configurations download this link directly, and the change here does not reach them.", [n, m])
+        case (true, true): return .format("Profiles that get this change: %@. The link’s next update undoes it. Original configurations that don’t get it: %@.", [n, m])
+        case (true, false): return .format("Profiles that get this change: %@. The link’s next update undoes it. Original configurations that don’t get it: %@.", [n, m])
+        case (false, true): return .format("Profiles that get this change: %@. The link’s next update undoes it. Original configurations that don’t get it: %@.", [n, m])
+        case (false, false): return .format("Profiles that get this change: %@. The link’s next update undoes it. Original configurations that don’t get it: %@.", [n, m])
         }
     }
 }
@@ -806,7 +806,9 @@ struct NodeSourceDetailPage: View {
                 }
             }
             .clashProductModal(isPresented: $addsNode, role: .page) {
-                ConfigurationNodeSourceAdapter { imported in
+                ConfigurationNodeSourceAdapter(joining: facts.map {
+                    CustomNodesJoining(name: $0.record.displayLabel(locale: locale), count: $0.nodes.count)
+                }) { imported in
                     guard let record = facts?.record,
                           case .array(let nodes) = try OrderedJSON.parse(imported.documentJSON).topLevelValue("proxies"),
                           nodes.count == 1 else { throw ConfigurationLibraryError.unreadable }
@@ -884,7 +886,7 @@ struct NodeSourceDetailPage: View {
             } header: {
                 Text(clash: .copy("Profile URL"))
             } footer: {
-                Text(clash: .copy("Profile URL updates replace local node edits."))
+                Text(clash: .copy("After an update, nodes you changed go back to how they were."))
             }
         }
     }
@@ -1053,7 +1055,7 @@ struct NodeSourceDetailPage: View {
             }
         } footer: {
             if facts.record.isRetainedSnapshot == true {
-                Text(clash: .copy("This saved copy no longer receives source updates."))
+                Text(clash: .copy("This is a saved copy. It no longer updates."))
             }
         }
     }

@@ -99,19 +99,27 @@ enum GlobalModeConfirmation {
      
      
     static let switchNotConfirmed =
-        "Clash couldn't confirm what GLOBAL is set to, so Global mode wasn't turned on. Try again in a moment."
+        "Didn’t switch. Try again in a moment."
+
+     
+     
+     
+    @MainActor
+    static func notConfirmedSentence(reconnect: Bool) -> String {
+        reconnect ? NodesModel.whatRunsIsNotKnown : switchNotConfirmed
+    }
 
      
      
      
     static let putBackToRule =
-        "GLOBAL has no proxy chosen, so Clash has switched back to Rule mode for now. Choose a node in GLOBAL, then switch to Global again."
+        "No node chosen yet, so Rule mode is on for now. Choose a node, then switch back to Global."
 
      
      
      
     static let notConfirmedPutBackToRule =
-        "Clash couldn't confirm GLOBAL's choice, so it has switched back to Rule mode for now."
+        "Rule mode is on for now. Switch back to Global in a moment."
 
      
      

@@ -83,13 +83,13 @@ extension ProxyShareError: LocalizedError {
         case .apiUnavailable:
             return "Connect Clash before sharing the proxy on your local network."
         case .invalidResponse:
-            return "Clash returned an invalid LAN proxy status. Sharing remains unavailable."
+            return "That didn’t work. Try again."
         case .invalidPort:
             return "Choose a port from 1024 through 65535."
         case .invalidListenerPort:
             return "Choose a port from 0 through 65535; 0 turns it off."
         case .sameListenerPort:
-            return "Another port on this page already has that number, and the core opens only one of them. Choose a different port, or leave one empty."
+            return "This port is already used on this page. Choose another one, or leave one of them empty."
         case .missingUsername:
             return "Enter a username for the shared proxy."
         case .malformedUsername:
@@ -105,17 +105,17 @@ extension ProxyShareError: LocalizedError {
         case .portInUse:
             return "That port is already in use. Choose another port and try again."
         case .listenerConflict:
-            return "Another local listener conflicts with LAN proxy sharing."
+            return "That didn’t work. Choose another port and try again."
         case .timedOut:
-            return "Clash did not confirm the LAN proxy change in time."
+            return "That didn’t work. Try again."
         case .coreRejected:
-            return "Clash could not apply the LAN proxy setting. Check the port and try again."
+            return "That didn’t work. Choose another port and try again."
         case .credentialStore:
-            return "The LAN proxy credentials could not be saved securely on this device."
+            return "The password wasn’t saved. Try again."
         case .credentialRecovery:
-            return "The previous LAN proxy credentials could not be restored securely. Reset them before trying again."
+            return "The saved password can’t be read. Reset it, then try again."
         case .operationInProgress:
-            return "Wait for the current LAN proxy change to finish."
+            return "Still working on it. Wait a moment, then try again."
         }
     }
 }

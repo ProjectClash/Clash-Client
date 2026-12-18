@@ -27,7 +27,7 @@ extension ExternalControllerCore {
     static func configurationSays(in yaml: String) -> (address: String, secret: String?)? {
         var address: String?
         var secret: String?
-        for line in yaml.split(separator: "\n", omittingEmptySubsequences: false) {
+        for line in TopLevelYAMLSections.lines(of: yaml) {
             guard let first = line.first, first != " ", first != "\t", first != "#" else { continue }
             if let value = topLevelValue(of: "external-controller", in: line) { address = value }
             if let value = topLevelValue(of: "secret", in: line) { secret = value }
@@ -594,7 +594,7 @@ struct ExternalControllerSettingsView: View {
         if let rejection = status.rejection { return (.verbatim(rejection), .error) }
         if !status.running { return (.copy("Starts with the tunnel."), .information) }
         if let error = status.http?.error ?? status.tls?.error { return (.verbatim(error), .error) }
-        return (.copy("Listening."), .success)
+        return (.copy("It’s on."), .success)
     }
 }
 

@@ -244,9 +244,6 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
     private let isCenterSection: Bool
     private let palette: ClashProductPalette
     private let opensImportInitially: Bool
-     
-     
-    private let opensModules: Bool
     private let pagePresentation: (AnyView) -> AnyView
      
      
@@ -271,11 +268,21 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
      
      
      
-    private let quickAdd: (() -> AnyView)?
      
      
      
+     
+     
+     
+     
+    private let quickAdd: ((_ buildFromNodes: @escaping () -> Void) -> AnyView)?
     private let quickAddLeads: Bool
+     
+     
+    private let addMenu: ((_ buildFromNodes: @escaping () -> Void) -> AnyView)?
+     
+     
+    private let addStatus: (() -> AnyView)?
      
      
      
@@ -312,7 +319,6 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
     @State private var pendingSelectionID: Profile.ID?
     @State private var selectionFailure: ClashProfileSelectionFailure?
     @State private var didPresentInitialImport = false
-    @State private var showsModules = false
      
     @State private var pendingDeletion: ClashProfileSnapshot?
 
@@ -321,7 +327,6 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
         actions: AppleClientActions,
         initialProfileID: Profile.ID? = nil,
         opensImportInitially: Bool = false,
-        opensModules: Bool = false,
         presentationClass: ClashPresentationClass,
         showsDismissControl: Bool = true,
         isCenterSection: Bool = false,
@@ -330,8 +335,10 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
         detailPresentation: @escaping (AnyView) -> AnyView = { $0 },
         listPresentation:
             ((ClashProfilesListPresentation) -> AnyView)? = nil,
-        quickAdd: (() -> AnyView)? = nil,
+        quickAdd: ((_ buildFromNodes: @escaping () -> Void) -> AnyView)? = nil,
         quickAddLeads: Bool = false,
+        addMenu: ((_ buildFromNodes: @escaping () -> Void) -> AnyView)? = nil,
+        addStatus: (() -> AnyView)? = nil,
         configurationPage: ((Profile.ID) -> ClashConfigurationPageParts)? = nil,
         libraries: ClashConfigurationCentreLibraries? = nil,
         readFailure: ClashConfigurationCentreReadFailure? = nil,
@@ -349,12 +356,13 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
         self.isCenterSection = isCenterSection
         self.palette = palette
         self.opensImportInitially = opensImportInitially
-        self.opensModules = opensModules
         self.pagePresentation = pagePresentation
         self.detailPresentation = detailPresentation
         self.listPresentation = listPresentation
         self.quickAdd = quickAdd
         self.quickAddLeads = quickAddLeads
+        self.addMenu = addMenu
+        self.addStatus = addStatus
         self.configurationPage = configurationPage
         self.libraries = libraries
         self.readFailure = readFailure
@@ -633,7 +641,7 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
             }
         } else if isCenterSection {
             ClashConfigurationLibraryList(palette: palette, accessibilityIdentifier: "profile-center.root") {
-                if let quickAdd, isCenterSection, quickAddLeads { quickAdd() }
+                if let quickAdd, quickAddLeads { quickAdd(buildFromNodes) } else if let addStatus { addStatus() }
                 if !hidesEmptyProfilesSection { profilesSection }
                 if hasRemoteProfile, snapshot.profiles.canSyncAll {
                     Section {
@@ -671,11 +679,10 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
                  
                  
                  
+                 
                 if let modules = snapshot.profiles.modules { modulesSection(modules) }
                 if let libraries { librariesSection(libraries) }
-                if let quickAdd, isCenterSection {
-                    if !quickAddLeads { quickAdd() }
-                } else if snapshot.profiles.canCreateEmpty || snapshot.profiles.canImport { addSection }
+                if addMenu == nil, snapshot.profiles.canCreateEmpty || snapshot.profiles.canImport { addSection }
                 if snapshot.profiles.canBackup { dataSection }
                 failureSection
             }
@@ -687,11 +694,8 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
             } : nil))
         } else {
             ClashProductRootPage(palette: palette, accessibilityIdentifier: "profile-center.root") {
-                if let quickAdd, isCenterSection, quickAddLeads { quickAdd() }
                 if !hidesEmptyProfilesSection { profilesSection }
-                if let quickAdd, isCenterSection {
-                    if !quickAddLeads { quickAdd() }
-                } else if snapshot.profiles.canCreateEmpty || snapshot.profiles.canImport { addSection }
+                if snapshot.profiles.canCreateEmpty || snapshot.profiles.canImport { addSection }
                 if let modules = snapshot.profiles.modules { modulesSection(modules) }
                 if snapshot.profiles.canBackup { dataSection }
                 failureSection
@@ -702,11 +706,6 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
     private var rootPage: some View {
         rootPageContent
         .background(initialDetailLink)
-        .background(modulesLink)
-        .onAppear { if opensModules { showsModules = true } }
-        .onChange(of: opensModules) { opens in
-            if opens { showsModules = true }
-        }
          
          
          
@@ -758,61 +757,40 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
                 }
             }
 
-            ToolbarItem(placement: .primaryAction) {
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                if showsReorderControl || showsAddControl {
-                    ControlGroup {
-                        if showsReorderControl {
-                            Button {
-                                showsReorder = true
-                            } label: {
-                                icon(.arrowUpArrowDown)
-                                    .clashToolbarGlyph()
-                                    .clashToolbarCapsuleEnd(.leading)
-                            }
-                            .accessibilityLabel("Reorder Profiles")
-                            .accessibilityIdentifier("profile-center.reorder")
-
-                             
-                             
-                             
-                             
-                            if showsAddControl {
-                                ClashToolbarDivider()
-                            }
-                        }
-
-                        if showsAddControl {
-                             
-                             
-                             
-                             
-                             
-                             
-                             
-                            Button {
-                                activeCapability = .importProfile
-                            } label: {
-                                icon(.plusCircle)
-                                    .clashToolbarGlyph()
-                                    .clashToolbarCapsuleEnd(showsReorderControl ? .trailing : [])
-                            }
-                            .accessibilityLabel(ClashCopy.key(ClashConfigurationAddition.configuration.entryTitle))
-                            .accessibilityIdentifier(
-                                "profile-center.add.toolbar"
-                            )
-                        }
-                    }
-                    .clashReaderControlGroupStyle()
-                }
+            ToolbarItemGroup(placement: .primaryAction) {
+                if showsReorderControl { reorderControl }
+                if showsAddControl { addControl }
             }
         }
+    }
+
+     
+     
+     
+    @ViewBuilder
+    private var addControl: some View {
+        if let addMenu {
+            addMenu(buildFromNodes)
+        } else {
+            Button(action: buildFromNodes) {
+                icon(.plus).clashToolbarGlyph()
+            }
+            .accessibilityLabel(ClashCopy.key(ClashConfigurationAddition.configuration.entryTitle))
+            .accessibilityIdentifier("profile-center.add.toolbar")
+        }
+    }
+
+     
+    private var buildFromNodes: () -> Void { { activeCapability = .importProfile } }
+
+    private var reorderControl: some View {
+        Button {
+            showsReorder = true
+        } label: {
+            icon(.arrowUpArrowDown).clashToolbarGlyph()
+        }
+        .accessibilityLabel("Reorder Profiles")
+        .accessibilityIdentifier("profile-center.reorder")
     }
 
      
@@ -1138,12 +1116,9 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
      
      
     private func modulesSection(_ entry: ClashModulesEntrySnapshot) -> some View {
-         
-         
-        ClashConfigurationLibraryCard(palette: palette, nativeList: isCenterSection,
-                                      footer: isCenterSection ? .copy("Modules you turn on apply to every configuration.") : nil) {
+        ClashConfigurationLibraryCard(palette: palette, nativeList: isCenterSection) {
             ClashRoutedViewLink(
-                showsDisclosureIndicator: false
+                showsDisclosureIndicator: isCenterSection
             ) {
                 capabilityContent(.modules)
             } label: {
@@ -1200,7 +1175,7 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
     private func libraryRow(_ library: ClashConfigurationCentreLibrary, title: ClashDisplayText, symbol: ClashSymbol,
                             identifier: String, _ libraries: ClashConfigurationCentreLibraries) -> some View {
         ClashRoutedViewLink(
-            showsDisclosureIndicator: false
+            showsDisclosureIndicator: isCenterSection
         ) {
             libraries.page(library)
         } label: {
@@ -1220,7 +1195,7 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
     private var dataSection: some View {
         ClashConfigurationLibraryCard(title: "Data", palette: palette, nativeList: isCenterSection) {
             ClashRoutedViewLink(
-                showsDisclosureIndicator: false
+                showsDisclosureIndicator: isCenterSection
             ) {
                 capabilityContent(.backupRestore)
             } label: {
@@ -1279,7 +1254,8 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
     @ViewBuilder
     private var profilesHeader: some View {
         if isCenterSection {
-            ClashConfigurationLibraryHeader(title: .copy("Profiles"), count: displayedProfiles.count)
+             
+            EmptyView()
         } else if dynamicTypeSize.isAccessibilitySize {
             accessibilityProfilesHeader
         } else {
@@ -1399,22 +1375,6 @@ public struct ClashProfilesView<Icon: View, CapabilityContent: View>: View {
             }
             .hidden()
         }
-    }
-
-     
-     
-     
-     
-     
-    @ViewBuilder
-    private var modulesLink: some View {
-#if !os(macOS)
-        ClashRoutedViewDestination(isPresented: $showsModules) {
-            capabilityContent(.modules)
-                .clashNativePushBoundary()
-        }
-        .opacity(0)
-#endif
     }
 
     private var requestedDetailPresented: Binding<Bool> {
@@ -2262,7 +2222,7 @@ private struct ClashProfileDetailView<
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(
-                "Imported certificate files are not included. Everything else — your credentials included — is exported as plaintext."
+                "Imported certificates aren’t included. The file contains your passwords, so don’t share it."
             )
         }
     }
@@ -2596,7 +2556,7 @@ private struct ClashProfileDetailView<
             Text("Held Back by Your Settings")
         } footer: {
             Text(clash: .format(
-                "The last update changed %@ setting(s) that your app-wide settings override. Each is shown with the new value; adopt it or keep yours.",
+                "The last update changed these: %@. Your own settings are still in use; you can switch to the new ones below.",
                 [String(profile.heldBackUpdates.count)]
             ))
         }
@@ -2883,7 +2843,7 @@ private struct ClashProfileDetailView<
         ) {
             VStack(alignment: .leading, spacing: ClashTheme.Spacing.row) {
                 Text(clash: .format(
-                    "The last update changed %@ setting(s) that your app-wide settings override. Each is shown with the new value; adopt it or keep yours.",
+                    "The last update changed these: %@. Your own settings are still in use; you can switch to the new ones below.",
                     [String(profile.heldBackUpdates.count)]
                 ))
                 .font(.footnote)
@@ -3395,16 +3355,18 @@ private struct ClashProfileDetailView<
         }
     }
 
+     
+     
     private func lastSyncValue(
         _ profile: ClashProfileSnapshot
     ) -> String {
         let sync = profile.lastUpdatedAt.map {
             $0.formatted(.relative(presentation: .named))
-        } ?? "never"
-        var value = "Last sync \(sync)"
+        } ?? ClashCopy.string("never", locale: locale)
+        var value = ClashCopy.format("Last sync %@", locale: locale, sync)
         if profile.autoUpdate {
-            value +=
-                " · every \(profile.updateIntervalHours) h automatically"
+            value += " · "
+                + ClashCopy.format("every %d h automatically", locale: locale, Int32(profile.updateIntervalHours))
         }
         return value
     }
@@ -3961,10 +3923,10 @@ private struct ClashConfigurationCentreHeading: ViewModifier {
              
              
             content
-                .clashRootHeading("Profile Center")
+                .clashRootHeading("Profiles")
                 .clashToolbarUnlessInPanel {
                     ToolbarItem(placement: .principal) {
-                        if !railOwnsHeading { Text("Profile Center").font(.headline) }
+                        if !railOwnsHeading { Text("Profiles").font(.headline) }
                     }
                 }
         } else {

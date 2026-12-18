@@ -30,17 +30,17 @@ enum ScriptImportError: LocalizedError, Equatable {
         case .notAnAddress:
              
              
-            return "That is not a web address. Paste the script file's URL, not the script."
+            return "That isn’t a link. Paste the link to the script, not the script itself."
         case let .unsupportedScheme(scheme):
             return ClashCopy.format(
-                "Scripts are imported over http or https. This address uses %@.",
+                "The link has to start with http or https. This one starts with %@.",
                 locale: .current,
                 scheme
             )
         case .notText:
-            return "The address answered with something that is not text."
+            return "There’s no script at this link."
         case .empty:
-            return "The address answered with an empty document."
+            return "There’s no script at this link."
         }
     }
 }
@@ -171,7 +171,7 @@ enum ScriptLibraryError: LocalizedError, Equatable {
         switch self {
         case let .missing(id): return "Selected override script '\(id)' no longer exists."
         case .tooLarge:
-            return ClashCopy.string(for: .copy("This configuration is too large to run an override script."),
+            return ClashCopy.string(for: .copy("This profile is too large to use a script."),
                                     locale: AppPreferences.language().locale)
         }
     }
@@ -1226,7 +1226,7 @@ struct ScriptUpdateSummary {
      
     static let nothingToFetch = ClashFeedbackPresentation.information(
         title: ClashFeedbackCopy.nothingToUpdate,
-        message: .copy("None of these scripts has a link to update from. For one that came from a link, add it again from the link."),
+        message: .copy("These scripts have no link, so they can’t be updated. Add them again from a link to update them later."),
         isBatchSummary: true,
         accessibilityIdentifier: "feedback.scripts.update"
     )
@@ -1624,6 +1624,7 @@ struct ScriptEditorView: View {
         label = savedLabel
         bodyText = originalBody
         sourceURL = script.sourceURL
+        diagnostic = nil
         draftSlot.clear()
         showsRestoredDraft = false
     }
@@ -1760,7 +1761,7 @@ struct ScriptEditorView: View {
                 caller: .surfaced, name: "Test Run"
             )
             _ = try ConfigTransforms.jsonToYAML(output)
-            result = "OK — script returned a valid config object."
+            result = "The script works."
             diagnostic = nil
             return true
         } catch {

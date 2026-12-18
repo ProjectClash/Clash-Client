@@ -19,7 +19,7 @@ enum PreflightService {
 
     static func checkApplication(finalYAML: String) -> PreflightOutcome {
         guard let container = AppCoreSetup.applicationContainer else {
-            return .init(ok: false, intentJSON: nil, errorMessage: "App Group container unavailable")
+            return .init(ok: false, intentJSON: nil, errorMessage: "Clash can’t open its saved data. Quit Clash and open it again")
         }
         return check(finalYAML: finalYAML, container: container)
     }
@@ -57,7 +57,7 @@ enum PreflightService {
 
     static func intentApplication(finalYAML: String) -> PreflightOutcome {
         guard let container = AppCoreSetup.applicationContainer else {
-            return .init(ok: false, intentJSON: nil, errorMessage: "App Group container unavailable")
+            return .init(ok: false, intentJSON: nil, errorMessage: "Clash can’t open its saved data. Quit Clash and open it again")
         }
         return intent(finalYAML: finalYAML, container: container)
     }

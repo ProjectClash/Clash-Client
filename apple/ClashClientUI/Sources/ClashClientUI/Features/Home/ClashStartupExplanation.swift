@@ -211,18 +211,9 @@ public extension ClashStartupExplanation {
         }
         guard memoryWasTheStory else {
              
-            return .copy("Couldn’t connect: the tunnel stopped while starting up")
+            return .copy("Couldn’t connect; try again")
         }
-        guard let resource else {
-            return .copy("Couldn’t connect: not enough memory")
-        }
-        if resource.hasPrefix("geoip:") {
-            return .copy("Couldn’t connect: GEOIP rules need too much memory")
-        }
-        if resource.hasPrefix("geosite:") {
-            return .copy("Couldn’t connect: GEOSITE categories need too much memory")
-        }
-        return .copy("Couldn’t connect: not enough memory")
+        return .copy("Couldn’t connect: this profile is too large")
     }
 
      
@@ -231,41 +222,28 @@ public extension ClashStartupExplanation {
      
      
      
+     
     var detail: ClashDisplayText {
         if let failureReason, !failureReason.isEmpty {
-            return .format(
-                "The tunnel’s start failed: %@. It was using %@ at the time.",
-                [failureReason, Self.megabytes(footprintBytes)]
-            )
+            return .format("Couldn’t connect: %@", [failureReason])
         }
-        guard memoryWasTheStory else {
-            guard let resource else {
-                return .format(
-                    "The system stopped the tunnel while it was starting. It was using %@ at the time.",
-                    [Self.megabytes(footprintBytes)]
-                )
-            }
-            return .format(
-                "The system stopped the tunnel while it was loading %@. It was using %@ at the time.",
-                [resource, Self.megabytes(footprintBytes)]
-            )
-        }
-        guard let resource else {
-            return .format(
-                "The system stopped the tunnel while it was starting. It was using %@ at the time.",
-                [Self.megabytes(footprintBytes)]
-            )
-        }
-         
-         
-         
-         
-         
-        _ = resource
-        return .format(
-            "The system stopped the tunnel while it was starting. It was using %@ at the time.",
-            [Self.megabytes(footprintBytes)]
-        )
+        return memoryWasTheStory
+            ? .copy("Couldn’t connect. This profile is too large.")
+            : .copy("Couldn’t connect. Try again.")
+    }
+
+     
+     
+    var footprintSentence: ClashDisplayText? {
+        guard footprintBytes > 0 else { return nil }
+        return .format("It was using %@ before it was stopped.", [Self.megabytes(footprintBytes)])
+    }
+
+     
+     
+    var logLine: String {
+        let none = #"-"#
+        return #"startup stopped stage=\#(stage ?? none) resource=\#(resource ?? none) footprintBytes=\#(footprintBytes) memory=\#(memoryWasTheStory)"#
     }
 
      
@@ -318,12 +296,12 @@ public extension ClashStartupExplanation {
                 || stage.hasPrefix("apply:rule-provider")
             {
                 return .copy(
-                    "Most of this start’s memory went to loading rule sets. A large domain rule set costs many times its file size while it loads, so a single big one can be more than the whole tunnel is allowed — switching off the ones you don’t route on is what lowers this step."
+                    "Turn off rule sets you don’t use, then connect again."
                 )
             }
             if stage.hasPrefix("apply:proxy-providers") {
                 return .copy(
-                    "Most of this start’s memory went to loading the nodes from your profile URLs — every profile URL’s full node list loads at start. Removing profile URLs you don’t use, or narrowing one with a proxy-provider filter, lowers this step directly."
+                    "Too many nodes. Remove links you don’t use from this profile, then connect again."
                 )
             }
             if stage.hasPrefix("parse:dns") || stage.hasPrefix("parse:rules")
@@ -331,7 +309,7 @@ public extension ClashStartupExplanation {
             {
                  
                 return .copy(
-                    "What usually fills a tunnel’s memory is the number of GEOIP countries and GEOSITE categories a profile names — each one loads its whole list, whether or not your traffic reaches it."
+                    "Too many rules. Switch rule schemes or delete rules you don’t use, then connect again."
                 )
             }
             return nil
@@ -366,37 +344,21 @@ public extension ClashStartupExplanation {
          
         if resource.hasPrefix("rule-provider:") {
             return .copy(
-                "Most of this start’s memory went to loading rule sets. A large domain rule set costs many times its file size while it loads, so a single big one can be more than the whole tunnel is allowed — switching off the ones you don’t route on is what lowers this step."
+                "Turn off rule sets you don’t use, then connect again."
             )
         }
         if resource.hasPrefix("proxy-provider:") {
             return .copy(
-                "Most of this start’s memory went to loading the nodes from your profile URLs — every profile URL’s full node list loads at start. Removing profile URLs you don’t use, or narrowing one with a proxy-provider filter, lowers this step directly."
+                "Too many nodes. Remove links you don’t use from this profile, then connect again."
             )
         }
-        if resource.hasPrefix("geoip:") {
-            guard let named, named > 1 else {
-                return .copy(
-                    "Use fewer GEOIP rules. Every country you write a GEOIP rule for loads that country’s whole address list into memory — even the ones your traffic never reaches. Most profiles only need one or two, such as GEOIP,CN."
-                )
-            }
-             
-             
-             
-            return .format(
-                "This profile names %@ countries. Every one of them loads that country’s whole address list into memory — even the ones your traffic never reaches. Most profiles only need one or two, such as GEOIP,CN.",
-                ["\(named)"]
-            )
-        }
-        if resource.hasPrefix("geosite:") {
-            guard let named, named > 1 else {
-                return .copy(
-                    "Use fewer GEOSITE categories. Every category you name loads its whole domain list into memory — even the ones your traffic never reaches. Keeping the handful you actually route on is usually enough."
-                )
-            }
-            return .format(
-                "This profile names %@ categories. Every one of them loads its whole domain list into memory — even the ones your traffic never reaches. Keeping the handful you actually route on is usually enough.",
-                ["\(named)"]
+         
+         
+         
+        if resource.hasPrefix("geoip:") || resource.hasPrefix("geosite:") {
+            _ = named
+            return .copy(
+                "Too many rules. Switch rule schemes or delete rules you don’t use, then connect again."
             )
         }
         return nil

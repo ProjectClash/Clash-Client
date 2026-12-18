@@ -7,9 +7,9 @@ enum ProfileDNSDraftError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .profileChanged:
-            return "This profile changed while its DNS settings were being edited. Reopen the editor and try again."
+            return "This profile just changed. Close this page, open it again, and redo your change."
         case .invalidLocalMapping:
-            return "Every local mapping needs a domain and an address."
+            return "Fill in a domain and an address for each one. Each domain can be used only once."
         }
     }
 }

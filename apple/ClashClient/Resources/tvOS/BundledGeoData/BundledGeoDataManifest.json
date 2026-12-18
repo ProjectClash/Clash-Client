@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "upstreamRepository": "https://github.com/MetaCubeX/meta-rules-dat",
-  "upstreamRevision": "4178770badecb1b349fbcd62c737e0d7a2079729",
+  "upstreamRevision": "d5c07fe6e90ce163e73b52e74e03965cf03b9f3a",
   "releaseTag": "latest",
-  "publishedAt": "2026-11-21T03:21:17Z",
+  "publishedAt": "2026-12-17T02:40:16Z",
   "licenseFile": "LICENSE.meta-rules-dat.txt",
   "resources": [
     {
@@ -11,11 +11,11 @@
       "fileName": "GeoSite.dat",
       "sourceAsset": "GeoSite.dat.xz",
       "encoding": "xz",
-      "bundledSize": 830088,
-      "bundledSHA256": "81de262952b23837a5dd4574bb6615807439c3f3f6bbcfdec66b157e2ee4a55a",
+      "bundledSize": 834240,
+      "bundledSHA256": "1e2517725494e9b7c0b047ad3e6e27ff5c1b91b8c0aeb3e3b0814ea48c9b4756",
       "downloadURL": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat",
-      "size": 4349121,
-      "sha256": "55c0ff0bb7a75de661de7a30984ece344d9c7840a37a92893b59af9f4baed280",
+      "size": 4376888,
+      "sha256": "efc67820c087c8ab64add55bb659ae8dc539692f799304d817d5a2fc3298937b",
       "previous": [
         {
           "size": 4228935,
@@ -28,6 +28,10 @@
         {
           "size": 4244510,
           "sha256": "03e53e166f2ecbde04b00e38a8b587aab5bed64a739a6d13c3ef11cb7bf304a4"
+        },
+        {
+          "size": 4349121,
+          "sha256": "55c0ff0bb7a75de661de7a30984ece344d9c7840a37a92893b59af9f4baed280"
         }
       ]
     },
@@ -36,11 +40,11 @@
       "fileName": "geoip.metadb",
       "sourceAsset": "geoip.metadb.xz",
       "encoding": "xz",
-      "bundledSize": 2147896,
-      "bundledSHA256": "d7cc730682ad0c58806a41fa45a39848a9e8d64386b0047d2e7d8ec937121393",
+      "bundledSize": 2172620,
+      "bundledSHA256": "6a67b54b424c29f8ac06e441b0a1567e0f2a82316d24582d91facb873431f01f",
       "downloadURL": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb",
-      "size": 8434612,
-      "sha256": "41bce1c35748f2748433739e0f3d3093db2fbabe244c159e2d9fa5f5566b1bbf",
+      "size": 8537284,
+      "sha256": "5cfd978b9d63690c2ddcf5d2bafece4a6177d744f5a973a724bff254f4a5b97c",
       "previous": [
         {
           "size": 8768889,
@@ -53,6 +57,10 @@
         {
           "size": 8510129,
           "sha256": "1b237ecc416bb79443c8f386f5e6f9d3395771e745b8e0ce412ed009fc29619e"
+        },
+        {
+          "size": 8434612,
+          "sha256": "41bce1c35748f2748433739e0f3d3093db2fbabe244c159e2d9fa5f5566b1bbf"
         }
       ]
     },
@@ -61,11 +69,11 @@
       "fileName": "GeoIP.dat",
       "sourceAsset": "GeoIP.dat.xz",
       "encoding": "xz",
-      "bundledSize": 1731000,
-      "bundledSHA256": "ea2b43d41bb0662b066c8e17f90bc346b49af4579f7368885e1878c5728f8c94",
+      "bundledSize": 1755216,
+      "bundledSHA256": "8715b73e479c5cc1b42491de361d8f643c89b7e7e94080c45f7a554b8f88f008",
       "downloadURL": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat",
-      "size": 16503149,
-      "sha256": "d4ec4c5e5d5a38c1399964ea9fd8c94288426a3b31b483904b67819fc07f4466",
+      "size": 16694876,
+      "sha256": "ccffaf79d3d76e0474ebdf5c9abc33cd6912f68a22898abddf32c8c063f0eeef",
       "previous": [
         {
           "size": 17784520,
@@ -78,6 +86,10 @@
         {
           "size": 16907278,
           "sha256": "f3370cf391831bb01e1e662df88596164d136e7d9f81a91c00bae26587e02d72"
+        },
+        {
+          "size": 16503149,
+          "sha256": "d4ec4c5e5d5a38c1399964ea9fd8c94288426a3b31b483904b67819fc07f4466"
         }
       ]
     },
@@ -86,11 +98,11 @@
       "fileName": "ASN.mmdb",
       "sourceAsset": "ASN.mmdb.xz",
       "encoding": "xz",
-      "bundledSize": 3405272,
-      "bundledSHA256": "d30a8e77ada8b7509bc82c4c94a9c9131c608f731e80f5e1d4a303125205a312",
+      "bundledSize": 3409120,
+      "bundledSHA256": "2cce2f63c527d82add4ef861d7714d261e7e222a74efd53975a5bd14998be93f",
       "downloadURL": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb",
-      "size": 9072814,
-      "sha256": "ba7c4964c71b51d28dc23eefd5e4376801bf90472d26f766648aae003af9388e",
+      "size": 9076527,
+      "sha256": "e8cede591d160c88646a255db7f25da9088bbc9fcf8a3301425e375da07f462b",
       "previous": [
         {
           "size": 12133458,
@@ -103,6 +115,10 @@
         {
           "size": 12103050,
           "sha256": "7dcc428e82ef1e9514de68e7413afbf58cccfa56de760448a69768a0b08f5950"
+        },
+        {
+          "size": 9072814,
+          "sha256": "ba7c4964c71b51d28dc23eefd5e4376801bf90472d26f766648aae003af9388e"
         }
       ]
     }

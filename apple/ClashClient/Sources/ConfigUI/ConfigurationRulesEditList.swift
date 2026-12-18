@@ -268,6 +268,21 @@ final class ConfigurationRulesEditModel: ObservableObject {
      
      
      
+     
+     
+    func addToScheme(_ raws: [String], enabled: Bool, note: String) {
+        let rules = raws.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        guard !rules.isEmpty else { return }
+         
+         
+        change { draft in
+            for rule in rules.reversed() {
+                draft.insertRuleFirst(rule)
+                if let first = draft.rows.first { draft.setRule(rule, enabled: enabled, note: note, rowID: first.id) }
+            }
+        }
+    }
+
     func addToScheme(_ raw: String, enabled: Bool, note: String) {
         let rule = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !rule.isEmpty else { return }
@@ -576,7 +591,12 @@ struct ConfigurationRulesAddToRulesForm: View {
             if editor.isOriginal == true {
                 ConfigurationRulesPageRead(session: session, form: .original) { _ in
                     if let options {
-                        RuleBuilderAdapter(raw: "", options: options, showsPersonalMetadata: false, pageTitle: "Add Rule") { raw in
+                        RuleBuilderAdapter(raw: "", options: options, showsPersonalMetadata: false, pageTitle: "Add Rule",
+                                           addSeveral: { raws, _, _ in
+                             
+                             
+                            Task { for rule in raws.reversed() { _ = await ConfigurationRulesOriginalEdits.add(rule, in: session) } }
+                        }) { raw in
                             let rule = raw.trimmingCharacters(in: .whitespacesAndNewlines)
                             guard !rule.isEmpty else { return }
                              
@@ -588,6 +608,7 @@ struct ConfigurationRulesAddToRulesForm: View {
             } else if editor.draft != nil, let options {
                 RuleBuilderAdapter(raw: "", options: options, pageTitle: "Add Rule",
                                    saveDetails: { raw, enabled, note in editor.addToScheme(raw, enabled: enabled, note: note) },
+                                   addSeveral: { raws, enabled, note in editor.addToScheme(raws, enabled: enabled, note: note) },
                                    save: { editor.addToScheme($0, enabled: true, note: "") })
                     .environment(\.clashRuleTargetSearch, editor.targetSearchHook(locale: locale))
                     .safeAreaInset(edge: .bottom, spacing: 0) { noteLine }

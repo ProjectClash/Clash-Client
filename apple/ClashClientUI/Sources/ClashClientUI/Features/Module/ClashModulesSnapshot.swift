@@ -280,6 +280,22 @@ public struct ClashModulesSnapshot: Equatable, Sendable {
      
      
      
+    func order(moving offsets: IndexSet, to destination: Int) -> [String]? {
+        let ids = modules.map(\.id)
+        let moved = offsets.filter { ids.indices.contains($0) }.map { ids[$0] }
+        guard !moved.isEmpty else { return nil }
+        let destination = min(max(destination, 0), ids.count)
+        var above: [String] = [], below: [String] = []
+        for (index, id) in ids.enumerated() where !offsets.contains(index) {
+            if index < destination { above.append(id) } else { below.append(id) }
+        }
+        let order = above + moved + below
+        return order == ids ? nil : order
+    }
+
+     
+     
+     
      
      
     public var isReading: Bool

@@ -110,6 +110,34 @@ targets:
           - clashmeta
           - flclash
           - clash
+        - CFBundleTypeRole: Viewer
+          CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER).node-link
+          CFBundleURLSchemes:
+          - vmess
+          - vless
+          - trojan
+          - trojan-go
+          - ss
+          - ssr
+          - snell
+          - socks
+          - socks5
+          - socks5h
+          - ssocks
+          - ssocks5
+          - hysteria
+          - hy
+          - hysteria2
+          - hy2
+          - hysteria2+realm
+          - hy2+realm
+          - tuic
+          - wireguard
+          - wg
+          - masque
+          - anytls
+          - mierus
+          - sub
         CFBundleDocumentTypes:
         - CFBundleTypeName: YAML Configuration
           CFBundleTypeRole: Viewer
@@ -134,6 +162,7 @@ targets:
         - $(CLASH_APP_GROUP)
         com.apple.developer.networking.networkextension:
         - packet-tunnel-provider
+        com.apple.developer.networking.wifi-info: true
         com.apple.developer.icloud-services:
         - CloudDocuments
         - CloudKit
@@ -215,6 +244,8 @@ targets:
     - path: Sources/ConfigStore/ModuleScriptFamilyFormat.swift
     - path: Sources/SystemIntegration/ModuleScriptNotificationMailbox.swift
     - path: Sources/SystemIntegration/ModuleScriptNotificationPoster.swift
+    - path: Sources/ConfigUI/NetworkModeSettings.swift
+    - path: Sources/ConfigUI/NetworkModeTunnel.swift
     - Shared
     - path: ../ClashClientUI/Sources/ClashClientUI/Features/Widgets/ClashWidgetSnapshot.swift
       group: Shared
@@ -246,6 +277,7 @@ targets:
         - $(CLASH_APP_GROUP)
         com.apple.developer.networking.networkextension:
         - packet-tunnel-provider
+        com.apple.developer.networking.wifi-info: true
     info:
       path: Extension/Info.plist
       properties:
@@ -430,6 +462,9 @@ targets:
       - NodesView.swift
       - ConfigUI/GoldenFlowHomeView.swift
       - ConfigUI/TunnelSettingsView.swift
+      - ConfigUI/NetworkModeSettings.swift
+      - ConfigUI/NetworkModeSettingsView.swift
+      - ConfigUI/NetworkModeTunnel.swift
     - Shared
     - Assets.xcassets
     - Resources/Branding/SharedSymbols.xcassets
@@ -489,6 +524,34 @@ targets:
           - clashmeta
           - flclash
           - clash
+        - CFBundleTypeRole: Viewer
+          CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER).node-link
+          CFBundleURLSchemes:
+          - vmess
+          - vless
+          - trojan
+          - trojan-go
+          - ss
+          - ssr
+          - snell
+          - socks
+          - socks5
+          - socks5h
+          - ssocks
+          - ssocks5
+          - hysteria
+          - hy
+          - hysteria2
+          - hy2
+          - hysteria2+realm
+          - hy2+realm
+          - tuic
+          - wireguard
+          - wg
+          - masque
+          - anytls
+          - mierus
+          - sub
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ClashSourceRevision: $(CLASH_SOURCE_REVISION)

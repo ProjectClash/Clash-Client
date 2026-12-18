@@ -87,7 +87,7 @@ struct MacQuickAddCard: View {
             return .failure(state.failure.map { ProfileSwitchFailureText.cardText(for: $0, locale: locale) } ?? message)
         case .notice(.nodeBelongsInCustomNodes):
             return .notice(
-                .copy("That is a node, not a profile URL. Add it under a profile's Custom Nodes.")
+                .copy("That’s a node link. Add it in Custom Nodes.")
             )
         }
     }

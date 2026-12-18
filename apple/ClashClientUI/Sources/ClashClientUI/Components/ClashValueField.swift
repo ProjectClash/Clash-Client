@@ -50,6 +50,9 @@ public struct ClashValueField: View {
      
      
     private let typingSpaces: Bool
+     
+     
+    private let multiline: Bool
 
      
      
@@ -71,7 +74,8 @@ public struct ClashValueField: View {
         bordered: Bool = false,
         text: Binding<String>,
         identifier: String? = nil,
-        typingSpaces: Bool = false
+        typingSpaces: Bool = false,
+        multiline: Bool = false
     ) {
         self.hint = hint
         self.label = label
@@ -79,6 +83,7 @@ public struct ClashValueField: View {
         self.text = text
         self.identifier = identifier
         self.typingSpaces = typingSpaces
+        self.multiline = multiline
     }
 
     public var body: some View {
@@ -133,8 +138,14 @@ public struct ClashValueField: View {
          
          
          
-        TextField(ClashCopy.key(hint), text: text)
-            .clashSpacedValueAlignment(typing: typingSpaces)
+        if multiline, #available(iOS 16.0, tvOS 16.0, *) {
+            TextField(ClashCopy.key(hint), text: text, axis: .vertical)
+                .lineLimit(1...8)
+                .clashSpacedValueAlignment(typing: typingSpaces)
+        } else {
+            TextField(ClashCopy.key(hint), text: text)
+                .clashSpacedValueAlignment(typing: typingSpaces)
+        }
 #endif
     }
 }

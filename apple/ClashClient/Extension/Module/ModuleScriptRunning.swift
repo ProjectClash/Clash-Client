@@ -72,6 +72,12 @@ enum ModuleScriptOutcome: Equatable, Sendable {
     case timedOut
      
     case unavailable(String)
+     
+     
+     
+     
+     
+    case lowMemory(neededBytes: Int)
 }
 
  

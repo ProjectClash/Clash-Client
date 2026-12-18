@@ -225,8 +225,8 @@ struct ProfileRuntimeTrustEditor: View {
 
     private var serverTLSMessage: String {
         draft.hasUnsupportedServerTLSFields
-            ? "External controller TLS material is present. Clash keeps it and uses it when the controller is served over HTTPS."
-            : "This profile sets no external controller TLS material."
+            ? "This profile has a certificate for the external controller. It’s used over HTTPS."
+            : "This profile has no certificate for the external controller."
     }
 
      

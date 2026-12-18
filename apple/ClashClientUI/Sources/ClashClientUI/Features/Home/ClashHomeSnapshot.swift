@@ -235,7 +235,7 @@ public struct ClashHomeConnectionIssue:
      
      
      
-    public static let configurationRefusalRow = "The core rejected this configuration: %@"
+    public static let configurationRefusalRow = "This profile can’t be used: %@"
 
      
      
@@ -533,7 +533,7 @@ public struct ClashHomeConnectionPresentation:
     public static let unavailable = ClashHomeConnectionPresentation(
         phase: .noProfile,
         title: "Profile Unavailable",
-        subtitle: "The local Direct profile could not be prepared",
+        subtitle: "Open Profiles and try again",
         primaryAction: .openProfiles,
         primaryActionTitle: "Open Profiles"
     )
@@ -556,9 +556,9 @@ public enum ClashHomeConnectionPresenter {
      
     public static func globalLine(_ exit: ClashHomeGlobalExit) -> String {
         switch exit {
-        case .direct: return "In Global mode, GLOBAL is set to DIRECT, so no traffic goes through a proxy"
-        case .reject: return "In Global mode, GLOBAL is set to REJECT, so all traffic is rejected"
-        case .other: return "In Global mode, GLOBAL has no proxy chosen"
+        case .direct: return "Not using a proxy; choose a node"
+        case .reject: return "No internet right now; choose a node"
+        case .other: return "Not using a proxy; choose a node"
         }
     }
 
@@ -590,25 +590,18 @@ public enum ClashHomeConnectionPresenter {
      
     static func ruleSetsFailedLine(_ count: Int) -> ClashDisplayText? {
         guard count > 0 else { return nil }
-        return count == 1
-            ? .copy("1 rule set failed to download; its rules aren't in effect")
-            : .format("%@ rule sets failed to download; their rules aren't in effect", [String(count)])
+        return .copy("Some rules didn’t download; try again here")
     }
 
      
      
      
+     
     static func geoSiteMissingLine(_ count: Int, refusesStart: Bool) -> ClashDisplayText? {
         guard count > 0 else { return nil }
-        if refusesStart {
-            return count == 1
-                ? .copy("1 GEO category isn't in the current GEO data, so this configuration can't connect")
-                : .format("%@ GEO categories aren't in the current GEO data, so this configuration can't connect",
-                          [String(count)])
-        }
-        return count == 1
-            ? .copy("1 GEO category isn't in the current GEO data; its rules aren't in effect")
-            : .format("%@ GEO categories aren't in the current GEO data; their rules aren't in effect", [String(count)])
+        return refusesStart
+            ? .copy("Can’t connect with this profile; update here")
+            : .copy("Some rules aren’t working; update them here")
     }
 
      
@@ -636,10 +629,11 @@ public enum ClashHomeConnectionPresenter {
         if facts.recoveryMode == .direct {
             return .init(
                 phase: .directRecovery,
-                title: "Direct Recovery Mode",
-                subtitle: "Proxy is not in use",
+                title: "Not Using a Proxy for Now",
+                 
+                subtitle: "",
                 primaryAction: .retryProxy,
-                primaryActionTitle: "Retry Proxy"
+                primaryActionTitle: "Use Proxy Again"
             )
         }
 
@@ -687,7 +681,7 @@ public enum ClashHomeConnectionPresenter {
             let waiting = authorization == .waiting
             return .init(
                 phase: waiting ? .connecting : .ready,
-                title: "VPN Authorization",
+                title: "Allow VPN",
                 subtitle: waiting
                     ? "Allow VPN setup to connect."
                     : authorization == .notCompleted
@@ -781,7 +775,7 @@ public enum ClashHomeConnectionPresenter {
         if issue != nil || ["invalid", "unknown"].contains(status) {
             return .init(
                 phase: .recoverableError,
-                title: "Connection Not Completed",
+                title: "Couldn’t Connect",
                 subtitle: "Not Connected",
                 primaryAction: .retry,
                 primaryActionTitle: "Retry",
@@ -901,7 +895,12 @@ public enum ClashHomeCommand: Codable, Equatable, Sendable {
      
     case openOnDemand
     case openProxies
+     
+     
+    case chooseInGlobal
     case openRules
+     
+    case openModules
     case openRuntimeConfiguration
      
      

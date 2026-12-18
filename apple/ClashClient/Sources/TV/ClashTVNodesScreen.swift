@@ -52,6 +52,10 @@ struct ClashTVNodesScreen: View {
      
      
     var openingState: OpeningGroup = .listed
+     
+     
+     
+    var openingCount: UInt64 = 0
 
     @State private var shownGroupName: String?
 
@@ -152,6 +156,7 @@ struct ClashTVNodesScreen: View {
                     .focusSection()
             }
         }
+        .onChange(of: openingCount) { if let opening { shownGroupName = opening } }
     }
 
     private var vacancy: Vacancy? {
@@ -341,7 +346,7 @@ struct ClashTVNodesScreen: View {
                 .accessibilityHidden(true)
             Text("Direct Mode")
                 .font(.title3)
-            Text("This mode sends all traffic without a proxy, so proxy groups and nodes are not listed.")
+            Text("No proxy in use. To choose a node, switch to Rule or Global.")
                 .font(.body)
                 .foregroundStyle(.secondary)
         }
@@ -712,7 +717,7 @@ struct ClashTVNodesScreen: View {
     }
 
      
-    static var unfixTitle: String { String(localized: "Unfix") }
+    static var unfixTitle: String { String(localized: "Choose Automatically") }
 
      
      

@@ -28,13 +28,13 @@ enum MacVPNDisconnectErrorPresentation {
     }
 
     static let extensionDidNotStartMessage =
-        "Connection failed. The VPN extension did not start."
+        "Couldn’t connect. Try again. If it still doesn’t work, quit and reopen Clash."
     static let extensionDisabledMessage =
-        "The VPN extension is disabled. Enable it in System Settings and try again."
+        "Clash’s VPN is turned off. In System Settings, go to General > Login Items & Extensions, turn it on, then try again."
     static let configurationNotFoundMessage =
         "VPN profile not found. Click to reinstall it."
     static let genericStartFailureMessage =
-        "The VPN could not start. Check the configuration and try again."
+        "Couldn’t connect. Try again."
 
      
      

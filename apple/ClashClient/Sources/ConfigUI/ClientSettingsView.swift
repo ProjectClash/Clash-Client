@@ -67,6 +67,25 @@ struct ClientSettingsView: View {
      
      
      
+    static func stunBlockChoice(
+        shown: Binding<Bool>,
+        in defaults: UserDefaults = UDPFallbackSettings.appGroupDefaults,
+        restage: @escaping () -> Void
+    ) -> Binding<Bool> {
+        Binding(
+            get: { shown.wrappedValue },
+            set: { blocked in
+                shown.wrappedValue = blocked
+                guard STUNBlockSettings.isBlocked(from: defaults) != blocked else { return }
+                STUNBlockSettings.setBlocked(blocked, in: defaults)
+                restage()
+            }
+        )
+    }
+
+     
+     
+     
      
     let command: ClashCommandClient
      
@@ -98,6 +117,7 @@ struct ClientSettingsView: View {
     @State private var rejected = false
     @State private var autoClose = NodeSwitchSettings.autoCloseOnSwitch()
     @State private var udpFallback = UDPFallbackSettings.policy()
+    @State private var blocksSTUN = STUNBlockSettings.isBlocked()
     @State private var userAgentPreset = ClientUserAgent.preset()
      
      
@@ -199,7 +219,14 @@ struct ClientSettingsView: View {
                 }
                 .accessibilityIdentifier("client.udpFallback")
             } footer: {
-                Text(clash: .copy("HTTP and HTTPS proxies have no UDP transport. Without this, matched traffic the outbound cannot carry falls through every rule and leaves over DIRECT with your own address."))
+                Text(clash: .copy("Some nodes don’t support UDP. Choose what happens to that traffic so your real IP stays hidden."))
+            }
+
+            Section {
+                Toggle("Hide Real IP from Websites", isOn: Self.stunBlockChoice(shown: $blocksSTUN, restage: restageRuntime))
+                    .accessibilityIdentifier("client.blockSTUN")
+            } footer: {
+                Text("When on, calls in web pages and some apps may not connect or may lag.")
             }
 
             Section {
@@ -235,7 +262,7 @@ struct ClientSettingsView: View {
             } header: {
                 Text("Traffic Statistics")
             } footer: {
-                Text("Off shows all traffic. On hides traffic sent directly to the internet (final outbound DIRECT), so dashboard numbers reflect proxy use. The VPN stays connected while Clash refreshes statistics.")
+                Text("Turn this on to count only traffic that goes through the proxy. You stay connected.")
             }
 
             Section {
@@ -246,7 +273,7 @@ struct ClientSettingsView: View {
             } header: {
                 Text("Automatic Updates")
             } footer: {
-                Text("Profile URLs and resources update on their own schedule over any connection. Turn one off to hold updates back on that kind of network.")
+                Text("Profiles and rules update automatically on any network. Turn one off to wait while you’re on that kind of network.")
             }
 
             Section {
@@ -272,7 +299,7 @@ struct ClientSettingsView: View {
                  
                  
                  
-                Text("Sent when Clash downloads a Profile URL, and with every download of a configuration that sets no Download User-Agent of its own. Clash is recommended; FlClash is a compatibility fallback for panels that negotiate by client name.")
+                Text("The name Clash uses when it downloads profiles. Keep Clash; if your provider doesn’t recognize it, try FlClash.")
             }
 
             if let externalController {
@@ -324,7 +351,7 @@ struct ClientSettingsView: View {
                     .focused($editingURL)
                 if rejected {
                     ClashStatusMessage(
-                        text: .copy("An http or https URL with a host is required; leave empty for the default."),
+                        text: .copy("The link has to start with http:// or https://. Leave it empty to use the default."),
                         kind: .error
                     )
                 }
@@ -332,11 +359,11 @@ struct ClientSettingsView: View {
                 Text("Delay test URL")
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Used by node delay tests. Empty resets to the default endpoint.")
+                    Text("The site used to test node delay. Leave it empty to use the default.")
                      
                      
                     if let set = moduleSets[.testURL] {
-                        Text(clash: .format("Module “%@” sets “%@”, which runs over this.", [set.module, set.value]))
+                        Text(clash: .format("The module “%@” sets this to “%@”, so that’s what is used.", [set.module, set.value]))
                             .accessibilityIdentifier("client.delay-test-url.module-note")
                     }
                 }
@@ -417,7 +444,7 @@ struct ClientSettingsView: View {
         switch udpFallback {
         case .quic: "Reject QUIC"
         case .quicAllPorts: "Reject QUIC on 443 and 80"
-        case .allUDP: "Reject all fallthrough UDP"
+        case .allUDP: "Reject all UDP that can’t use the proxy"
         case .off: "Off"
         }
     }

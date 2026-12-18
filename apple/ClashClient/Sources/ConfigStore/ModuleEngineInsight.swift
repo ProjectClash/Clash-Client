@@ -106,10 +106,10 @@ struct ModuleEngineInsight: Equatable {
             let name = module.name.trimmingCharacters(in: .whitespacesAndNewlines)
             switch module.reason {
             case .overBudget:
-                return name.isEmpty ? .app("One module's rewrites, scripts and some rules weren't loaded: that module alone needs more memory than is available.") : moduleTooLarge(name)
+                return name.isEmpty ? .app("One module is too large for this device, so only some of its rules work.") : moduleTooLarge(name)
             case .overSharedBudget:
                  
-                return name.isEmpty ? .app("One module's rewrites, scripts and some rules weren't loaded: the modules that are on need more memory together than is available. Turn a few others off and it will load.")
+                return name.isEmpty ? .app("Too many modules are on, so one of them works only partly. Turn off a few others to fix this.")
                     : tooManyModulesOn(name)
             case .unreadable, .digestMismatch, .scriptMismatch:
                 return name.isEmpty ? .app("A module couldn't be loaded this time, so it was skipped.") : moduleNotLoaded(name)
@@ -124,19 +124,19 @@ struct ModuleEngineInsight: Equatable {
          
          
         static func moduleTooLarge(_ name: String) -> AuthoredText {
-            .app("The rewrites, scripts and some rules of “%@” weren't loaded: this module alone needs more memory than is available.", arguments: [name])
+            .app("“%@” is too large for this device, so only some of its rules work.", arguments: [name])
         }
 
          
          
          
         static func tooManyModulesOn(_ name: String) -> AuthoredText {
-            .app("The rewrites, scripts and some rules of “%@” weren't loaded: the modules that are on need more memory together than is available. Turn a few others off and it will load.", arguments: [name])
+            .app("Too many modules are on, so “%@” works only partly. Turn off a few others to fix this.", arguments: [name])
         }
 
          
         static func pinned(_ host: String) -> AuthoredText {
-            .app("%@ isn't affected by modules.", arguments: [host])
+            .app("Modules don’t work on %@.", arguments: [host])
         }
 
          

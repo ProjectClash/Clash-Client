@@ -54,10 +54,10 @@ enum ProxyGroupControlKind: Equatable, Sendable {
 
     var detail: String {
         switch self {
-        case .manual: return "Choose the route used by this group"
-        case .automatic: return "This profile chooses the route automatically"
-        case .loadBalance: return "Each connection may use a different route"
-        case .readOnly: return "This group is managed by the current profile"
+        case .manual: return "Choose the node this group uses"
+        case .automatic: return "Clash chooses for you"
+        case .loadBalance: return "Each connection may use a different node"
+        case .readOnly: return "Set by the profile"
         }
     }
 }
@@ -220,7 +220,7 @@ enum ProxyRoutePresenter {
         case "PASS":
             return ("Continue Matching", "Continue with the next matching rule", .arrowUturnForward)
         case "COMPATIBLE":
-            return ("Compatible Route", "Use the profile's compatible route", .network)
+            return ("Compatible Route", "Connects directly when there are no nodes", .network)
         default:
             return nil
         }
@@ -316,7 +316,7 @@ struct ProxyGroupPresentation: Equatable, Identifiable {
     }
 
     var catalogSubtitle: String {
-        trafficUsage?.catalogTitle ?? "No routing rules target this group"
+        trafficUsage?.catalogTitle ?? "No rules use this group"
     }
 
     func filteredRoutes(query: String) -> [ProxyRoutePresentation] {
@@ -520,7 +520,7 @@ enum ProxyTrafficUsageInspector {
         case .domainKeyword:
             return "Domains containing “\(rule.content)”"
         case .domainRegex:
-            return "Domains matching a configured pattern"
+            return "Domains that fit the condition"
         case .domainWildcard:
             return "Domains matching · \(rule.content)"
         case .geosite:
@@ -557,9 +557,9 @@ enum ProxyTrafficUsageInspector {
         case .processPath:
             return "Process path · \(rule.content)"
         case .processNameRegex:
-            return "Process name matching a configured pattern"
+            return "Apps that fit the condition"
         case .processPathRegex:
-            return "Process path matching a configured pattern"
+            return "Apps that fit the condition"
         case .processNameWildcard:
             return "Process name wildcard · \(rule.content)"
         case .processPathWildcard:
@@ -587,11 +587,11 @@ enum ProxyTrafficUsageInspector {
         case .subRule:
             return "Sub-rule branch · \(rule.target)"
         case .and:
-            return "All configured conditions"
+            return "All the conditions"
         case .or:
-            return "Any configured condition"
+            return "Any of the conditions"
         case .not:
-            return "When a configured condition does not match"
+            return "Doesn’t fit the condition"
         case .ruleSet:
             return "Rule set · \(rule.content)"
         }
@@ -760,7 +760,8 @@ enum ProxiesRuntimeCatalogComposer {
                          
                          
                         chainedThrough: isGroup ? nil : chainedByNode[member],
-                        placeholderType: isGroup ? nil : group.memberPlaceholderTypes[member]
+                        placeholderType: isGroup ? nil : group.memberPlaceholderTypes[member],
+                        loginURL: isGroup ? nil : group.memberLoginURLs[member]
                     )
                 },
                  

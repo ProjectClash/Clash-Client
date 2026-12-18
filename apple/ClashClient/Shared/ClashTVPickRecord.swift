@@ -234,8 +234,16 @@ struct ClashTVPickRecord: Codable, Equatable, Sendable {
      
      
      
+     
+     
+     
+     
+     
+     
     struct Marks: Codable, Equatable, Sendable {
-        static let defaultsKey = "clash.tv.selections.restored"
+        static let defaultsKey = "clash.tv.selections.restored.per-configuration"
+         
+        static let defaultsKeyBeforePerConfigurationPicks = "clash.tv.selections.restored"
 
         private(set) var byProfile: [String: String]
 
@@ -275,6 +283,7 @@ struct ClashTVPickRecord: Codable, Equatable, Sendable {
 
         func write(to defaults: UserDefaults?) {
             guard let defaults else { return }
+            defaults.removeObject(forKey: Self.defaultsKeyBeforePerConfigurationPicks)
             if byProfile.isEmpty {
                 defaults.removeObject(forKey: Self.defaultsKey)
             } else if let data = try? JSONEncoder().encode(self) {
@@ -298,6 +307,7 @@ struct ClashTVPickRecord: Codable, Equatable, Sendable {
         enum Kind: Equatable, Sendable {
              
             case select
+             
              
              
             case selectOutsideLock
@@ -399,6 +409,79 @@ struct ClashTVPickRecord: Codable, Equatable, Sendable {
         case .absent: return correction(for: action, now: nil)
         case .read(let read): return correction(for: action, now: read.entries(for: profile)[action.group])
         }
+    }
+
+     
+     
+     
+    struct Core {
+        let notRunning: String
+        let select: (_ group: String, _ member: String?) -> NSError?
+        let unfix: (_ group: String) -> NSError?
+
+        func send(_ action: Action) -> NSError? {
+            action.kind == .unfix ? unfix(action.group) : select(action.group, action.member)
+        }
+
+         
+        func saysNotRunning(_ error: NSError) -> Bool {
+            !notRunning.isEmpty && error.localizedDescription.hasPrefix(notRunning)
+        }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+    static func send(_ action: Action, under lock: NSLocking, runs: () -> Bool, stillRecorded: (Action) -> Bool,
+                     recordNow: () -> ReadOutcome, profile: String, core: Core,
+                     log: (_ line: String, _ warning: Bool) -> Void) -> SendOutcome {
+        var error: NSError?
+        switch action.kind {
+        case .select, .unfix:
+            lock.lock()
+            defer { lock.unlock() }
+            guard runs() else { return .notRunning }
+            guard stillRecorded(action) else { return .changed }
+            error = core.send(action)
+        case .selectOutsideLock:
+            lock.lock()
+            let ready = runs(), unchanged = stillRecorded(action)
+            lock.unlock()
+            guard ready else { return .notRunning }
+            guard unchanged else { return .changed }
+            error = core.send(action)
+            if let error, core.saysNotRunning(error) { return .notRunning }
+             
+             
+             
+             
+             
+            lock.lock()
+            let after = runs()
+            let correction = Self.correction(for: action, in: recordNow(), profile: profile)
+            lock.unlock()
+            guard after else {
+                if let correction {
+                    log("tv pick's newer word not sent as the configuration changed group=\(correction.group) "
+                            + "member=\(correction.member ?? "(release)")", true)
+                }
+                return .notRunning
+            }
+            if let correction {
+                let again = core.send(correction)
+                if let again, core.saysNotRunning(again) { return .notRunning }
+                log("tv pick gave way to a newer one group=\(correction.group) member=\(correction.member ?? "(release)")"
+                        + (again.map { " error=\($0.localizedDescription)" } ?? ""), false)
+                return .changed
+            }
+        }
+        guard let error else { return .taken }
+        return core.saysNotRunning(error) ? .notRunning : .refused(error.localizedDescription)
     }
 
      

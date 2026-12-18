@@ -92,20 +92,20 @@ struct ProfileNetworkSettingsView: View {
             Section {
                 sectionRow(.sniffer) {
                     DNSHubRow(title: "Sniffer",
-                              detail: "Finds the domain behind each connection before rules run",
+                              detail: "Recognizes which site you’re visiting, so domain rules work",
                               value: snifferSummary)
                 }
                 .accessibilityIdentifier("profile-network.traffic-recognition")
             } footer: {
                 Text(
-                    "Sniffer discovers domains before this profile's rules are evaluated."
+                    "Recognizes which site you’re visiting, so domain rules work."
                 )
             }
 
             Section {
                 sectionRow(.ntp) {
                     DNSHubRow(title: "NTP",
-                              detail: "Trusted time for protocol handshakes",
+                              detail: "Keeps the time right, which some nodes need to connect",
                               value: ntpSummary)
                 }
                 .accessibilityIdentifier("profile-network.time-synchronization")
@@ -405,7 +405,7 @@ struct ProfileNetworkSettingsView: View {
         } catch let bounded as ProfileNetworkDraftError {
             error = bounded.localizedDescription
         } catch {
-            self.error = "Network settings could not be saved. The previous configuration is still available."
+            self.error = "Couldn’t save. Your earlier settings are still in use."
         }
         return false
     }
@@ -544,7 +544,7 @@ private struct ProfileNTPSettingsBody: View {
                     identifier: "profile-network.time.interval"
                 )
             } footer: {
-                Text("Core applies the measured offset to protocol handshakes only.")
+                Text("Used only for connecting to nodes. Your device’s clock doesn’t change.")
             }
 
             Section {
@@ -556,7 +556,7 @@ private struct ProfileNTPSettingsBody: View {
                     identifier: "profile-network.time.route"
                 )
             } footer: {
-                Text("NTP dials its server directly, before rules — Route forces it through a named group or node instead.")
+                Text("Connects to the time server directly. To use a proxy, choose a node or policy group in Route.")
             }
 
             Section {
@@ -565,7 +565,7 @@ private struct ProfileNTPSettingsBody: View {
                     .accessibilityValue(Text(ClashCopy.key("Never changed")))
                     .accessibilityIdentifier("profile-network.time.write-system")
             } footer: {
-                Text("The system does not grant that right.")
+                Text("Clash can’t change your device’s clock.")
             }
         }
         
@@ -645,7 +645,7 @@ private struct ProfileSnifferSettingsBody: View {
                     identifier: "profile-network.sniffer.enable"
                 )
             } footer: {
-                Text("Finds the real domain, so rules match names instead of bare IPs.")
+                Text("Recognizes which site you’re visiting, so domain rules work.")
             }
 
             Section {
@@ -671,7 +671,7 @@ private struct ProfileSnifferSettingsBody: View {
                     identifier: "profile-network.sniffer.override-destination"
                 )
             } footer: {
-                Text("Dialing the sniffed domain hands the outbound the name, not the IP it arrived with.")
+                Text("Nodes get the domain instead of the IP address.")
             }
 
             protocolSection(
@@ -701,7 +701,7 @@ private struct ProfileSnifferSettingsBody: View {
                     "Always sniff · Domain",
                     items: $draft.forceDomains,
                     itemTitle: "Domain",
-                    noun: "patterns",
+                    countRow: "%@ patterns",
                     placeholder: "+.example.com",
                     footer: "Wildcards work: +.example.com covers every name under it.",
                     identifier: "profile-network.sniffer.force-domains"
@@ -710,7 +710,7 @@ private struct ProfileSnifferSettingsBody: View {
                     "Never sniff · Domain",
                     items: $draft.skipDomains,
                     itemTitle: "Domain",
-                    noun: "patterns",
+                    countRow: "%@ patterns",
                     placeholder: "+.private.example",
                     footer: "Wildcards work: +.example.com covers every name under it.",
                     identifier: "profile-network.sniffer.skip-domains"
@@ -719,9 +719,9 @@ private struct ProfileSnifferSettingsBody: View {
                     "Never sniff · Source range",
                     items: $draft.skipSourceAddresses,
                     itemTitle: "Address",
-                    noun: "ranges",
+                    countRow: "%@ ranges",
                     placeholder: "192.0.2.0/24",
-                    footer: "Connections from these addresses are never sniffed.",
+                    footer: "Connections from these addresses are left alone.",
                     validate: addressPrefixError,
                     identifier: "profile-network.sniffer.skip-source-addresses"
                 )
@@ -729,9 +729,9 @@ private struct ProfileSnifferSettingsBody: View {
                     "Never sniff · Destination range",
                     items: $draft.skipDestinationAddresses,
                     itemTitle: "Address",
-                    noun: "ranges",
+                    countRow: "%@ ranges",
                     placeholder: "2001:db8::/32",
-                    footer: "Connections to these addresses are never sniffed.",
+                    footer: "Connections to these addresses are left alone.",
                     validate: addressPrefixError,
                     identifier: "profile-network.sniffer.skip-destination-addresses"
                 )
@@ -760,11 +760,11 @@ private struct ProfileSnifferSettingsBody: View {
                  
                  
                 if draft.modernSniffIsInPlay {
-                    Text("Not in effect: the per-protocol settings above are in use.")
+                    Text("Not used now. The settings above are in use.")
                 } else if !draft.legacyPortWhitelist.isEmpty, draft.legacySniffing.isEmpty {
-                    Text("Ports apply only to the protocols listed above them; with no protocol listed they are not in effect.")
+                    Text("Choose a protocol above first. Without one, these ports have no effect.")
                 } else {
-                    Text("Kept so older profiles round-trip safely; new profiles use the sections above.")
+                    Text("Only for older profiles. For new ones, use the settings above.")
                 }
             }
 
@@ -809,7 +809,7 @@ private struct ProfileSnifferSettingsBody: View {
                         placeholder: defaultPorts,
                         footer: ClashCopy.string(
                             for: .formatCopy(
-                                "Leave empty and %@ sniffs only port %@. Listing ports here replaces that, it does not add to it.",
+                                "If it’s empty, %@ uses only port %@. If you enter ports, only those are used.",
                                 [title, builtInPorts]
                             ),
                             locale: locale
@@ -853,7 +853,7 @@ private struct ProfileSnifferSettingsBody: View {
         _ title: String,
         items: Binding<[String]>,
         itemTitle: String,
-        noun: String,
+        countRow: String,
         placeholder: String,
         footer: String,
         validate: ((String) -> String?)? = nil,
@@ -874,9 +874,12 @@ private struct ProfileSnifferSettingsBody: View {
         } label: {
             DNSHubRow(title: title,
                       detail: "",
+                       
+                       
                       value: items.wrappedValue.isEmpty
                           ? nil
-                          : "\(items.wrappedValue.count) \(noun)")
+                          : ClashCopy.format(countRow, locale: locale,
+                                             ClashCopy.count(items.wrappedValue.count, locale: locale)))
         }
         .accessibilityIdentifier("\(identifier).row")
     }
@@ -884,13 +887,13 @@ private struct ProfileSnifferSettingsBody: View {
     private func portError(_ value: String) -> String? {
         ProfileNetworkDraft.isValidPortToken(value)
             ? nil
-            : "Use a port from 1 to 65535, or a valid range such as 8080-8880."
+            : "Enter a port from 1 to 65535, or a range such as 8080-8880."
     }
 
     private func addressPrefixError(_ value: String) -> String? {
         ProfileNetworkDraft.isValidAddressPrefix(value)
             ? nil
-            : "Use IPv4 or IPv6 CIDR notation, such as 192.0.2.0/24."
+            : "Enter an IP range, like 192.168.0.0/16."
     }
 }
 

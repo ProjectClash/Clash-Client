@@ -397,7 +397,9 @@ enum ModulePageSnapshotBuilder {
              
              
             return nil
-        case .moduleRulesLeftOut, .moduleEntriesLeftOut, .moduleSettingsLeftOut, .notApplied, .snifferWrittenOff, .snifferNotCompleted:
+         
+        case .moduleRulesLeftOut, .moduleEntriesLeftOut, .moduleSettingsLeftOut, .notApplied, .snifferWrittenOff, .snifferNotCompleted,
+             .dnsNotFakeIP:
             return .modules
         case .engineUnavailable, .portsTaken, .groupsNotAdjustable, .sectionNotAdjustable, .alreadyPublished, .engineNameTaken:
             return .decryption
@@ -474,7 +476,7 @@ enum ModulePageSnapshotBuilder {
             return .formatCopy(key, names)
         case .engineUnavailable, .certificateNotTrusted, .certificateMissing, .certificateUnusable, .stoppedForMemory,
              .portsTaken, .noCertificateAddress, .groupsNotAdjustable, .sectionNotAdjustable, .alreadyPublished,
-             .moduleRulesLeftOut, .moduleEntriesLeftOut, .moduleSettingsLeftOut, .engineNameTaken, .notApplied:
+             .moduleRulesLeftOut, .moduleEntriesLeftOut, .moduleSettingsLeftOut, .engineNameTaken, .notApplied, .dnsNotFakeIP:
             return reason.authoredText.displayText
         }
     }
@@ -526,7 +528,7 @@ enum ModulePageSnapshotBuilder {
             return .format(ModuleDegradeReason.macSnifferNotCompletedSentence, [enable])
         case .engineUnavailable, .certificateNotTrusted, .certificateMissing, .certificateUnusable, .stoppedForMemory,
              .portsTaken, .noCertificateAddress, .groupsNotAdjustable, .sectionNotAdjustable, .alreadyPublished,
-             .moduleRulesLeftOut, .moduleEntriesLeftOut, .moduleSettingsLeftOut, .engineNameTaken, .notApplied:
+             .moduleRulesLeftOut, .moduleEntriesLeftOut, .moduleSettingsLeftOut, .engineNameTaken, .notApplied, .dnsNotFakeIP:
             return nil
         }
     }
@@ -545,7 +547,7 @@ enum ModulePageSnapshotBuilder {
             return profileID.map { .snifferSettings(profileID: $0) }
         case .engineUnavailable, .certificateNotTrusted, .certificateMissing, .certificateUnusable, .stoppedForMemory,
              .portsTaken, .noCertificateAddress, .groupsNotAdjustable, .sectionNotAdjustable, .alreadyPublished,
-             .moduleRulesLeftOut, .moduleEntriesLeftOut, .moduleSettingsLeftOut, .engineNameTaken, .notApplied:
+             .moduleRulesLeftOut, .moduleEntriesLeftOut, .moduleSettingsLeftOut, .engineNameTaken, .notApplied, .dnsNotFakeIP:
             return nil
         }
     }
@@ -562,7 +564,7 @@ enum ModulePageSnapshotBuilder {
             return true
         case .stoppedForMemory, .certificateNotTrusted, .certificateMissing, .portsTaken, .noCertificateAddress,
              .groupsNotAdjustable, .sectionNotAdjustable, .alreadyPublished, .moduleRulesLeftOut, .moduleEntriesLeftOut,
-             .moduleSettingsLeftOut, .engineNameTaken, .notApplied, .snifferWrittenOff, .snifferNotCompleted:
+             .moduleSettingsLeftOut, .engineNameTaken, .notApplied, .snifferWrittenOff, .snifferNotCompleted, .dnsNotFakeIP:
             return false
         }
     }

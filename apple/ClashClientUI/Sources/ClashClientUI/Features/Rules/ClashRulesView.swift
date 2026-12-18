@@ -1600,7 +1600,10 @@ extension ClashProfileRulesView {
                                               in: draft.rules.map(\.raw))
                 },
                 loadGeoValues: loadGeoValues,
-                icon: icon
+                icon: icon,
+                addSeveral: target.rowID == nil ? { added in
+                    for rule in added { apply(rule, rowID: nil) }
+                } : nil
             ) { updated in
                 apply(updated, rowID: target.rowID)
             }
@@ -2000,7 +2003,7 @@ extension ClashProfileRulesView {
             separator: palette.separator
         ) {
             statusMessage(
-                "Saving rebuilds the current profile automatically. If VPN is off, it stays off until the next connection.",
+                "Takes effect as soon as you save. If you’re not connected, it applies the next time you connect.",
                 symbol: .checkmarkShieldFill,
                 color: .green
             )
@@ -2422,6 +2425,9 @@ public struct ClashRuleEditorView<Icon: View>: View {
         ClashRuleGeoValueLoader
     private let icon: (ClashSymbol) -> Icon
     private let save: (ClashPersonalRuleSnapshot) -> Void
+     
+     
+    private let addSeveral: (([ClashPersonalRuleSnapshot]) -> Void)?
     private let draftStore: (any ClashUnsavedDraftStore)?
     private let draftKey: String?
 
@@ -2444,8 +2450,10 @@ public struct ClashRuleEditorView<Icon: View>: View {
         loadGeoValues: @escaping
             ClashRuleGeoValueLoader,
         @ViewBuilder icon: @escaping (ClashSymbol) -> Icon,
+        addSeveral: (([ClashPersonalRuleSnapshot]) -> Void)? = nil,
         save: @escaping (ClashPersonalRuleSnapshot) -> Void
     ) {
+        self.addSeveral = addSeveral
         self.draftStore = draftStore
         self.draftKey = draftKey
         self.delete = delete
@@ -2483,6 +2491,7 @@ public struct ClashRuleEditorView<Icon: View>: View {
             draftKey: draftKey,
             loadGeoValues: loadGeoValues,
             icon: icon,
+            addSeveral: addSeveral,
             save: save
         )
     }
@@ -2547,6 +2556,11 @@ private struct ClashRuleBuilderView<Icon: View>: View {
         ClashRuleGeoValueLoader
     let icon: (ClashSymbol) -> Icon
     let save: (ClashPersonalRuleSnapshot) -> Void
+     
+     
+    let addSeveral: (([ClashPersonalRuleSnapshot]) -> Void)?
+     
+    private let openedNew: Bool
 
     @Environment(\.clashInsideProductModalPresentation)
     private var insideProductModal
@@ -2620,8 +2634,11 @@ private struct ClashRuleBuilderView<Icon: View>: View {
         loadGeoValues: @escaping
             ClashRuleGeoValueLoader,
         icon: @escaping (ClashSymbol) -> Icon,
+        addSeveral: (([ClashPersonalRuleSnapshot]) -> Void)? = nil,
         save: @escaping (ClashPersonalRuleSnapshot) -> Void
     ) {
+        self.addSeveral = addSeveral
+        self.openedNew = rule.raw.isEmpty
         self.delete = delete
         self.showsPersonalMetadata = showsPersonalMetadata
         self.showsTarget = showsTarget
@@ -2932,6 +2949,11 @@ private struct ClashRuleBuilderView<Icon: View>: View {
         if action.needsContent {
             Section {
                 valueEditor
+                if addsSeveral {
+                    Text(clash: .copy("One per line to add several."))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if let note = action.iOSInertNote {
                     Text(clash: .copy(note))
                         .font(.caption)
@@ -3060,7 +3082,7 @@ private struct ClashRuleBuilderView<Icon: View>: View {
         if action.hasLimitedIOSMeaning {
             Section {
                 Text(
-                    "This condition only matches metadata created inside Clash's single TUN inbound. It does not identify another app or process."
+                    "This can’t tell which app is connecting."
                 )
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -3235,7 +3257,8 @@ private struct ClashRuleBuilderView<Icon: View>: View {
                 hint: action.contentPlaceholder,
                 label: action.contentLabel,
                 bordered: ClashPlatformLayout.pageUsesSystemSettingsIdiom,
-                text: $content
+                text: $content,
+                multiline: addsSeveral
             )
             .font(.body.monospaced())
             .focused($contentFieldFocused)
@@ -3579,8 +3602,47 @@ private struct ClashRuleBuilderView<Icon: View>: View {
         ].joined(separator: "\u{1F}")
     }
 
+     
+     
+     
+    private var addsSeveral: Bool {
+         
+         
+         
+        !ClashPlatformLayout.pageUsesSystemSettingsIdiom
+            && addSeveral != nil && openedNew && showsTarget && !rawMode && action.needsContent
+            && !Self.isLogic(action) && action != .network
+            && action != .geoip && action != .srcGeoIP && action != .geosite
+            && !(action == .ruleSet && !options.ruleSets.isEmpty)
+    }
+
+     
+     
+    private func submitSeveral(_ add: ([ClashPersonalRuleSnapshot]) -> Void) -> Bool {
+        let target = target.trimmingCharacters(in: .whitespaces)
+        guard !target.isEmpty else {
+            error = .formatCopy("%@ is required.", [action.targetLabel])
+            return false
+        }
+        switch ClashRuleBatch.rules(action: action, content: content, target: target, noResolve: noResolve, src: src,
+                                    additionalParams: additionalParams, runtimeProfile: runtimeProfile) {
+        case .refused(let line, let reason):
+            error = .formatCopy("Line %@: %@ Nothing was added. Fix it and tap Done.", [String(line), reason])
+            return false
+        case .rules(let rules):
+            draftSlot.commit()
+            let note = comment.trimmingCharacters(in: .whitespacesAndNewlines).nonempty
+            add(rules.map { ClashPersonalRuleSnapshot(raw: $0, isEnabled: enabled, comment: note) })
+            dismiss.closeModalOrDismiss()
+            return true
+        }
+    }
+
     @discardableResult
     private func submit() -> Bool {
+        if addsSeveral, let addSeveral, ClashRuleBatch.values(in: content).count > 1 {
+            return submitSeveral(addSeveral)
+        }
         let candidate: String
         if rawMode {
             candidate = rawText.trimmingCharacters(
@@ -4162,7 +4224,7 @@ public enum ClashRulePolicyBuiltIns {
         ("REJECT-DROP", "Drop silently, without answering."),
         ("PASS", "Skip this rule; keep matching the ones below."),
         ("PASS-RULE", "Skip this rule but stay inside the sub-rule list."),
-        ("MATCH", "Follow this profile's final MATCH policy."),
+        ("MATCH", "Goes wherever the last rule in this profile sends it."),
     ]
 }
 
@@ -4672,7 +4734,12 @@ private struct ClashRuleGeoValuePickerView<Icon: View>: View {
         .task(id: query) { await prepareMatches() }
         .task {
             guard !loaded else { return }
-            let loadedValues = await loadValues(resource)
+             
+             
+            let catalogue = await loadValues(resource)
+            let loadedValues = resource == .geoSite
+                ? ClashGeoSiteAttributes.catalogue(catalogue, keeping: [current])
+                : catalogue
             let folded = await Task.detached(priority: .userInitiated) {
                 loadedValues.map { $0.lowercased() }
             }.value
@@ -4731,14 +4798,21 @@ private struct ClashRuleGeoValuePickerView<Icon: View>: View {
         let folded = foldedValues
         let cap = Self.geoMatchCap
         let localize = localizeRegions
+        let attributes = resource == .geoSite
         let hits = await Task.detached(priority: .userInitiated) {
-            ClashGeoValueSearch.matches(
+            let found = ClashGeoValueSearch.matches(
                 values: values,
                 folded: folded,
                 needle: needle,
                 cap: cap,
                 localizeRegions: localize
             )
+             
+             
+             
+            return attributes
+                ? ClashGeoSiteAttributes.rows(found, query: needle, catalogue: values)
+                : found
         }.value
          
          
@@ -5091,7 +5165,7 @@ public enum ClashOmittedRulesCopy {
 enum ClashRulesBucketsFooter {
     static func text(inUse: Bool) -> ClashDisplayText? {
         inUse
-            ? "Grouped by destination. What the tunnel runs: the profile's rules with your custom rules and the override script applied."
+            ? "The rules in use now, grouped by where they send traffic. Your custom rules and script are included."
             : nil
     }
 }

@@ -499,6 +499,92 @@ struct CodeEditorDiagnostic: Equatable {
     }
 }
 
+ 
+ 
+ 
+ 
+ 
+struct CodeEditorLineMark: Equatable {
+     
+    let id: UUID
+     
+    private(set) var anchor: Int
+
+    init?(_ diagnostic: CodeEditorDiagnostic, in text: String) {
+        guard let range = CodeEditorSearch.range(ofLine: diagnostic.line, in: text) else { return nil }
+        id = diagnostic.id
+        anchor = range.location
+    }
+
+     
+     
+    mutating func textEdited(_ edited: NSRange, changeInLength delta: Int, from old: NSString, to new: NSString) -> Bool {
+        let replaced = NSRange(location: edited.location, length: edited.length - delta)
+        guard replaced.length >= 0, NSMaxRange(replaced) <= old.length, NSMaxRange(edited) <= new.length,
+              old.length + delta == new.length, anchor <= old.length else { return false }
+        let line = line(in: old)
+        anchor = line.location
+        if NSMaxRange(replaced) <= anchor {
+            anchor += delta
+            return true
+        }
+        guard replaced.location <= anchor else { return true }
+         
+         
+        if Self.lineEnds(in: replaced, of: old) == Self.lineEnds(in: edited, of: new) {
+            let above = Self.lineEnds(
+                in: NSRange(location: replaced.location, length: anchor - replaced.location), of: old)
+            anchor = edited.location
+            for _ in 0..<above {
+                let rest = NSRange(location: anchor, length: NSMaxRange(edited) - anchor)
+                anchor = NSMaxRange(new.range(of: "\n", options: .literal, range: rest))
+            }
+            return true
+        }
+        if NSMaxRange(replaced) >= NSMaxRange(line) { return false }
+         
+        anchor = NSMaxRange(edited)
+        return true
+    }
+
+     
+     
+     
+    mutating func textReplaced(_ old: String, with new: String) -> Bool {
+        let before = Array(old.utf16), after = Array(new.utf16)
+        let shorter = min(before.count, after.count)
+        let end = min(NSMaxRange(line(in: old as NSString)) + 1, before.count)
+        if end <= after.count, before[..<end] == after[..<end] { return true }
+        var tail = 0
+        while tail < shorter, before[before.count - 1 - tail] == after[after.count - 1 - tail] { tail += 1 }
+        var head = 0
+        while head < shorter - tail, before[head] == after[head] { head += 1 }
+        return textEdited(NSRange(location: head, length: after.count - tail - head),
+                          changeInLength: after.count - before.count, from: old as NSString, to: new as NSString)
+    }
+
+    private static func lineEnds(in range: NSRange, of text: NSString) -> Int {
+        var count = 0
+        for at in range.location..<NSMaxRange(range) where text.character(at: at) == 10 { count += 1 }
+        return count
+    }
+
+     
+     
+    func keeps(_ selection: NSRange, in text: NSString) -> Bool {
+        selection == NSRange(location: line(in: text).location, length: 0)
+    }
+
+     
+    func line(in text: NSString) -> NSRange {
+        let at = min(anchor, text.length)
+        let before = text.range(of: "\n", options: [.literal, .backwards], range: NSRange(location: 0, length: at))
+        let start = before.location == NSNotFound ? 0 : NSMaxRange(before)
+        let after = text.range(of: "\n", options: .literal, range: NSRange(location: at, length: text.length - at))
+        return NSRange(location: start, length: (after.location == NSNotFound ? text.length : after.location) - start)
+    }
+}
+
 enum CodeEditorDiagnosticParser {
      
      
@@ -668,9 +754,10 @@ struct CodeEditorCommand: Equatable {
         case selectAll
         case select(NSRange)
          
-        case mark(NSRange)
-
          
+         
+        case mark(NSRange, takingFocus: Bool)
+
          
          
          
@@ -685,6 +772,7 @@ struct CodeEditorCommand: Equatable {
         var claimsFocus: Bool {
             switch self {
             case .select: false
+            case .mark(_, let takingFocus): takingFocus
             default: true
             }
         }
@@ -879,7 +967,7 @@ struct CodeEditorPanel: View {
         HStack(spacing: ClashTheme.Spacing.standard) {
             commandControls
             Spacer(minLength: ClashTheme.Spacing.compact)
-            Text(clash: .copy(positionSummary))
+            Text(clash: positionSummary)
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(CodeEditorPalette.secondaryText)
                 .lineLimit(1)
@@ -936,6 +1024,7 @@ struct CodeEditorPanel: View {
                 command: command,
                 history: history,
                 isEditable: isEditable,
+                diagnostic: diagnostic,
                 matches: search.matches,
                 currentMatch: search.currentMatch,
                 showsKeyBar: chrome == .minimal,
@@ -993,8 +1082,7 @@ struct CodeEditorPanel: View {
         .onChange(of: diagnostic) { diagnostic in
             guard let diagnostic, let range = CodeEditorSearch.range(ofLine: diagnostic.line, in: text) else { return }
              
-             
-            command = CodeEditorCommand(action: findFieldFocused ? .select(range) : .mark(range))
+            command = CodeEditorCommand(action: .mark(range, takingFocus: !findFieldFocused))
         }
          
          
@@ -1007,13 +1095,15 @@ struct CodeEditorPanel: View {
      
      
      
-    private var positionSummary: String {
+     
+     
+    private var positionSummary: ClashDisplayText {
         let position = CodeEditorSearch.lineAndColumn(
             at: selection.location,
             lineStarts: lineStarts,
             length: textLength
         )
-        return "Ln \(position.line), Col \(position.column) · \(lineStarts.count) lines"
+        return .format("Ln %@, Col %@ · %@ lines", [String(position.line), String(position.column), String(lineStarts.count)])
     }
 
     private func refreshLineIndex() {
@@ -1043,6 +1133,8 @@ private struct CodeTextEditor: UIViewRepresentable {
     let command: CodeEditorCommand?
     let history: CodeEditorHistory
     let isEditable: Bool
+     
+    var diagnostic: CodeEditorDiagnostic?
      
      
      
@@ -1131,6 +1223,7 @@ private struct CodeTextEditor: UIViewRepresentable {
         if text != context.coordinator.lastEmittedText,
            !view.isFirstResponder || context.coordinator.markedSinceTyping {
             context.coordinator.isUpdating = true
+            view.moveMark { $0.textReplaced(context.coordinator.lastEmittedText, with: text) }
             view.text = text
             view.rebuildLineStarts(exact: true)
             view.undoManager?.removeAllActions()
@@ -1139,6 +1232,13 @@ private struct CodeTextEditor: UIViewRepresentable {
             context.coordinator.mirror.reset(to: text)
             context.coordinator.isUpdating = false
             externallyReplacedText = true
+        }
+         
+         
+        if context.coordinator.markedID != diagnostic?.id,
+           diagnostic == nil || text == context.coordinator.lastEmittedText {
+            context.coordinator.markedID = diagnostic?.id
+            view.lineMark = diagnostic.flatMap { CodeEditorLineMark($0, in: text) }
         }
         if let command, context.coordinator.lastCommandID != command.id {
             context.coordinator.lastCommandID = command.id
@@ -1161,6 +1261,10 @@ private struct CodeTextEditor: UIViewRepresentable {
             changeInLength delta: Int
         ) {
             guard !isUpdating, editedMask.contains(.editedCharacters) else { return }
+             
+            view?.moveMark {
+                $0.textEdited(editedRange, changeInLength: delta, from: mirror.text as NSString, to: textStorage.mutableString)
+            }
             mirror.apply(
                 editedRange: editedRange,
                 changeInLength: delta,
@@ -1178,6 +1282,8 @@ private struct CodeTextEditor: UIViewRepresentable {
         weak var view: LineNumberTextView?
         var parent: CodeTextEditor
         var lastCommandID: UUID?
+         
+        var markedID: UUID?
         var isUpdating = false
         var highlightWorkItem: DispatchWorkItem?
         var scrollHighlightWorkItem: DispatchWorkItem?
@@ -1311,14 +1417,20 @@ private struct CodeTextEditor: UIViewRepresentable {
             case .selectAll:
                 view.becomeFirstResponder()
                 view.selectAll(nil)
-            case .select(let range), .mark(let range):
+            case .select(let range), .mark(let range, _):
                 let safeLocation = min(max(0, range.location), (view.text as NSString).length)
                 let safeLength = min(max(0, range.length), (view.text as NSString).length - safeLocation)
-                view.selectedRange = NSRange(location: safeLocation, length: safeLength)
-                view.scrollRangeToVisible(view.selectedRange)
-                 
-                 
+                let safeRange = NSRange(location: safeLocation, length: safeLength)
                 if case .mark = action {
+                     
+                    view.selectedRange = NSRange(location: safeLocation, length: 0)
+                } else {
+                    view.selectedRange = safeRange
+                }
+                view.scrollRangeToVisible(safeRange)
+                 
+                 
+                if case .mark(_, takingFocus: true) = action {
                     markedSinceTyping = true
                     view.becomeFirstResponder()
                 }
@@ -1338,7 +1450,9 @@ private struct CodeTextEditor: UIViewRepresentable {
         private func restore(_ text: String, in view: LineNumberTextView) {
             isUpdating = true
             let selectedLocation = min(view.selectedRange.location, (text as NSString).length)
+            view.moveMark { $0.textReplaced(lastEmittedText, with: text) }
             view.text = text
+            mirror.reset(to: text)
             view.selectedRange = NSRange(location: selectedLocation, length: 0)
             view.rebuildLineStarts()
             lastEmittedText = text
@@ -1582,6 +1696,21 @@ private final class LineNumberTextView: UITextView, CodeEditorGutterReporting {
             highlightVisibleSyntax()
         }
     }
+     
+     
+    var lineMark: CodeEditorLineMark? {
+        didSet {
+            guard lineMark != oldValue else { return }
+            setNeedsLayout()
+        }
+    }
+
+     
+    func moveMark(_ edit: (inout CodeEditorLineMark) -> Bool) {
+        guard var mark = lineMark else { return }
+        lineMark = edit(&mark) ? mark : nil
+    }
+    private let markView = UIView()
     var language: CodeEditorLanguage = .yaml
     fileprivate let gutterView = GutterView()
 
@@ -1619,6 +1748,11 @@ private final class LineNumberTextView: UITextView, CodeEditorGutterReporting {
         )
         accessibilityLabel = "Code Editor"
         accessibilityIdentifier = "codeEditor.text"
+         
+        markView.backgroundColor = CodeEditorPalette.uiMark
+        markView.isUserInteractionEnabled = false
+        markView.isHidden = true
+        insertSubview(markView, at: 0)
         gutterView.owner = self
         gutterView.isHidden = !showsLineNumbers
         gutterView.backgroundColor = .clear
@@ -1702,9 +1836,47 @@ private final class LineNumberTextView: UITextView, CodeEditorGutterReporting {
         across.reveal(from: span.minX - textContainerInset.left, to: span.maxX + textContainerInset.right)
     }
 
+     
+    private func markedBand(in rect: CGRect) -> CGRect? {
+        guard let lineMark, textStorage.length > 0, rect.width > 0, rect.height > 0 else { return nil }
+        let line = lineMark.line(in: textStorage.mutableString)
+         
+        let container = CGRect(x: 0, y: rect.minY - textContainerInset.top, width: max(1, textContainer.size.width), height: rect.height)
+        let shown = layoutManager.characterRange(
+            forGlyphRange: layoutManager.glyphRange(forBoundingRect: container, in: textContainer), actualGlyphRange: nil)
+        guard line.location <= NSMaxRange(shown), NSMaxRange(line) >= shown.location,
+              let rows = layoutManager.rows(ofLine: line, length: textStorage.length) else { return nil }
+        return CGRect(x: 0, y: rows.minY + textContainerInset.top, width: max(bounds.width, contentSize.width), height: rows.height)
+    }
+
+     
+     
+    private func layoutMark() {
+        let seen = CGRect(origin: contentOffset, size: bounds.size)
+        let band = markedBand(in: seen)
+        markView.isHidden = band == nil
+        if let band, markView.frame != band { markView.frame = band }
+         
+         
+        let clear = bounds.inset(by: adjustedContentInset)
+        defer { lastClear = clear }
+        guard clear.height < lastClear.height - 0.5, let lineMark,
+              lineMark.keeps(selectedRange, in: textStorage.mutableString), let was = markedBand(in: lastClear),
+              lastClear.insetBy(dx: 0, dy: -1).contains(CGRect(x: lastClear.minX, y: was.minY, width: 1, height: was.height)),
+              was.maxY > clear.maxY + 0.5 else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let mark = self.lineMark, mark.keeps(self.selectedRange, in: self.textStorage.mutableString) else { return }
+            self.scrollRangeToVisible(mark.line(in: self.textStorage.mutableString))
+        }
+    }
+
+     
+    private var lastClear = CGRect.zero
+
     override func layoutSubviews() {
         super.layoutSubviews()
         layoutGutter(redraws: false)
+        layoutMark()
         if let position = pendingPosition, bounds.width > 0, window != nil {
             pendingPosition = nil
             restore(position)
@@ -2268,6 +2440,8 @@ private struct CodeTextEditor: NSViewRepresentable {
     let history: CodeEditorHistory
     let isEditable: Bool
      
+    var diagnostic: CodeEditorDiagnostic?
+     
      
     var matches: [NSRange] = []
     var currentMatch: Int?
@@ -2392,6 +2566,7 @@ private struct CodeTextEditor: NSViewRepresentable {
            view.window?.firstResponder !== view || context.coordinator.markedSinceTyping
         {
             context.coordinator.isUpdating = true
+            view.moveMark { $0.textReplaced(context.coordinator.lastEmittedText, with: text) }
             view.string = text
             view.undoManager?.removeAllActions()
             history.reset(to: text)
@@ -2402,6 +2577,13 @@ private struct CodeTextEditor: NSViewRepresentable {
              
             view.invalidateHighlightCache()
             externallyReplacedText = true
+        }
+         
+         
+        if context.coordinator.markedID != diagnostic?.id,
+           diagnostic == nil || text == context.coordinator.lastEmittedText {
+            context.coordinator.markedID = diagnostic?.id
+            view.lineMark = diagnostic.flatMap { CodeEditorLineMark($0, in: text) }
         }
          
         if view.softWrap != softWrap || externallyReplacedText {
@@ -2431,6 +2613,10 @@ private struct CodeTextEditor: NSViewRepresentable {
             changeInLength delta: Int
         ) {
             guard !isUpdating, editedMask.contains(.editedCharacters) else { return }
+             
+            observedTextView?.moveMark {
+                $0.textEdited(editedRange, changeInLength: delta, from: mirror.text as NSString, to: textStorage.mutableString)
+            }
             mirror.apply(
                 editedRange: editedRange,
                 changeInLength: delta,
@@ -2448,6 +2634,8 @@ private struct CodeTextEditor: NSViewRepresentable {
          
         var editedSinceChange: NSRange?
         var lastCommandID: UUID?
+         
+        var markedID: UUID?
         var isUpdating = false
         var highlightWorkItem: DispatchWorkItem?
         var scrollHighlightWorkItem: DispatchWorkItem?
@@ -2504,6 +2692,7 @@ private struct CodeTextEditor: NSViewRepresentable {
         }
 
         @objc private func visibleFrameDidChange(_ notification: Notification) {
+            observedTextView?.seenRectDidChange()
             seenWidthMayHaveChanged(notification.object as? NSClipView)
         }
 
@@ -2533,6 +2722,7 @@ private struct CodeTextEditor: NSViewRepresentable {
              
              
             seenWidthMayHaveChanged(notification.object as? NSClipView)
+            observedTextView?.seenRectDidChange()
             scrollHighlightWorkItem?.cancel()
             let workItem = DispatchWorkItem { [weak view = observedTextView] in
                 view?.highlightVisibleSyntax()
@@ -2618,7 +2808,7 @@ private struct CodeTextEditor: NSViewRepresentable {
                 view.paste(nil)
             case .selectAll:
                 view.selectAll(nil)
-            case .select(let range), .mark(let range):
+            case .select(let range), .mark(let range, _):
                 let length = (view.string as NSString).length
                 let safeLocation = min(max(0, range.location), length)
                 let safeLength = min(
@@ -2629,9 +2819,14 @@ private struct CodeTextEditor: NSViewRepresentable {
                     location: safeLocation,
                     length: safeLength
                 )
-                view.setSelectedRange(safeRange)
+                if case .mark = action {
+                     
+                    view.setSelectedRange(NSRange(location: safeLocation, length: 0))
+                } else {
+                    view.setSelectedRange(safeRange)
+                }
                 view.scrollRangeToVisible(safeRange)
-                if case .mark = action { markedSinceTyping = true }
+                if action.claimsFocus { markedSinceTyping = true }
             }
         }
 
@@ -2658,7 +2853,9 @@ private struct CodeTextEditor: NSViewRepresentable {
                 view.selectedRange().location,
                 (text as NSString).length
             )
+            view.moveMark { $0.textReplaced(lastEmittedText, with: text) }
             view.string = text
+            mirror.reset(to: text)
              
             editedSinceChange = nil
             view.measureLines()
@@ -2908,6 +3105,62 @@ private final class LineNumberTextView: NSTextView {
     var language: CodeEditorLanguage = .yaml
 
      
+    var lineMark: CodeEditorLineMark? {
+        didSet {
+            guard lineMark != oldValue else { return }
+            needsDisplay = true
+        }
+    }
+
+     
+    func moveMark(_ edit: (inout CodeEditorLineMark) -> Bool) {
+        guard var mark = lineMark else { return }
+        lineMark = edit(&mark) ? mark : nil
+    }
+
+     
+    private func markedBand(in rect: NSRect) -> NSRect? {
+        guard let lineMark, let layoutManager, let textContainer, let textStorage,
+              textStorage.length > 0, rect.width > 0, rect.height > 0 else { return nil }
+        let origin = textContainerOrigin
+        let line = lineMark.line(in: textStorage.mutableString)
+        let shown = layoutManager.characterRange(
+            forGlyphRange: layoutManager.glyphRange(
+                 
+                forBoundingRect: NSRect(x: 0, y: rect.minY - origin.y, width: max(1, textContainer.size.width), height: rect.height),
+                in: textContainer),
+            actualGlyphRange: nil)
+        guard line.location <= NSMaxRange(shown), NSMaxRange(line) >= shown.location,
+              let rows = layoutManager.rows(ofLine: line, length: textStorage.length) else { return nil }
+        return NSRect(x: 0, y: rows.minY + origin.y, width: bounds.width, height: rows.height)
+    }
+
+    override func drawBackground(in rect: NSRect) {
+        super.drawBackground(in: rect)
+        guard let band = markedBand(in: rect)?.intersection(rect), !band.isEmpty else { return }
+        CodeEditorPalette.uiMark.setFill()
+        band.fill(using: .sourceOver)
+    }
+
+     
+    private var lastSeen = NSRect.zero
+
+     
+     
+    func seenRectDidChange() {
+        let seen = visibleRect
+        defer { lastSeen = seen }
+        guard seen.height < lastSeen.height - 0.5, let lineMark, let textStorage,
+              lineMark.keeps(selectedRange(), in: textStorage.mutableString), let was = markedBand(in: lastSeen),
+              was.minY >= lastSeen.minY - 1, was.maxY <= lastSeen.maxY + 1, was.maxY > seen.maxY + 0.5 else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let text = self.textStorage?.mutableString, let mark = self.lineMark,
+                  mark.keeps(self.selectedRange(), in: text) else { return }
+            self.scrollRangeToVisible(mark.line(in: text))
+        }
+    }
+
+     
      
      
      
@@ -3125,6 +3378,21 @@ private final class LineNumberTextView: NSTextView {
 }
 #endif
 
+private extension NSLayoutManager {
+     
+     
+    func rows(ofLine line: NSRange, length: Int) -> CGRect? {
+        guard line.location < length else {
+            return extraLineFragmentRect.height > 0 ? extraLineFragmentRect : nil
+        }
+        let glyphs = glyphRange(
+            forCharacterRange: NSRange(location: line.location, length: max(1, line.length)), actualCharacterRange: nil)
+        guard glyphs.length > 0 else { return nil }
+        return lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil)
+            .union(lineFragmentRect(forGlyphAt: NSMaxRange(glyphs) - 1, effectiveRange: nil))
+    }
+}
+
  
  
 private enum CodeEditorPalette {
@@ -3141,6 +3409,8 @@ private enum CodeEditorPalette {
         light: .systemGroupedBackground,
         dark: UIColor(red: 0.105, green: 0.105, blue: 0.115, alpha: 1)
     )
+     
+    static let uiMark = UIColor.systemRed.withAlphaComponent(0.24)
     static let uiPrimaryText = UIColor.label
     static let uiSecondaryText = UIColor.secondaryLabel
     static let uiKey = adaptive(
@@ -3196,6 +3466,9 @@ private enum CodeEditorPalette {
             alpha: 1
         )
     )
+     
+     
+    static let uiMark = NSColor.systemRed.withAlphaComponent(0.32)
     static let uiPrimaryText = NSColor.labelColor
     static let uiSecondaryText = NSColor.secondaryLabelColor
     static let uiKey = adaptive(

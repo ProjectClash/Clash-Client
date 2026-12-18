@@ -244,6 +244,10 @@ public struct ClashProxyMemberSnapshot:
      
      
      
+    public let loginURL: URL?
+     
+     
+     
      
      
     public let latencyKey: String
@@ -254,6 +258,7 @@ public struct ClashProxyMemberSnapshot:
         isGroup: Bool = false,
         chainedThrough: String? = nil,
         placeholderType: String? = nil,
+        loginURL: URL? = nil,
         latencyKey: String? = nil
     ) {
          
@@ -267,6 +272,7 @@ public struct ClashProxyMemberSnapshot:
         self.isGroup = isGroup
         self.chainedThrough = chainedThrough.map { String($0.prefix(256)) }
         self.placeholderType = placeholderType.map { String($0.prefix(64)) }
+        self.loginURL = loginURL
         self.latencyKey = latencyKey ?? name
     }
 
@@ -281,6 +287,9 @@ public struct ClashProxyMemberSnapshot:
         isGroup = try container.decodeIfPresent(Bool.self, forKey: .isGroup) ?? false
         chainedThrough = try container.decodeIfPresent(String.self, forKey: .chainedThrough)
         placeholderType = try container.decodeIfPresent(String.self, forKey: .placeholderType)
+         
+         
+        loginURL = nil
          
         latencyKey = try container.decodeIfPresent(String.self, forKey: .latencyKey) ?? name
     }
@@ -439,12 +448,12 @@ public struct ClashProxyGroupSnapshot:
     public var memberChoiceRefusal: String? {
         guard !allowsMemberChoice else { return nil }
         if normalizedType == "relay" {
-            return "A relay sends traffic through its members in order, so there is no one member to choose."
+            return "Nothing to choose here. Traffic goes through these nodes in order."
         }
         if normalizedType == "load-balance" || normalizedType == "loadbalance" {
-            return "A load-balance group spreads connections across its members, so it has no single route to pin."
+            return "Nothing to choose here. Clash picks for you."
         }
-        return "This group picks its own member."
+        return "Nothing to choose here. Clash picks for you."
     }
 
      
@@ -834,6 +843,31 @@ public struct ClashProxiesSnapshot: Codable, Equatable, Sendable {
      
      
      
+    public var measuresNow: Bool { offersLatencyTests && isConnected }
+
+     
+     
+     
+     
+    public var offlineConfiguration: String? = nil
+
+     
+     
+     
+    public var measuresNodeNow: Bool { offersLatencyTests && (isConnected || offlineConfiguration != nil) }
+
+     
+     
+    public var showsOfflineReadings: Bool { offlineReadingsOf != nil }
+
+     
+     
+     
+    public var offlineReadingsOf: String? { offersLatencyTests && !isConnected ? offlineConfiguration : nil }
+
+     
+     
+     
     public var offersProviderUpdates: Bool { configurationPage?.isCurrentConfiguration ?? true }
 
      
@@ -910,8 +944,10 @@ public struct ClashProxiesSnapshot: Codable, Equatable, Sendable {
         liveCatalog: Bool? = nil,
         nodeScripts: [ClashProxyNodeScript] = [],
         configurationPage: ClashProxiesConfigurationPage? = nil,
-        membersOnTop: [String: [String]]? = nil
+        membersOnTop: [String: [String]]? = nil,
+        offlineConfiguration: String? = nil
     ) {
+        self.offlineConfiguration = offlineConfiguration
         self.configurationPage = configurationPage
         self.membersOnTop = membersOnTop
         self.liveCatalog = liveCatalog

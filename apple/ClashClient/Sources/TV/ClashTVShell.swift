@@ -92,6 +92,10 @@ struct ClashTVShell: View {
      
      
     @State private var globalTicket: ClashTVTunnelController.GlobalQuestionTicket?
+     
+     
+     
+    @State private var modeScreenVisit: UInt64 = 0
 
     private func homeDoorOpen(_ door: HomeDoor) -> Bool { homePath.contains(door) }
 
@@ -110,6 +114,8 @@ struct ClashTVShell: View {
              
             .onChange(of: homePath) { _, path in
                 if !path.contains(.nodes) {
+                     
+                    tunnel.stopWaitingForGlobalPick()
                     nodesOpening = nil
                     nodesOpeningState = .listed
                     nodesOpeningRead &+= 1
@@ -117,6 +123,7 @@ struct ClashTVShell: View {
                     nodesOpeningTask = nil
                 }
                 if !path.contains(.outboundMode) {
+                    modeScreenVisit &+= 1
                     globalQuestion = nil
                     globalTicket = nil
                     opensNodesAfterQuestion = false
@@ -134,6 +141,53 @@ struct ClashTVShell: View {
             .onChange(of: tunnel.state.isConnected) { _, _ in globalQuestion = nil; globalTicket = nil; tunnel.dropGlobalQuestion() }
             .onChange(of: store.current?.id) { _, _ in globalQuestion = nil; globalTicket = nil; tunnel.dropGlobalQuestion() }
             .accessibilityHidden(true)
+    }
+
+     
+     
+     
+     
+    private func pickForGlobal(member: String, group: String) {
+        let waiting = tunnel.globalWaiting
+        let visit = modeScreenVisit
+        Task {
+            await tunnel.pin(member: member, group: group, forGlobal: waiting) { exit in
+                guard visit == modeScreenVisit, homePath.last == .nodes || homePath.last == .outboundMode else {
+                    tunnel.dropGlobalQuestion()
+                    return
+                }
+                globalTicket = tunnel.globalQuestionTicket()
+                globalQuestion = exit
+            }
+        }
+    }
+
+     
+     
+     
+    private func asksBeforeGlobal(on door: HomeDoor) -> ClashTVGlobalModePrompt {
+        ClashTVGlobalModePrompt(
+             
+             
+            isPresented: Binding(get: { globalQuestion != nil && homePath.last == door },
+                                 set: { if !$0 { globalQuestion = nil; tunnel.dropGlobalQuestion(); dropTicketAfterTheButtons() } }),
+            exit: globalQuestion,
+            onChooseNode: {
+                tunnel.waitForGlobalPick(globalTicket)
+                tunnel.dropGlobalQuestion()
+                opensNodesAfterQuestion = true
+                 
+                if globalQuestion == nil { openNodesForGlobal() }
+            },
+             
+             
+            onSwitchAnyway: {
+                let ticket = globalTicket
+                globalTicket = nil
+                Task { await tunnel.switchGlobalAnyway(ticket) }
+            },
+            onCancel: { tunnel.dropGlobalQuestion() }
+        )
     }
 
      
@@ -349,42 +403,20 @@ struct ClashTVShell: View {
                     }
                 } } : nil
             )
-            .alert(ClashTVGlobalModeQuestion.title.localizedForTelevision,
-                    
-                    
-                   isPresented: Binding(get: { globalQuestion != nil },
-                                        set: { if !$0 { globalQuestion = nil; tunnel.dropGlobalQuestion(); dropTicketAfterTheButtons() } }),
-                   presenting: globalQuestion) { _ in
-                Button("Choose Node") {
-                    tunnel.dropGlobalQuestion()
-                    opensNodesAfterQuestion = true
-                     
-                    if globalQuestion == nil { openNodesForGlobal() }
-                }
-                 
-                 
-                 
-                 
-                Button("Switch Anyway") {
-                    let ticket = globalTicket
-                    globalTicket = nil
-                    Task { await tunnel.switchGlobalAnyway(ticket) }
-                }
-                Button("Cancel", role: .cancel) { tunnel.dropGlobalQuestion() }
-            } message: { exit in
-                Text(ClashTVGlobalModeQuestion.message(exit).localizedForTelevision)
-            }
+            .modifier(asksBeforeGlobal(on: .outboundMode))
         case .nodes:
             ClashTVNodesScreen(
                 state: state,
-                onPin: live ? { member, group in Task { await tunnel.pin(member: member, group: group) } } : nil,
+                onPin: live ? pickForGlobal : nil,
                 onUnpin: live ? { group in Task { await tunnel.unpin(group: group.name) } } : nil,
                 onTestAll: live ? { group in Task { await tunnel.testAll(group: group) } } : nil,
                 onTest: live ? { member, group in Task { await tunnel.testOne(member: member, in: group) } } : nil,
                 onNeedMoreMembers: live ? { group in Task { await tunnel.loadMoreMembers(of: group) } } : nil,
                 opening: nodesOpening,
-                openingState: nodesOpeningState
+                openingState: nodesOpeningState,
+                openingCount: nodesOpeningRead
             )
+            .modifier(asksBeforeGlobal(on: .nodes))
         case .subscriptions:
             ClashTVSubscriptionsScreen(
                 store: $store,

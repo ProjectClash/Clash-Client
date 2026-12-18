@@ -207,6 +207,9 @@ final class ProfilesViewModel: ObservableObject {
     @PublishedWhenChanged private(set) var hasLoadedProfiles = false
      
      
+    private(set) var listStaysUnread = false
+     
+     
      
      
      
@@ -2154,6 +2157,7 @@ final class ProfilesViewModel: ObservableObject {
                     self?.recordFailure(failure, context: .localImport, operation: nil, preservesLastKnownGood: true)
                      
                      
+                    self?.listStaysUnread = true
                     self?.hasLoadedProfiles = true
                 }
             }
@@ -2220,10 +2224,11 @@ final class ProfilesViewModel: ObservableObject {
         derivedModeMemo = nil
         derivedModeGeneration &+= 1
         observeStoreReplacement()
+        listStaysUnread = false
         guard let profileStore else {
              
              
-            listReadFailure = ClashDisplayText.copy("App Group container unavailable")
+            listReadFailure = ClashDisplayText.copy("Clash can’t open its saved data. Quit Clash and open it again")
              
              
             libraryReadFailure = nil
@@ -3405,6 +3410,58 @@ final class ProfilesViewModel: ObservableObject {
 
      
      
+    struct ImportedNodeLinks: Equatable {
+        let sourceID: String
+        let used: Bool
+    }
+
+     
+     
+     
+     
+    func importNodeLinks(_ links: String, useFor configurationID: String?) async throws -> ImportedNodeLinks {
+        let added = try await quickAddNodeSource(.nodes(links))
+        guard let configurationID, configurationTakesNodeSources(configurationID, in: added.library) else {
+            return ImportedNodeLinks(sourceID: added.id, used: false)
+        }
+         
+         
+         
+         
+         
+         
+        guard let store = configurationLibraryStore else { throw ConfigurationLibraryError.unreadable }
+        let snapshot = try await Task.detached(priority: .userInitiated) { try store.snapshot() }.value
+        guard let recipe = snapshot.recipes.first(where: { $0.id == configurationID }) else {
+            return ImportedNodeLinks(sourceID: added.id, used: false)
+        }
+        let label = profiles.first { $0.id == configurationID }?.label ?? recipe.label
+        var draft = ConfigurationCreationAdapter.editingDraft(recipe: recipe, label: label)
+        if !draft.selectedSourceIDs.contains(added.id) { draft.selectedSourceIDs.append(added.id) }
+        try await editConfiguration(draft, id: configurationID, generation: snapshot.generation)
+        return ImportedNodeLinks(sourceID: added.id, used: true)
+    }
+
+     
+     
+     
+     
+     
+    func configurationForNodeLinks() async -> (id: String, name: String)? {
+        guard let id = activeProfileID, let store = configurationLibraryStore,
+              let profile = profiles.first(where: { $0.id == id }),
+              let library = try? await Task.detached(operation: { try store.snapshot() }).value,
+              configurationTakesNodeSources(id, in: library) else { return nil }
+        return (id, profile.label)
+    }
+
+    private func configurationTakesNodeSources(_ id: String, in library: ConfigurationLibrarySnapshot) -> Bool {
+        guard let recipe = library.recipes.first(where: { $0.id == id }) else { return false }
+        return recipe.preservesOriginal != true
+    }
+
+     
+     
      
      
     func quickAddNodeSource(_ input: ProfileQuickAddInput, nodesOnly: Bool = false) async throws -> AddedNodeSource {
@@ -3667,8 +3724,25 @@ final class ProfilesViewModel: ObservableObject {
      
      
      
+     
+     
+     
     @discardableResult
     func quickCreate(_ input: ProfileQuickAddInput, nodesOnly: Bool = false) async throws -> ProfileQuickAddOutcome {
+        guard case .link = input else { return try await quickCreateNow(input, nodesOnly: nodesOnly) }
+        if let same = linksBeingAdded.first(where: { $0.input == input && $0.nodesOnly == nodesOnly }) {
+            return try await same.task.value
+        }
+        let id = UUID()
+        let task = Task { try await quickCreateNow(input, nodesOnly: nodesOnly) }
+        linksBeingAdded.append((id, input, nodesOnly, task))
+        defer { linksBeingAdded.removeAll { $0.id == id } }
+        return try await task.value
+    }
+
+    private var linksBeingAdded: [(id: UUID, input: ProfileQuickAddInput, nodesOnly: Bool, task: Task<ProfileQuickAddOutcome, Error>)] = []
+
+    private func quickCreateNow(_ input: ProfileQuickAddInput, nodesOnly: Bool) async throws -> ProfileQuickAddOutcome {
 
 
          
@@ -3685,14 +3759,12 @@ final class ProfilesViewModel: ObservableObject {
          
          
          
-        if !created.hadUserProfile, let profile = profiles.first(where: { $0.id == created.id }) {
-            _ = await selectAndWait(profile)
-        }
+        if !created.hadUserProfile { await useFirstConfiguration(created.id) }
         if created.originalHadNoRules {
              
              
              
-            statusMessage = .copy("This link asked to run as the original configuration, but its content has no rules of its own. Default Rules are used instead.")
+            statusMessage = .copy("This link has no rules, so the default rules are used.")
              
              
              
@@ -3701,6 +3773,15 @@ final class ProfilesViewModel: ObservableObject {
         }
         return ProfileQuickAddOutcome(id: created.id, isFirstUserProfile: !created.hadUserProfile,
                                       runsAsOriginal: created.runsAsOriginal)
+    }
+
+     
+     
+     
+    func useFirstConfiguration(_ id: String) async {
+        guard let profile = profiles.first(where: { $0.id == id }),
+              ProfileCenterPolicy.catalog(profiles).allSatisfy({ $0.id == id }) else { return }
+        _ = await selectAndWait(profile)
     }
 
      
@@ -4064,7 +4145,12 @@ final class ProfilesViewModel: ObservableObject {
 
      
      
+    let libraryNoted = PassthroughSubject<Void, Never>()
+
+     
+     
     private func noteLibraryFetchability(_ snapshot: ConfigurationLibrarySnapshot?) {
+        defer { libraryNoted.send() }
          
          
          
@@ -5174,6 +5260,14 @@ final class ProfilesViewModel: ObservableObject {
      
      
      
+    func restageOwedBySourceRefreshAnswered() async -> OwedRestage {
+        await restageOwedBySourceRefreshAnswering()
+    }
+
+     
+     
+     
+     
     struct OwedRestage {
         var putBack: Set<String> = []
         var refused = false
@@ -5801,7 +5895,7 @@ final class ProfilesViewModel: ObservableObject {
      
     func stripSourceCredentials(_ profile: Profile) throws {
         guard let profileStore else {
-            throw PipelineError.sourceUnavailable("the shared profile store is unavailable")
+            throw PipelineError.sourceUnavailable("your profiles can’t be opened")
         }
          
         guard try profileStore.updateIfPresent(id: profile.id, when: {
@@ -5811,7 +5905,7 @@ final class ProfilesViewModel: ObservableObject {
         }) != nil else {
             return
         }
-        statusMessage = "Stored URL credentials removed"
+        statusMessage = "Sign-in details removed from the link"
         load()
     }
 
@@ -5842,7 +5936,7 @@ final class ProfilesViewModel: ObservableObject {
         updateIntervalHours: Int
     ) throws {
         guard let profileStore else {
-            throw PipelineError.sourceUnavailable("the shared profile store is unavailable")
+            throw PipelineError.sourceUnavailable("your profiles can’t be opened")
         }
         let builtByTheCentre = ((try? configurationLibraryStore?.snapshot()) ?? nil)?
             .recipes.contains(where: { $0.id == profile.id }) == true
@@ -5907,7 +6001,7 @@ final class ProfilesViewModel: ObservableObject {
      
     private func storedForDuplicate(_ id: String, in store: ProfileStore) -> Profile? {
         if let stored = store.load().first(where: { $0.id == id }) { return stored }
-        recordFailure(PipelineError.sourceUnavailable("the saved source for this profile is unavailable"),
+        recordFailure(PipelineError.sourceUnavailable("this profile’s content is missing"),
                       context: .localImport, operation: nil, preservesLastKnownGood: true)
         return nil
     }
@@ -5967,7 +6061,7 @@ final class ProfilesViewModel: ObservableObject {
                 }
                 guard let hydrated = Self.sidecarYAML(for: profile, workingDir: workingDir) else {
                     throw PipelineError.sourceUnavailable(
-                        "the saved source for this profile is unavailable"
+                        "this profile’s content is missing"
                     )
                 }
                 let resources = try Self.duplicateResourceFiles(
@@ -6161,6 +6255,16 @@ final class ProfilesViewModel: ObservableObject {
             installSubscription(subscription, rules: rules)
         case let .configuration(fileName, yaml, rules):
             importSharedDocument(fileName: fileName, yaml: yaml, rules: rules)
+        case let .nodes(links, configurationID):
+             
+            enqueueImport { [weak self] in
+                guard let self else { return }
+                do {
+                    _ = try await self.importNodeLinks(links, useFor: configurationID)
+                } catch {
+                    self.recordFailure(error, context: .localImport, operation: nil)
+                }
+            }
         }
 #if os(tvOS)
         selectSoleProfileIfNeeded()
@@ -6230,7 +6334,7 @@ final class ProfilesViewModel: ObservableObject {
             library = read
         }
         guard let running = Self.installLinkScheme(of: profile, in: library), running.scheme != named else { return nil }
-        let row = "This Profile URL is already in the Profile Center. Its rule scheme wasn't changed and is still “%@”."
+        let row = "This link was already added. Its rules are still “%@”."
         return InstallLinkNotice(kind: .schemeKept, title: Self.naming(row, running.name), message: nil)
     }
 
@@ -6417,7 +6521,7 @@ final class ProfilesViewModel: ObservableObject {
      
     private func refusalMessage(for profile: Profile) -> ClashDisplayText {
         if profile.id == LocalDefaultProfileProvisioner.profileID {
-            return "Direct is Clash's system fallback and cannot be deleted"
+            return "The built-in profile can’t be deleted"
         }
          
          
@@ -6425,7 +6529,7 @@ final class ProfilesViewModel: ObservableObject {
         if profile.id == activeProfileID,
            !profiles.contains(where: { $0.id == LocalDefaultProfileProvisioner.profileID }),
            !profiles.contains(where: { $0.id != profile.id }) {
-            return "Clash has no built-in profile to fall back to right now."
+            return "This is your last profile. Add another one first, then delete it."
         }
         return "Switch to another profile before deleting"
     }
@@ -6716,7 +6820,7 @@ final class ProfilesViewModel: ObservableObject {
     private func saveSettingsPage(profileID: String, keys: Set<String>, readAs settings: CurrentConfigurationSettings?,
                                   dnsSwitch: Bool? = nil, build: @escaping (Profile) throws -> Profile) async throws {
         guard let profileStore, let library = configurationLibraryStore else {
-            throw PipelineError.sourceUnavailable("the shared profile store is unavailable")
+            throw PipelineError.sourceUnavailable("your profiles can’t be opened")
         }
         await settleLibraryHousekeeping()
         var target = settings?.target
@@ -7209,7 +7313,8 @@ final class ProfilesViewModel: ObservableObject {
     func updateOutboundMode(
         profileID: String,
         mode: Profile.OutboundMode,
-        kernelCarriesTheChange: Bool = true
+        kernelCarriesTheChange: Bool = true,
+        byNetwork: Bool = false
     ) throws {
         try withProfileLock {
             guard let profileStore,
@@ -7238,7 +7343,7 @@ final class ProfilesViewModel: ObservableObject {
                 runtimeAlreadyCarriesChange: kernelCarriesTheChange,
                 publicationStands: modeWasChosen
             )
-            ClashWidgetFactsPublisher.appChoseMode()
+            if !byNetwork { ClashWidgetFactsPublisher.appChoseMode() }
         }
     }
 
@@ -7270,7 +7375,7 @@ final class ProfilesViewModel: ObservableObject {
     func followConfigurationOutboundMode() throws {
         try withProfileLock {
             guard let profileStore else {
-                throw PipelineError.sourceUnavailable("the shared profile store is unavailable")
+                throw PipelineError.sourceUnavailable("your profiles can’t be opened")
             }
             let stored = profileStore.load()
             guard let latest = stored.first(where: { $0.id == activeProfileID }) ?? stored.first else {
@@ -7538,13 +7643,16 @@ final class ProfilesViewModel: ObservableObject {
             let known = catalog.proxies.contains { $0.name == member }
                 || catalog.groups.contains { $0.name == member }
             guard known else {
-                throw PipelineError.sourceUnavailable("the selected proxy is no longer available")
+                throw PipelineError.sourceUnavailable("this node is gone")
             }
         } else {
+             
+             
+             
             guard let targetGroup = catalog.groups.first(where: { $0.name == group }),
                   ProxyGroupControlKind(rawType: targetGroup.type).acceptsMemberChoice,
                   targetGroup.mayHold(member) else {
-                throw PipelineError.sourceUnavailable("the selected proxy is no longer available")
+                throw PipelineError.sourceUnavailable("this node is gone")
             }
         }
          
@@ -7782,7 +7890,9 @@ final class ProfilesViewModel: ObservableObject {
         let utf8 = text.utf8
         let start = utf8.index(utf8.startIndex, offsetBy: line.offset)
         let rest = text[start...]
-        let firstLine = rest.prefix { $0 != "\n" && $0 != "\r" }
+         
+         
+        let firstLine = rest.prefix { !$0.isNewline }
         guard let colon = firstLine.firstIndex(of: ":") else { return nil }
         var value = firstLine[firstLine.index(after: colon)...]
         if let comment = value.range(of: " #") { value = value[..<comment.lowerBound] }
@@ -8714,7 +8824,7 @@ final class ProfilesViewModel: ObservableObject {
         try withProfileLock {
             guard let profileStore else {
                 throw PipelineError.sourceUnavailable(
-                    "the shared profile store is unavailable"
+                    "your profiles can’t be opened"
                 )
             }
             let previousProfiles = profileStore.load()
@@ -8875,7 +8985,7 @@ final class ProfilesViewModel: ObservableObject {
             )
         }
         guard let profileStore else {
-            throw PipelineError.sourceUnavailable("the shared profile store is unavailable")
+            throw PipelineError.sourceUnavailable("your profiles can’t be opened")
         }
         do {
             try profileStore.upsert(profile)
@@ -9936,7 +10046,7 @@ final class ProfilesViewModel: ObservableObject {
                 guard let profileStore = self.profileStore,
                       let workingDir = self.workingDir else {
                     throw PipelineError.sourceUnavailable(
-                        "the shared profile store is unavailable"
+                        "your profiles can’t be opened"
                     )
                 }
                 let result = try await SubscriptionSourceRefresher.refresh(
@@ -9957,7 +10067,7 @@ final class ProfilesViewModel: ObservableObject {
                 self.statusMessage = result == .unchanged
                     ? .format("%@ is up to date", [profile.label])
                     : heldBack > 0
-                        ? .format("%@ synced · %@ change(s) held back by your settings", [profile.label, String(heldBack)])
+                        ? .format("%@ updated · still using your settings: %@", [profile.label, String(heldBack)])
                         : .format("%@ synced", [profile.label])
                 self.clearFailure()
             } catch {
@@ -10063,7 +10173,7 @@ final class ProfilesViewModel: ObservableObject {
                         state: state,
                         message: state == .unchanged
                             ? "Already up to date."
-                            : "The validated source was saved."
+                            : "Saved."
                     )
                 } catch is CancellationError {
                     guard self.batchRunID == runID else { return }
@@ -10139,7 +10249,7 @@ final class ProfilesViewModel: ObservableObject {
                                                  state: .failed, message: Self.putBackKey)
                         } else if entry.sources.contains(where: changed.contains) {
                             self.recordBatchItem(id: entry.profile.id, label: entry.profile.label,
-                                                 state: .updated, message: "The validated source was saved.")
+                                                 state: .updated, message: "Saved.")
                         } else {
                             self.recordBatchItem(id: entry.profile.id, label: entry.profile.label,
                                                  state: .unchanged, message: "Already up to date.")
@@ -10237,7 +10347,7 @@ final class ProfilesViewModel: ObservableObject {
                     message: state == .failed ? Self.putBackKey
                         : state == .unchanged
                         ? "Already up to date."
-                        : "The validated source was saved."
+                        : "Saved."
                 )
             } catch is CancellationError {
                 guard self.batchRunID == runID else { return }
@@ -10307,7 +10417,7 @@ final class ProfilesViewModel: ObservableObject {
             credentials: credentials
         )
         guard let profileStore, let workingDir else {
-            throw PipelineError.sourceUnavailable("the shared profile store is unavailable")
+            throw PipelineError.sourceUnavailable("your profiles can’t be opened")
         }
         let result = try await SubscriptionSourceRefresher.refresh(
             profile: profile,
@@ -10337,7 +10447,7 @@ final class ProfilesViewModel: ObservableObject {
         guard let container,
               let store = try? ConfigResourceStore(containerURL: container) else {
             throw PipelineError.sourceUnavailable(
-                "the shared configuration store is unavailable"
+                "your profiles can’t be opened"
             )
         }
         let coordinator = try vpn.activationCoordinator(store: store, container: container)
@@ -10890,7 +11000,7 @@ final class ProfilesViewModel: ObservableObject {
     private func hydratedSourceYAML(for profile: Profile) throws -> String {
         guard let yaml = sidecarYAML(for: profile) else {
             throw PipelineError.sourceUnavailable(
-                "the saved source for this profile is unavailable"
+                "this profile’s content is missing"
             )
         }
          

@@ -4,13 +4,15 @@
       "en": "Alter ID",
       "zh-Hans": "额外 ID",
       "zh-Hant": "額外 ID",
-      "ja": "Alter ID"
+      "ja": "Alter ID",
+      "ru": "Alter ID"
     },
     "summary": {
       "en": "Must match the server. 0 uses the current protocol; any other value turns on the legacy one.",
       "zh-Hans": "须与服务器一致；0 用新协议，非 0 启用旧协议。",
       "zh-Hant": "須與伺服器一致；0 用新協定，非 0 啟用舊協定。",
-      "ja": "サーバと合わせる必要があります。0なら現在のプロトコル、それ以外の値なら旧プロトコルを使います。"
+      "ja": "サーバと合わせる必要があります。0なら現在のプロトコル、それ以外の値なら旧プロトコルを使います。",
+      "ru": "Должно совпадать с сервером. 0 — текущий протокол; любое другое значение включает устаревший."
     }
   },
   "proxies[*].authenticated-length": {
@@ -18,13 +20,15 @@
       "en": "Authenticated Length",
       "zh-Hans": "长度加密",
       "zh-Hant": "長度加密",
-      "ja": "長さの認証"
+      "ja": "長さの認証",
+      "ru": "Аутентифицированная длина"
     },
     "summary": {
       "en": "Encrypts the length of each chunk. It must match the server.",
       "zh-Hans": "对数据块长度加密，须与服务器一致。",
       "zh-Hant": "對資料區塊長度加密，須與伺服器一致。",
-      "ja": "各チャンクの長さを暗号化します。サーバと合わせる必要があります。"
+      "ja": "各チャンクの長さを暗号化します。サーバと合わせる必要があります。",
+      "ru": "Шифрует длину каждого блока. Должно совпадать с сервером."
     }
   },
   "proxies[*].encryption": {
@@ -32,19 +36,22 @@
       "en": "VLESS Encryption",
       "zh-Hans": "VLESS 加密",
       "zh-Hant": "VLESS 加密",
-      "ja": "VLESSの暗号化"
+      "ja": "VLESSの暗号化",
+      "ru": "Шифрование VLESS"
     },
     "summary": {
       "en": "The VLESS Encryption setting the server gave you. Keep none if it gave none.",
       "zh-Hans": "服务器给的 VLESS 加密配置，没有就保持 none。",
       "zh-Hant": "伺服器給的 VLESS 加密設定，沒有就保持 none。",
-      "ja": "サーバから渡されたVLESSの暗号化の設定です。渡されていない場合はnoneのままにします。"
+      "ja": "サーバから渡されたVLESSの暗号化の設定です。渡されていない場合はnoneのままにします。",
+      "ru": "Параметр шифрования VLESS, выданный сервером. Если сервер его не дал, оставьте none."
     },
     "unset": {
       "en": "Off",
       "zh-Hans": "关闭",
       "zh-Hant": "關閉",
-      "ja": "オフ"
+      "ja": "オフ",
+      "ru": "Выкл."
     },
     "example": "none"
   },
@@ -53,19 +60,22 @@
       "en": "Flow",
       "zh-Hans": "流控",
       "zh-Hant": "流量控制",
-      "ja": "フロー"
+      "ja": "フロー",
+      "ru": "Flow"
     },
     "summary": {
       "en": "The VLESS flow control. It must match the server.",
       "zh-Hans": "VLESS 流控，须与服务器一致。",
       "zh-Hant": "VLESS 流量控制，須與伺服器一致。",
-      "ja": "VLESSのフロー制御です。サーバと合わせる必要があります。"
+      "ja": "VLESSのフロー制御です。サーバと合わせる必要があります。",
+      "ru": "Управление потоком VLESS. Должно совпадать с сервером."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "不使用",
       "zh-Hant": "不使用",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "presets": [
       {
@@ -74,7 +84,8 @@
           "en": "XTLS Vision",
           "zh-Hans": "XTLS Vision",
           "zh-Hant": "XTLS Vision",
-          "ja": "XTLS Vision"
+          "ja": "XTLS Vision",
+          "ru": "XTLS Vision"
         }
       }
     ]
@@ -84,13 +95,15 @@
       "en": "Global Padding",
       "zh-Hans": "全局填充",
       "zh-Hant": "全域填充",
-      "ja": "全体のパディング"
+      "ja": "全体のパディング",
+      "ru": "Глобальное заполнение"
     },
     "summary": {
       "en": "Adds random padding, which uses some extra traffic. V2Ray always has it on.",
       "zh-Hans": "随机加入填充，会多耗一些流量；V2Ray 始终开启。",
       "zh-Hant": "隨機加入填充，會多耗一些流量；V2Ray 始終開啟。",
-      "ja": "ランダムなパディングを加えます。通信量が少し増えます。V2Rayでは常にオンです。"
+      "ja": "ランダムなパディングを加えます。通信量が少し増えます。V2Rayでは常にオンです。",
+      "ru": "Добавляет случайное заполнение, что расходует немного трафика. В V2Ray оно всегда включено."
     }
   },
   "proxies[*].mekya-opts.h2-pool-size": {
@@ -98,13 +111,15 @@
       "en": "HTTP/2 Pool Size",
       "zh-Hans": "HTTP/2 连接池",
       "zh-Hant": "HTTP/2 連線池",
-      "ja": "HTTP/2のプールサイズ"
+      "ja": "HTTP/2のプールサイズ",
+      "ru": "Размер пула HTTP/2"
     },
     "summary": {
       "en": "How many HTTP/2 connections to keep.",
       "zh-Hans": "保持的 HTTP/2 连接数。",
       "zh-Hant": "保持的 HTTP/2 連線數。",
-      "ja": "保持するHTTP/2接続の数です。"
+      "ja": "保持するHTTP/2接続の数です。",
+      "ru": "Сколько соединений HTTP/2 держать."
     }
   },
   "proxies[*].mekya-opts.kcp.congestion": {
@@ -112,13 +127,15 @@
       "en": "Congestion Control",
       "zh-Hans": "拥塞控制",
       "zh-Hant": "壅塞控制",
-      "ja": "輻輳制御"
+      "ja": "輻輳制御",
+      "ru": "Управление перегрузкой"
     },
     "summary": {
       "en": "Slows down when the network is congested.",
       "zh-Hans": "网络拥塞时自动降低速度。",
       "zh-Hant": "網路壅塞時自動降低速度。",
-      "ja": "ネットワークが混雑すると速度を落とします。"
+      "ja": "ネットワークが混雑すると速度を落とします。",
+      "ru": "Замедляется, когда сеть перегружена."
     }
   },
   "proxies[*].mekya-opts.kcp.downlink-capacity": {
@@ -126,13 +143,15 @@
       "en": "Download Capacity",
       "zh-Hans": "下行容量",
       "zh-Hant": "下行容量",
-      "ja": "下りの容量"
+      "ja": "下りの容量",
+      "ru": "Емкость канала загрузки"
     },
     "summary": {
       "en": "Download bandwidth Mekya's inner KCP may use, in MB/s.",
       "zh-Hans": "Mekya 内部 KCP 可用的下行带宽（MB/s）。",
       "zh-Hant": "Mekya 內部 KCP 可用的下行頻寬（MB/s）。",
-      "ja": "Mekyaの内部KCPが使える下りの帯域幅です。MB/sで指定します。"
+      "ja": "Mekyaの内部KCPが使える下りの帯域幅です。MB/sで指定します。",
+      "ru": "Полоса загрузки, которую может использовать внутренний KCP Mekya, в MB/s."
     }
   },
   "proxies[*].mekya-opts.kcp.header": {
@@ -140,13 +159,15 @@
       "en": "Header Disguise",
       "zh-Hans": "伪装包头",
       "zh-Hant": "偽裝封包標頭",
-      "ja": "ヘッダーの偽装"
+      "ja": "ヘッダーの偽装",
+      "ru": "Маскировка заголовка"
     },
     "summary": {
       "en": "Makes packets look like another protocol, such as a video call. It must match the server.",
       "zh-Hans": "把包伪装成其他协议（如视频通话），须与服务器一致。",
       "zh-Hant": "把封包偽裝成其他協定（如視訊通話），須與伺服器一致。",
-      "ja": "パケットをビデオ通話などの別のプロトコルに見せかけます。サーバと合わせる必要があります。"
+      "ja": "パケットをビデオ通話などの別のプロトコルに見せかけます。サーバと合わせる必要があります。",
+      "ru": "Делает пакеты похожими на другой протокол, например видеозвонок. Должно совпадать с сервером."
     },
     "presets": [
       {
@@ -155,7 +176,8 @@
           "en": "None",
           "zh-Hans": "不伪装",
           "zh-Hant": "不偽裝",
-          "ja": "なし"
+          "ja": "なし",
+          "ru": "Нет"
         }
       },
       {
@@ -164,7 +186,8 @@
           "en": "SRTP (video call)",
           "zh-Hans": "SRTP（视频通话）",
           "zh-Hant": "SRTP（視訊通話）",
-          "ja": "SRTP（ビデオ通話）"
+          "ja": "SRTP（ビデオ通話）",
+          "ru": "SRTP (видеозвонок)"
         }
       },
       {
@@ -173,7 +196,8 @@
           "en": "uTP (BitTorrent)",
           "zh-Hans": "uTP（BT 下载）",
           "zh-Hant": "uTP（BT 下載）",
-          "ja": "uTP（BitTorrent）"
+          "ja": "uTP（BitTorrent）",
+          "ru": "uTP (BitTorrent)"
         }
       },
       {
@@ -182,7 +206,8 @@
           "en": "WeChat video call",
           "zh-Hans": "微信视频通话",
           "zh-Hant": "微信視訊通話",
-          "ja": "WeChatのビデオ通話"
+          "ja": "WeChatのビデオ通話",
+          "ru": "Видеозвонок WeChat"
         }
       },
       {
@@ -191,7 +216,8 @@
           "en": "DTLS 1.2",
           "zh-Hans": "DTLS 1.2",
           "zh-Hant": "DTLS 1.2",
-          "ja": "DTLS 1.2"
+          "ja": "DTLS 1.2",
+          "ru": "DTLS 1.2"
         }
       },
       {
@@ -200,7 +226,8 @@
           "en": "WireGuard",
           "zh-Hans": "WireGuard",
           "zh-Hant": "WireGuard",
-          "ja": "WireGuard"
+          "ja": "WireGuard",
+          "ru": "WireGuard"
         }
       }
     ]
@@ -210,13 +237,15 @@
       "en": "MTU",
       "zh-Hans": "MTU",
       "zh-Hant": "MTU",
-      "ja": "MTU"
+      "ja": "MTU",
+      "ru": "MTU"
     },
     "summary": {
       "en": "The largest packet Mekya's inner KCP sends, in bytes.",
       "zh-Hans": "Mekya 内部 KCP 发送的最大包大小（字节）。",
       "zh-Hant": "Mekya 內部 KCP 傳送的最大封包大小（位元組）。",
-      "ja": "Mekyaの内部KCPが送るパケットの最大サイズ（バイト）です。"
+      "ja": "Mekyaの内部KCPが送るパケットの最大サイズ（バイト）です。",
+      "ru": "Наибольший пакет, который отправляет внутренний KCP Mekya, в байтах."
     }
   },
   "proxies[*].mekya-opts.kcp.read-buffer": {
@@ -224,13 +253,15 @@
       "en": "Read Buffer",
       "zh-Hans": "读缓冲",
       "zh-Hant": "讀取緩衝",
-      "ja": "読み取りバッファ"
+      "ja": "読み取りバッファ",
+      "ru": "Буфер чтения"
     },
     "summary": {
       "en": "The read buffer size, in bytes.",
       "zh-Hans": "读缓冲区大小（字节）。",
       "zh-Hant": "讀取緩衝區大小（位元組）。",
-      "ja": "読み取りバッファのサイズ（バイト）です。"
+      "ja": "読み取りバッファのサイズ（バイト）です。",
+      "ru": "Размер буфера чтения в байтах."
     }
   },
   "proxies[*].mekya-opts.kcp.seed": {
@@ -238,19 +269,22 @@
       "en": "Seed",
       "zh-Hans": "混淆种子",
       "zh-Hant": "混淆種子",
-      "ja": "シード"
+      "ja": "シード",
+      "ru": "Seed"
     },
     "summary": {
       "en": "Turns on AES-GCM obfuscation with this seed. It must match the server.",
       "zh-Hans": "填写后用 AES-GCM 混淆，须与服务器一致。",
       "zh-Hant": "填寫後用 AES-GCM 混淆，須與伺服器一致。",
-      "ja": "このシードでAES-GCMの難読化を有効にします。サーバと合わせる必要があります。"
+      "ja": "このシードでAES-GCMの難読化を有効にします。サーバと合わせる必要があります。",
+      "ru": "Включает обфускацию AES-GCM с этим значением seed. Должно совпадать с сервером."
     },
     "unset": {
       "en": "Off",
       "zh-Hans": "不使用",
       "zh-Hant": "不使用",
-      "ja": "オフ"
+      "ja": "オフ",
+      "ru": "Выкл."
     },
     "example": "your-seed"
   },
@@ -259,13 +293,15 @@
       "en": "Transmission Interval",
       "zh-Hans": "发送间隔",
       "zh-Hant": "傳送間隔",
-      "ja": "送信の間隔"
+      "ja": "送信の間隔",
+      "ru": "Интервал передачи"
     },
     "summary": {
       "en": "How often Mekya's inner KCP sends. Lower is faster but uses more traffic.",
       "zh-Hans": "Mekya 内部 KCP 的发送间隔，越小越快也越耗流量。",
       "zh-Hant": "Mekya 內部 KCP 的傳送間隔，越小越快也越耗流量。",
-      "ja": "Mekyaの内部KCPが送信する間隔です。短いほど速くなりますが、通信量が増えます。"
+      "ja": "Mekyaの内部KCPが送信する間隔です。短いほど速くなりますが、通信量が増えます。",
+      "ru": "Как часто отправляет внутренний KCP Mekya. Чем меньше значение, тем быстрее, но тем больше трафика."
     }
   },
   "proxies[*].mekya-opts.kcp.uplink-capacity": {
@@ -273,13 +309,15 @@
       "en": "Upload Capacity",
       "zh-Hans": "上行容量",
       "zh-Hant": "上行容量",
-      "ja": "上りの容量"
+      "ja": "上りの容量",
+      "ru": "Емкость канала отправки"
     },
     "summary": {
       "en": "Upload bandwidth Mekya's inner KCP may use, in MB/s.",
       "zh-Hans": "Mekya 内部 KCP 可用的上行带宽（MB/s）。",
       "zh-Hant": "Mekya 內部 KCP 可用的上行頻寬（MB/s）。",
-      "ja": "Mekyaの内部KCPが使える上りの帯域幅です。MB/sで指定します。"
+      "ja": "Mekyaの内部KCPが使える上りの帯域幅です。MB/sで指定します。",
+      "ru": "Полоса отправки, которую может использовать внутренний KCP Mekya, в MB/s."
     }
   },
   "proxies[*].mekya-opts.kcp.write-buffer": {
@@ -287,13 +325,15 @@
       "en": "Write Buffer",
       "zh-Hans": "写缓冲",
       "zh-Hant": "寫入緩衝",
-      "ja": "書き込みバッファ"
+      "ja": "書き込みバッファ",
+      "ru": "Буфер записи"
     },
     "summary": {
       "en": "The write buffer size, in bytes.",
       "zh-Hans": "写缓冲区大小（字节）。",
       "zh-Hant": "寫入緩衝區大小（位元組）。",
-      "ja": "書き込みバッファのサイズ（バイト）です。"
+      "ja": "書き込みバッファのサイズ（バイト）です。",
+      "ru": "Размер буфера записи в байтах."
     }
   },
   "proxies[*].mekya-opts.max-request-size": {
@@ -301,13 +341,15 @@
       "en": "Max Request Size",
       "zh-Hans": "单次请求上限",
       "zh-Hant": "單次請求上限",
-      "ja": "リクエストの最大サイズ"
+      "ja": "リクエストの最大サイズ",
+      "ru": "Макс. размер запроса"
     },
     "summary": {
       "en": "The largest payload per HTTP request, in bytes.",
       "zh-Hans": "单个 HTTP 请求的最大负载（字节）。",
       "zh-Hant": "單個 HTTP 請求的最大負載（位元組）。",
-      "ja": "HTTPリクエスト1回あたりの最大データ量（バイト）です。"
+      "ja": "HTTPリクエスト1回あたりの最大データ量（バイト）です。",
+      "ru": "Наибольший объем данных в одном запросе HTTP, в байтах."
     }
   },
   "proxies[*].mekya-opts.max-simultaneous-write-connection": {
@@ -315,13 +357,15 @@
       "en": "Max Parallel Writes",
       "zh-Hans": "最大并发写入",
       "zh-Hant": "最大並行寫入",
-      "ja": "同時書き込みの上限"
+      "ja": "同時書き込みの上限",
+      "ru": "Макс. число параллельных записей"
     },
     "summary": {
       "en": "A server-side Mekya setting; this client doesn't use it.",
       "zh-Hans": "Mekya 服务端的参数，客户端不使用。",
       "zh-Hant": "Mekya 伺服器端的參數，用戶端不使用。",
-      "ja": "サーバ側のMekyaの設定です。このクライアントでは使いません。"
+      "ja": "サーバ側のMekyaの設定です。このクライアントでは使いません。",
+      "ru": "Параметр Mekya на стороне сервера; этот клиент его не использует."
     }
   },
   "proxies[*].mekya-opts.max-write-delay": {
@@ -329,13 +373,15 @@
       "en": "Max Batching Delay",
       "zh-Hans": "合并等待上限",
       "zh-Hant": "合併等待上限",
-      "ja": "まとめ送りの最大遅延"
+      "ja": "まとめ送りの最大遅延",
+      "ru": "Макс. задержка пакетирования"
     },
     "summary": {
       "en": "After the first packet, how long to wait to batch more.",
       "zh-Hans": "首包后最多等多久来合并发送。",
       "zh-Hant": "首個封包後最多等多久來合併傳送。",
-      "ja": "最初のパケットのあと、まとめるためにどれだけ待つか。"
+      "ja": "最初のパケットのあと、まとめるためにどれだけ待つか。",
+      "ru": "После первого пакета — сколько ждать, чтобы собрать еще."
     }
   },
   "proxies[*].mekya-opts.max-write-duration-ms": {
@@ -343,13 +389,15 @@
       "en": "Max Write Duration",
       "zh-Hans": "最长写入时间",
       "zh-Hant": "最長寫入時間",
-      "ja": "書き込みの最大時間"
+      "ja": "書き込みの最大時間",
+      "ru": "Макс. длительность записи"
     },
     "summary": {
       "en": "A server-side Mekya setting; this client doesn't use it.",
       "zh-Hans": "Mekya 服务端的参数，客户端不使用。",
       "zh-Hant": "Mekya 伺服器端的參數，用戶端不使用。",
-      "ja": "サーバ側のMekyaの設定です。このクライアントでは使いません。"
+      "ja": "サーバ側のMekyaの設定です。このクライアントでは使いません。",
+      "ru": "Параметр Mekya на стороне сервера; этот клиент его не использует."
     }
   },
   "proxies[*].mekya-opts.max-write-size": {
@@ -357,13 +405,15 @@
       "en": "Max Write Size",
       "zh-Hans": "最大写入量",
       "zh-Hant": "最大寫入量",
-      "ja": "書き込みの最大サイズ"
+      "ja": "書き込みの最大サイズ",
+      "ru": "Макс. размер записи"
     },
     "summary": {
       "en": "A server-side Mekya setting; this client doesn't use it.",
       "zh-Hans": "Mekya 服务端的参数，客户端不使用。",
       "zh-Hant": "Mekya 伺服器端的參數，用戶端不使用。",
-      "ja": "サーバ側のMekyaの設定です。このクライアントでは使いません。"
+      "ja": "サーバ側のMekyaの設定です。このクライアントでは使いません。",
+      "ru": "Параметр Mekya на стороне сервера; этот клиент его не использует."
     }
   },
   "proxies[*].mekya-opts.packet-writing-buffer": {
@@ -371,13 +421,15 @@
       "en": "Packet Write Buffer",
       "zh-Hans": "包写入缓冲",
       "zh-Hant": "封包寫入緩衝",
-      "ja": "パケット書き込みバッファ"
+      "ja": "パケット書き込みバッファ",
+      "ru": "Буфер записи пакетов"
     },
     "summary": {
       "en": "A server-side Mekya setting; this client doesn't use it.",
       "zh-Hans": "Mekya 服务端的参数，客户端不使用。",
       "zh-Hant": "Mekya 伺服器端的參數，用戶端不使用。",
-      "ja": "サーバ側のMekyaの設定です。このクライアントでは使いません。"
+      "ja": "サーバ側のMekyaの設定です。このクライアントでは使いません。",
+      "ru": "Параметр Mekya на стороне сервера; этот клиент его не использует."
     }
   },
   "proxies[*].mekya-opts.polling-interval-initial": {
@@ -385,13 +437,15 @@
       "en": "Polling Interval",
       "zh-Hans": "轮询间隔",
       "zh-Hant": "輪詢間隔",
-      "ja": "ポーリングの間隔"
+      "ja": "ポーリングの間隔",
+      "ru": "Интервал опроса"
     },
     "summary": {
       "en": "How often to poll while idle.",
       "zh-Hans": "空闲时轮询的间隔。",
       "zh-Hant": "閒置時輪詢的間隔。",
-      "ja": "アイドル中にポーリングする間隔です。"
+      "ja": "アイドル中にポーリングする間隔です。",
+      "ru": "Как часто опрашивать в простое."
     }
   },
   "proxies[*].mekya-opts.url": {
@@ -399,19 +453,22 @@
       "en": "URL",
       "zh-Hans": "地址",
       "zh-Hant": "位址",
-      "ja": "URL"
+      "ja": "URL",
+      "ru": "URL"
     },
     "summary": {
       "en": "The Mekya server URL. Leave it empty to use https:// with the server address.",
       "zh-Hans": "Mekya 服务端的 URL，留空则用服务器地址的 https。",
       "zh-Hant": "Mekya 伺服器端的 URL，留空則用伺服器位址的 https。",
-      "ja": "MekyaサーバのURLです。空欄ならサーバのアドレスにhttps://を付けて使います。"
+      "ja": "MekyaサーバのURLです。空欄ならサーバのアドレスにhttps://を付けて使います。",
+      "ru": "URL сервера Mekya. Если оставить пустым, используется https:// с адресом сервера."
     },
     "unset": {
       "en": "From server",
       "zh-Hans": "由服务器地址生成",
       "zh-Hant": "由伺服器位址產生",
-      "ja": "サーバから取得"
+      "ja": "サーバから取得",
+      "ru": "От сервера"
     },
     "example": "https://example.com/mekya"
   },
@@ -420,13 +477,15 @@
       "en": "Congestion Control",
       "zh-Hans": "拥塞控制",
       "zh-Hant": "壅塞控制",
-      "ja": "輻輳制御"
+      "ja": "輻輳制御",
+      "ru": "Управление перегрузкой"
     },
     "summary": {
       "en": "Slows down when the network is congested.",
       "zh-Hans": "网络拥塞时自动降低速度。",
       "zh-Hant": "網路壅塞時自動降低速度。",
-      "ja": "ネットワークが混雑すると速度を落とします。"
+      "ja": "ネットワークが混雑すると速度を落とします。",
+      "ru": "Замедляется, когда сеть перегружена."
     }
   },
   "proxies[*].mkcp-opts.downlink-capacity": {
@@ -434,13 +493,15 @@
       "en": "Download Capacity",
       "zh-Hans": "下行容量",
       "zh-Hant": "下行容量",
-      "ja": "下りの容量"
+      "ja": "下りの容量",
+      "ru": "Емкость канала загрузки"
     },
     "summary": {
       "en": "Download bandwidth mKCP may use, in MB/s.",
       "zh-Hans": "mKCP 可用的下行带宽（MB/s）。",
       "zh-Hant": "mKCP 可用的下行頻寬（MB/s）。",
-      "ja": "mKCPが使える下りの帯域幅です。MB/sで指定します。"
+      "ja": "mKCPが使える下りの帯域幅です。MB/sで指定します。",
+      "ru": "Полоса загрузки, которую может использовать mKCP, в MB/s."
     }
   },
   "proxies[*].mkcp-opts.header": {
@@ -448,13 +509,15 @@
       "en": "Header Disguise",
       "zh-Hans": "伪装包头",
       "zh-Hant": "偽裝封包標頭",
-      "ja": "ヘッダーの偽装"
+      "ja": "ヘッダーの偽装",
+      "ru": "Маскировка заголовка"
     },
     "summary": {
       "en": "Makes packets look like another protocol, such as a video call. It must match the server.",
       "zh-Hans": "把包伪装成其他协议（如视频通话），须与服务器一致。",
       "zh-Hant": "把封包偽裝成其他協定（如視訊通話），須與伺服器一致。",
-      "ja": "パケットをビデオ通話などの別のプロトコルに見せかけます。サーバと合わせる必要があります。"
+      "ja": "パケットをビデオ通話などの別のプロトコルに見せかけます。サーバと合わせる必要があります。",
+      "ru": "Делает пакеты похожими на другой протокол, например видеозвонок. Должно совпадать с сервером."
     },
     "presets": [
       {
@@ -463,7 +526,8 @@
           "en": "None",
           "zh-Hans": "不伪装",
           "zh-Hant": "不偽裝",
-          "ja": "なし"
+          "ja": "なし",
+          "ru": "Нет"
         }
       },
       {
@@ -472,7 +536,8 @@
           "en": "SRTP (video call)",
           "zh-Hans": "SRTP（视频通话）",
           "zh-Hant": "SRTP（視訊通話）",
-          "ja": "SRTP（ビデオ通話）"
+          "ja": "SRTP（ビデオ通話）",
+          "ru": "SRTP (видеозвонок)"
         }
       },
       {
@@ -481,7 +546,8 @@
           "en": "uTP (BitTorrent)",
           "zh-Hans": "uTP（BT 下载）",
           "zh-Hant": "uTP（BT 下載）",
-          "ja": "uTP（BitTorrent）"
+          "ja": "uTP（BitTorrent）",
+          "ru": "uTP (BitTorrent)"
         }
       },
       {
@@ -490,7 +556,8 @@
           "en": "WeChat video call",
           "zh-Hans": "微信视频通话",
           "zh-Hant": "微信視訊通話",
-          "ja": "WeChatのビデオ通話"
+          "ja": "WeChatのビデオ通話",
+          "ru": "Видеозвонок WeChat"
         }
       },
       {
@@ -499,7 +566,8 @@
           "en": "DTLS 1.2",
           "zh-Hans": "DTLS 1.2",
           "zh-Hant": "DTLS 1.2",
-          "ja": "DTLS 1.2"
+          "ja": "DTLS 1.2",
+          "ru": "DTLS 1.2"
         }
       },
       {
@@ -508,7 +576,8 @@
           "en": "WireGuard",
           "zh-Hans": "WireGuard",
           "zh-Hant": "WireGuard",
-          "ja": "WireGuard"
+          "ja": "WireGuard",
+          "ru": "WireGuard"
         }
       }
     ]
@@ -518,13 +587,15 @@
       "en": "MTU",
       "zh-Hans": "MTU",
       "zh-Hant": "MTU",
-      "ja": "MTU"
+      "ja": "MTU",
+      "ru": "MTU"
     },
     "summary": {
       "en": "The largest packet mKCP sends, in bytes.",
       "zh-Hans": "mKCP 发送的最大包大小（字节）。",
       "zh-Hant": "mKCP 傳送的最大封包大小（位元組）。",
-      "ja": "mKCPが送るパケットの最大サイズ（バイト）です。"
+      "ja": "mKCPが送るパケットの最大サイズ（バイト）です。",
+      "ru": "Наибольший пакет, который отправляет mKCP, в байтах."
     }
   },
   "proxies[*].mkcp-opts.read-buffer": {
@@ -532,13 +603,15 @@
       "en": "Read Buffer",
       "zh-Hans": "读缓冲",
       "zh-Hant": "讀取緩衝",
-      "ja": "読み取りバッファ"
+      "ja": "読み取りバッファ",
+      "ru": "Буфер чтения"
     },
     "summary": {
       "en": "The read buffer size, in bytes.",
       "zh-Hans": "读缓冲区大小（字节）。",
       "zh-Hant": "讀取緩衝區大小（位元組）。",
-      "ja": "読み取りバッファのサイズ（バイト）です。"
+      "ja": "読み取りバッファのサイズ（バイト）です。",
+      "ru": "Размер буфера чтения в байтах."
     }
   },
   "proxies[*].mkcp-opts.seed": {
@@ -546,19 +619,22 @@
       "en": "Seed",
       "zh-Hans": "混淆种子",
       "zh-Hant": "混淆種子",
-      "ja": "シード"
+      "ja": "シード",
+      "ru": "Seed"
     },
     "summary": {
       "en": "Turns on AES-GCM obfuscation with this seed. It must match the server.",
       "zh-Hans": "填写后用 AES-GCM 混淆，须与服务器一致。",
       "zh-Hant": "填寫後用 AES-GCM 混淆，須與伺服器一致。",
-      "ja": "このシードでAES-GCMの難読化を有効にします。サーバと合わせる必要があります。"
+      "ja": "このシードでAES-GCMの難読化を有効にします。サーバと合わせる必要があります。",
+      "ru": "Включает обфускацию AES-GCM с этим значением seed. Должно совпадать с сервером."
     },
     "unset": {
       "en": "Off",
       "zh-Hans": "不使用",
       "zh-Hant": "不使用",
-      "ja": "オフ"
+      "ja": "オフ",
+      "ru": "Выкл."
     },
     "example": "your-seed"
   },
@@ -567,13 +643,15 @@
       "en": "Transmission Interval",
       "zh-Hans": "发送间隔",
       "zh-Hant": "傳送間隔",
-      "ja": "送信の間隔"
+      "ja": "送信の間隔",
+      "ru": "Интервал передачи"
     },
     "summary": {
       "en": "How often mKCP sends. Lower is faster but uses more traffic.",
       "zh-Hans": "mKCP 的发送间隔，越小越快也越耗流量。",
       "zh-Hant": "mKCP 的傳送間隔，越小越快也越耗流量。",
-      "ja": "mKCPが送信する間隔です。短いほど速くなりますが、通信量が増えます。"
+      "ja": "mKCPが送信する間隔です。短いほど速くなりますが、通信量が増えます。",
+      "ru": "Как часто отправляет mKCP. Чем меньше значение, тем быстрее, но тем больше трафика."
     }
   },
   "proxies[*].mkcp-opts.uplink-capacity": {
@@ -581,13 +659,15 @@
       "en": "Upload Capacity",
       "zh-Hans": "上行容量",
       "zh-Hant": "上行容量",
-      "ja": "上りの容量"
+      "ja": "上りの容量",
+      "ru": "Емкость канала отправки"
     },
     "summary": {
       "en": "Upload bandwidth mKCP may use, in MB/s.",
       "zh-Hans": "mKCP 可用的上行带宽（MB/s）。",
       "zh-Hant": "mKCP 可用的上行頻寬（MB/s）。",
-      "ja": "mKCPが使える上りの帯域幅です。MB/sで指定します。"
+      "ja": "mKCPが使える上りの帯域幅です。MB/sで指定します。",
+      "ru": "Полоса отправки, которую может использовать mKCP, в MB/s."
     }
   },
   "proxies[*].mkcp-opts.write-buffer": {
@@ -595,13 +675,15 @@
       "en": "Write Buffer",
       "zh-Hans": "写缓冲",
       "zh-Hant": "寫入緩衝",
-      "ja": "書き込みバッファ"
+      "ja": "書き込みバッファ",
+      "ru": "Буфер записи"
     },
     "summary": {
       "en": "The write buffer size, in bytes.",
       "zh-Hans": "写缓冲区大小（字节）。",
       "zh-Hant": "寫入緩衝區大小（位元組）。",
-      "ja": "書き込みバッファのサイズ（バイト）です。"
+      "ja": "書き込みバッファのサイズ（バイト）です。",
+      "ru": "Размер буфера записи в байтах."
     }
   },
   "proxies[*].obfs-opts.host": {
@@ -609,13 +691,15 @@
       "en": "Host",
       "zh-Hans": "域名",
       "zh-Hant": "網域",
-      "ja": "ホスト"
+      "ja": "ホスト",
+      "ru": "Хост"
     },
     "summary": {
       "en": "The site the traffic pretends to visit, or the site the handshake borrows.",
       "zh-Hans": "伪装访问或借来握手的网站域名。",
       "zh-Hant": "偽裝造訪或借來交握的網站網域。",
-      "ja": "通信が訪問先を装うサイト、またはハンドシェイクを借りるサイトです。"
+      "ja": "通信が訪問先を装うサイト、またはハンドシェイクを借りるサイトです。",
+      "ru": "Сайт, на который трафик будто бы заходит, или сайт, у которого рукопожатие заимствует данные."
     },
     "example": "www.bing.com"
   },
@@ -624,19 +708,22 @@
       "en": "Mode",
       "zh-Hans": "模式",
       "zh-Hant": "模式",
-      "ja": "モード"
+      "ja": "モード",
+      "ru": "Режим"
     },
     "summary": {
       "en": "How Snell disguises its traffic. It must match the server; Snell 6 takes ShadowTLS, Restls or JLS only.",
       "zh-Hans": "Snell 流量的伪装方式，须与服务器一致；Snell 6 只能用 ShadowTLS、Restls 或 JLS。",
       "zh-Hant": "Snell 流量的偽裝方式，須與伺服器一致；Snell 6 只能用 ShadowTLS、Restls 或 JLS。",
-      "ja": "Snellが通信を偽装する方法です。サーバと合わせる必要があります。Snell 6ではShadowTLS、Restls、JLSだけが使えます。"
+      "ja": "Snellが通信を偽装する方法です。サーバと合わせる必要があります。Snell 6ではShadowTLS、Restls、JLSだけが使えます。",
+      "ru": "Как Snell маскирует свой трафик. Должно совпадать с сервером; Snell 6 принимает только ShadowTLS, Restls или JLS."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "不混淆",
       "zh-Hant": "不混淆",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "presets": [
       {
@@ -645,7 +732,8 @@
           "en": "TLS",
           "zh-Hans": "TLS",
           "zh-Hant": "TLS",
-          "ja": "TLS"
+          "ja": "TLS",
+          "ru": "TLS"
         }
       },
       {
@@ -654,7 +742,8 @@
           "en": "HTTP",
           "zh-Hans": "HTTP",
           "zh-Hant": "HTTP",
-          "ja": "HTTP"
+          "ja": "HTTP",
+          "ru": "HTTP"
         }
       },
       {
@@ -663,7 +752,8 @@
           "en": "ShadowTLS",
           "zh-Hans": "ShadowTLS",
           "zh-Hant": "ShadowTLS",
-          "ja": "ShadowTLS"
+          "ja": "ShadowTLS",
+          "ru": "ShadowTLS"
         }
       },
       {
@@ -672,7 +762,8 @@
           "en": "Restls",
           "zh-Hans": "Restls",
           "zh-Hant": "Restls",
-          "ja": "Restls"
+          "ja": "Restls",
+          "ru": "Restls"
         }
       },
       {
@@ -681,7 +772,8 @@
           "en": "JLS",
           "zh-Hans": "JLS",
           "zh-Hant": "JLS",
-          "ja": "JLS"
+          "ja": "JLS",
+          "ru": "JLS"
         }
       }
     ]
@@ -691,19 +783,22 @@
       "en": "ALPN",
       "zh-Hans": "ALPN",
       "zh-Hant": "ALPN",
-      "ja": "ALPN"
+      "ja": "ALPN",
+      "ru": "ALPN"
     },
     "summary": {
       "en": "Application protocols offered in the handshake.",
       "zh-Hans": "握手时提供的应用层协议。",
       "zh-Hant": "交握時提供的應用層協定。",
-      "ja": "ハンドシェイクで提示するアプリケーションプロトコルです。"
+      "ja": "ハンドシェイクで提示するアプリケーションプロトコルです。",
+      "ru": "Прикладные протоколы, предлагаемые при рукопожатии."
     },
     "unset": {
       "en": "h2 and HTTP/1.1",
       "zh-Hans": "h2 和 HTTP/1.1",
       "zh-Hant": "h2 和 HTTP/1.1",
-      "ja": "h2とHTTP/1.1"
+      "ja": "h2とHTTP/1.1",
+      "ru": "h2 и HTTP/1.1"
     },
     "presets": [
       {
@@ -712,7 +807,8 @@
           "en": "HTTP/2",
           "zh-Hans": "HTTP/2",
           "zh-Hant": "HTTP/2",
-          "ja": "HTTP/2"
+          "ja": "HTTP/2",
+          "ru": "HTTP/2"
         }
       },
       {
@@ -721,7 +817,8 @@
           "en": "HTTP/1.1",
           "zh-Hans": "HTTP/1.1",
           "zh-Hant": "HTTP/1.1",
-          "ja": "HTTP/1.1"
+          "ja": "HTTP/1.1",
+          "ru": "HTTP/1.1"
         }
       }
     ]
@@ -731,13 +828,15 @@
       "en": "Client Certificate",
       "zh-Hans": "客户端证书",
       "zh-Hant": "用戶端憑證",
-      "ja": "クライアント証明書"
+      "ja": "クライアント証明書",
+      "ru": "Сертификат клиента"
     },
     "summary": {
       "en": "Your certificate, in PEM, for servers that require mutual TLS. Use it with the private key.",
       "zh-Hans": "服务器要求双向 TLS 时用的证书（PEM），与私钥一起填。",
       "zh-Hant": "伺服器要求雙向 TLS 時用的憑證（PEM），與私密金鑰一起填。",
-      "ja": "相互TLSを求めるサーバ用の、ご自身の証明書（PEM）です。秘密鍵と対で使います。"
+      "ja": "相互TLSを求めるサーバ用の、ご自身の証明書（PEM）です。秘密鍵と対で使います。",
+      "ru": "Сертификат клиента в PEM для серверов, которым нужен взаимный TLS. Используется вместе с закрытым ключом."
     },
     "example": "-----BEGIN CERTIFICATE-----"
   },
@@ -746,13 +845,15 @@
       "en": "Certificate Fingerprint",
       "zh-Hans": "证书指纹",
       "zh-Hant": "憑證指紋",
-      "ja": "証明書のフィンガープリント"
+      "ja": "証明書のフィンガープリント",
+      "ru": "Отпечаток сертификата"
     },
     "summary": {
       "en": "Trusts only the certificate with this SHA-256 fingerprint, as with a self-signed server.",
       "zh-Hans": "只信任这个 SHA-256 指纹的证书，自签证书时用。",
       "zh-Hant": "只信任這個 SHA-256 指紋的憑證，自簽憑證時使用。",
-      "ja": "このSHA-256フィンガープリントの証明書だけを信頼します。自己署名のサーバと同じ扱いです。"
+      "ja": "このSHA-256フィンガープリントの証明書だけを信頼します。自己署名のサーバと同じ扱いです。",
+      "ru": "Доверяет только сертификату с этим отпечатком SHA-256, как для сервера с самоподписанным сертификатом."
     },
     "example": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
@@ -761,13 +862,15 @@
       "en": "Force TLS 1.2",
       "zh-Hans": "强制 TLS 1.2",
       "zh-Hant": "強制 TLS 1.2",
-      "ja": "TLS 1.2を強制"
+      "ja": "TLS 1.2を強制",
+      "ru": "Принудительно TLS 1.2"
     },
     "summary": {
       "en": "Forces a TLS 1.2 handshake. Meant for testing only.",
       "zh-Hans": "强制使用 TLS 1.2 握手，仅供测试。",
       "zh-Hant": "強制使用 TLS 1.2 交握，僅供測試。",
-      "ja": "TLS 1.2のハンドシェイクを強制します。テスト用です。"
+      "ja": "TLS 1.2のハンドシェイクを強制します。テスト用です。",
+      "ru": "Принудительно использует рукопожатие TLS 1.2. Только для тестирования."
     }
   },
   "proxies[*].obfs-opts[*].name-cert-verify": {
@@ -775,13 +878,15 @@
       "en": "Verify Certificate As",
       "zh-Hans": "证书校验域名",
       "zh-Hant": "憑證驗證網域",
-      "ja": "証明書を確認する名前"
+      "ja": "証明書を確認する名前",
+      "ru": "Проверять сертификат как"
     },
     "summary": {
       "en": "Checks the certificate against this domain instead of the obfs host.",
       "zh-Hans": "用这个域名校验证书，混淆域名本身不变。",
       "zh-Hant": "用這個網域驗證憑證，混淆網域本身不變。",
-      "ja": "偽装のホストの代わりに、このドメインで証明書を確認します。"
+      "ja": "偽装のホストの代わりに、このドメインで証明書を確認します。",
+      "ru": "Проверяет сертификат по этому домену, а не по хосту obfs."
     },
     "example": "example.com"
   },
@@ -790,13 +895,15 @@
       "en": "Obfs Password",
       "zh-Hans": "混淆密码",
       "zh-Hant": "混淆密碼",
-      "ja": "偽装のパスワード"
+      "ja": "偽装のパスワード",
+      "ru": "Пароль obfs"
     },
     "summary": {
       "en": "The obfuscation password. It must match the server.",
       "zh-Hans": "混淆的密码，须与服务器一致。",
       "zh-Hant": "混淆的密碼，須與伺服器一致。",
-      "ja": "難読化のパスワードです。サーバと合わせる必要があります。"
+      "ja": "難読化のパスワードです。サーバと合わせる必要があります。",
+      "ru": "Пароль обфускации. Должен совпадать с сервером."
     },
     "example": "your-password"
   },
@@ -805,13 +912,15 @@
       "en": "Client Private Key",
       "zh-Hans": "客户端私钥",
       "zh-Hant": "用戶端私密金鑰",
-      "ja": "クライアントの秘密鍵"
+      "ja": "クライアントの秘密鍵",
+      "ru": "Закрытый ключ клиента"
     },
     "summary": {
       "en": "The private key for your client certificate, in PEM.",
       "zh-Hans": "客户端证书对应的私钥（PEM）。",
       "zh-Hant": "用戶端憑證對應的私密金鑰（PEM）。",
-      "ja": "クライアント証明書の秘密鍵です（PEM）。"
+      "ja": "クライアント証明書の秘密鍵です（PEM）。",
+      "ru": "Закрытый ключ сертификата клиента в PEM."
     },
     "example": "PRIVATE_KEY_PEM"
   },
@@ -820,13 +929,15 @@
       "en": "Restls Script",
       "zh-Hans": "Restls 脚本",
       "zh-Hant": "Restls 腳本",
-      "ja": "Restlsのスクリプト"
+      "ja": "Restlsのスクリプト",
+      "ru": "Скрипт Restls"
     },
     "summary": {
       "en": "Shapes traffic after the handshake to hide proxy patterns. Optional.",
       "zh-Hans": "握手后按脚本调整流量，隐藏代理特征，可不填。",
       "zh-Hant": "交握後依腳本調整流量，隱藏代理特徵，可不填。",
-      "ja": "ハンドシェイク後の通信の形を整え、プロキシ特有のパターンを隠します。任意です。"
+      "ja": "ハンドシェイク後の通信の形を整え、プロキシ特有のパターンを隠します。任意です。",
+      "ru": "Формирует трафик после рукопожатия, чтобы скрыть признаки прокси. Необязательно."
     },
     "example": "300?100<1,400~100,350~100,600~100,300~200,300~100"
   },
@@ -835,13 +946,15 @@
       "en": "Skip Certificate Check",
       "zh-Hans": "跳过证书验证",
       "zh-Hant": "略過憑證驗證",
-      "ja": "証明書の確認を省略"
+      "ja": "証明書の確認を省略",
+      "ru": "Не проверять сертификат"
     },
     "summary": {
       "en": "Accepts any certificate. Unsafe: use it only for testing or a self-signed server.",
       "zh-Hans": "不检查服务器证书。不安全，仅在测试或自签证书时用。",
       "zh-Hant": "不檢查伺服器憑證。不安全，僅在測試或自簽憑證時使用。",
-      "ja": "どの証明書でも受け入れます。安全ではないため、テストか自己署名のサーバにだけ使ってください。"
+      "ja": "どの証明書でも受け入れます。安全ではないため、テストか自己署名のサーバにだけ使ってください。",
+      "ru": "Принимает любой сертификат. Небезопасно: использовать только для тестирования или сервера с самоподписанным сертификатом."
     }
   },
   "proxies[*].obfs-opts[*].username": {
@@ -849,13 +962,15 @@
       "en": "JLS Username",
       "zh-Hans": "JLS 用户名",
       "zh-Hant": "JLS 使用者名稱",
-      "ja": "JLSのユーザー名"
+      "ja": "JLSのユーザー名",
+      "ru": "Имя пользователя JLS"
     },
     "summary": {
       "en": "The JLS username the server gave you.",
       "zh-Hans": "服务器提供的 JLS 用户名。",
       "zh-Hant": "伺服器提供的 JLS 使用者名稱。",
-      "ja": "サーバから渡されたJLSのユーザー名です。"
+      "ja": "サーバから渡されたJLSのユーザー名です。",
+      "ru": "Имя пользователя JLS, выданное сервером."
     },
     "example": "jls-user"
   },
@@ -864,13 +979,15 @@
       "en": "ShadowTLS Version",
       "zh-Hans": "ShadowTLS 版本",
       "zh-Hant": "ShadowTLS 版本",
-      "ja": "ShadowTLSのバージョン"
+      "ja": "ShadowTLSのバージョン",
+      "ru": "Версия ShadowTLS"
     },
     "summary": {
       "en": "The ShadowTLS version the server runs.",
       "zh-Hans": "服务器运行的 ShadowTLS 版本。",
       "zh-Hant": "伺服器執行的 ShadowTLS 版本。",
-      "ja": "サーバが使っているShadowTLSのバージョンです。"
+      "ja": "サーバが使っているShadowTLSのバージョンです。",
+      "ru": "Версия ShadowTLS, которую использует сервер."
     },
     "presets": [
       {
@@ -879,7 +996,8 @@
           "en": "v1",
           "zh-Hans": "v1",
           "zh-Hant": "v1",
-          "ja": "v1"
+          "ja": "v1",
+          "ru": "v1"
         }
       },
       {
@@ -888,7 +1006,8 @@
           "en": "v2",
           "zh-Hans": "v2",
           "zh-Hant": "v2",
-          "ja": "v2"
+          "ja": "v2",
+          "ru": "v2"
         }
       },
       {
@@ -897,7 +1016,8 @@
           "en": "v3",
           "zh-Hans": "v3",
           "zh-Hant": "v3",
-          "ja": "v3"
+          "ja": "v3",
+          "ru": "v3"
         }
       }
     ]
@@ -907,13 +1027,15 @@
       "en": "Restls TLS Version",
       "zh-Hans": "Restls 版本",
       "zh-Hant": "Restls 版本",
-      "ja": "RestlsのTLSバージョン"
+      "ja": "RestlsのTLSバージョン",
+      "ru": "Версия TLS для Restls"
     },
     "summary": {
       "en": "The TLS version of the site Restls imitates.",
       "zh-Hans": "Restls 伪装的网站所用的 TLS 版本。",
       "zh-Hant": "Restls 偽裝的網站所用的 TLS 版本。",
-      "ja": "RestlsがまねるサイトのTLSのバージョンです。"
+      "ja": "RestlsがまねるサイトのTLSのバージョンです。",
+      "ru": "Версия TLS сайта, который имитирует Restls."
     },
     "presets": [
       {
@@ -922,7 +1044,8 @@
           "en": "TLS 1.2",
           "zh-Hans": "TLS 1.2",
           "zh-Hant": "TLS 1.2",
-          "ja": "TLS 1.2"
+          "ja": "TLS 1.2",
+          "ru": "TLS 1.2"
         }
       },
       {
@@ -931,7 +1054,8 @@
           "en": "TLS 1.3",
           "zh-Hans": "TLS 1.3",
           "zh-Hant": "TLS 1.3",
-          "ja": "TLS 1.3"
+          "ja": "TLS 1.3",
+          "ru": "TLS 1.3"
         }
       }
     ]
@@ -941,13 +1065,15 @@
       "en": "Obfs Parameter",
       "zh-Hans": "混淆参数",
       "zh-Hant": "混淆參數",
-      "ja": "偽装のパラメータ"
+      "ja": "偽装のパラメータ",
+      "ru": "Параметр obfs"
     },
     "summary": {
       "en": "The obfuscation parameter, usually a domain. Leave it empty if the server gave none.",
       "zh-Hans": "混淆参数，一般是域名，服务器没给就留空。",
       "zh-Hant": "混淆參數，一般是網域，伺服器沒給就留空。",
-      "ja": "難読化のパラメータです。通常はドメインです。サーバから指定がなければ空欄にします。"
+      "ja": "難読化のパラメータです。通常はドメインです。サーバから指定がなければ空欄にします。",
+      "ru": "Параметр обфускации, обычно домен. Если сервер его не дал, оставьте пустым."
     },
     "example": "example.com"
   },
@@ -956,13 +1082,15 @@
       "en": "PacketAddr (Legacy)",
       "zh-Hans": "PacketAddr",
       "zh-Hant": "PacketAddr",
-      "ja": "PacketAddr（旧）"
+      "ja": "PacketAddr（旧）",
+      "ru": "PacketAddr (устаревший)"
     },
     "summary": {
       "en": "The old switch for packetaddr encoding. Use UDP Packet Encoding instead.",
       "zh-Hans": "packetaddr 编码的旧开关，请改用「UDP 包编码」。",
       "zh-Hant": "packetaddr 編碼的舊開關，請改用「UDP 封包編碼」。",
-      "ja": "packetaddrの符号化の古い切り替えです。代わりに「UDPパケットの符号化」を使ってください。"
+      "ja": "packetaddrの符号化の古い切り替えです。代わりに「UDPパケットの符号化」を使ってください。",
+      "ru": "Старый переключатель кодирования packetaddr. Вместо него используйте «Кодирование пакетов UDP»."
     }
   },
   "proxies[*].plugin": {
@@ -970,19 +1098,22 @@
       "en": "Plugin",
       "zh-Hans": "插件",
       "zh-Hant": "外掛程式",
-      "ja": "プラグイン"
+      "ja": "プラグイン",
+      "ru": "Плагин"
     },
     "summary": {
       "en": "A Shadowsocks plugin that disguises traffic. It must match the server.",
       "zh-Hans": "伪装流量的 Shadowsocks 插件，须与服务器一致。",
       "zh-Hant": "偽裝流量的 Shadowsocks 外掛程式，須與伺服器一致。",
-      "ja": "通信を偽装するShadowsocksのプラグインです。サーバと合わせる必要があります。"
+      "ja": "通信を偽装するShadowsocksのプラグインです。サーバと合わせる必要があります。",
+      "ru": "Плагин Shadowsocks, маскирующий трафик. Должен совпадать с сервером."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "不使用",
       "zh-Hant": "不使用",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "presets": [
       {
@@ -991,7 +1122,8 @@
           "en": "simple-obfs",
           "zh-Hans": "simple-obfs",
           "zh-Hant": "simple-obfs",
-          "ja": "simple-obfs"
+          "ja": "simple-obfs",
+          "ru": "simple-obfs"
         }
       },
       {
@@ -1000,7 +1132,8 @@
           "en": "v2ray-plugin",
           "zh-Hans": "v2ray-plugin",
           "zh-Hant": "v2ray-plugin",
-          "ja": "v2ray-plugin"
+          "ja": "v2ray-plugin",
+          "ru": "v2ray-plugin"
         }
       },
       {
@@ -1009,7 +1142,8 @@
           "en": "gost-plugin",
           "zh-Hans": "gost-plugin",
           "zh-Hant": "gost-plugin",
-          "ja": "gost-plugin"
+          "ja": "gost-plugin",
+          "ru": "gost-plugin"
         }
       },
       {
@@ -1018,7 +1152,8 @@
           "en": "ShadowTLS",
           "zh-Hans": "ShadowTLS",
           "zh-Hant": "ShadowTLS",
-          "ja": "ShadowTLS"
+          "ja": "ShadowTLS",
+          "ru": "ShadowTLS"
         }
       },
       {
@@ -1027,7 +1162,8 @@
           "en": "Restls",
           "zh-Hans": "Restls",
           "zh-Hant": "Restls",
-          "ja": "Restls"
+          "ja": "Restls",
+          "ru": "Restls"
         }
       },
       {
@@ -1036,7 +1172,8 @@
           "en": "JLS",
           "zh-Hans": "JLS",
           "zh-Hant": "JLS",
-          "ja": "JLS"
+          "ja": "JLS",
+          "ru": "JLS"
         }
       },
       {
@@ -1045,7 +1182,8 @@
           "en": "kcptun",
           "zh-Hans": "kcptun",
           "zh-Hant": "kcptun",
-          "ja": "kcptun"
+          "ja": "kcptun",
+          "ru": "kcptun"
         }
       }
     ]
@@ -1055,13 +1193,15 @@
       "en": "Immediate ACK",
       "zh-Hans": "立即确认",
       "zh-Hant": "立即確認",
-      "ja": "即時応答"
+      "ja": "即時応答",
+      "ru": "Немедленный ACK"
     },
     "summary": {
       "en": "Acknowledges each packet as soon as it arrives.",
       "zh-Hans": "收到包就立即回确认。",
       "zh-Hant": "收到封包就立即回覆確認。",
-      "ja": "パケットが届くとすぐに応答します。"
+      "ja": "パケットが届くとすぐに応答します。",
+      "ru": "Подтверждает каждый пакет сразу после получения."
     }
   },
   "proxies[*].plugin-opts[*].alpn": {
@@ -1069,19 +1209,22 @@
       "en": "ALPN",
       "zh-Hans": "ALPN",
       "zh-Hant": "ALPN",
-      "ja": "ALPN"
+      "ja": "ALPN",
+      "ru": "ALPN"
     },
     "summary": {
       "en": "Application protocols offered in the handshake.",
       "zh-Hans": "握手时提供的应用层协议。",
       "zh-Hant": "交握時提供的應用層協定。",
-      "ja": "ハンドシェイクで提示するアプリケーションプロトコルです。"
+      "ja": "ハンドシェイクで提示するアプリケーションプロトコルです。",
+      "ru": "Прикладные протоколы, предлагаемые при рукопожатии."
     },
     "unset": {
       "en": "h2 and HTTP/1.1",
       "zh-Hans": "h2 和 HTTP/1.1",
       "zh-Hant": "h2 和 HTTP/1.1",
-      "ja": "h2とHTTP/1.1"
+      "ja": "h2とHTTP/1.1",
+      "ru": "h2 и HTTP/1.1"
     },
     "presets": [
       {
@@ -1090,7 +1233,8 @@
           "en": "HTTP/2",
           "zh-Hans": "HTTP/2",
           "zh-Hant": "HTTP/2",
-          "ja": "HTTP/2"
+          "ja": "HTTP/2",
+          "ru": "HTTP/2"
         }
       },
       {
@@ -1099,7 +1243,8 @@
           "en": "HTTP/1.1",
           "zh-Hans": "HTTP/1.1",
           "zh-Hant": "HTTP/1.1",
-          "ja": "HTTP/1.1"
+          "ja": "HTTP/1.1",
+          "ru": "HTTP/1.1"
         }
       }
     ]
@@ -1109,19 +1254,22 @@
       "en": "Connection Lifetime",
       "zh-Hans": "连接有效期",
       "zh-Hant": "連線有效期",
-      "ja": "接続の寿命"
+      "ja": "接続の寿命",
+      "ru": "Срок жизни соединения"
     },
     "summary": {
       "en": "How long a UDP connection is used before it's replaced. 0 keeps it.",
       "zh-Hans": "UDP 连接用多久后换新，0 为不过期。",
       "zh-Hant": "UDP 連線用多久後換新，0 為不過期。",
-      "ja": "UDP接続をどれだけ使ってから差し替えるか。0ならそのまま使い続けます。"
+      "ja": "UDP接続をどれだけ使ってから差し替えるか。0ならそのまま使い続けます。",
+      "ru": "Как долго используется соединение UDP, прежде чем его заменят. 0 — не заменять."
     },
     "unset": {
       "en": "Never",
       "zh-Hans": "不过期",
       "zh-Hant": "不過期",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Никогда"
     }
   },
   "proxies[*].plugin-opts[*].certificate": {
@@ -1129,13 +1277,15 @@
       "en": "Client Certificate",
       "zh-Hans": "客户端证书",
       "zh-Hant": "用戶端憑證",
-      "ja": "クライアント証明書"
+      "ja": "クライアント証明書",
+      "ru": "Сертификат клиента"
     },
     "summary": {
       "en": "Your certificate, in PEM, for servers that require mutual TLS. Use it with the private key.",
       "zh-Hans": "服务器要求双向 TLS 时用的证书（PEM），与私钥一起填。",
       "zh-Hant": "伺服器要求雙向 TLS 時用的憑證（PEM），與私密金鑰一起填。",
-      "ja": "相互TLSを求めるサーバ用の、ご自身の証明書（PEM）です。秘密鍵と対で使います。"
+      "ja": "相互TLSを求めるサーバ用の、ご自身の証明書（PEM）です。秘密鍵と対で使います。",
+      "ru": "Сертификат клиента в PEM для серверов, которым нужен взаимный TLS. Используется вместе с закрытым ключом."
     },
     "example": "-----BEGIN CERTIFICATE-----"
   },
@@ -1144,13 +1294,15 @@
       "en": "UDP Connections",
       "zh-Hans": "UDP 连接数",
       "zh-Hant": "UDP 連線數",
-      "ja": "UDP接続"
+      "ja": "UDP接続",
+      "ru": "UDP-соединения"
     },
     "summary": {
       "en": "How many UDP connections to the server to use.",
       "zh-Hans": "与服务器之间使用的 UDP 连接数。",
       "zh-Hant": "與伺服器之間使用的 UDP 連線數。",
-      "ja": "サーバに対して使うUDP接続の数です。"
+      "ja": "サーバに対して使うUDP接続の数です。",
+      "ru": "Сколько соединений UDP с сервером использовать."
     }
   },
   "proxies[*].plugin-opts[*].crypt": {
@@ -1158,13 +1310,15 @@
       "en": "Encryption",
       "zh-Hans": "加密方式",
       "zh-Hant": "加密方式",
-      "ja": "暗号化"
+      "ja": "暗号化",
+      "ru": "Шифрование"
     },
     "summary": {
       "en": "How KCP data is encrypted. It must match the server.",
       "zh-Hans": "KCP 数据的加密方式，须与服务器一致。",
       "zh-Hant": "KCP 資料的加密方式，須與伺服器一致。",
-      "ja": "KCPのデータの暗号化方式です。サーバと合わせる必要があります。"
+      "ja": "KCPのデータの暗号化方式です。サーバと合わせる必要があります。",
+      "ru": "Как шифруются данные KCP. Должно совпадать с сервером."
     },
     "presets": [
       {
@@ -1173,7 +1327,8 @@
           "en": "AES",
           "zh-Hans": "AES",
           "zh-Hant": "AES",
-          "ja": "AES"
+          "ja": "AES",
+          "ru": "AES"
         }
       },
       {
@@ -1182,7 +1337,8 @@
           "en": "AES-128",
           "zh-Hans": "AES-128",
           "zh-Hant": "AES-128",
-          "ja": "AES-128"
+          "ja": "AES-128",
+          "ru": "AES-128"
         }
       },
       {
@@ -1191,7 +1347,8 @@
           "en": "AES-192",
           "zh-Hans": "AES-192",
           "zh-Hant": "AES-192",
-          "ja": "AES-192"
+          "ja": "AES-192",
+          "ru": "AES-192"
         }
       },
       {
@@ -1200,7 +1357,8 @@
           "en": "AES-128-GCM",
           "zh-Hans": "AES-128-GCM",
           "zh-Hant": "AES-128-GCM",
-          "ja": "AES-128-GCM"
+          "ja": "AES-128-GCM",
+          "ru": "AES-128-GCM"
         }
       },
       {
@@ -1209,7 +1367,8 @@
           "en": "Salsa20",
           "zh-Hans": "Salsa20",
           "zh-Hant": "Salsa20",
-          "ja": "Salsa20"
+          "ja": "Salsa20",
+          "ru": "Salsa20"
         }
       },
       {
@@ -1218,7 +1377,8 @@
           "en": "Blowfish",
           "zh-Hans": "Blowfish",
           "zh-Hant": "Blowfish",
-          "ja": "Blowfish"
+          "ja": "Blowfish",
+          "ru": "Blowfish"
         }
       },
       {
@@ -1227,7 +1387,8 @@
           "en": "Twofish",
           "zh-Hans": "Twofish",
           "zh-Hant": "Twofish",
-          "ja": "Twofish"
+          "ja": "Twofish",
+          "ru": "Twofish"
         }
       },
       {
@@ -1236,7 +1397,8 @@
           "en": "CAST5",
           "zh-Hans": "CAST5",
           "zh-Hant": "CAST5",
-          "ja": "CAST5"
+          "ja": "CAST5",
+          "ru": "CAST5"
         }
       },
       {
@@ -1245,7 +1407,8 @@
           "en": "3DES",
           "zh-Hans": "3DES",
           "zh-Hant": "3DES",
-          "ja": "3DES"
+          "ja": "3DES",
+          "ru": "3DES"
         }
       },
       {
@@ -1254,7 +1417,8 @@
           "en": "TEA",
           "zh-Hans": "TEA",
           "zh-Hant": "TEA",
-          "ja": "TEA"
+          "ja": "TEA",
+          "ru": "TEA"
         }
       },
       {
@@ -1263,7 +1427,8 @@
           "en": "XTEA",
           "zh-Hans": "XTEA",
           "zh-Hant": "XTEA",
-          "ja": "XTEA"
+          "ja": "XTEA",
+          "ru": "XTEA"
         }
       },
       {
@@ -1272,7 +1437,8 @@
           "en": "XOR",
           "zh-Hans": "XOR",
           "zh-Hant": "XOR",
-          "ja": "XOR"
+          "ja": "XOR",
+          "ru": "XOR"
         }
       },
       {
@@ -1281,7 +1447,8 @@
           "en": "None (with checksum)",
           "zh-Hans": "不加密（带校验）",
           "zh-Hant": "不加密（含檢查碼）",
-          "ja": "なし（チェックサムあり）"
+          "ja": "なし（チェックサムあり）",
+          "ru": "Нет (с контрольной суммой)"
         }
       },
       {
@@ -1290,7 +1457,8 @@
           "en": "None (no checksum)",
           "zh-Hans": "不加密（无校验）",
           "zh-Hant": "不加密（無檢查碼）",
-          "ja": "なし（チェックサムなし）"
+          "ja": "なし（チェックサムなし）",
+          "ru": "Нет (без контрольной суммы)"
         }
       }
     ]
@@ -1300,13 +1468,15 @@
       "en": "Data Shards",
       "zh-Hans": "数据分片",
       "zh-Hant": "資料分片",
-      "ja": "データシャード"
+      "ja": "データシャード",
+      "ru": "Блоки данных"
     },
     "summary": {
       "en": "Reed-Solomon data shards for error correction. It must match the server.",
       "zh-Hans": "纠错编码的数据分片数，须与服务器一致。",
       "zh-Hant": "糾錯編碼的資料分片數，須與伺服器一致。",
-      "ja": "誤り訂正のリード・ソロモン符号のデータシャード数です。サーバと合わせる必要があります。"
+      "ja": "誤り訂正のリード・ソロモン符号のデータシャード数です。サーバと合わせる必要があります。",
+      "ru": "Блоки данных Рида — Соломона для исправления ошибок. Должно совпадать с сервером."
     }
   },
   "proxies[*].plugin-opts[*].dscp": {
@@ -1314,13 +1484,15 @@
       "en": "DSCP",
       "zh-Hans": "DSCP",
       "zh-Hant": "DSCP",
-      "ja": "DSCP"
+      "ja": "DSCP",
+      "ru": "DSCP"
     },
     "summary": {
       "en": "The DSCP value that marks packet priority, 0 to 63.",
       "zh-Hans": "标记包优先级的 DSCP 值（0–63）。",
       "zh-Hant": "標記封包優先順序的 DSCP 值（0–63）。",
-      "ja": "パケットの優先度を示すDSCPの値です（0〜63）。"
+      "ja": "パケットの優先度を示すDSCPの値です（0〜63）。",
+      "ru": "Значение DSCP, задающее приоритет пакетов, от 0 до 63."
     }
   },
   "proxies[*].plugin-opts[*].ech-opts.config": {
@@ -1328,19 +1500,22 @@
       "en": "Config",
       "zh-Hans": "配置",
       "zh-Hant": "設定",
-      "ja": "設定値"
+      "ja": "設定値",
+      "ru": "Конфигурация"
     },
     "summary": {
       "en": "The server's ECH config in base64. Leave it empty to look it up in DNS.",
       "zh-Hans": "服务器的 ECH 配置（base64），留空则从 DNS 查询。",
       "zh-Hant": "伺服器的 ECH 設定（base64），留空則從 DNS 查詢。",
-      "ja": "サーバのECH設定をbase64で指定します。空欄ならDNSから調べます。"
+      "ja": "サーバのECH設定をbase64で指定します。空欄ならDNSから調べます。",
+      "ru": "Конфигурация ECH сервера в base64. Если оставить пустым, она ищется в DNS."
     },
     "unset": {
       "en": "From DNS",
       "zh-Hans": "从 DNS 获取",
       "zh-Hant": "從 DNS 取得",
-      "ja": "DNSから取得"
+      "ja": "DNSから取得",
+      "ru": "Из DNS"
     },
     "example": "AEn+DQBFKwAgACABWIHUGj4u+PIggYXcR5JF0gYk3dCRioBW8uJq9H4mKAAIAAEAAQABAANAEnB1YmxpYy50bHMtZWNoLmRldgAA"
   },
@@ -1349,13 +1524,15 @@
       "en": "Encrypted Client Hello",
       "zh-Hans": "ECH（加密握手）",
       "zh-Hant": "ECH（加密交握）",
-      "ja": "Encrypted Client Hello"
+      "ja": "Encrypted Client Hello",
+      "ru": "Encrypted Client Hello"
     },
     "summary": {
       "en": "Hides the domain name in the TLS handshake with ECH. The server must support it.",
       "zh-Hans": "用 ECH 隐藏 TLS 握手里的域名，需服务器支持。",
       "zh-Hant": "用 ECH 隱藏 TLS 交握中的網域名稱，需伺服器支援。",
-      "ja": "ECHでTLSハンドシェイクのドメイン名を隠します。サーバが対応している必要があります。"
+      "ja": "ECHでTLSハンドシェイクのドメイン名を隠します。サーバが対応している必要があります。",
+      "ru": "Скрывает доменное имя в рукопожатии TLS с помощью ECH. Сервер должен это поддерживать."
     }
   },
   "proxies[*].plugin-opts[*].ech-opts.query-server-name": {
@@ -1363,13 +1540,15 @@
       "en": "Lookup Domain",
       "zh-Hans": "查询域名",
       "zh-Hant": "查詢網域",
-      "ja": "問い合わせるドメイン"
+      "ja": "問い合わせるドメイン",
+      "ru": "Домен для поиска"
     },
     "summary": {
       "en": "The domain to look up the ECH config for. Leave it empty to use the host.",
       "zh-Hans": "查询 ECH 配置时用的域名，留空则用 Host。",
       "zh-Hant": "查詢 ECH 設定時用的網域，留空則用 Host。",
-      "ja": "ECH設定を調べるドメインです。空欄ならホストを使います。"
+      "ja": "ECH設定を調べるドメインです。空欄ならホストを使います。",
+      "ru": "Домен, для которого ищется конфигурация ECH. Если оставить пустым, берется хост."
     },
     "example": "example.com"
   },
@@ -1378,13 +1557,15 @@
       "en": "Certificate Fingerprint",
       "zh-Hans": "证书指纹",
       "zh-Hant": "憑證指紋",
-      "ja": "証明書のフィンガープリント"
+      "ja": "証明書のフィンガープリント",
+      "ru": "Отпечаток сертификата"
     },
     "summary": {
       "en": "Trusts only the certificate with this SHA-256 fingerprint, as with a self-signed server.",
       "zh-Hans": "只信任这个 SHA-256 指纹的证书，自签证书时用。",
       "zh-Hant": "只信任這個 SHA-256 指紋的憑證，自簽憑證時使用。",
-      "ja": "このSHA-256フィンガープリントの証明書だけを信頼します。自己署名のサーバと同じ扱いです。"
+      "ja": "このSHA-256フィンガープリントの証明書だけを信頼します。自己署名のサーバと同じ扱いです。",
+      "ru": "Доверяет только сертификату с этим отпечатком SHA-256, как для сервера с самоподписанным сертификатом."
     },
     "example": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
@@ -1393,13 +1574,15 @@
       "en": "Force TLS 1.2",
       "zh-Hans": "强制 TLS 1.2",
       "zh-Hant": "強制 TLS 1.2",
-      "ja": "TLS 1.2を強制"
+      "ja": "TLS 1.2を強制",
+      "ru": "Принудительно TLS 1.2"
     },
     "summary": {
       "en": "Forces a TLS 1.2 handshake. Meant for testing only.",
       "zh-Hans": "强制使用 TLS 1.2 握手，仅供测试。",
       "zh-Hant": "強制使用 TLS 1.2 交握，僅供測試。",
-      "ja": "TLS 1.2のハンドシェイクを強制します。テスト用です。"
+      "ja": "TLS 1.2のハンドシェイクを強制します。テスト用です。",
+      "ru": "Принудительно использует рукопожатие TLS 1.2. Только для тестирования."
     }
   },
   "proxies[*].plugin-opts[*].framesize": {
@@ -1407,13 +1590,15 @@
       "en": "smux Frame Size",
       "zh-Hans": "smux 帧大小",
       "zh-Hant": "smux 訊框大小",
-      "ja": "smuxのフレームサイズ"
+      "ja": "smuxのフレームサイズ",
+      "ru": "Размер кадра smux"
     },
     "summary": {
       "en": "The largest smux frame, in bytes.",
       "zh-Hans": "smux 的最大帧大小（字节）。",
       "zh-Hant": "smux 的最大訊框大小（位元組）。",
-      "ja": "smuxのフレームの最大サイズ（バイト）です。"
+      "ja": "smuxのフレームの最大サイズ（バイト）です。",
+      "ru": "Наибольший кадр smux, в байтах."
     }
   },
   "proxies[*].plugin-opts[*].headers": {
@@ -1421,13 +1606,15 @@
       "en": "Request Headers",
       "zh-Hans": "请求头",
       "zh-Hant": "請求標頭",
-      "ja": "リクエストヘッダー"
+      "ja": "リクエストヘッダー",
+      "ru": "Заголовки запроса"
     },
     "summary": {
       "en": "Extra WebSocket request headers.",
       "zh-Hans": "额外的 WebSocket 请求头。",
       "zh-Hant": "額外的 WebSocket 請求標頭。",
-      "ja": "WebSocketのリクエストに加えるヘッダーです。"
+      "ja": "WebSocketのリクエストに加えるヘッダーです。",
+      "ru": "Дополнительные заголовки запроса WebSocket."
     }
   },
   "proxies[*].plugin-opts[*].interval": {
@@ -1435,19 +1622,22 @@
       "en": "Update Interval",
       "zh-Hans": "刷新间隔",
       "zh-Hant": "更新間隔",
-      "ja": "更新の間隔"
+      "ja": "更新の間隔",
+      "ru": "Интервал обновления"
     },
     "summary": {
       "en": "KCP's internal update interval. Applies only when Speed Mode isn't a preset.",
       "zh-Hans": "KCP 内部刷新间隔，仅在加速模式不是预设档时生效。",
       "zh-Hant": "KCP 內部更新間隔，僅在加速模式不是預設檔時生效。",
-      "ja": "KCP内部の更新間隔です。速度モードをプリセットにしていないときだけ適用されます。"
+      "ja": "KCP内部の更新間隔です。速度モードをプリセットにしていないときだけ適用されます。",
+      "ru": "Внутренний интервал обновления KCP. Действует, только если режим скорости не выбран из готовых."
     },
     "unset": {
       "en": "Set by the speed mode (30 ms in fast)",
       "zh-Hans": "由加速模式决定，fast 为 30 毫秒",
       "zh-Hant": "由加速模式決定，fast 為 30 毫秒",
-      "ja": "速度モードで決まります（fastなら30 ms）"
+      "ja": "速度モードで決まります（fastなら30 ms）",
+      "ru": "Задается режимом скорости (30 ms в fast)"
     }
   },
   "proxies[*].plugin-opts[*].keepalive": {
@@ -1455,13 +1645,15 @@
       "en": "Keepalive Interval",
       "zh-Hans": "心跳间隔",
       "zh-Hant": "心跳間隔",
-      "ja": "Keep-Aliveの間隔"
+      "ja": "Keep-Aliveの間隔",
+      "ru": "Интервал keepalive"
     },
     "summary": {
       "en": "How often a heartbeat is sent.",
       "zh-Hans": "多久发一次心跳包。",
       "zh-Hant": "多久送一次心跳封包。",
-      "ja": "ハートビートを送る間隔です。"
+      "ja": "ハートビートを送る間隔です。",
+      "ru": "Как часто отправляется heartbeat."
     }
   },
   "proxies[*].plugin-opts[*].key": {
@@ -1469,13 +1661,15 @@
       "en": "Pre-shared Key",
       "zh-Hans": "预共享密钥",
       "zh-Hant": "預共享金鑰",
-      "ja": "事前共有鍵"
+      "ja": "事前共有鍵",
+      "ru": "Общий ключ (PSK)"
     },
     "summary": {
       "en": "The secret shared with the server. It must match the server.",
       "zh-Hans": "与服务器共享的密钥，须与服务器一致。",
       "zh-Hant": "與伺服器共享的金鑰，須與伺服器一致。",
-      "ja": "サーバと共有する秘密です。サーバと合わせる必要があります。"
+      "ja": "サーバと共有する秘密です。サーバと合わせる必要があります。",
+      "ru": "Секрет, общий с сервером. Значения должны совпадать."
     },
     "example": "your-secret"
   },
@@ -1484,13 +1678,15 @@
       "en": "MTU",
       "zh-Hans": "MTU",
       "zh-Hant": "MTU",
-      "ja": "MTU"
+      "ja": "MTU",
+      "ru": "MTU"
     },
     "summary": {
       "en": "The largest UDP packet to send, in bytes.",
       "zh-Hans": "发送的最大 UDP 包大小（字节）。",
       "zh-Hant": "傳送的最大 UDP 封包大小（位元組）。",
-      "ja": "送るUDPパケットの最大サイズ（バイト）です。"
+      "ja": "送るUDPパケットの最大サイズ（バイト）です。",
+      "ru": "Наибольший пакет UDP для отправки, в байтах."
     }
   },
   "proxies[*].plugin-opts[*].mux": {
@@ -1498,13 +1694,15 @@
       "en": "Multiplexing",
       "zh-Hans": "多路复用",
       "zh-Hant": "多工",
-      "ja": "多重化"
+      "ja": "多重化",
+      "ru": "Мультиплексирование"
     },
     "summary": {
       "en": "Uses the plugin's own multiplexing. It must match the server.",
       "zh-Hans": "使用插件自带的多路复用，须与服务器一致。",
       "zh-Hant": "使用外掛內建的多工，須與伺服器一致。",
-      "ja": "プラグイン独自の多重化を使います。サーバと合わせる必要があります。"
+      "ja": "プラグイン独自の多重化を使います。サーバと合わせる必要があります。",
+      "ru": "Использует собственное мультиплексирование плагина. Должно совпадать с сервером."
     }
   },
   "proxies[*].plugin-opts[*].name-cert-verify": {
@@ -1512,13 +1710,15 @@
       "en": "Verify Certificate As",
       "zh-Hans": "证书校验域名",
       "zh-Hant": "憑證驗證網域",
-      "ja": "証明書を確認する名前"
+      "ja": "証明書を確認する名前",
+      "ru": "Проверять сертификат как"
     },
     "summary": {
       "en": "Checks the certificate against this domain instead of the host. The host itself doesn't change.",
       "zh-Hans": "用这个域名校验证书，Host 本身不变。",
       "zh-Hant": "用這個網域驗證憑證，Host 本身不變。",
-      "ja": "ホストの代わりにこのドメインで証明書を確認します。ホスト自体は変わりません。"
+      "ja": "ホストの代わりにこのドメインで証明書を確認します。ホスト自体は変わりません。",
+      "ru": "Проверяет сертификат по этому домену, а не по хосту. Сам хост не меняется."
     },
     "example": "example.com"
   },
@@ -1527,19 +1727,22 @@
       "en": "No Congestion Control",
       "zh-Hans": "关闭拥塞控制",
       "zh-Hant": "關閉壅塞控制",
-      "ja": "輻輳制御なし"
+      "ja": "輻輳制御なし",
+      "ru": "Без управления перегрузкой"
     },
     "summary": {
       "en": "1 turns congestion control off. Applies only when Speed Mode isn't a preset.",
       "zh-Hans": "1 为关闭拥塞控制，仅在加速模式不是预设档时生效。",
       "zh-Hant": "1 為關閉壅塞控制，僅在加速模式不是預設檔時生效。",
-      "ja": "1にすると輻輳制御を止めます。速度モードをプリセットにしていないときだけ適用されます。"
+      "ja": "1にすると輻輳制御を止めます。速度モードをプリセットにしていないときだけ適用されます。",
+      "ru": "1 отключает управление перегрузкой. Действует, только если режим скорости не выбран из готовых."
     },
     "unset": {
       "en": "Set by the speed mode (1 in fast)",
       "zh-Hans": "由加速模式决定，fast 为 1",
       "zh-Hant": "由加速模式決定，fast 為 1",
-      "ja": "速度モードで決まります（fastなら1）"
+      "ja": "速度モードで決まります（fastなら1）",
+      "ru": "Задается режимом скорости (1 в fast)"
     },
     "presets": [
       {
@@ -1548,7 +1751,8 @@
           "en": "Congestion control on",
           "zh-Hans": "开启拥塞控制",
           "zh-Hant": "開啟壅塞控制",
-          "ja": "輻輳制御あり"
+          "ja": "輻輳制御あり",
+          "ru": "Управление перегрузкой включено"
         }
       },
       {
@@ -1557,7 +1761,8 @@
           "en": "Congestion control off",
           "zh-Hans": "关闭拥塞控制",
           "zh-Hant": "關閉壅塞控制",
-          "ja": "輻輳制御なし"
+          "ja": "輻輳制御なし",
+          "ru": "Управление перегрузкой выключено"
         }
       }
     ]
@@ -1567,13 +1772,15 @@
       "en": "No Compression",
       "zh-Hans": "关闭压缩",
       "zh-Hant": "關閉壓縮",
-      "ja": "圧縮しない"
+      "ja": "圧縮しない",
+      "ru": "Без сжатия"
     },
     "summary": {
       "en": "Turns compression off. It must match the server.",
       "zh-Hans": "关闭数据压缩，须与服务器一致。",
       "zh-Hant": "關閉資料壓縮，須與伺服器一致。",
-      "ja": "圧縮を無効にします。サーバと合わせる必要があります。"
+      "ja": "圧縮を無効にします。サーバと合わせる必要があります。",
+      "ru": "Отключает сжатие. Должно совпадать с сервером."
     }
   },
   "proxies[*].plugin-opts[*].nodelay": {
@@ -1581,19 +1788,22 @@
       "en": "No Delay",
       "zh-Hans": "无延迟模式",
       "zh-Hant": "無延遲模式",
-      "ja": "遅延なし"
+      "ja": "遅延なし",
+      "ru": "Без задержки"
     },
     "summary": {
       "en": "KCP's nodelay switch. Applies only when Speed Mode isn't a preset.",
       "zh-Hans": "KCP 的 nodelay，仅在加速模式不是预设档时生效。",
       "zh-Hant": "KCP 的 nodelay，僅在加速模式不是預設檔時生效。",
-      "ja": "KCPの遅延なしの切り替えです。速度モードをプリセットにしていないときだけ適用されます。"
+      "ja": "KCPの遅延なしの切り替えです。速度モードをプリセットにしていないときだけ適用されます。",
+      "ru": "Переключатель nodelay в KCP. Действует, только если режим скорости не выбран из готовых."
     },
     "unset": {
       "en": "Set by the speed mode (0 in fast)",
       "zh-Hans": "由加速模式决定，fast 为 0",
       "zh-Hant": "由加速模式決定，fast 為 0",
-      "ja": "速度モードで決まります（fastなら0）"
+      "ja": "速度モードで決まります（fastなら0）",
+      "ru": "Задается режимом скорости (0 в fast)"
     },
     "presets": [
       {
@@ -1602,7 +1812,8 @@
           "en": "Off",
           "zh-Hans": "关闭",
           "zh-Hant": "關閉",
-          "ja": "オフ"
+          "ja": "オフ",
+          "ru": "Выкл."
         }
       },
       {
@@ -1611,7 +1822,8 @@
           "en": "On",
           "zh-Hans": "开启",
           "zh-Hant": "開啟",
-          "ja": "オン"
+          "ja": "オン",
+          "ru": "Вкл."
         }
       }
     ]
@@ -1621,13 +1833,15 @@
       "en": "Parity Shards",
       "zh-Hans": "校验分片",
       "zh-Hant": "校驗分片",
-      "ja": "パリティシャード"
+      "ja": "パリティシャード",
+      "ru": "Блоки четности"
     },
     "summary": {
       "en": "Reed-Solomon parity shards for error correction. It must match the server.",
       "zh-Hans": "纠错编码的校验分片数，须与服务器一致。",
       "zh-Hant": "糾錯編碼的校驗分片數，須與伺服器一致。",
-      "ja": "誤り訂正のリード・ソロモン符号のパリティシャード数です。サーバと合わせる必要があります。"
+      "ja": "誤り訂正のリード・ソロモン符号のパリティシャード数です。サーバと合わせる必要があります。",
+      "ru": "Блоки четности Рида — Соломона для исправления ошибок. Должно совпадать с сервером."
     }
   },
   "proxies[*].plugin-opts[*].password": {
@@ -1635,13 +1849,15 @@
       "en": "Plugin Password",
       "zh-Hans": "插件密码",
       "zh-Hant": "外掛密碼",
-      "ja": "プラグインのパスワード"
+      "ja": "プラグインのパスワード",
+      "ru": "Пароль плагина"
     },
     "summary": {
       "en": "The plugin's password. It must match the server.",
       "zh-Hans": "插件的密码，须与服务器一致。",
       "zh-Hant": "外掛的密碼，須與伺服器一致。",
-      "ja": "プラグインのパスワードです。サーバと合わせる必要があります。"
+      "ja": "プラグインのパスワードです。サーバと合わせる必要があります。",
+      "ru": "Пароль плагина. Должен совпадать с сервером."
     },
     "example": "your-password"
   },
@@ -1650,13 +1866,15 @@
       "en": "WebSocket Path",
       "zh-Hans": "WebSocket 路径",
       "zh-Hant": "WebSocket 路徑",
-      "ja": "WebSocketのパス"
+      "ja": "WebSocketのパス",
+      "ru": "Путь WebSocket"
     },
     "summary": {
       "en": "The request path on the server. It must match the server.",
       "zh-Hans": "服务器上的请求路径，须与服务器一致。",
       "zh-Hant": "伺服器上的請求路徑，須與伺服器一致。",
-      "ja": "サーバ側のリクエストのパスです。サーバと合わせる必要があります。"
+      "ja": "サーバ側のリクエストのパスです。サーバと合わせる必要があります。",
+      "ru": "Путь запроса на сервере. Должен совпадать с сервером."
     },
     "example": "/",
     "presets": [
@@ -1666,7 +1884,8 @@
           "en": "Root (/)",
           "zh-Hans": "根路径（/）",
           "zh-Hant": "根路徑（/）",
-          "ja": "ルート（/）"
+          "ja": "ルート（/）",
+          "ru": "Корень (/)"
         }
       }
     ]
@@ -1676,13 +1895,15 @@
       "en": "Client Private Key",
       "zh-Hans": "客户端私钥",
       "zh-Hant": "用戶端私密金鑰",
-      "ja": "クライアントの秘密鍵"
+      "ja": "クライアントの秘密鍵",
+      "ru": "Закрытый ключ клиента"
     },
     "summary": {
       "en": "The private key for your client certificate, in PEM.",
       "zh-Hans": "客户端证书对应的私钥（PEM）。",
       "zh-Hant": "用戶端憑證對應的私密金鑰（PEM）。",
-      "ja": "クライアント証明書の秘密鍵です（PEM）。"
+      "ja": "クライアント証明書の秘密鍵です（PEM）。",
+      "ru": "Закрытый ключ сертификата клиента в PEM."
     },
     "example": "PRIVATE_KEY_PEM"
   },
@@ -1691,19 +1912,22 @@
       "en": "Rate Limit",
       "zh-Hans": "限速",
       "zh-Hant": "限速",
-      "ja": "速度制限"
+      "ja": "速度制限",
+      "ru": "Ограничение скорости"
     },
     "summary": {
       "en": "Caps each KCP connection's sending speed, in bytes per second. 0 means no cap.",
       "zh-Hans": "每条 KCP 连接的发送速率上限（字节/秒），0 不限。",
       "zh-Hant": "每條 KCP 連線的傳送速率上限（位元組/秒），0 不限。",
-      "ja": "KCP接続ごとの送信速度の上限です。バイト毎秒で指定し、0なら上限なしです。"
+      "ja": "KCP接続ごとの送信速度の上限です。バイト毎秒で指定し、0なら上限なしです。",
+      "ru": "Ограничивает скорость отправки каждого соединения KCP, в байтах в секунду. 0 — без ограничения."
     },
     "unset": {
       "en": "No limit",
       "zh-Hans": "不限",
       "zh-Hant": "不限",
-      "ja": "上限なし"
+      "ja": "上限なし",
+      "ru": "Без ограничения"
     }
   },
   "proxies[*].plugin-opts[*].rcvwnd": {
@@ -1711,13 +1935,15 @@
       "en": "Receive Window",
       "zh-Hans": "接收窗口",
       "zh-Hant": "接收視窗",
-      "ja": "受信ウィンドウ"
+      "ja": "受信ウィンドウ",
+      "ru": "Окно приема"
     },
     "summary": {
       "en": "The receive window, in packets.",
       "zh-Hans": "接收窗口大小（包数）。",
       "zh-Hant": "接收視窗大小（封包數）。",
-      "ja": "受信ウィンドウです。パケット数で指定します。"
+      "ja": "受信ウィンドウです。パケット数で指定します。",
+      "ru": "Окно приема, в пакетах."
     }
   },
   "proxies[*].plugin-opts[*].resend": {
@@ -1725,19 +1951,22 @@
       "en": "Fast Resend",
       "zh-Hans": "快速重传",
       "zh-Hant": "快速重傳",
-      "ja": "高速再送"
+      "ja": "高速再送",
+      "ru": "Быстрая повторная отправка"
     },
     "summary": {
       "en": "Resends after this many skipped ACKs. Applies only when Speed Mode isn't a preset.",
       "zh-Hans": "跳过几次确认就快速重传，仅在加速模式不是预设档时生效。",
       "zh-Hant": "略過幾次確認就快速重傳，僅在加速模式不是預設檔時生效。",
-      "ja": "この回数のACKを飛ばしたら再送します。速度モードをプリセットにしていないときだけ適用されます。"
+      "ja": "この回数のACKを飛ばしたら再送します。速度モードをプリセットにしていないときだけ適用されます。",
+      "ru": "Повторно отправляет после стольких пропущенных ACK. Действует, только если режим скорости не выбран из готовых."
     },
     "unset": {
       "en": "Set by the speed mode (2 in fast)",
       "zh-Hans": "由加速模式决定，fast 为 2",
       "zh-Hant": "由加速模式決定，fast 為 2",
-      "ja": "速度モードで決まります（fastなら2）"
+      "ja": "速度モードで決まります（fastなら2）",
+      "ru": "Задается режимом скорости (2 в fast)"
     }
   },
   "proxies[*].plugin-opts[*].restls-script": {
@@ -1745,13 +1974,15 @@
       "en": "Restls Script",
       "zh-Hans": "Restls 脚本",
       "zh-Hant": "Restls 腳本",
-      "ja": "Restlsのスクリプト"
+      "ja": "Restlsのスクリプト",
+      "ru": "Скрипт Restls"
     },
     "summary": {
       "en": "Shapes traffic after the handshake to hide proxy patterns. Optional.",
       "zh-Hans": "握手后按脚本调整流量，隐藏代理特征，可不填。",
       "zh-Hant": "交握後依腳本調整流量，隱藏代理特徵，可不填。",
-      "ja": "ハンドシェイク後の通信の形を整え、プロキシ特有のパターンを隠します。任意です。"
+      "ja": "ハンドシェイク後の通信の形を整え、プロキシ特有のパターンを隠します。任意です。",
+      "ru": "Формирует трафик после рукопожатия, чтобы скрыть признаки прокси. Необязательно."
     },
     "example": "300?100<1,400~100,350~100,600~100,300~200,300~100"
   },
@@ -1760,13 +1991,15 @@
       "en": "Expired Connection TTL",
       "zh-Hans": "过期连接保留",
       "zh-Hant": "過期連線保留",
-      "ja": "期限切れ接続の保持時間"
+      "ja": "期限切れ接続の保持時間",
+      "ru": "TTL просроченного соединения"
     },
     "summary": {
       "en": "How long an expired connection may still carry data.",
       "zh-Hans": "过期连接还能继续使用多久。",
       "zh-Hant": "過期連線還能繼續使用多久。",
-      "ja": "期限が切れた接続が、あとどれだけデータを運べるか。"
+      "ja": "期限が切れた接続が、あとどれだけデータを運べるか。",
+      "ru": "Сколько времени просроченное соединение еще может передавать данные."
     }
   },
   "proxies[*].plugin-opts[*].skip-cert-verify": {
@@ -1774,13 +2007,15 @@
       "en": "Skip Certificate Check",
       "zh-Hans": "跳过证书验证",
       "zh-Hant": "略過憑證驗證",
-      "ja": "証明書の確認を省略"
+      "ja": "証明書の確認を省略",
+      "ru": "Не проверять сертификат"
     },
     "summary": {
       "en": "Accepts any certificate. Unsafe: use it only for testing or a self-signed server.",
       "zh-Hans": "不检查服务器证书。不安全，仅在测试或自签证书时用。",
       "zh-Hant": "不檢查伺服器憑證。不安全，僅在測試或自簽憑證時使用。",
-      "ja": "どの証明書でも受け入れます。安全ではないため、テストか自己署名のサーバにだけ使ってください。"
+      "ja": "どの証明書でも受け入れます。安全ではないため、テストか自己署名のサーバにだけ使ってください。",
+      "ru": "Принимает любой сертификат. Небезопасно: использовать только для тестирования или сервера с самоподписанным сертификатом."
     }
   },
   "proxies[*].plugin-opts[*].smuxbuf": {
@@ -1788,13 +2023,15 @@
       "en": "smux Buffer",
       "zh-Hans": "smux 缓冲",
       "zh-Hant": "smux 緩衝",
-      "ja": "smuxのバッファ"
+      "ja": "smuxのバッファ",
+      "ru": "Буфер smux"
     },
     "summary": {
       "en": "The total receive buffer for smux, in bytes.",
       "zh-Hans": "smux 总的接收缓冲区大小（字节）。",
       "zh-Hant": "smux 總接收緩衝區大小（位元組）。",
-      "ja": "smuxの受信バッファの合計（バイト）です。"
+      "ja": "smuxの受信バッファの合計（バイト）です。",
+      "ru": "Общий буфер приема для smux, в байтах."
     }
   },
   "proxies[*].plugin-opts[*].smuxver": {
@@ -1802,13 +2039,15 @@
       "en": "smux Version",
       "zh-Hans": "smux 版本",
       "zh-Hant": "smux 版本",
-      "ja": "smuxのバージョン"
+      "ja": "smuxのバージョン",
+      "ru": "Версия smux"
     },
     "summary": {
       "en": "The smux version. It must match the server.",
       "zh-Hans": "smux 协议版本，须与服务器一致。",
       "zh-Hant": "smux 協定版本，須與伺服器一致。",
-      "ja": "smuxのバージョンです。サーバと合わせる必要があります。"
+      "ja": "smuxのバージョンです。サーバと合わせる必要があります。",
+      "ru": "Версия smux. Должна совпадать с сервером."
     },
     "presets": [
       {
@@ -1817,7 +2056,8 @@
           "en": "v1",
           "zh-Hans": "v1",
           "zh-Hant": "v1",
-          "ja": "v1"
+          "ja": "v1",
+          "ru": "v1"
         }
       },
       {
@@ -1826,7 +2066,8 @@
           "en": "v2",
           "zh-Hans": "v2",
           "zh-Hant": "v2",
-          "ja": "v2"
+          "ja": "v2",
+          "ru": "v2"
         }
       }
     ]
@@ -1836,13 +2077,15 @@
       "en": "Send Window",
       "zh-Hans": "发送窗口",
       "zh-Hant": "傳送視窗",
-      "ja": "送信ウィンドウ"
+      "ja": "送信ウィンドウ",
+      "ru": "Окно отправки"
     },
     "summary": {
       "en": "The send window, in packets.",
       "zh-Hans": "发送窗口大小（包数）。",
       "zh-Hant": "傳送視窗大小（封包數）。",
-      "ja": "送信ウィンドウです。パケット数で指定します。"
+      "ja": "送信ウィンドウです。パケット数で指定します。",
+      "ru": "Окно отправки, в пакетах."
     }
   },
   "proxies[*].plugin-opts[*].sockbuf": {
@@ -1850,13 +2093,15 @@
       "en": "Socket Buffer",
       "zh-Hans": "套接字缓冲",
       "zh-Hant": "通訊端緩衝",
-      "ja": "ソケットバッファ"
+      "ja": "ソケットバッファ",
+      "ru": "Буфер сокета"
     },
     "summary": {
       "en": "The buffer size of each socket, in bytes.",
       "zh-Hans": "每个套接字的缓冲区大小（字节）。",
       "zh-Hant": "每個通訊端的緩衝區大小（位元組）。",
-      "ja": "ソケットごとのバッファサイズ（バイト）です。"
+      "ja": "ソケットごとのバッファサイズ（バイト）です。",
+      "ru": "Размер буфера каждого сокета, в байтах."
     }
   },
   "proxies[*].plugin-opts[*].streambuf": {
@@ -1864,13 +2109,15 @@
       "en": "Stream Buffer",
       "zh-Hans": "单流缓冲",
       "zh-Hant": "單一串流緩衝",
-      "ja": "ストリームバッファ"
+      "ja": "ストリームバッファ",
+      "ru": "Буфер потока"
     },
     "summary": {
       "en": "The receive buffer of each stream, in bytes, from smux v2 on.",
       "zh-Hans": "每个流的接收缓冲（字节），smux v2 起生效。",
       "zh-Hant": "每個串流的接收緩衝（位元組），smux v2 起生效。",
-      "ja": "smuxバージョン2以降での、ストリームごとの受信バッファ（バイト）です。"
+      "ja": "smuxバージョン2以降での、ストリームごとの受信バッファ（バイト）です。",
+      "ru": "Буфер приема каждого потока, в байтах, начиная с smux v2."
     }
   },
   "proxies[*].plugin-opts[*].tls": {
@@ -1878,13 +2125,15 @@
       "en": "TLS",
       "zh-Hans": "TLS",
       "zh-Hant": "TLS",
-      "ja": "TLS"
+      "ja": "TLS",
+      "ru": "TLS"
     },
     "summary": {
       "en": "Wraps the WebSocket in TLS (wss). It must match the server.",
       "zh-Hans": "给 WebSocket 加上 TLS（wss），须与服务器一致。",
       "zh-Hant": "替 WebSocket 加上 TLS（wss），須與伺服器一致。",
-      "ja": "WebSocketをTLS（wss）で包みます。サーバと合わせる必要があります。"
+      "ja": "WebSocketをTLS（wss）で包みます。サーバと合わせる必要があります。",
+      "ru": "Оборачивает WebSocket в TLS (wss). Должно совпадать с сервером."
     }
   },
   "proxies[*].plugin-opts[*].username": {
@@ -1892,13 +2141,15 @@
       "en": "JLS Username",
       "zh-Hans": "JLS 用户名",
       "zh-Hant": "JLS 使用者名稱",
-      "ja": "JLSのユーザー名"
+      "ja": "JLSのユーザー名",
+      "ru": "Имя пользователя JLS"
     },
     "summary": {
       "en": "The JLS username the server gave you.",
       "zh-Hans": "服务器提供的 JLS 用户名。",
       "zh-Hant": "伺服器提供的 JLS 使用者名稱。",
-      "ja": "サーバから渡されたJLSのユーザー名です。"
+      "ja": "サーバから渡されたJLSのユーザー名です。",
+      "ru": "Имя пользователя JLS, выданное сервером."
     },
     "example": "jls-user"
   },
@@ -1907,13 +2158,15 @@
       "en": "HTTP Upgrade",
       "zh-Hans": "HTTP Upgrade",
       "zh-Hant": "HTTP Upgrade",
-      "ja": "HTTPUpgrade"
+      "ja": "HTTPUpgrade",
+      "ru": "HTTP Upgrade"
     },
     "summary": {
       "en": "Uses V2Ray's HTTPUpgrade instead of full WebSocket. It must match the server.",
       "zh-Hans": "改用 V2Ray 的 HTTPUpgrade 传输，须与服务器一致。",
       "zh-Hant": "改用 V2Ray 的 HTTPUpgrade 傳輸，須與伺服器一致。",
-      "ja": "WebSocketの代わりにV2RayのHTTPUpgradeを使います。サーバと合わせる必要があります。"
+      "ja": "WebSocketの代わりにV2RayのHTTPUpgradeを使います。サーバと合わせる必要があります。",
+      "ru": "Использует HTTPUpgrade из V2Ray вместо полного WebSocket. Должно совпадать с сервером."
     }
   },
   "proxies[*].plugin-opts[*].v2ray-http-upgrade-fast-open": {
@@ -1921,13 +2174,15 @@
       "en": "HTTP Upgrade Fast Open",
       "zh-Hans": "Upgrade 快速打开",
       "zh-Hant": "Upgrade 快速開啟",
-      "ja": "HTTPUpgradeのFast Open"
+      "ja": "HTTPUpgradeのFast Open",
+      "ru": "HTTP Upgrade Fast Open"
     },
     "summary": {
       "en": "Sends data without waiting for the upgrade reply, saving a round trip.",
       "zh-Hans": "不等升级响应就发数据，省一次往返。",
       "zh-Hant": "不等升級回應就傳送資料，省一次往返。",
-      "ja": "アップグレードの応答を待たずにデータを送り、往復を1回省きます。"
+      "ja": "アップグレードの応答を待たずにデータを送り、往復を1回省きます。",
+      "ru": "Отправляет данные, не дожидаясь ответа на upgrade, что экономит один круг обмена."
     }
   },
   "proxies[*].plugin-opts[*].version": {
@@ -1935,13 +2190,15 @@
       "en": "ShadowTLS Version",
       "zh-Hans": "ShadowTLS 版本",
       "zh-Hant": "ShadowTLS 版本",
-      "ja": "ShadowTLSのバージョン"
+      "ja": "ShadowTLSのバージョン",
+      "ru": "Версия ShadowTLS"
     },
     "summary": {
       "en": "The ShadowTLS version the server runs.",
       "zh-Hans": "服务器运行的 ShadowTLS 版本。",
       "zh-Hant": "伺服器執行的 ShadowTLS 版本。",
-      "ja": "サーバが使っているShadowTLSのバージョンです。"
+      "ja": "サーバが使っているShadowTLSのバージョンです。",
+      "ru": "Версия ShadowTLS, которую использует сервер."
     },
     "presets": [
       {
@@ -1950,7 +2207,8 @@
           "en": "v1",
           "zh-Hans": "v1",
           "zh-Hant": "v1",
-          "ja": "v1"
+          "ja": "v1",
+          "ru": "v1"
         }
       },
       {
@@ -1959,7 +2217,8 @@
           "en": "v2",
           "zh-Hans": "v2",
           "zh-Hant": "v2",
-          "ja": "v2"
+          "ja": "v2",
+          "ru": "v2"
         }
       },
       {
@@ -1968,7 +2227,8 @@
           "en": "v3",
           "zh-Hans": "v3",
           "zh-Hant": "v3",
-          "ja": "v3"
+          "ja": "v3",
+          "ru": "v3"
         }
       }
     ]
@@ -1978,13 +2238,15 @@
       "en": "Restls TLS Version",
       "zh-Hans": "Restls 版本",
       "zh-Hant": "Restls 版本",
-      "ja": "RestlsのTLSバージョン"
+      "ja": "RestlsのTLSバージョン",
+      "ru": "Версия TLS для Restls"
     },
     "summary": {
       "en": "The TLS version of the site Restls imitates.",
       "zh-Hans": "Restls 伪装的网站所用的 TLS 版本。",
       "zh-Hant": "Restls 偽裝的網站所用的 TLS 版本。",
-      "ja": "RestlsがまねるサイトのTLSのバージョンです。"
+      "ja": "RestlsがまねるサイトのTLSのバージョンです。",
+      "ru": "Версия TLS сайта, который имитирует Restls."
     },
     "presets": [
       {
@@ -1993,7 +2255,8 @@
           "en": "TLS 1.2",
           "zh-Hans": "TLS 1.2",
           "zh-Hant": "TLS 1.2",
-          "ja": "TLS 1.2"
+          "ja": "TLS 1.2",
+          "ru": "TLS 1.2"
         }
       },
       {
@@ -2002,7 +2265,8 @@
           "en": "TLS 1.3",
           "zh-Hans": "TLS 1.3",
           "zh-Hant": "TLS 1.3",
-          "ja": "TLS 1.3"
+          "ja": "TLS 1.3",
+          "ru": "TLS 1.3"
         }
       }
     ]
@@ -2012,13 +2276,15 @@
       "en": "Protocol Parameter",
       "zh-Hans": "协议参数",
       "zh-Hant": "協定參數",
-      "ja": "プロトコルのパラメータ"
+      "ja": "プロトコルのパラメータ",
+      "ru": "Параметр протокола"
     },
     "summary": {
       "en": "The protocol parameter, such as a user ID and key. Leave it empty if the server gave none.",
       "zh-Hans": "协议参数（如用户 ID:密钥），服务器没给就留空。",
       "zh-Hant": "協定參數（如使用者 ID:金鑰），伺服器沒給就留空。",
-      "ja": "プロトコルのパラメータです。ユーザーIDと鍵などです。サーバから指定がなければ空欄にします。"
+      "ja": "プロトコルのパラメータです。ユーザーIDと鍵などです。サーバから指定がなければ空欄にします。",
+      "ru": "Параметр протокола, например ID пользователя и ключ. Если сервер его не дал, оставьте пустым."
     },
     "example": "1024:password"
   },
@@ -2027,13 +2293,15 @@
       "en": "Pre-shared Key",
       "zh-Hans": "预共享密钥",
       "zh-Hant": "預共享金鑰",
-      "ja": "事前共有鍵"
+      "ja": "事前共有鍵",
+      "ru": "Общий ключ (PSK)"
     },
     "summary": {
       "en": "The Snell key the server gave you.",
       "zh-Hans": "服务器提供的 Snell 密钥。",
       "zh-Hant": "伺服器提供的 Snell 金鑰。",
-      "ja": "サーバから渡されたSnellの鍵です。"
+      "ja": "サーバから渡されたSnellの鍵です。",
+      "ru": "Ключ Snell, выданный сервером."
     },
     "example": "your-psk"
   },
@@ -2042,13 +2310,15 @@
       "en": "Reuse Connections",
       "zh-Hans": "连接复用",
       "zh-Hant": "連線重複使用",
-      "ja": "接続を再利用"
+      "ja": "接続を再利用",
+      "ru": "Повторное использование соединений"
     },
     "summary": {
       "en": "Reuses connections to the server (Snell 4 and later).",
       "zh-Hans": "复用到服务器的连接（Snell 4 及以上）。",
       "zh-Hant": "重複使用到伺服器的連線（Snell 4 及以上）。",
-      "ja": "サーバへの接続を再利用します（Snell 4以降）。"
+      "ja": "サーバへの接続を再利用します（Snell 4以降）。",
+      "ru": "Повторно использует соединения с сервером (Snell 4 и новее)."
     }
   },
   "proxies[*].ss-opts.enabled": {
@@ -2056,13 +2326,15 @@
       "en": "Shadowsocks Layer",
       "zh-Hans": "SS 加密层",
       "zh-Hant": "SS 加密層",
-      "ja": "Shadowsocks層"
+      "ja": "Shadowsocks層",
+      "ru": "Слой Shadowsocks"
     },
     "summary": {
       "en": "Adds trojan-go's Shadowsocks AEAD encryption. It must match the server.",
       "zh-Hans": "启用 trojan-go 的 SS 加密，须与服务器一致。",
       "zh-Hant": "啟用 trojan-go 的 SS 加密，須與伺服器一致。",
-      "ja": "trojan-goのShadowsocks AEAD暗号化を加えます。サーバと合わせる必要があります。"
+      "ja": "trojan-goのShadowsocks AEAD暗号化を加えます。サーバと合わせる必要があります。",
+      "ru": "Добавляет шифрование Shadowsocks AEAD из trojan-go. Должно совпадать с сервером."
     }
   },
   "proxies[*].ss-opts.method": {
@@ -2070,13 +2342,15 @@
       "en": "Cipher",
       "zh-Hans": "加密方式",
       "zh-Hant": "加密方式",
-      "ja": "暗号"
+      "ja": "暗号",
+      "ru": "Шифр"
     },
     "summary": {
       "en": "The cipher for the Shadowsocks layer.",
       "zh-Hans": "SS 加密层的加密方式。",
       "zh-Hant": "SS 加密層的加密方式。",
-      "ja": "Shadowsocks層の暗号です。"
+      "ja": "Shadowsocks層の暗号です。",
+      "ru": "Шифр для слоя Shadowsocks."
     },
     "presets": [
       {
@@ -2085,7 +2359,8 @@
           "en": "AES-128-GCM",
           "zh-Hans": "AES-128-GCM",
           "zh-Hant": "AES-128-GCM",
-          "ja": "AES-128-GCM"
+          "ja": "AES-128-GCM",
+          "ru": "AES-128-GCM"
         }
       },
       {
@@ -2094,7 +2369,8 @@
           "en": "AES-192-GCM",
           "zh-Hans": "AES-192-GCM",
           "zh-Hant": "AES-192-GCM",
-          "ja": "AES-192-GCM"
+          "ja": "AES-192-GCM",
+          "ru": "AES-192-GCM"
         }
       },
       {
@@ -2103,7 +2379,8 @@
           "en": "AES-256-GCM",
           "zh-Hans": "AES-256-GCM",
           "zh-Hant": "AES-256-GCM",
-          "ja": "AES-256-GCM"
+          "ja": "AES-256-GCM",
+          "ru": "AES-256-GCM"
         }
       },
       {
@@ -2112,7 +2389,8 @@
           "en": "ChaCha20-IETF-Poly1305",
           "zh-Hans": "ChaCha20-IETF-Poly1305",
           "zh-Hant": "ChaCha20-IETF-Poly1305",
-          "ja": "ChaCha20-IETF-Poly1305"
+          "ja": "ChaCha20-IETF-Poly1305",
+          "ru": "ChaCha20-IETF-Poly1305"
         }
       },
       {
@@ -2121,7 +2399,8 @@
           "en": "XChaCha20-IETF-Poly1305",
           "zh-Hans": "XChaCha20-IETF-Poly1305",
           "zh-Hant": "XChaCha20-IETF-Poly1305",
-          "ja": "XChaCha20-IETF-Poly1305"
+          "ja": "XChaCha20-IETF-Poly1305",
+          "ru": "XChaCha20-IETF-Poly1305"
         }
       },
       {
@@ -2130,7 +2409,8 @@
           "en": "ChaCha8-IETF-Poly1305",
           "zh-Hans": "ChaCha8-IETF-Poly1305",
           "zh-Hant": "ChaCha8-IETF-Poly1305",
-          "ja": "ChaCha8-IETF-Poly1305"
+          "ja": "ChaCha8-IETF-Poly1305",
+          "ru": "ChaCha8-IETF-Poly1305"
         }
       },
       {
@@ -2139,7 +2419,8 @@
           "en": "XChaCha8-IETF-Poly1305",
           "zh-Hans": "XChaCha8-IETF-Poly1305",
           "zh-Hant": "XChaCha8-IETF-Poly1305",
-          "ja": "XChaCha8-IETF-Poly1305"
+          "ja": "XChaCha8-IETF-Poly1305",
+          "ru": "XChaCha8-IETF-Poly1305"
         }
       },
       {
@@ -2148,7 +2429,8 @@
           "en": "AES-128-CCM",
           "zh-Hans": "AES-128-CCM",
           "zh-Hant": "AES-128-CCM",
-          "ja": "AES-128-CCM"
+          "ja": "AES-128-CCM",
+          "ru": "AES-128-CCM"
         }
       },
       {
@@ -2157,7 +2439,8 @@
           "en": "AES-192-CCM",
           "zh-Hans": "AES-192-CCM",
           "zh-Hant": "AES-192-CCM",
-          "ja": "AES-192-CCM"
+          "ja": "AES-192-CCM",
+          "ru": "AES-192-CCM"
         }
       },
       {
@@ -2166,7 +2449,8 @@
           "en": "AES-256-CCM",
           "zh-Hans": "AES-256-CCM",
           "zh-Hant": "AES-256-CCM",
-          "ja": "AES-256-CCM"
+          "ja": "AES-256-CCM",
+          "ru": "AES-256-CCM"
         }
       },
       {
@@ -2175,7 +2459,8 @@
           "en": "RC4-MD5",
           "zh-Hans": "RC4-MD5",
           "zh-Hant": "RC4-MD5",
-          "ja": "RC4-MD5"
+          "ja": "RC4-MD5",
+          "ru": "RC4-MD5"
         }
       },
       {
@@ -2184,7 +2469,8 @@
           "en": "AES-128-CTR",
           "zh-Hans": "AES-128-CTR",
           "zh-Hant": "AES-128-CTR",
-          "ja": "AES-128-CTR"
+          "ja": "AES-128-CTR",
+          "ru": "AES-128-CTR"
         }
       },
       {
@@ -2193,7 +2479,8 @@
           "en": "AES-192-CTR",
           "zh-Hans": "AES-192-CTR",
           "zh-Hant": "AES-192-CTR",
-          "ja": "AES-192-CTR"
+          "ja": "AES-192-CTR",
+          "ru": "AES-192-CTR"
         }
       },
       {
@@ -2202,7 +2489,8 @@
           "en": "AES-256-CTR",
           "zh-Hans": "AES-256-CTR",
           "zh-Hant": "AES-256-CTR",
-          "ja": "AES-256-CTR"
+          "ja": "AES-256-CTR",
+          "ru": "AES-256-CTR"
         }
       },
       {
@@ -2211,7 +2499,8 @@
           "en": "AES-128-CFB",
           "zh-Hans": "AES-128-CFB",
           "zh-Hant": "AES-128-CFB",
-          "ja": "AES-128-CFB"
+          "ja": "AES-128-CFB",
+          "ru": "AES-128-CFB"
         }
       },
       {
@@ -2220,7 +2509,8 @@
           "en": "AES-192-CFB",
           "zh-Hans": "AES-192-CFB",
           "zh-Hant": "AES-192-CFB",
-          "ja": "AES-192-CFB"
+          "ja": "AES-192-CFB",
+          "ru": "AES-192-CFB"
         }
       },
       {
@@ -2229,7 +2519,8 @@
           "en": "AES-256-CFB",
           "zh-Hans": "AES-256-CFB",
           "zh-Hant": "AES-256-CFB",
-          "ja": "AES-256-CFB"
+          "ja": "AES-256-CFB",
+          "ru": "AES-256-CFB"
         }
       },
       {
@@ -2238,7 +2529,8 @@
           "en": "ChaCha20",
           "zh-Hans": "ChaCha20",
           "zh-Hant": "ChaCha20",
-          "ja": "ChaCha20"
+          "ja": "ChaCha20",
+          "ru": "ChaCha20"
         }
       },
       {
@@ -2247,7 +2539,8 @@
           "en": "ChaCha20-IETF",
           "zh-Hans": "ChaCha20-IETF",
           "zh-Hant": "ChaCha20-IETF",
-          "ja": "ChaCha20-IETF"
+          "ja": "ChaCha20-IETF",
+          "ru": "ChaCha20-IETF"
         }
       },
       {
@@ -2256,7 +2549,8 @@
           "en": "XChaCha20",
           "zh-Hans": "XChaCha20",
           "zh-Hant": "XChaCha20",
-          "ja": "XChaCha20"
+          "ja": "XChaCha20",
+          "ru": "XChaCha20"
         }
       },
       {
@@ -2265,7 +2559,8 @@
           "en": "None (dummy)",
           "zh-Hans": "不加密（dummy）",
           "zh-Hant": "不加密（dummy）",
-          "ja": "なし（ダミー）"
+          "ja": "なし（ダミー）",
+          "ru": "Нет (dummy)"
         }
       }
     ]
@@ -2275,13 +2570,15 @@
       "en": "Password",
       "zh-Hans": "密码",
       "zh-Hant": "密碼",
-      "ja": "パスワード"
+      "ja": "パスワード",
+      "ru": "Пароль"
     },
     "summary": {
       "en": "The password for the Shadowsocks layer.",
       "zh-Hans": "SS 加密层的密码。",
       "zh-Hant": "SS 加密層的密碼。",
-      "ja": "Shadowsocks層のパスワードです。"
+      "ja": "Shadowsocks層のパスワードです。",
+      "ru": "Пароль для слоя Shadowsocks."
     },
     "example": "your-password"
   },
@@ -2290,13 +2587,15 @@
       "en": "Rematch Name",
       "zh-Hans": "重新匹配名",
       "zh-Hant": "重新比對名稱",
-      "ja": "再マッチの名前"
+      "ja": "再マッチの名前",
+      "ru": "Имя перепроверки"
     },
     "summary": {
       "en": "Tags the connection with this name and matches the rules again, for REMATCH-NAME rules.",
       "zh-Hans": "给连接打上这个名字再重新匹配规则，供 REMATCH-NAME 规则用。",
       "zh-Hant": "給連線加上這個名稱再重新比對規則，供 REMATCH-NAME 規則使用。",
-      "ja": "接続にこの名前を付けてルールに照合し直します。REMATCH-NAMEのルールで使います。"
+      "ja": "接続にこの名前を付けてルールに照合し直します。REMATCH-NAMEのルールで使います。",
+      "ru": "Помечает соединение этим именем и снова сверяет с правилами — для правил REMATCH-NAME."
     },
     "example": "streaming"
   },
@@ -2305,19 +2604,22 @@
       "en": "Jump to Sub-rules",
       "zh-Hans": "跳转子规则",
       "zh-Hant": "跳至子規則",
-      "ja": "サブルールへ移る"
+      "ja": "サブルールへ移る",
+      "ru": "Переход к подправилам"
     },
     "summary": {
       "en": "Continues matching with these sub-rules. If they're missing or empty, the main rules take over.",
       "zh-Hans": "改用这组子规则继续匹配，不存在或为空则回到主规则。",
       "zh-Hant": "改用這組子規則繼續比對，不存在或為空則回到主規則。",
-      "ja": "これらのサブルールで照合を続けます。見つからない、または空なら、メインのルールに切り替わります。"
+      "ja": "これらのサブルールで照合を続けます。見つからない、または空なら、メインのルールに切り替わります。",
+      "ru": "Продолжает сопоставление по этим подправилам. Если их нет или они пусты, работают основные правила."
     },
     "unset": {
       "en": "Main rules",
       "zh-Hans": "主规则",
       "zh-Hant": "主規則",
-      "ja": "メインのルール"
+      "ja": "メインのルール",
+      "ru": "Основные правила"
     }
   },
   "proxies[*].tlsmirror-opts.connection-enrolment.primary-egress-outbound": {
@@ -2325,13 +2627,15 @@
       "en": "Egress Control Outbound",
       "zh-Hans": "出站控制出站",
       "zh-Hant": "出站控制出站",
-      "ja": "出口側の制御用アウトバウンド"
+      "ja": "出口側の制御用アウトバウンド",
+      "ru": "Управляющий исходящий: выход"
     },
     "summary": {
       "en": "The egress-side control outbound for connection enrolment. Keep it empty for mihomo.",
       "zh-Hans": "连接登记用的出站侧控制出站，mihomo 一般留空。",
       "zh-Hant": "連線登記用的出站側控制出站，mihomo 一般留空。",
-      "ja": "接続登録の出口側の制御用アウトバウンドです。mihomoでは空欄のままにします。"
+      "ja": "接続登録の出口側の制御用アウトバウンドです。mihomoでは空欄のままにします。",
+      "ru": "Управляющий исходящий выходной стороны для регистрации соединений. Для mihomo оставьте пустым."
     },
     "example": "control"
   },
@@ -2340,13 +2644,15 @@
       "en": "Ingress Control Outbound",
       "zh-Hans": "入站控制出站",
       "zh-Hant": "入站控制出站",
-      "ja": "入口側の制御用アウトバウンド"
+      "ja": "入口側の制御用アウトバウンド",
+      "ru": "Управляющий исходящий: вход"
     },
     "summary": {
       "en": "The ingress-side control outbound for connection enrolment, to match a V2Ray server. Usually empty.",
       "zh-Hans": "连接登记用的入站侧控制出站，配合 V2Ray 服务端，一般留空。",
       "zh-Hant": "連線登記用的入站側控制出站，配合 V2Ray 伺服器端，一般留空。",
-      "ja": "接続登録の入口側の制御用アウトバウンドです。V2Rayのサーバと合わせるものです。通常は空欄にします。"
+      "ja": "接続登録の入口側の制御用アウトバウンドです。V2Rayのサーバと合わせるものです。通常は空欄にします。",
+      "ru": "Управляющий исходящий входной стороны для регистрации соединений, под сервер V2Ray. Обычно пусто."
     },
     "example": "control"
   },
@@ -2355,13 +2661,15 @@
       "en": "Base Time",
       "zh-Hans": "基础延迟",
       "zh-Hant": "基礎延遲",
-      "ja": "基本の時間"
+      "ja": "基本の時間",
+      "ru": "Базовое время"
     },
     "summary": {
       "en": "The delay before the first write, in nanoseconds.",
       "zh-Hans": "首次写入前的延迟（纳秒）。",
       "zh-Hant": "首次寫入前的延遲（奈秒）。",
-      "ja": "最初の書き込みまでの遅延です。ナノ秒で指定します。"
+      "ja": "最初の書き込みまでの遅延です。ナノ秒で指定します。",
+      "ru": "Задержка перед первой записью, в наносекундах."
     }
   },
   "proxies[*].tlsmirror-opts.defer-instance-derived-write-time.uniform-random-multiplier-nanoseconds": {
@@ -2369,13 +2677,15 @@
       "en": "Random Jitter",
       "zh-Hans": "随机抖动",
       "zh-Hant": "隨機抖動",
-      "ja": "ランダムなゆらぎ"
+      "ja": "ランダムなゆらぎ",
+      "ru": "Случайный разброс"
     },
     "summary": {
       "en": "A random delay added before the first write, in nanoseconds.",
       "zh-Hans": "首次写入前随机增加的延迟（纳秒）。",
       "zh-Hant": "首次寫入前隨機增加的延遲（奈秒）。",
-      "ja": "最初の書き込みまでに加えるランダムな遅延です。ナノ秒で指定します。"
+      "ja": "最初の書き込みまでに加えるランダムな遅延です。ナノ秒で指定します。",
+      "ru": "Случайная задержка, добавляемая перед первой записью, в наносекундах."
     }
   },
   "proxies[*].tlsmirror-opts.embedded-traffic-generator.steps": {
@@ -2383,13 +2693,15 @@
       "en": "Steps",
       "zh-Hans": "步骤",
       "zh-Hant": "步驟",
-      "ja": "手順"
+      "ja": "手順",
+      "ru": "Шаги"
     },
     "summary": {
       "en": "Steps of extra HTTP cover traffic, run in order. With none, there's no cover traffic.",
       "zh-Hans": "额外 HTTP 载体流量的步骤，按顺序执行，不填则不启用。",
       "zh-Hant": "額外 HTTP 載體流量的步驟，依序執行，不填則不啟用。",
-      "ja": "覆いのHTTP通信の手順です。順番に実行します。手順がなければ覆いの通信は行いません。"
+      "ja": "覆いのHTTP通信の手順です。順番に実行します。手順がなければ覆いの通信は行いません。",
+      "ru": "Шаги дополнительного HTTP-трафика прикрытия, выполняются по порядку. Если шагов нет, трафика прикрытия тоже нет."
     }
   },
   "proxies[*].tlsmirror-opts.embedded-traffic-generator.steps[].connection-ready": {
@@ -2397,13 +2709,15 @@
       "en": "Ready After This Step",
       "zh-Hans": "此步后交付连接",
       "zh-Hant": "此步後交付連線",
-      "ja": "この手順の後に準備完了"
+      "ja": "この手順の後に準備完了",
+      "ru": "Готово после этого шага"
     },
     "summary": {
       "en": "Hands over the proxy connection only after this step finishes.",
       "zh-Hans": "这一步完成后才交付代理连接。",
       "zh-Hant": "這一步完成後才交付代理連線。",
-      "ja": "この手順が終わってからプロキシの接続を渡します。"
+      "ja": "この手順が終わってからプロキシの接続を渡します。",
+      "ru": "Передает соединение прокси только после завершения этого шага."
     }
   },
   "proxies[*].tlsmirror-opts.embedded-traffic-generator.steps[].connection-recall-exit": {
@@ -2411,13 +2725,15 @@
       "en": "Stop When Proxy Closes",
       "zh-Hans": "代理关闭即停止",
       "zh-Hant": "代理關閉即停止",
-      "ja": "プロキシが閉じたら止める"
+      "ja": "プロキシが閉じたら止める",
+      "ru": "Останавливать при закрытии прокси"
     },
     "summary": {
       "en": "Stops the cover traffic when the proxy connection closes.",
       "zh-Hans": "代理连接关闭后停止载体流量。",
       "zh-Hant": "代理連線關閉後停止載體流量。",
-      "ja": "プロキシの接続が閉じたら覆いの通信を止めます。"
+      "ja": "プロキシの接続が閉じたら覆いの通信を止めます。",
+      "ru": "Останавливает трафик прикрытия, когда соединение прокси закрывается."
     }
   },
   "proxies[*].tlsmirror-opts.embedded-traffic-generator.steps[].h2-do-not-wait-for-download-finish": {
@@ -2425,13 +2741,15 @@
       "en": "Don't Wait for Download",
       "zh-Hans": "不等下载完成",
       "zh-Hant": "不等下載完成",
-      "ja": "ダウンロードを待たない"
+      "ja": "ダウンロードを待たない",
+      "ru": "Не ждать загрузки"
     },
     "summary": {
       "en": "Over HTTP/2, doesn't wait for the response body to finish.",
       "zh-Hans": "HTTP/2 下不等待响应正文读完。",
       "zh-Hant": "HTTP/2 下不等待回應內文讀完。",
-      "ja": "HTTP/2では、応答の本文が終わるのを待ちません。"
+      "ja": "HTTP/2では、応答の本文が終わるのを待ちません。",
+      "ru": "По HTTP/2 не ждет, пока завершится тело ответа."
     }
   },
   "proxies[*].tlsmirror-opts.embedded-traffic-generator.steps[].headers": {
@@ -2439,13 +2757,15 @@
       "en": "Headers",
       "zh-Hans": "请求头",
       "zh-Hant": "請求標頭",
-      "ja": "ヘッダー"
+      "ja": "ヘッダー",
+      "ru": "Заголовки"
     },
     "summary": {
       "en": "Request headers; each has a name and one or more values.",
       "zh-Hans": "请求头，每项一个名字和一个或多个值。",
       "zh-Hant": "請求標頭，每項一個名稱和一個或多個值。",
-      "ja": "リクエストのヘッダーです。名前と1つ以上の値を持ちます。"
+      "ja": "リクエストのヘッダーです。名前と1つ以上の値を持ちます。",
+      "ru": "Заголовки запроса; у каждого есть имя и одно или несколько значений."
     }
   },
   "proxies[*].tlsmirror-opts.embedded-traffic-generator.steps[].headers[].name": {
@@ -2453,13 +2773,15 @@
       "en": "Header Name",
       "zh-Hans": "请求头名",
       "zh-Hant": "標頭名稱",
-      "ja": "ヘッダー名"
+      "ja": "ヘッダー名",
+      "ru": "Имя заголовка"
     },
     "summary": {
       "en": "The header's name.",
       "zh-Hans": "请求头的名字。",
       "zh-Hant": "標頭的名稱。",
-      "ja": "ヘッダーの名前です。"
+      "ja": "ヘッダーの名前です。",
+      "ru": "Имя заголовка."
     },
     "example": "User-Agent"
   },
@@ -2468,13 +2790,15 @@
       "en": "Value",
       "zh-Hans": "值",
       "zh-Hant": "值",
-      "ja": "値"
+      "ja": "値",
+      "ru": "Значение"
     },
     "summary": {
       "en": "A single value for the header.",
       "zh-Hans": "请求头的单个值。",
       "zh-Hant": "標頭的單一值。",
-      "ja": "ヘッダーの値を1つ指定します。"
+      "ja": "ヘッダーの値を1つ指定します。",
+      "ru": "Одно значение заголовка."
     },
     "example": "Mozilla/5.0"
   },
@@ -2483,13 +2807,15 @@
       "en": "Values",
       "zh-Hans": "多个值",
       "zh-Hant": "多個值",
-      "ja": "値（複数）"
+      "ja": "値（複数）",
+      "ru": "Значения"
     },
     "summary": {
       "en": "Several values for the header.",
       "zh-Hans": "请求头的多个值。",
       "zh-Hant": "標頭的多個值。",
-      "ja": "ヘッダーに複数の値を指定します。"
+      "ja": "ヘッダーに複数の値を指定します。",
+      "ru": "Несколько значений заголовка."
     },
     "example": "text/html"
   },
@@ -2498,13 +2824,15 @@
       "en": "Host",
       "zh-Hans": "请求主机",
       "zh-Hant": "請求主機",
-      "ja": "ホスト"
+      "ja": "ホスト",
+      "ru": "Хост"
     },
     "summary": {
       "en": "The host the HTTP request goes to.",
       "zh-Hans": "HTTP 请求的目标主机。",
       "zh-Hant": "HTTP 請求的目標主機。",
-      "ja": "HTTPリクエストの送り先のホストです。"
+      "ja": "HTTPリクエストの送り先のホストです。",
+      "ru": "Хост, на который отправляется запрос HTTP."
     },
     "example": "example.com"
   },
@@ -2513,13 +2841,15 @@
       "en": "Method",
       "zh-Hans": "请求方法",
       "zh-Hant": "請求方法",
-      "ja": "メソッド"
+      "ja": "メソッド",
+      "ru": "Метод"
     },
     "summary": {
       "en": "The HTTP request method.",
       "zh-Hans": "HTTP 请求方法。",
       "zh-Hant": "HTTP 請求方法。",
-      "ja": "HTTPリクエストのメソッドです。"
+      "ja": "HTTPリクエストのメソッドです。",
+      "ru": "Метод запроса HTTP."
     },
     "example": "GET",
     "presets": [
@@ -2529,7 +2859,8 @@
           "en": "GET",
           "zh-Hans": "GET",
           "zh-Hant": "GET",
-          "ja": "GET"
+          "ja": "GET",
+          "ru": "GET"
         }
       },
       {
@@ -2538,7 +2869,8 @@
           "en": "POST",
           "zh-Hans": "POST",
           "zh-Hant": "POST",
-          "ja": "POST"
+          "ja": "POST",
+          "ru": "POST"
         }
       },
       {
@@ -2547,7 +2879,8 @@
           "en": "HEAD",
           "zh-Hans": "HEAD",
           "zh-Hant": "HEAD",
-          "ja": "HEAD"
+          "ja": "HEAD",
+          "ru": "HEAD"
         }
       },
       {
@@ -2556,7 +2889,8 @@
           "en": "PUT",
           "zh-Hans": "PUT",
           "zh-Hant": "PUT",
-          "ja": "PUT"
+          "ja": "PUT",
+          "ru": "PUT"
         }
       }
     ]
@@ -2566,13 +2900,15 @@
       "en": "Step Name",
       "zh-Hans": "步骤名",
       "zh-Hant": "步驟名稱",
-      "ja": "手順の名前"
+      "ja": "手順の名前",
+      "ru": "Имя шага"
     },
     "summary": {
       "en": "A label for the step.",
       "zh-Hans": "步骤的名字，仅用于标识。",
       "zh-Hant": "步驟的名稱，僅用於識別。",
-      "ja": "手順に付ける名前です。"
+      "ja": "手順に付ける名前です。",
+      "ru": "Метка шага."
     },
     "example": "step-1"
   },
@@ -2581,13 +2917,15 @@
       "en": "Next Steps",
       "zh-Hans": "下一步",
       "zh-Hant": "下一步",
-      "ja": "次の手順"
+      "ja": "次の手順",
+      "ru": "Следующие шаги"
     },
     "summary": {
       "en": "Weighted choices of which step runs next.",
       "zh-Hans": "按权重选择接下来执行哪一步。",
       "zh-Hant": "依權重選擇接下來執行哪一步。",
-      "ja": "次に実行する手順を、重み付きで選びます。"
+      "ja": "次に実行する手順を、重み付きで選びます。",
+      "ru": "Варианты с весами: какой шаг выполнять дальше."
     }
   },
   "proxies[*].tlsmirror-opts.embedded-traffic-generator.steps[].next-step[].goto-location": {
@@ -2595,13 +2933,15 @@
       "en": "Go to Step",
       "zh-Hans": "跳转到步骤",
       "zh-Hant": "跳至步驟",
-      "ja": "移る手順"
+      "ja": "移る手順",
+      "ru": "Перейти к шагу"
     },
     "summary": {
       "en": "The number of the step to jump to, counting from 0.",
       "zh-Hans": "要跳转到的步骤序号，从 0 开始。",
       "zh-Hant": "要跳至的步驟序號，從 0 開始。",
-      "ja": "移る手順の番号です。0から数えます。"
+      "ja": "移る手順の番号です。0から数えます。",
+      "ru": "Номер шага для перехода, счет с 0."
     }
   },
   "proxies[*].tlsmirror-opts.embedded-traffic-generator.steps[].next-step[].weight": {
@@ -2609,13 +2949,15 @@
       "en": "Weight",
       "zh-Hans": "权重",
       "zh-Hant": "權重",
-      "ja": "重み"
+      "ja": "重み",
+      "ru": "Вес"
     },
     "summary": {
       "en": "How likely this choice is picked.",
       "zh-Hans": "被选中的相对概率。",
       "zh-Hant": "被選中的相對機率。",
-      "ja": "この選択が選ばれる確率の重みです。"
+      "ja": "この選択が選ばれる確率の重みです。",
+      "ru": "Насколько вероятен выбор этого варианта."
     }
   },
   "proxies[*].tlsmirror-opts.embedded-traffic-generator.steps[].path": {
@@ -2623,13 +2965,15 @@
       "en": "Path",
       "zh-Hans": "请求路径",
       "zh-Hant": "請求路徑",
-      "ja": "パス"
+      "ja": "パス",
+      "ru": "Путь"
     },
     "summary": {
       "en": "The HTTP request path.",
       "zh-Hans": "HTTP 请求路径。",
       "zh-Hant": "HTTP 請求路徑。",
-      "ja": "HTTPリクエストのパスです。"
+      "ja": "HTTPリクエストのパスです。",
+      "ru": "Путь запроса HTTP."
     },
     "example": "/"
   },
@@ -2638,13 +2982,15 @@
       "en": "Base Time",
       "zh-Hans": "基础时长",
       "zh-Hant": "基礎時長",
-      "ja": "基本の時間"
+      "ja": "基本の時間",
+      "ru": "Базовое время"
     },
     "summary": {
       "en": "Time to wait after this step, in nanoseconds.",
       "zh-Hans": "这一步完成后等待的时间（纳秒）。",
       "zh-Hant": "這一步完成後等待的時間（奈秒）。",
-      "ja": "この手順のあとに待つ時間です。ナノ秒で指定します。"
+      "ja": "この手順のあとに待つ時間です。ナノ秒で指定します。",
+      "ru": "Время ожидания после этого шага, в наносекундах."
     }
   },
   "proxies[*].tlsmirror-opts.embedded-traffic-generator.steps[].wait-time.uniform-random-multiplier-nanoseconds": {
@@ -2652,13 +2998,15 @@
       "en": "Random Jitter",
       "zh-Hans": "随机抖动",
       "zh-Hant": "隨機抖動",
-      "ja": "ランダムなゆらぎ"
+      "ja": "ランダムなゆらぎ",
+      "ru": "Случайный разброс"
     },
     "summary": {
       "en": "A random extra wait after this step, in nanoseconds.",
       "zh-Hans": "步骤后随机增加的等待（纳秒）。",
       "zh-Hant": "步驟後隨機增加的等待（奈秒）。",
-      "ja": "この手順のあとに加えるランダムな待ち時間です。ナノ秒で指定します。"
+      "ja": "この手順のあとに加えるランダムな待ち時間です。ナノ秒で指定します。",
+      "ru": "Случайное дополнительное ожидание после этого шага, в наносекундах."
     }
   },
   "proxies[*].tlsmirror-opts.explicit-nonce-ciphersuites": {
@@ -2666,13 +3014,15 @@
       "en": "Explicit-Nonce Suites",
       "zh-Hans": "显式 Nonce 套件",
       "zh-Hant": "顯式 Nonce 套件",
-      "ja": "明示nonceのスイート"
+      "ja": "明示nonceのスイート",
+      "ru": "Наборы с явным nonce"
     },
     "summary": {
       "en": "TLS 1.2 cipher suites, by number, that use an explicit nonce.",
       "zh-Hans": "使用显式 nonce 的 TLS 1.2 加密套件编号。",
       "zh-Hant": "使用顯式 nonce 的 TLS 1.2 加密套件編號。",
-      "ja": "明示的なnonceを使うTLS 1.2の暗号スイートです。番号で指定します。"
+      "ja": "明示的なnonceを使うTLS 1.2の暗号スイートです。番号で指定します。",
+      "ru": "Наборы шифров TLS 1.2, по номерам, которые используют явный nonce."
     }
   },
   "proxies[*].tlsmirror-opts.primary-key": {
@@ -2680,13 +3030,15 @@
       "en": "Key",
       "zh-Hans": "密钥",
       "zh-Hant": "金鑰",
-      "ja": "鍵"
+      "ja": "鍵",
+      "ru": "Ключ"
     },
     "summary": {
       "en": "The 32-byte primary key, in base64. Required to use TLSMirror.",
       "zh-Hans": "32 字节主密钥的 base64，启用 TLSMirror 必填。",
       "zh-Hant": "32 位元組主金鑰的 base64，啟用 TLSMirror 必填。",
-      "ja": "32バイトの主鍵をbase64で指定します。TLSMirrorを使うのに必要です。"
+      "ja": "32バイトの主鍵をbase64で指定します。TLSMirrorを使うのに必要です。",
+      "ru": "Основной ключ из 32 байт в base64. Нужен для использования TLSMirror."
     },
     "example": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
   },
@@ -2695,13 +3047,15 @@
       "en": "Sequence Watermarking",
       "zh-Hans": "序列水印",
       "zh-Hant": "序列浮水印",
-      "ja": "シーケンス透かし"
+      "ja": "シーケンス透かし",
+      "ru": "Водяные знаки последовательности"
     },
     "summary": {
       "en": "Turns on sequence watermarking.",
       "zh-Hans": "启用序列水印。",
       "zh-Hant": "啟用序列浮水印。",
-      "ja": "シーケンス透かしを有効にします。"
+      "ja": "シーケンス透かしを有効にします。",
+      "ru": "Включает водяные знаки последовательности."
     }
   },
   "proxies[*].tlsmirror-opts.transport-layer-padding.enabled": {
@@ -2709,13 +3063,15 @@
       "en": "Transport Padding",
       "zh-Hans": "传输层填充",
       "zh-Hant": "傳輸層填充",
-      "ja": "トランスポートのパディング"
+      "ja": "トランスポートのパディング",
+      "ru": "Заполнение транспорта"
     },
     "summary": {
       "en": "Pads the traffic at the transport layer.",
       "zh-Hans": "在传输层加入填充。",
       "zh-Hant": "在傳輸層加入填充。",
-      "ja": "トランスポート層で通信にパディングを加えます。"
+      "ja": "トランスポート層で通信にパディングを加えます。",
+      "ru": "Дополняет трафик на транспортном уровне."
     }
   },
   "proxies[*].udp-over-tcp": {
@@ -2723,13 +3079,15 @@
       "en": "UDP over TCP",
       "zh-Hans": "UDP 走 TCP",
       "zh-Hant": "UDP 走 TCP",
-      "ja": "UDP over TCP"
+      "ja": "UDP over TCP",
+      "ru": "UDP over TCP"
     },
     "summary": {
       "en": "Carries UDP inside TCP, for networks that block UDP. The server must support it.",
       "zh-Hans": "把 UDP 装进 TCP 传输，适合封锁 UDP 的网络，需服务器支持。",
       "zh-Hant": "把 UDP 裝進 TCP 傳輸，適合封鎖 UDP 的網路，需伺服器支援。",
-      "ja": "UDPを遮断するネットワーク向けに、UDPをTCPの中に入れて運びます。サーバが対応している必要があります。"
+      "ja": "UDPを遮断するネットワーク向けに、UDPをTCPの中に入れて運びます。サーバが対応している必要があります。",
+      "ru": "Передает UDP внутри TCP — для сетей, где UDP блокируется. Сервер должен это поддерживать."
     }
   },
   "proxies[*].udp-over-tcp-version": {
@@ -2737,13 +3095,15 @@
       "en": "UDP over TCP Version",
       "zh-Hans": "UDP 走 TCP 版本",
       "zh-Hant": "UDP 走 TCP 版本",
-      "ja": "UDP over TCPのバージョン"
+      "ja": "UDP over TCPのバージョン",
+      "ru": "Версия UDP over TCP"
     },
     "summary": {
       "en": "The UDP over TCP protocol version. It must match the server.",
       "zh-Hans": "UDP 走 TCP 的协议版本，须与服务器一致。",
       "zh-Hant": "UDP 走 TCP 的協定版本，須與伺服器一致。",
-      "ja": "UDP over TCPのプロトコルのバージョンです。サーバと合わせる必要があります。"
+      "ja": "UDP over TCPのプロトコルのバージョンです。サーバと合わせる必要があります。",
+      "ru": "Версия протокола UDP over TCP. Должна совпадать с сервером."
     },
     "presets": [
       {
@@ -2752,7 +3112,8 @@
           "en": "v1",
           "zh-Hans": "v1",
           "zh-Hant": "v1",
-          "ja": "v1"
+          "ja": "v1",
+          "ru": "v1"
         }
       },
       {
@@ -2761,7 +3122,8 @@
           "en": "v2",
           "zh-Hans": "v2",
           "zh-Hant": "v2",
-          "ja": "v2"
+          "ja": "v2",
+          "ru": "v2"
         }
       }
     ]
@@ -2771,13 +3133,15 @@
       "en": "Snell Version",
       "zh-Hans": "Snell 版本",
       "zh-Hant": "Snell 版本",
-      "ja": "Snellのバージョン"
+      "ja": "Snellのバージョン",
+      "ru": "Версия Snell"
     },
     "summary": {
       "en": "The Snell version the server runs. Only 3 and later carry UDP.",
       "zh-Hans": "服务器的 Snell 版本，3 及以上才支持 UDP。",
       "zh-Hant": "伺服器的 Snell 版本，3 以上才支援 UDP。",
-      "ja": "サーバが使っているSnellのバージョンです。UDPを扱えるのは3以降です。"
+      "ja": "サーバが使っているSnellのバージョンです。UDPを扱えるのは3以降です。",
+      "ru": "Версия Snell, которую использует сервер. UDP передают только версии 3 и новее."
     },
     "presets": [
       {
@@ -2786,7 +3150,8 @@
           "en": "v1",
           "zh-Hans": "v1",
           "zh-Hant": "v1",
-          "ja": "v1"
+          "ja": "v1",
+          "ru": "v1"
         }
       },
       {
@@ -2795,7 +3160,8 @@
           "en": "v2",
           "zh-Hans": "v2",
           "zh-Hant": "v2",
-          "ja": "v2"
+          "ja": "v2",
+          "ru": "v2"
         }
       },
       {
@@ -2804,7 +3170,8 @@
           "en": "v3",
           "zh-Hans": "v3",
           "zh-Hant": "v3",
-          "ja": "v3"
+          "ja": "v3",
+          "ru": "v3"
         }
       },
       {
@@ -2813,7 +3180,8 @@
           "en": "v4",
           "zh-Hans": "v4",
           "zh-Hant": "v4",
-          "ja": "v4"
+          "ja": "v4",
+          "ru": "v4"
         }
       },
       {
@@ -2822,7 +3190,8 @@
           "en": "v5",
           "zh-Hans": "v5",
           "zh-Hant": "v5",
-          "ja": "v5"
+          "ja": "v5",
+          "ru": "v5"
         }
       },
       {
@@ -2831,7 +3200,8 @@
           "en": "v6",
           "zh-Hans": "v6",
           "zh-Hant": "v6",
-          "ja": "v6"
+          "ja": "v6",
+          "ru": "v6"
         }
       }
     ]
@@ -2841,13 +3211,15 @@
       "en": "WS Headers (Unused)",
       "zh-Hans": "WS 请求头（无效）",
       "zh-Hant": "WS 標頭（無效）",
-      "ja": "WebSocketのヘッダー（未使用）"
+      "ja": "WebSocketのヘッダー（未使用）",
+      "ru": "Заголовки WS (не используются)"
     },
     "summary": {
       "en": "An old key the core no longer reads. Set headers in the WebSocket settings instead.",
       "zh-Hans": "内核已不读取的旧写法，请在 WebSocket 设置里填请求头。",
       "zh-Hant": "核心已不讀取的舊寫法，請在 WebSocket 設定中填寫標頭。",
-      "ja": "コアが読まなくなった古い項目です。ヘッダーはWebSocketの設定で指定してください。"
+      "ja": "コアが読まなくなった古い項目です。ヘッダーはWebSocketの設定で指定してください。",
+      "ru": "Старый ключ, который ядро больше не читает. Заголовки задаются в настройках WebSocket."
     }
   },
   "proxies[*].xhttp-opts.download-settings.alpn": {
@@ -2855,19 +3227,22 @@
       "en": "ALPN",
       "zh-Hans": "ALPN",
       "zh-Hant": "ALPN",
-      "ja": "ALPN"
+      "ja": "ALPN",
+      "ru": "ALPN"
     },
     "summary": {
       "en": "The download side's ALPN list. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 ALPN，留空沿用上行。",
       "zh-Hant": "下行用的 ALPN，留空沿用上行。",
-      "ja": "ダウンロード側のALPNの一覧です。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のALPNの一覧です。空欄ならアップロード側の設定を使います。",
+      "ru": "Список ALPN для загрузки. Если оставить пустым, берется список для отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     },
     "presets": [
       {
@@ -2876,7 +3251,8 @@
           "en": "HTTP/2",
           "zh-Hans": "HTTP/2",
           "zh-Hant": "HTTP/2",
-          "ja": "HTTP/2"
+          "ja": "HTTP/2",
+          "ru": "HTTP/2"
         }
       },
       {
@@ -2885,7 +3261,8 @@
           "en": "HTTP/1.1",
           "zh-Hans": "HTTP/1.1",
           "zh-Hant": "HTTP/1.1",
-          "ja": "HTTP/1.1"
+          "ja": "HTTP/1.1",
+          "ru": "HTTP/1.1"
         }
       },
       {
@@ -2894,7 +3271,8 @@
           "en": "HTTP/3",
           "zh-Hans": "HTTP/3",
           "zh-Hant": "HTTP/3",
-          "ja": "HTTP/3"
+          "ja": "HTTP/3",
+          "ru": "HTTP/3"
         }
       }
     ]
@@ -2904,19 +3282,22 @@
       "en": "Client Certificate",
       "zh-Hans": "客户端证书",
       "zh-Hant": "用戶端憑證",
-      "ja": "クライアント証明書"
+      "ja": "クライアント証明書",
+      "ru": "Сертификат клиента"
     },
     "summary": {
       "en": "The download side's client certificate. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的客户端证书，留空沿用上行。",
       "zh-Hant": "下行用的用戶端憑證，留空沿用上行。",
-      "ja": "ダウンロード側のクライアント証明書です。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のクライアント証明書です。空欄ならアップロード側の設定を使います。",
+      "ru": "Сертификат клиента для загрузки. Если оставить пустым, берется сертификат для отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     },
     "example": "-----BEGIN CERTIFICATE-----"
   },
@@ -2925,19 +3306,22 @@
       "en": "Client Fingerprint",
       "zh-Hans": "客户端指纹",
       "zh-Hant": "用戶端指紋",
-      "ja": "クライアントのフィンガープリント"
+      "ja": "クライアントのフィンガープリント",
+      "ru": "Отпечаток клиента"
     },
     "summary": {
       "en": "The download side's client fingerprint. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的客户端指纹，留空沿用上行。",
       "zh-Hant": "下行用的用戶端指紋，留空沿用上行。",
-      "ja": "ダウンロード側のクライアントのフィンガープリントです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のクライアントのフィンガープリントです。空欄ならアップロード側の設定を使います。",
+      "ru": "Отпечаток клиента для загрузки. Если оставить пустым, берется отпечаток для отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     },
     "presets": [
       {
@@ -2946,7 +3330,8 @@
           "en": "Chrome",
           "zh-Hans": "Chrome",
           "zh-Hant": "Chrome",
-          "ja": "Chrome"
+          "ja": "Chrome",
+          "ru": "Chrome"
         }
       },
       {
@@ -2955,7 +3340,8 @@
           "en": "Firefox",
           "zh-Hans": "Firefox",
           "zh-Hant": "Firefox",
-          "ja": "Firefox"
+          "ja": "Firefox",
+          "ru": "Firefox"
         }
       },
       {
@@ -2964,7 +3350,8 @@
           "en": "Safari",
           "zh-Hans": "Safari",
           "zh-Hant": "Safari",
-          "ja": "Safari"
+          "ja": "Safari",
+          "ru": "Safari"
         }
       },
       {
@@ -2973,7 +3360,8 @@
           "en": "iOS",
           "zh-Hans": "iOS",
           "zh-Hant": "iOS",
-          "ja": "iOS"
+          "ja": "iOS",
+          "ru": "iOS"
         }
       },
       {
@@ -2982,7 +3370,8 @@
           "en": "Android (OkHttp)",
           "zh-Hans": "Android（OkHttp）",
           "zh-Hant": "Android（OkHttp）",
-          "ja": "Android（OkHttp）"
+          "ja": "Android（OkHttp）",
+          "ru": "Android (OkHttp)"
         }
       },
       {
@@ -2991,7 +3380,8 @@
           "en": "Edge",
           "zh-Hans": "Edge",
           "zh-Hant": "Edge",
-          "ja": "Edge"
+          "ja": "Edge",
+          "ru": "Edge"
         }
       },
       {
@@ -3000,7 +3390,8 @@
           "en": "360 Browser",
           "zh-Hans": "360 浏览器",
           "zh-Hant": "360 瀏覽器",
-          "ja": "360ブラウザ"
+          "ja": "360ブラウザ",
+          "ru": "360 Browser"
         }
       },
       {
@@ -3009,7 +3400,8 @@
           "en": "QQ Browser",
           "zh-Hans": "QQ 浏览器",
           "zh-Hant": "QQ 瀏覽器",
-          "ja": "QQブラウザ"
+          "ja": "QQブラウザ",
+          "ru": "QQ Browser"
         }
       },
       {
@@ -3018,7 +3410,8 @@
           "en": "Random (picked at start)",
           "zh-Hans": "随机（启动时选定）",
           "zh-Hant": "隨機（啟動時選定）",
-          "ja": "ランダム（起動時に選択）"
+          "ja": "ランダム（起動時に選択）",
+          "ru": "Случайный (выбирается при запуске)"
         }
       },
       {
@@ -3027,7 +3420,8 @@
           "en": "Fully randomized",
           "zh-Hans": "完全随机",
           "zh-Hant": "完全隨機",
-          "ja": "完全にランダム"
+          "ja": "完全にランダム",
+          "ru": "Полностью случайный"
         }
       },
       {
@@ -3036,7 +3430,8 @@
           "en": "Chrome 120",
           "zh-Hans": "Chrome 120",
           "zh-Hant": "Chrome 120",
-          "ja": "Chrome 120"
+          "ja": "Chrome 120",
+          "ru": "Chrome 120"
         }
       },
       {
@@ -3045,7 +3440,8 @@
           "en": "Firefox 120",
           "zh-Hans": "Firefox 120",
           "zh-Hant": "Firefox 120",
-          "ja": "Firefox 120"
+          "ja": "Firefox 120",
+          "ru": "Firefox 120"
         }
       },
       {
@@ -3054,7 +3450,8 @@
           "en": "Safari 16",
           "zh-Hans": "Safari 16",
           "zh-Hant": "Safari 16",
-          "ja": "Safari 16"
+          "ja": "Safari 16",
+          "ru": "Safari 16"
         }
       },
       {
@@ -3063,7 +3460,8 @@
           "en": "Chrome PSK (old)",
           "zh-Hans": "Chrome PSK（旧）",
           "zh-Hant": "Chrome PSK（舊）",
-          "ja": "Chrome PSK（旧）"
+          "ja": "Chrome PSK（旧）",
+          "ru": "Chrome PSK (устар.)"
         }
       },
       {
@@ -3072,7 +3470,8 @@
           "en": "Chrome PSK shuffled (old)",
           "zh-Hans": "Chrome PSK 乱序（旧）",
           "zh-Hant": "Chrome PSK 亂序（舊）",
-          "ja": "Chrome PSKシャッフル（旧）"
+          "ja": "Chrome PSKシャッフル（旧）",
+          "ru": "Chrome PSK, перемешанный (устар.)"
         }
       },
       {
@@ -3081,7 +3480,8 @@
           "en": "Chrome padded PSK shuffled (old)",
           "zh-Hans": "Chrome 填充 PSK 乱序（旧）",
           "zh-Hant": "Chrome 填充 PSK 亂序（舊）",
-          "ja": "Chrome パディング付きPSKシャッフル（旧）"
+          "ja": "Chrome パディング付きPSKシャッフル（旧）",
+          "ru": "Chrome PSK с заполнением, перемешанный (устар.)"
         }
       },
       {
@@ -3090,7 +3490,8 @@
           "en": "Chrome post-quantum (old)",
           "zh-Hans": "Chrome 后量子（旧）",
           "zh-Hant": "Chrome 後量子（舊）",
-          "ja": "Chrome 耐量子（旧）"
+          "ja": "Chrome 耐量子（旧）",
+          "ru": "Chrome постквантовый (устар.)"
         }
       },
       {
@@ -3099,7 +3500,8 @@
           "en": "Chrome post-quantum PSK (old)",
           "zh-Hans": "Chrome 后量子 PSK（旧）",
           "zh-Hant": "Chrome 後量子 PSK（舊）",
-          "ja": "Chrome 耐量子PSK（旧）"
+          "ja": "Chrome 耐量子PSK（旧）",
+          "ru": "Chrome постквантовый PSK (устар.)"
         }
       },
       {
@@ -3108,7 +3510,8 @@
           "en": "None",
           "zh-Hans": "不伪装",
           "zh-Hant": "不偽裝",
-          "ja": "なし"
+          "ja": "なし",
+          "ru": "Нет"
         }
       }
     ]
@@ -3118,19 +3521,22 @@
       "en": "Config",
       "zh-Hans": "配置",
       "zh-Hant": "設定",
-      "ja": "設定値"
+      "ja": "設定値",
+      "ru": "Конфигурация"
     },
     "summary": {
       "en": "The download side's ECH config. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 ECH 配置，留空沿用上行。",
       "zh-Hant": "下行用的 ECH 設定，留空沿用上行。",
-      "ja": "ダウンロード側のECH設定です。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のECH設定です。空欄ならアップロード側の設定を使います。",
+      "ru": "Конфигурация ECH для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.ech-opts.enable": {
@@ -3138,19 +3544,22 @@
       "en": "Encrypted Client Hello",
       "zh-Hans": "ECH（加密握手）",
       "zh-Hant": "ECH（加密交握）",
-      "ja": "Encrypted Client Hello"
+      "ja": "Encrypted Client Hello",
+      "ru": "Encrypted Client Hello"
     },
     "summary": {
       "en": "The download side's ECH switch. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 ECH 开关，留空沿用上行。",
       "zh-Hant": "下行用的 ECH 開關，留空沿用上行。",
-      "ja": "ダウンロード側のECHの切り替えです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のECHの切り替えです。空欄ならアップロード側の設定を使います。",
+      "ru": "Переключатель ECH для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.ech-opts.query-server-name": {
@@ -3158,19 +3567,22 @@
       "en": "Lookup Domain",
       "zh-Hans": "查询域名",
       "zh-Hant": "查詢網域",
-      "ja": "問い合わせるドメイン"
+      "ja": "問い合わせるドメイン",
+      "ru": "Домен для поиска"
     },
     "summary": {
       "en": "The download side's ECH lookup domain. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 ECH 查询域名，留空沿用上行。",
       "zh-Hant": "下行用的 ECH 查詢網域，留空沿用上行。",
-      "ja": "ダウンロード側のECHを調べるドメインです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のECHを調べるドメインです。空欄ならアップロード側の設定を使います。",
+      "ru": "Домен запроса ECH для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     },
     "example": "example.com"
   },
@@ -3179,19 +3591,22 @@
       "en": "Certificate Fingerprint",
       "zh-Hans": "证书指纹",
       "zh-Hant": "憑證指紋",
-      "ja": "証明書のフィンガープリント"
+      "ja": "証明書のフィンガープリント",
+      "ru": "Отпечаток сертификата"
     },
     "summary": {
       "en": "The download side's certificate fingerprint. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的证书指纹，留空沿用上行。",
       "zh-Hant": "下行用的憑證指紋，留空沿用上行。",
-      "ja": "ダウンロード側の証明書のフィンガープリントです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側の証明書のフィンガープリントです。空欄ならアップロード側の設定を使います。",
+      "ru": "Отпечаток сертификата для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.headers": {
@@ -3199,19 +3614,22 @@
       "en": "Headers",
       "zh-Hans": "请求头",
       "zh-Hant": "標頭",
-      "ja": "ヘッダー"
+      "ja": "ヘッダー",
+      "ru": "Заголовки"
     },
     "summary": {
       "en": "The download side's request headers. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的请求头，留空沿用上行。",
       "zh-Hant": "下行用的請求標頭，留空沿用上行。",
-      "ja": "ダウンロード側のリクエストヘッダーです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のリクエストヘッダーです。空欄ならアップロード側の設定を使います。",
+      "ru": "Заголовки запросов для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.host": {
@@ -3219,19 +3637,22 @@
       "en": "Host",
       "zh-Hans": "主机名",
       "zh-Hant": "主機名稱",
-      "ja": "ホスト"
+      "ja": "ホスト",
+      "ru": "Хост"
     },
     "summary": {
       "en": "The download side's Host. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 Host，留空沿用上行。",
       "zh-Hant": "下行用的 Host，留空沿用上行。",
-      "ja": "ダウンロード側のHostです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のHostです。空欄ならアップロード側の設定を使います。",
+      "ru": "Host для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     },
     "example": "example.com"
   },
@@ -3240,19 +3661,22 @@
       "en": "Password",
       "zh-Hans": "密码",
       "zh-Hant": "密碼",
-      "ja": "パスワード"
+      "ja": "パスワード",
+      "ru": "Пароль"
     },
     "summary": {
       "en": "The download side's JLS password. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 JLS 密码，留空沿用上行。",
       "zh-Hant": "下行用的 JLS 密碼，留空沿用上行。",
-      "ja": "ダウンロード側のJLSのパスワードです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のJLSのパスワードです。空欄ならアップロード側の設定を使います。",
+      "ru": "Пароль JLS для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.jls-opts.username": {
@@ -3260,19 +3684,22 @@
       "en": "Username",
       "zh-Hans": "用户名",
       "zh-Hant": "使用者名稱",
-      "ja": "ユーザー名"
+      "ja": "ユーザー名",
+      "ru": "Имя пользователя"
     },
     "summary": {
       "en": "The download side's JLS username. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 JLS 用户名，留空沿用上行。",
       "zh-Hant": "下行用的 JLS 使用者名稱，留空沿用上行。",
-      "ja": "ダウンロード側のJLSのユーザー名です。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のJLSのユーザー名です。空欄ならアップロード側の設定を使います。",
+      "ru": "Имя пользователя JLS для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.name-cert-verify": {
@@ -3280,19 +3707,22 @@
       "en": "Verify Certificate As",
       "zh-Hans": "证书校验域名",
       "zh-Hant": "憑證驗證網域",
-      "ja": "証明書を確認する名前"
+      "ja": "証明書を確認する名前",
+      "ru": "Проверять сертификат как"
     },
     "summary": {
       "en": "The download side's certificate check domain. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的证书校验域名，留空沿用上行。",
       "zh-Hant": "下行用的憑證驗證網域，留空沿用上行。",
-      "ja": "ダウンロード側の証明書を確認するドメインです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側の証明書を確認するドメインです。空欄ならアップロード側の設定を使います。",
+      "ru": "Домен проверки сертификата для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     },
     "example": "example.com"
   },
@@ -3301,19 +3731,22 @@
       "en": "Path",
       "zh-Hans": "路径",
       "zh-Hant": "路徑",
-      "ja": "パス"
+      "ja": "パス",
+      "ru": "Путь"
     },
     "summary": {
       "en": "The download side's request path. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的请求路径，留空沿用上行。",
       "zh-Hant": "下行用的請求路徑，留空沿用上行。",
-      "ja": "ダウンロード側のリクエストのパスです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のリクエストのパスです。空欄ならアップロード側の設定を使います。",
+      "ru": "Путь запроса для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     },
     "example": "/"
   },
@@ -3322,19 +3755,22 @@
       "en": "Port",
       "zh-Hans": "端口",
       "zh-Hant": "埠號",
-      "ja": "ポート"
+      "ja": "ポート",
+      "ru": "Порт"
     },
     "summary": {
       "en": "The download side's port. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的端口，留空沿用上行。",
       "zh-Hant": "下行用的埠號，留空沿用上行。",
-      "ja": "ダウンロード側のポートです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のポートです。空欄ならアップロード側の設定を使います。",
+      "ru": "Порт для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.private-key": {
@@ -3342,19 +3778,22 @@
       "en": "Client Private Key",
       "zh-Hans": "客户端私钥",
       "zh-Hant": "用戶端私鑰",
-      "ja": "クライアントの秘密鍵"
+      "ja": "クライアントの秘密鍵",
+      "ru": "Закрытый ключ клиента"
     },
     "summary": {
       "en": "The download side's client private key. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的客户端私钥，留空沿用上行。",
       "zh-Hant": "下行用的用戶端私密金鑰，留空沿用上行。",
-      "ja": "ダウンロード側のクライアントの秘密鍵です。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のクライアントの秘密鍵です。空欄ならアップロード側の設定を使います。",
+      "ru": "Закрытый ключ клиента для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     },
     "example": "PRIVATE_KEY_PEM"
   },
@@ -3363,19 +3802,22 @@
       "en": "Public Key",
       "zh-Hans": "公钥",
       "zh-Hant": "公鑰",
-      "ja": "公開鍵"
+      "ja": "公開鍵",
+      "ru": "Открытый ключ"
     },
     "summary": {
       "en": "The download side's REALITY public key. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 REALITY 公钥，留空沿用上行。",
       "zh-Hant": "下行用的 REALITY 公鑰，留空沿用上行。",
-      "ja": "ダウンロード側のREALITY公開鍵です。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のREALITY公開鍵です。空欄ならアップロード側の設定を使います。",
+      "ru": "Открытый ключ REALITY для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.reality-opts.short-id": {
@@ -3383,19 +3825,22 @@
       "en": "Short ID",
       "zh-Hans": "短 ID",
       "zh-Hant": "短 ID",
-      "ja": "ショートID"
+      "ja": "ショートID",
+      "ru": "Short ID"
     },
     "summary": {
       "en": "The download side's REALITY short ID. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 REALITY 短 ID，留空沿用上行。",
       "zh-Hant": "下行用的 REALITY 短 ID，留空沿用上行。",
-      "ja": "ダウンロード側のREALITYのショートIDです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のREALITYのショートIDです。空欄ならアップロード側の設定を使います。",
+      "ru": "Short ID REALITY для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.reality-opts.support-x25519mlkem768": {
@@ -3403,19 +3848,22 @@
       "en": "Post-Quantum Key Exchange",
       "zh-Hans": "抗量子密钥交换",
       "zh-Hant": "抗量子金鑰交換",
-      "ja": "耐量子の鍵交換"
+      "ja": "耐量子の鍵交換",
+      "ru": "Постквантовый обмен ключами"
     },
     "summary": {
       "en": "The download side's post-quantum key exchange switch. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的抗量子密钥交换开关，留空沿用上行。",
       "zh-Hant": "下行用的抗量子金鑰交換開關，留空沿用上行。",
-      "ja": "ダウンロード側の耐量子の鍵交換の切り替えです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側の耐量子の鍵交換の切り替えです。空欄ならアップロード側の設定を使います。",
+      "ru": "Переключатель постквантового обмена ключами для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.restls-opts.password": {
@@ -3423,19 +3871,22 @@
       "en": "Password",
       "zh-Hans": "密码",
       "zh-Hant": "密碼",
-      "ja": "パスワード"
+      "ja": "パスワード",
+      "ru": "Пароль"
     },
     "summary": {
       "en": "The download side's Restls password. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 Restls 密码，留空沿用上行。",
       "zh-Hant": "下行用的 Restls 密碼，留空沿用上行。",
-      "ja": "ダウンロード側のRestlsのパスワードです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のRestlsのパスワードです。空欄ならアップロード側の設定を使います。",
+      "ru": "Пароль Restls для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.restls-opts.restls-script": {
@@ -3443,19 +3894,22 @@
       "en": "Script",
       "zh-Hans": "脚本",
       "zh-Hant": "腳本",
-      "ja": "スクリプト"
+      "ja": "スクリプト",
+      "ru": "Скрипт"
     },
     "summary": {
       "en": "The download side's Restls script. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 Restls 脚本，留空沿用上行。",
       "zh-Hant": "下行用的 Restls 腳本，留空沿用上行。",
-      "ja": "ダウンロード側のRestlsのスクリプトです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のRestlsのスクリプトです。空欄ならアップロード側の設定を使います。",
+      "ru": "Скрипт Restls для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.restls-opts.version-hint": {
@@ -3463,19 +3917,22 @@
       "en": "TLS Version",
       "zh-Hans": "TLS 版本",
       "zh-Hant": "TLS 版本",
-      "ja": "TLSのバージョン"
+      "ja": "TLSのバージョン",
+      "ru": "Версия TLS"
     },
     "summary": {
       "en": "The download side's Restls TLS version. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 Restls TLS 版本，留空沿用上行。",
       "zh-Hant": "下行用的 Restls TLS 版本，留空沿用上行。",
-      "ja": "ダウンロード側のRestlsのTLSバージョンです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のRestlsのTLSバージョンです。空欄ならアップロード側の設定を使います。",
+      "ru": "Версия TLS Restls для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     },
     "presets": [
       {
@@ -3484,7 +3941,8 @@
           "en": "TLS 1.2",
           "zh-Hans": "TLS 1.2",
           "zh-Hant": "TLS 1.2",
-          "ja": "TLS 1.2"
+          "ja": "TLS 1.2",
+          "ru": "TLS 1.2"
         }
       },
       {
@@ -3493,7 +3951,8 @@
           "en": "TLS 1.3",
           "zh-Hans": "TLS 1.3",
           "zh-Hant": "TLS 1.3",
-          "ja": "TLS 1.3"
+          "ja": "TLS 1.3",
+          "ru": "TLS 1.3"
         }
       }
     ]
@@ -3503,19 +3962,22 @@
       "en": "Max Reuses",
       "zh-Hans": "最多复用次数",
       "zh-Hant": "最多重複使用次數",
-      "ja": "再利用の上限"
+      "ja": "再利用の上限",
+      "ru": "Макс. повторных использований"
     },
     "summary": {
       "en": "The download side's reuse limit. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的最多复用次数，留空沿用上行。",
       "zh-Hant": "下行用的最多重複使用次數，留空沿用上行。",
-      "ja": "ダウンロード側の再利用の上限です。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側の再利用の上限です。空欄ならアップロード側の設定を使います。",
+      "ru": "Лимит повторного использования для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.reuse-settings.h-keep-alive-period": {
@@ -3523,19 +3985,22 @@
       "en": "Keepalive Period",
       "zh-Hans": "保活间隔",
       "zh-Hant": "保活間隔",
-      "ja": "Keep-Aliveの期間"
+      "ja": "Keep-Aliveの期間",
+      "ru": "Период keepalive"
     },
     "summary": {
       "en": "The download side's keepalive period. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的保活间隔，留空沿用上行。",
       "zh-Hant": "下行用的保活間隔，留空沿用上行。",
-      "ja": "ダウンロード側のKeep-Aliveの期間です。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のKeep-Aliveの期間です。空欄ならアップロード側の設定を使います。",
+      "ru": "Период keepalive для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.reuse-settings.h-max-request-times": {
@@ -3543,19 +4008,22 @@
       "en": "Max Requests in Total",
       "zh-Hans": "累计请求上限",
       "zh-Hant": "累計請求上限",
-      "ja": "リクエストの総数の上限"
+      "ja": "リクエストの総数の上限",
+      "ru": "Макс. запросов всего"
     },
     "summary": {
       "en": "The download side's total request limit. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的累计请求上限，留空沿用上行。",
       "zh-Hant": "下行用的累計請求上限，留空沿用上行。",
-      "ja": "ダウンロード側のリクエスト総数の上限です。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のリクエスト総数の上限です。空欄ならアップロード側の設定を使います。",
+      "ru": "Общий лимит запросов для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.reuse-settings.h-max-reusable-secs": {
@@ -3563,19 +4031,22 @@
       "en": "Max Reuse Time",
       "zh-Hans": "最长复用时间",
       "zh-Hant": "最長重複使用時間",
-      "ja": "再利用の最大時間"
+      "ja": "再利用の最大時間",
+      "ru": "Макс. время повторного использования"
     },
     "summary": {
       "en": "The download side's reuse time limit. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的最长复用时间，留空沿用上行。",
       "zh-Hant": "下行用的最長重複使用時間，留空沿用上行。",
-      "ja": "ダウンロード側の再利用の時間の上限です。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側の再利用の時間の上限です。空欄ならアップロード側の設定を使います。",
+      "ru": "Лимит времени повторного использования для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.reuse-settings.max-concurrency": {
@@ -3583,19 +4054,22 @@
       "en": "Max Requests per Connection",
       "zh-Hans": "单连接并发上限",
       "zh-Hant": "單一連線並行上限",
-      "ja": "接続あたりのリクエストの上限"
+      "ja": "接続あたりのリクエストの上限",
+      "ru": "Макс. запросов на соединение"
     },
     "summary": {
       "en": "The download side's per-connection request limit. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的单连接并发上限，留空沿用上行。",
       "zh-Hant": "下行用的單一連線並行上限，留空沿用上行。",
-      "ja": "ダウンロード側の接続あたりのリクエストの上限です。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側の接続あたりのリクエストの上限です。空欄ならアップロード側の設定を使います。",
+      "ru": "Лимит запросов на соединение для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.reuse-settings.max-connections": {
@@ -3603,19 +4077,22 @@
       "en": "Max Connections",
       "zh-Hans": "最大连接数",
       "zh-Hant": "最大連線數",
-      "ja": "接続の上限"
+      "ja": "接続の上限",
+      "ru": "Макс. соединений"
     },
     "summary": {
       "en": "The download side's connection limit. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的最大连接数，留空沿用上行。",
       "zh-Hant": "下行用的最大連線數，留空沿用上行。",
-      "ja": "ダウンロード側の接続の上限です。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側の接続の上限です。空欄ならアップロード側の設定を使います。",
+      "ru": "Лимит соединений для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.server": {
@@ -3623,19 +4100,22 @@
       "en": "Server",
       "zh-Hans": "服务器地址",
       "zh-Hant": "伺服器位址",
-      "ja": "サーバ"
+      "ja": "サーバ",
+      "ru": "Сервер"
     },
     "summary": {
       "en": "The download side's server address. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的服务器地址，留空沿用上行。",
       "zh-Hant": "下行用的伺服器位址，留空沿用上行。",
-      "ja": "ダウンロード側のサーバのアドレスです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のサーバのアドレスです。空欄ならアップロード側の設定を使います。",
+      "ru": "Адрес сервера для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     },
     "example": "example.com"
   },
@@ -3644,19 +4124,22 @@
       "en": "Server Name (SNI)",
       "zh-Hans": "SNI 域名",
       "zh-Hant": "SNI 網域",
-      "ja": "サーバ名（SNI）"
+      "ja": "サーバ名（SNI）",
+      "ru": "Имя сервера (SNI)"
     },
     "summary": {
       "en": "The download side's SNI domain. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 SNI 域名，留空沿用上行。",
       "zh-Hant": "下行用的 SNI 網域，留空沿用上行。",
-      "ja": "ダウンロード側のSNIのドメインです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のSNIのドメインです。空欄ならアップロード側の設定を使います。",
+      "ru": "Домен SNI для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     },
     "example": "example.com"
   },
@@ -3665,19 +4148,22 @@
       "en": "Password",
       "zh-Hans": "密码",
       "zh-Hant": "密碼",
-      "ja": "パスワード"
+      "ja": "パスワード",
+      "ru": "Пароль"
     },
     "summary": {
       "en": "The download side's ShadowTLS password. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 ShadowTLS 密码，留空沿用上行。",
       "zh-Hant": "下行用的 ShadowTLS 密碼，留空沿用上行。",
-      "ja": "ダウンロード側のShadowTLSのパスワードです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のShadowTLSのパスワードです。空欄ならアップロード側の設定を使います。",
+      "ru": "Пароль ShadowTLS для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.shadow-tls-opts.version": {
@@ -3685,19 +4171,22 @@
       "en": "Version",
       "zh-Hans": "版本",
       "zh-Hant": "版本",
-      "ja": "バージョン"
+      "ja": "バージョン",
+      "ru": "Версия"
     },
     "summary": {
       "en": "The download side's ShadowTLS version. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 ShadowTLS 版本，留空沿用上行。",
       "zh-Hant": "下行用的 ShadowTLS 版本，留空沿用上行。",
-      "ja": "ダウンロード側のShadowTLSのバージョンです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のShadowTLSのバージョンです。空欄ならアップロード側の設定を使います。",
+      "ru": "Версия ShadowTLS для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     },
     "presets": [
       {
@@ -3706,7 +4195,8 @@
           "en": "v1",
           "zh-Hans": "v1",
           "zh-Hant": "v1",
-          "ja": "v1"
+          "ja": "v1",
+          "ru": "v1"
         }
       },
       {
@@ -3715,7 +4205,8 @@
           "en": "v2",
           "zh-Hans": "v2",
           "zh-Hant": "v2",
-          "ja": "v2"
+          "ja": "v2",
+          "ru": "v2"
         }
       },
       {
@@ -3724,7 +4215,8 @@
           "en": "v3",
           "zh-Hans": "v3",
           "zh-Hant": "v3",
-          "ja": "v3"
+          "ja": "v3",
+          "ru": "v3"
         }
       }
     ],
@@ -3735,19 +4227,22 @@
       "en": "Skip Certificate Check",
       "zh-Hans": "跳过证书验证",
       "zh-Hant": "略過憑證驗證",
-      "ja": "証明書の確認を省略"
+      "ja": "証明書の確認を省略",
+      "ru": "Не проверять сертификат"
     },
     "summary": {
       "en": "The download side's certificate check switch. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的证书验证开关，留空沿用上行。",
       "zh-Hant": "下行用的憑證驗證開關，留空沿用上行。",
-      "ja": "ダウンロード側の証明書の確認の切り替えです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側の証明書の確認の切り替えです。空欄ならアップロード側の設定を使います。",
+      "ru": "Переключатель проверки сертификата для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.download-settings.tls": {
@@ -3755,19 +4250,22 @@
       "en": "Turn On TLS",
       "zh-Hans": "启用 TLS",
       "zh-Hant": "啟用 TLS",
-      "ja": "TLSを有効にする"
+      "ja": "TLSを有効にする",
+      "ru": "Включить TLS"
     },
     "summary": {
       "en": "The download side's TLS switch. Leave it empty to use the upload side's.",
       "zh-Hans": "下行用的 TLS 开关，留空沿用上行。",
       "zh-Hant": "下行用的 TLS 開關，留空沿用上行。",
-      "ja": "ダウンロード側のTLSの切り替えです。空欄ならアップロード側の設定を使います。"
+      "ja": "ダウンロード側のTLSの切り替えです。空欄ならアップロード側の設定を使います。",
+      "ru": "Переключатель TLS для стороны загрузки. Если пусто, берется значение стороны отправки."
     },
     "unset": {
       "en": "Same as upload",
       "zh-Hans": "同上行",
       "zh-Hant": "同上行",
-      "ja": "アップロード側と同じ"
+      "ja": "アップロード側と同じ",
+      "ru": "Как при отправке"
     }
   },
   "proxies[*].xhttp-opts.headers": {
@@ -3775,13 +4273,15 @@
       "en": "Headers",
       "zh-Hans": "请求头",
       "zh-Hant": "標頭",
-      "ja": "ヘッダー"
+      "ja": "ヘッダー",
+      "ru": "Заголовки"
     },
     "summary": {
       "en": "Extra request headers.",
       "zh-Hans": "额外的请求头。",
       "zh-Hant": "額外的請求標頭。",
-      "ja": "追加のリクエストヘッダーです。"
+      "ja": "追加のリクエストヘッダーです。",
+      "ru": "Дополнительные заголовки запросов."
     }
   },
   "proxies[*].xhttp-opts.host": {
@@ -3789,20 +4289,23 @@
       "en": "Host",
       "zh-Hans": "主机名",
       "zh-Hant": "主機名稱",
-      "ja": "ホスト"
+      "ja": "ホスト",
+      "ru": "Хост"
     },
     "summary": {
       "en": "The Host of the requests. Leave it empty to use the SNI or server address.",
       "zh-Hans": "请求的 Host，留空则用 SNI 或服务器地址。",
       "zh-Hant": "請求的 Host，留空則用 SNI 或伺服器位址。",
-      "ja": "リクエストのHostです。空欄ならSNIかサーバのアドレスを使います。"
+      "ja": "リクエストのHostです。空欄ならSNIかサーバのアドレスを使います。",
+      "ru": "Host запросов. Если пусто, берется SNI или адрес сервера."
     },
     "example": "example.com",
     "unset": {
       "en": "The SNI, else the server address",
       "zh-Hans": "SNI，未填则用服务器地址",
       "zh-Hant": "SNI，未填則用伺服器位址",
-      "ja": "SNI、なければサーバのアドレス"
+      "ja": "SNI、なければサーバのアドレス",
+      "ru": "SNI, иначе адрес сервера"
     }
   },
   "proxies[*].xhttp-opts.mode": {
@@ -3810,13 +4313,15 @@
       "en": "Mode",
       "zh-Hans": "模式",
       "zh-Hant": "模式",
-      "ja": "モード"
+      "ja": "モード",
+      "ru": "Режим"
     },
     "summary": {
       "en": "How XHTTP carries data up and down. auto picks one; it must suit the server.",
       "zh-Hans": "XHTTP 的上下行方式，auto 自动选择，须与服务器匹配。",
       "zh-Hant": "XHTTP 的上下行方式，auto 自動選擇，須與伺服器相符。",
-      "ja": "XHTTPが上下のデータをどう運ぶかです。autoなら自動で選び、サーバに合うものにする必要があります。"
+      "ja": "XHTTPが上下のデータをどう運ぶかです。autoなら自動で選び、サーバに合うものにする必要があります。",
+      "ru": "Как XHTTP передает данные вверх и вниз. auto выбирает сам; режим должен подходить серверу."
     },
     "presets": [
       {
@@ -3825,7 +4330,8 @@
           "en": "Auto",
           "zh-Hans": "自动",
           "zh-Hant": "自動",
-          "ja": "自動"
+          "ja": "自動",
+          "ru": "Авто"
         }
       },
       {
@@ -3834,7 +4340,8 @@
           "en": "Packet upload (packet-up)",
           "zh-Hans": "分包上传（packet-up）",
           "zh-Hant": "分包上傳（packet-up）",
-          "ja": "パケットで送信（packet-up）"
+          "ja": "パケットで送信（packet-up）",
+          "ru": "Отправка пакетами (packet-up)"
         }
       },
       {
@@ -3843,7 +4350,8 @@
           "en": "Stream upload (stream-up)",
           "zh-Hans": "流式上传（stream-up）",
           "zh-Hant": "串流上傳（stream-up）",
-          "ja": "ストリームで送信（stream-up）"
+          "ja": "ストリームで送信（stream-up）",
+          "ru": "Потоковая отправка (stream-up)"
         }
       },
       {
@@ -3852,7 +4360,8 @@
           "en": "One request both ways (stream-one)",
           "zh-Hans": "单请求双向（stream-one）",
           "zh-Hant": "單一請求雙向（stream-one）",
-          "ja": "1つのリクエストで双方向（stream-one）"
+          "ja": "1つのリクエストで双方向（stream-one）",
+          "ru": "Один запрос в обе стороны (stream-one)"
         }
       }
     ]
@@ -3862,13 +4371,15 @@
       "en": "No gRPC Disguise",
       "zh-Hans": "不伪装 gRPC",
       "zh-Hant": "不偽裝 gRPC",
-      "ja": "gRPCの偽装をしない"
+      "ja": "gRPCの偽装をしない",
+      "ru": "Без маскировки под gRPC"
     },
     "summary": {
       "en": "Stops stream-up and stream-one uploads from posing as gRPC with a gRPC Content-Type.",
       "zh-Hans": "stream 模式上行不再带 gRPC 的 Content-Type 伪装。",
       "zh-Hant": "stream 模式上行不再帶 gRPC 的 Content-Type 偽裝。",
-      "ja": "stream-upとstream-oneの送信で、gRPCのContent-Typeを使ってgRPCを装わないようにします。"
+      "ja": "stream-upとstream-oneの送信で、gRPCのContent-Typeを使ってgRPCを装わないようにします。",
+      "ru": "Не дает отправке stream-up и stream-one выдавать себя за gRPC с Content-Type gRPC."
     }
   },
   "proxies[*].xhttp-opts.path": {
@@ -3876,13 +4387,15 @@
       "en": "Path",
       "zh-Hans": "路径",
       "zh-Hant": "路徑",
-      "ja": "パス"
+      "ja": "パス",
+      "ru": "Путь"
     },
     "summary": {
       "en": "The request path. It must match the server.",
       "zh-Hans": "请求路径，须与服务器一致。",
       "zh-Hant": "請求路徑，須與伺服器一致。",
-      "ja": "リクエストのパスです。サーバと合わせる必要があります。"
+      "ja": "リクエストのパスです。サーバと合わせる必要があります。",
+      "ru": "Путь запроса. Должен совпадать с сервером."
     },
     "example": "/"
   },
@@ -3891,13 +4404,15 @@
       "en": "Max Reuses",
       "zh-Hans": "最多复用次数",
       "zh-Hant": "最多重複使用次數",
-      "ja": "再利用の上限"
+      "ja": "再利用の上限",
+      "ru": "Макс. повторных использований"
     },
     "summary": {
       "en": "How many times a connection is reused before it retires.",
       "zh-Hans": "一条连接最多复用几次，之后不再分配新请求。",
       "zh-Hant": "一條連線最多重複使用幾次，之後不再分配新請求。",
-      "ja": "接続を使い終えるまでに何回再利用するか。"
+      "ja": "接続を使い終えるまでに何回再利用するか。",
+      "ru": "Сколько раз соединение используется повторно, прежде чем будет закрыто."
     },
     "example": "8"
   },
@@ -3906,19 +4421,22 @@
       "en": "Keepalive Period",
       "zh-Hans": "保活间隔",
       "zh-Hant": "保活間隔",
-      "ja": "Keep-Aliveの期間"
+      "ja": "Keep-Aliveの期間",
+      "ru": "Период keepalive"
     },
     "summary": {
       "en": "How often an idle connection sends a keepalive. 0 uses the default; -1 turns them off.",
       "zh-Hans": "空闲时多久发一次保活包，0 用默认值，-1 关闭。",
       "zh-Hant": "閒置時多久送一次保活封包，0 用預設值，-1 關閉。",
-      "ja": "アイドルの接続がKeep-Aliveを送る間隔です。0なら既定値、-1なら送りません。"
+      "ja": "アイドルの接続がKeep-Aliveを送る間隔です。0なら既定値、-1なら送りません。",
+      "ru": "Как часто простаивающее соединение отправляет keepalive. 0 — значение по умолчанию; -1 отключает их."
     },
     "unset": {
       "en": "HTTP/2 45 s, HTTP/3 10 s",
       "zh-Hans": "HTTP/2 45 秒，HTTP/3 10 秒",
       "zh-Hant": "HTTP/2 45 秒，HTTP/3 10 秒",
-      "ja": "HTTP/2は45秒、HTTP/3は10秒"
+      "ja": "HTTP/2は45秒、HTTP/3は10秒",
+      "ru": "HTTP/2 45 с, HTTP/3 10 с"
     }
   },
   "proxies[*].xhttp-opts.reuse-settings.h-max-request-times": {
@@ -3926,13 +4444,15 @@
       "en": "Max Requests in Total",
       "zh-Hans": "累计请求上限",
       "zh-Hant": "累計請求上限",
-      "ja": "リクエストの総数の上限"
+      "ja": "リクエストの総数の上限",
+      "ru": "Макс. запросов всего"
     },
     "summary": {
       "en": "Total requests a connection carries. The count is loose, so it's best left empty.",
       "zh-Hans": "一条连接累计承载的请求数，计数不精确，建议不填。",
       "zh-Hant": "一條連線累計承載的請求數，計數不精確，建議不填。",
-      "ja": "1つの接続が扱うリクエストの総数です。数え方が緩いため、空欄のままが良いです。"
+      "ja": "1つの接続が扱うリクエストの総数です。数え方が緩いため、空欄のままが良いです。",
+      "ru": "Сколько всего запросов несет соединение. Счет приблизительный, поэтому лучше оставить пустым."
     },
     "example": "600-900"
   },
@@ -3941,13 +4461,15 @@
       "en": "Max Reuse Time",
       "zh-Hans": "最长复用时间",
       "zh-Hant": "最長重複使用時間",
-      "ja": "再利用の最大時間"
+      "ja": "再利用の最大時間",
+      "ru": "Макс. время повторного использования"
     },
     "summary": {
       "en": "How long a connection takes new requests before it retires.",
       "zh-Hans": "连接最多接收新请求多久，到时后不再分配。",
       "zh-Hant": "連線最多接收新請求多久，到時後不再分配。",
-      "ja": "接続が新しいリクエストを受け付ける時間です。"
+      "ja": "接続が新しいリクエストを受け付ける時間です。",
+      "ru": "Как долго соединение принимает новые запросы, прежде чем будет закрыто."
     },
     "example": "1800-3000"
   },
@@ -3956,13 +4478,15 @@
       "en": "Max Requests per Connection",
       "zh-Hans": "单连接并发上限",
       "zh-Hant": "單一連線並行上限",
-      "ja": "接続あたりのリクエストの上限"
+      "ja": "接続あたりのリクエストの上限",
+      "ru": "Макс. запросов на соединение"
     },
     "summary": {
       "en": "How many requests one connection carries at once before a new one opens, such as 16-32.",
       "zh-Hans": "一条连接同时承载的请求数，满了开新连接，如 16-32。",
       "zh-Hant": "一條連線同時承載的請求數，滿了開新連線，如 16-32。",
-      "ja": "新しい接続を開くまでに1つの接続で同時に扱うリクエスト数です。16-32などです。"
+      "ja": "新しい接続を開くまでに1つの接続で同時に扱うリクエスト数です。16-32などです。",
+      "ru": "Сколько запросов одно соединение несет одновременно, прежде чем откроется новое, например 16-32."
     },
     "example": "16-32"
   },
@@ -3971,13 +4495,15 @@
       "en": "Max Connections",
       "zh-Hans": "最大连接数",
       "zh-Hant": "最大連線數",
-      "ja": "接続の上限"
+      "ja": "接続の上限",
+      "ru": "Макс. соединений"
     },
     "summary": {
       "en": "Connections to open before reusing them. Don't set it with the per-connection limit.",
       "zh-Hans": "连接数到此后开始复用，不能与单连接并发同设。",
       "zh-Hant": "連線數到此後開始重複使用，不能與單一連線並行同設。",
-      "ja": "再利用する前に開く接続の数です。接続あたりのリクエストの上限とは併用できません。"
+      "ja": "再利用する前に開く接続の数です。接続あたりのリクエストの上限とは併用できません。",
+      "ru": "Сколько соединений открыть до начала их повторного использования. Не задавайте вместе с лимитом на соединение."
     },
     "example": "4"
   },
@@ -3986,13 +4512,15 @@
       "en": "Max Bytes per POST",
       "zh-Hans": "单个 POST 上限",
       "zh-Hant": "單一 POST 上限",
-      "ja": "POSTあたりの最大サイズ"
+      "ja": "POSTあたりの最大サイズ",
+      "ru": "Макс. объем одного POST"
     },
     "summary": {
       "en": "The most data one POST carries. Keep it under your CDN's limit.",
       "zh-Hans": "每个 POST 最多携带的数据量，须小于 CDN 上限。",
       "zh-Hant": "每個 POST 最多攜帶的資料量，須小於 CDN 上限。",
-      "ja": "1つのPOSTが運ぶデータの上限です。CDNの上限より小さくしてください。"
+      "ja": "1つのPOSTが運ぶデータの上限です。CDNの上限より小さくしてください。",
+      "ru": "Наибольший объем данных в одном POST. Держите его ниже лимита вашего CDN."
     },
     "example": "1000000"
   },
@@ -4001,13 +4529,15 @@
       "en": "Min POST Interval",
       "zh-Hans": "POST 最小间隔",
       "zh-Hant": "POST 最小間隔",
-      "ja": "POSTの最小間隔"
+      "ja": "POSTの最小間隔",
+      "ru": "Мин. интервал POST"
     },
     "summary": {
       "en": "The shortest gap between POSTs for one connection.",
       "zh-Hans": "同一连接两次 POST 的最短间隔。",
       "zh-Hant": "同一連線兩次 POST 的最短間隔。",
-      "ja": "1つの接続でPOSTを送る最短の間隔です。"
+      "ja": "1つの接続でPOSTを送る最短の間隔です。",
+      "ru": "Наименьший промежуток между POST в одном соединении."
     },
     "example": "30"
   },
@@ -4016,20 +4546,23 @@
       "en": "Sequence Key",
       "zh-Hans": "序号键名",
       "zh-Hant": "序號鍵名",
-      "ja": "シーケンス番号のキー"
+      "ja": "シーケンス番号のキー",
+      "ru": "Ключ порядкового номера"
     },
     "summary": {
       "en": "The name that carries the sequence number. Not used when it's in the path.",
       "zh-Hans": "序号的键名，放在路径里时不用。",
       "zh-Hant": "序號的鍵名，放在路徑中時不使用。",
-      "ja": "シーケンス番号を運ぶ名前です。パスに入れる場合は使いません。"
+      "ja": "シーケンス番号を運ぶ名前です。パスに入れる場合は使いません。",
+      "ru": "Имя, которое несет порядковый номер. Не используется, если номер в пути."
     },
     "example": "X-Seq",
     "unset": {
       "en": "X-Seq in a header, x_seq in a cookie or query",
       "zh-Hans": "请求头里为 X-Seq，Cookie 或查询参数里为 x_seq",
       "zh-Hant": "請求標頭裡為 X-Seq，Cookie 或查詢參數裡為 x_seq",
-      "ja": "ヘッダーならX-Seq、Cookieかクエリならx_seq"
+      "ja": "ヘッダーならX-Seq、Cookieかクエリならx_seq",
+      "ru": "X-Seq в заголовке, x_seq в cookie или параметрах URL"
     }
   },
   "proxies[*].xhttp-opts.seq-placement": {
@@ -4037,13 +4570,15 @@
       "en": "Sequence Placement",
       "zh-Hans": "序号位置",
       "zh-Hant": "序號位置",
-      "ja": "シーケンス番号の置き場所"
+      "ja": "シーケンス番号の置き場所",
+      "ru": "Размещение порядкового номера"
     },
     "summary": {
       "en": "Where the sequence number goes. Must be path when the session ID is in the path.",
       "zh-Hans": "序号放在哪里；会话 ID 在路径时这里也须是路径。",
       "zh-Hant": "序號放在哪裡；工作階段 ID 在路徑時這裡也須是路徑。",
-      "ja": "シーケンス番号をどこに置くかです。セッションIDをパスに置く場合はパスにする必要があります。"
+      "ja": "シーケンス番号をどこに置くかです。セッションIDをパスに置く場合はパスにする必要があります。",
+      "ru": "Где находится порядковый номер. Должно быть path, если ID сеанса в пути."
     },
     "presets": [
       {
@@ -4052,7 +4587,8 @@
           "en": "Path",
           "zh-Hans": "路径",
           "zh-Hant": "路徑",
-          "ja": "パス"
+          "ja": "パス",
+          "ru": "Путь"
         }
       },
       {
@@ -4061,7 +4597,8 @@
           "en": "URL query",
           "zh-Hans": "网址参数",
           "zh-Hant": "網址參數",
-          "ja": "URLのクエリ"
+          "ja": "URLのクエリ",
+          "ru": "Параметры URL"
         }
       },
       {
@@ -4070,7 +4607,8 @@
           "en": "Header",
           "zh-Hans": "请求头",
           "zh-Hant": "請求標頭",
-          "ja": "ヘッダー"
+          "ja": "ヘッダー",
+          "ru": "Заголовок"
         }
       },
       {
@@ -4079,7 +4617,8 @@
           "en": "Cookie",
           "zh-Hans": "Cookie",
           "zh-Hant": "Cookie",
-          "ja": "Cookie"
+          "ja": "Cookie",
+          "ru": "Cookie"
         }
       }
     ]
@@ -4089,20 +4628,23 @@
       "en": "Session ID Key",
       "zh-Hans": "会话 ID 键名",
       "zh-Hant": "工作階段 ID 鍵名",
-      "ja": "セッションIDのキー"
+      "ja": "セッションIDのキー",
+      "ru": "Ключ ID сеанса"
     },
     "summary": {
       "en": "The name that carries the session ID. Not used when it's in the path.",
       "zh-Hans": "会话 ID 的键名，放在路径里时不用。",
       "zh-Hant": "工作階段 ID 的鍵名，放在路徑中時不使用。",
-      "ja": "セッションIDを運ぶ名前です。パスに入れる場合は使いません。"
+      "ja": "セッションIDを運ぶ名前です。パスに入れる場合は使いません。",
+      "ru": "Имя, которое несет ID сеанса. Не используется, если ID в пути."
     },
     "example": "X-Session",
     "unset": {
       "en": "X-Session in a header, x_session in a cookie or query",
       "zh-Hans": "请求头里为 X-Session，Cookie 或查询参数里为 x_session",
       "zh-Hant": "請求標頭裡為 X-Session，Cookie 或查詢參數裡為 x_session",
-      "ja": "ヘッダーならX-Session、Cookieかクエリならx_session"
+      "ja": "ヘッダーならX-Session、Cookieかクエリならx_session",
+      "ru": "X-Session в заголовке, x_session в cookie или параметрах URL"
     }
   },
   "proxies[*].xhttp-opts.session-length": {
@@ -4110,13 +4652,15 @@
       "en": "Session ID Length",
       "zh-Hans": "会话 ID 长度",
       "zh-Hant": "工作階段 ID 長度",
-      "ja": "セッションIDの長さ"
+      "ja": "セッションIDの長さ",
+      "ru": "Длина ID сеанса"
     },
     "summary": {
       "en": "The length range of session IDs, such as 16-32. Used with a character set.",
       "zh-Hans": "会话 ID 的长度范围（如 16-32），配合字符集用。",
       "zh-Hant": "工作階段 ID 的長度範圍（如 16-32），配合字元集使用。",
-      "ja": "セッションIDの長さの範囲です。16-32などです。使う文字の組み合わせと一緒に指定します。"
+      "ja": "セッションIDの長さの範囲です。16-32などです。使う文字の組み合わせと一緒に指定します。",
+      "ru": "Диапазон длины ID сеанса, например 16-32. Используется вместе с набором символов."
     },
     "example": "16-32"
   },
@@ -4125,13 +4669,15 @@
       "en": "Session ID Placement",
       "zh-Hans": "会话 ID 位置",
       "zh-Hant": "工作階段 ID 位置",
-      "ja": "セッションIDの置き場所"
+      "ja": "セッションIDの置き場所",
+      "ru": "Размещение ID сеанса"
     },
     "summary": {
       "en": "Where the session ID goes. It must match the server.",
       "zh-Hans": "会话 ID 放在哪里，须与服务器一致。",
       "zh-Hant": "工作階段 ID 放在哪裡，須與伺服器一致。",
-      "ja": "セッションIDをどこに置くかです。サーバと合わせる必要があります。"
+      "ja": "セッションIDをどこに置くかです。サーバと合わせる必要があります。",
+      "ru": "Где находится ID сеанса. Должно совпадать с сервером."
     },
     "presets": [
       {
@@ -4140,7 +4686,8 @@
           "en": "Path",
           "zh-Hans": "路径",
           "zh-Hant": "路徑",
-          "ja": "パス"
+          "ja": "パス",
+          "ru": "Путь"
         }
       },
       {
@@ -4149,7 +4696,8 @@
           "en": "URL query",
           "zh-Hans": "网址参数",
           "zh-Hant": "網址參數",
-          "ja": "URLのクエリ"
+          "ja": "URLのクエリ",
+          "ru": "Параметры URL"
         }
       },
       {
@@ -4158,7 +4706,8 @@
           "en": "Header",
           "zh-Hans": "请求头",
           "zh-Hant": "請求標頭",
-          "ja": "ヘッダー"
+          "ja": "ヘッダー",
+          "ru": "Заголовок"
         }
       },
       {
@@ -4167,7 +4716,8 @@
           "en": "Cookie",
           "zh-Hans": "Cookie",
           "zh-Hant": "Cookie",
-          "ja": "Cookie"
+          "ja": "Cookie",
+          "ru": "Cookie"
         }
       }
     ]
@@ -4177,13 +4727,15 @@
       "en": "Session ID Characters",
       "zh-Hans": "会话 ID 字符集",
       "zh-Hant": "工作階段 ID 字元集",
-      "ja": "セッションIDの文字"
+      "ja": "セッションIDの文字",
+      "ru": "Символы ID сеанса"
     },
     "summary": {
       "en": "The characters session IDs are made of.",
       "zh-Hans": "生成会话 ID 用的字符集。",
       "zh-Hant": "產生工作階段 ID 用的字元集。",
-      "ja": "セッションIDに使う文字です。"
+      "ja": "セッションIDに使う文字です。",
+      "ru": "Символы, из которых состоят ID сеанса."
     },
     "example": "uuid",
     "presets": [
@@ -4193,7 +4745,8 @@
           "en": "UUID",
           "zh-Hans": "UUID",
           "zh-Hant": "UUID",
-          "ja": "UUID"
+          "ja": "UUID",
+          "ru": "UUID"
         }
       },
       {
@@ -4202,7 +4755,8 @@
           "en": "Hex (lowercase)",
           "zh-Hans": "十六进制（小写）",
           "zh-Hant": "十六進位（小寫）",
-          "ja": "16進数（小文字）"
+          "ja": "16進数（小文字）",
+          "ru": "Hex (строчные)"
         }
       },
       {
@@ -4211,7 +4765,8 @@
           "en": "Hex (uppercase)",
           "zh-Hans": "十六进制（大写）",
           "zh-Hant": "十六進位（大寫）",
-          "ja": "16進数（大文字）"
+          "ja": "16進数（大文字）",
+          "ru": "Hex (заглавные)"
         }
       },
       {
@@ -4220,7 +4775,8 @@
           "en": "Digits",
           "zh-Hans": "纯数字",
           "zh-Hant": "純數字",
-          "ja": "数字"
+          "ja": "数字",
+          "ru": "Цифры"
         }
       },
       {
@@ -4229,7 +4785,8 @@
           "en": "Letters (lowercase)",
           "zh-Hans": "字母（小写）",
           "zh-Hant": "字母（小寫）",
-          "ja": "英字（小文字）"
+          "ja": "英字（小文字）",
+          "ru": "Буквы (строчные)"
         }
       },
       {
@@ -4238,7 +4795,8 @@
           "en": "Letters (uppercase)",
           "zh-Hans": "字母（大写）",
           "zh-Hant": "字母（大寫）",
-          "ja": "英字（大文字）"
+          "ja": "英字（大文字）",
+          "ru": "Буквы (заглавные)"
         }
       },
       {
@@ -4247,7 +4805,8 @@
           "en": "Letters (both cases)",
           "zh-Hans": "字母（大小写）",
           "zh-Hant": "字母（大小寫）",
-          "ja": "英字（大文字と小文字）"
+          "ja": "英字（大文字と小文字）",
+          "ru": "Буквы (оба регистра)"
         }
       },
       {
@@ -4256,7 +4815,8 @@
           "en": "Base36 (lowercase)",
           "zh-Hans": "Base36（小写）",
           "zh-Hant": "Base36（小寫）",
-          "ja": "Base36（小文字）"
+          "ja": "Base36（小文字）",
+          "ru": "Base36 (строчные)"
         }
       },
       {
@@ -4265,7 +4825,8 @@
           "en": "Base36 (uppercase)",
           "zh-Hans": "Base36（大写）",
           "zh-Hant": "Base36（大寫）",
-          "ja": "Base36（大文字）"
+          "ja": "Base36（大文字）",
+          "ru": "Base36 (заглавные)"
         }
       },
       {
@@ -4274,7 +4835,8 @@
           "en": "Base62",
           "zh-Hans": "Base62",
           "zh-Hant": "Base62",
-          "ja": "Base62"
+          "ja": "Base62",
+          "ru": "Base62"
         }
       }
     ]
@@ -4284,19 +4846,22 @@
       "en": "Upload Chunk Size",
       "zh-Hans": "上行块大小",
       "zh-Hant": "上行區塊大小",
-      "ja": "送信の分割サイズ"
+      "ja": "送信の分割サイズ",
+      "ru": "Размер блока отправки"
     },
     "summary": {
       "en": "The largest upload chunk in bytes when data isn't in the body. Empty picks a default.",
       "zh-Hans": "上行数据不在正文时，每块的最大字节数，留空自动。",
       "zh-Hant": "上行資料不在內文時，每塊的最大位元組數，留空自動。",
-      "ja": "本文にデータを入れないときの送信の分割単位の最大サイズ（バイト）です。空欄なら既定値になります。"
+      "ja": "本文にデータを入れないときの送信の分割単位の最大サイズ（バイト）です。空欄なら既定値になります。",
+      "ru": "Наибольший блок отправки в байтах, когда данные не в теле. Пусто — значение по умолчанию."
     },
     "unset": {
       "en": "Automatic",
       "zh-Hans": "自动",
       "zh-Hant": "自動",
-      "ja": "自動"
+      "ja": "自動",
+      "ru": "Автоматически"
     },
     "example": "3072"
   },
@@ -4305,13 +4870,15 @@
       "en": "Upload Data Key",
       "zh-Hans": "上行数据键名",
       "zh-Hant": "上行資料鍵名",
-      "ja": "送信データのキー"
+      "ja": "送信データのキー",
+      "ru": "Ключ данных отправки"
     },
     "summary": {
       "en": "The base name of the keys that carry upload chunks.",
       "zh-Hans": "承载上行数据块的键名前缀。",
       "zh-Hant": "承載上行資料區塊的鍵名前綴。",
-      "ja": "送信の分割データを運ぶキーの基本名です。"
+      "ja": "送信の分割データを運ぶキーの基本名です。",
+      "ru": "Базовое имя ключей, которые несут блоки отправки."
     },
     "example": "x_data"
   },
@@ -4320,13 +4887,15 @@
       "en": "Upload Data Placement",
       "zh-Hans": "上行数据位置",
       "zh-Hant": "上行資料位置",
-      "ja": "送信データの置き場所"
+      "ja": "送信データの置き場所",
+      "ru": "Размещение данных отправки"
     },
     "summary": {
       "en": "Where packet-up puts upload data: the body, a cookie or a header.",
       "zh-Hans": "packet-up 模式上行数据放在哪里：正文、Cookie 或请求头。",
       "zh-Hant": "packet-up 模式上行資料放在哪裡：內文、Cookie 或標頭。",
-      "ja": "packet-upで送信データを置く場所です。本文、Cookie、ヘッダーのいずれかです。"
+      "ja": "packet-upで送信データを置く場所です。本文、Cookie、ヘッダーのいずれかです。",
+      "ru": "Куда packet-up помещает данные отправки: в тело, cookie или заголовок."
     },
     "presets": [
       {
@@ -4335,7 +4904,8 @@
           "en": "Body",
           "zh-Hans": "请求体",
           "zh-Hant": "請求內容",
-          "ja": "本文"
+          "ja": "本文",
+          "ru": "Тело"
         }
       },
       {
@@ -4344,7 +4914,8 @@
           "en": "Auto",
           "zh-Hans": "自动",
           "zh-Hant": "自動",
-          "ja": "自動"
+          "ja": "自動",
+          "ru": "Авто"
         }
       },
       {
@@ -4353,7 +4924,8 @@
           "en": "Header",
           "zh-Hans": "请求头",
           "zh-Hant": "請求標頭",
-          "ja": "ヘッダー"
+          "ja": "ヘッダー",
+          "ru": "Заголовок"
         }
       },
       {
@@ -4362,7 +4934,8 @@
           "en": "Cookie",
           "zh-Hans": "Cookie",
           "zh-Hant": "Cookie",
-          "ja": "Cookie"
+          "ja": "Cookie",
+          "ru": "Cookie"
         }
       }
     ]
@@ -4372,13 +4945,15 @@
       "en": "Upload Method",
       "zh-Hans": "上行请求方法",
       "zh-Hant": "上行請求方法",
-      "ja": "送信のメソッド"
+      "ja": "送信のメソッド",
+      "ru": "Метод отправки"
     },
     "summary": {
       "en": "The HTTP method for uploads. Pick one your CDN allows.",
       "zh-Hans": "上行数据用的 HTTP 方法，选 CDN 允许的。",
       "zh-Hant": "上行資料用的 HTTP 方法，選 CDN 允許的。",
-      "ja": "送信に使うHTTPメソッドです。CDNが許可しているものを選んでください。"
+      "ja": "送信に使うHTTPメソッドです。CDNが許可しているものを選んでください。",
+      "ru": "HTTP-метод для отправки. Выберите тот, который разрешает ваш CDN."
     },
     "example": "POST",
     "presets": [
@@ -4388,7 +4963,8 @@
           "en": "POST",
           "zh-Hans": "POST",
           "zh-Hant": "POST",
-          "ja": "POST"
+          "ja": "POST",
+          "ru": "POST"
         }
       },
       {
@@ -4397,7 +4973,8 @@
           "en": "PUT",
           "zh-Hans": "PUT",
           "zh-Hant": "PUT",
-          "ja": "PUT"
+          "ja": "PUT",
+          "ru": "PUT"
         }
       },
       {
@@ -4406,7 +4983,8 @@
           "en": "PATCH",
           "zh-Hans": "PATCH",
           "zh-Hant": "PATCH",
-          "ja": "PATCH"
+          "ja": "PATCH",
+          "ru": "PATCH"
         }
       },
       {
@@ -4415,7 +4993,8 @@
           "en": "GET",
           "zh-Hans": "GET",
           "zh-Hant": "GET",
-          "ja": "GET"
+          "ja": "GET",
+          "ru": "GET"
         }
       }
     ]
@@ -4425,13 +5004,15 @@
       "en": "Padding Size",
       "zh-Hans": "填充长度",
       "zh-Hant": "填充長度",
-      "ja": "パディングのサイズ"
+      "ja": "パディングのサイズ",
+      "ru": "Размер заполнения"
     },
     "summary": {
       "en": "The range of random padding added to each request, such as 100-1000.",
       "zh-Hans": "每次请求随机填充的长度范围，如 100-1000。",
       "zh-Hant": "每次請求隨機填充的長度範圍，如 100-1000。",
-      "ja": "各リクエストに加えるランダムなパディングの範囲です。100-1000などです。"
+      "ja": "各リクエストに加えるランダムなパディングの範囲です。100-1000などです。",
+      "ru": "Диапазон случайного заполнения каждого запроса, например 100-1000."
     },
     "example": "100-1000"
   },
@@ -4440,13 +5021,15 @@
       "en": "Padding Header",
       "zh-Hans": "填充请求头",
       "zh-Hant": "填充標頭",
-      "ja": "パディングのヘッダー"
+      "ja": "パディングのヘッダー",
+      "ru": "Заголовок заполнения"
     },
     "summary": {
       "en": "The header that carries the padding, when it's placed in a header.",
       "zh-Hans": "放填充的请求头名，仅放在请求头时用。",
       "zh-Hant": "放填充的標頭名稱，僅放在標頭時使用。",
-      "ja": "パディングをヘッダーに置くとき、それを運ぶヘッダーです。"
+      "ja": "パディングをヘッダーに置くとき、それを運ぶヘッダーです。",
+      "ru": "Заголовок, который несет заполнение, если оно размещено в заголовке."
     },
     "example": "Referer"
   },
@@ -4455,13 +5038,15 @@
       "en": "Padding Key",
       "zh-Hans": "填充键名",
       "zh-Hant": "填充鍵名",
-      "ja": "パディングのキー"
+      "ja": "パディングのキー",
+      "ru": "Ключ заполнения"
     },
     "summary": {
       "en": "The name that carries the padding; what it names depends on Padding Placement.",
       "zh-Hans": "存放填充值的键名，含义随填充位置而定。",
       "zh-Hant": "存放填充值的鍵名，含義隨填充位置而定。",
-      "ja": "パディングを運ぶ名前です。何を指すかはパディングの置き場所で変わります。"
+      "ja": "パディングを運ぶ名前です。何を指すかはパディングの置き場所で変わります。",
+      "ru": "Имя, которое несет заполнение; что именно оно называет, зависит от размещения заполнения."
     },
     "example": "x_padding"
   },
@@ -4470,13 +5055,15 @@
       "en": "Padding Method",
       "zh-Hans": "填充方式",
       "zh-Hant": "填充方式",
-      "ja": "パディングの作り方"
+      "ja": "パディングの作り方",
+      "ru": "Способ заполнения"
     },
     "summary": {
       "en": "How the padding is made: a run of X, or a random token.",
       "zh-Hans": "填充值的生成方式：一串 X 或随机字串。",
       "zh-Hant": "填充值的產生方式：一串 X 或隨機字串。",
-      "ja": "パディングの作り方です。Xの繰り返しか、ランダムなトークンかです。"
+      "ja": "パディングの作り方です。Xの繰り返しか、ランダムなトークンかです。",
+      "ru": "Как создается заполнение: ряд символов X или случайный токен."
     },
     "presets": [
       {
@@ -4485,7 +5072,8 @@
           "en": "Repeated X characters",
           "zh-Hans": "重复的 X 字符",
           "zh-Hant": "重複的 X 字元",
-          "ja": "Xを繰り返した文字列"
+          "ja": "Xを繰り返した文字列",
+          "ru": "Повторяющиеся символы X"
         }
       },
       {
@@ -4494,7 +5082,8 @@
           "en": "Random Base62 token",
           "zh-Hans": "随机 Base62 标记",
           "zh-Hant": "隨機 Base62 標記",
-          "ja": "ランダムなBase62のトークン"
+          "ja": "ランダムなBase62のトークン",
+          "ru": "Случайный токен Base62"
         }
       }
     ]
@@ -4504,13 +5093,15 @@
       "en": "Padding Obfuscation",
       "zh-Hans": "填充混淆",
       "zh-Hant": "填充混淆",
-      "ja": "パディングの難読化"
+      "ja": "パディングの難読化",
+      "ru": "Обфускация заполнения"
     },
     "summary": {
       "en": "Obfuscates the padding. Off by default for compatibility.",
       "zh-Hans": "混淆填充内容，为兼容默认关闭。",
       "zh-Hant": "混淆填充內容，為相容預設關閉。",
-      "ja": "パディングを難読化します。互換性のため既定ではオフです。"
+      "ja": "パディングを難読化します。互換性のため既定ではオフです。",
+      "ru": "Обфусцирует заполнение. По умолчанию выключено ради совместимости."
     }
   },
   "proxies[*].xhttp-opts.x-padding-placement": {
@@ -4518,13 +5109,15 @@
       "en": "Padding Placement",
       "zh-Hans": "填充位置",
       "zh-Hant": "填充位置",
-      "ja": "パディングの置き場所"
+      "ja": "パディングの置き場所",
+      "ru": "Размещение заполнения"
     },
     "summary": {
       "en": "Where the padding goes. Works only with Padding Obfuscation on.",
       "zh-Hans": "填充值放在哪里，仅开启填充混淆时有效。",
       "zh-Hant": "填充值放在哪裡，僅開啟填充混淆時有效。",
-      "ja": "パディングをどこに置くかです。パディングの難読化がオンのときだけ効きます。"
+      "ja": "パディングをどこに置くかです。パディングの難読化がオンのときだけ効きます。",
+      "ru": "Куда помещается заполнение. Работает только при включенной обфускации заполнения."
     },
     "presets": [
       {
@@ -4533,7 +5126,8 @@
           "en": "Header",
           "zh-Hans": "请求头",
           "zh-Hant": "請求標頭",
-          "ja": "ヘッダー"
+          "ja": "ヘッダー",
+          "ru": "Заголовок"
         }
       },
       {
@@ -4542,7 +5136,8 @@
           "en": "URL query in a header",
           "zh-Hans": "请求头里的网址参数",
           "zh-Hant": "請求標頭裡的網址參數",
-          "ja": "ヘッダー内のURLクエリ"
+          "ja": "ヘッダー内のURLクエリ",
+          "ru": "Параметры URL в заголовке"
         }
       },
       {
@@ -4551,7 +5146,8 @@
           "en": "Cookie",
           "zh-Hans": "Cookie",
           "zh-Hant": "Cookie",
-          "ja": "Cookie"
+          "ja": "Cookie",
+          "ru": "Cookie"
         }
       },
       {
@@ -4560,7 +5156,8 @@
           "en": "URL query",
           "zh-Hans": "网址参数",
           "zh-Hant": "網址參數",
-          "ja": "URLのクエリ"
+          "ja": "URLのクエリ",
+          "ru": "Параметры URL"
         }
       }
     ]
@@ -4570,13 +5167,15 @@
       "en": "XUDP (Legacy)",
       "zh-Hans": "XUDP",
       "zh-Hant": "XUDP",
-      "ja": "XUDP（旧）"
+      "ja": "XUDP（旧）",
+      "ru": "XUDP (устар.)"
     },
     "summary": {
       "en": "The old switch for xudp encoding. Use UDP Packet Encoding instead.",
       "zh-Hans": "xudp 编码的旧开关，请改用「UDP 包编码」。",
       "zh-Hant": "xudp 編碼的舊開關，請改用「UDP 封包編碼」。",
-      "ja": "xudpの符号化の古い切り替えです。代わりに「UDPパケットの符号化」を使ってください。"
+      "ja": "xudpの符号化の古い切り替えです。代わりに「UDPパケットの符号化」を使ってください。",
+      "ru": "Старый переключатель кодирования xudp. Вместо него используйте «Кодирование пакетов UDP»."
     }
   },
   "proxies[snell].client-fingerprint": {
@@ -4584,19 +5183,22 @@
       "en": "Client Fingerprint",
       "zh-Hans": "客户端指纹",
       "zh-Hant": "用戶端指紋",
-      "ja": "クライアントのフィンガープリント"
+      "ja": "クライアントのフィンガープリント",
+      "ru": "Отпечаток клиента"
     },
     "summary": {
       "en": "The browser Snell's disguised handshake looks like.",
       "zh-Hans": "Snell 混淆握手时模仿的浏览器。",
       "zh-Hant": "Snell 混淆交握時模仿的瀏覽器。",
-      "ja": "偽装したハンドシェイクをどのブラウザに見せるかです。"
+      "ja": "偽装したハンドシェイクをどのブラウザに見せるかです。",
+      "ru": "Браузер, на который похоже замаскированное рукопожатие Snell."
     },
     "unset": {
       "en": "Chrome",
       "zh-Hans": "Chrome",
       "zh-Hant": "Chrome",
-      "ja": "Chrome"
+      "ja": "Chrome",
+      "ru": "Chrome"
     },
     "presets": [
       {
@@ -4605,7 +5207,8 @@
           "en": "Chrome",
           "zh-Hans": "Chrome",
           "zh-Hant": "Chrome",
-          "ja": "Chrome"
+          "ja": "Chrome",
+          "ru": "Chrome"
         }
       },
       {
@@ -4614,7 +5217,8 @@
           "en": "Firefox",
           "zh-Hans": "Firefox",
           "zh-Hant": "Firefox",
-          "ja": "Firefox"
+          "ja": "Firefox",
+          "ru": "Firefox"
         }
       },
       {
@@ -4623,7 +5227,8 @@
           "en": "Safari",
           "zh-Hans": "Safari",
           "zh-Hant": "Safari",
-          "ja": "Safari"
+          "ja": "Safari",
+          "ru": "Safari"
         }
       },
       {
@@ -4632,7 +5237,8 @@
           "en": "iOS",
           "zh-Hans": "iOS",
           "zh-Hant": "iOS",
-          "ja": "iOS"
+          "ja": "iOS",
+          "ru": "iOS"
         }
       },
       {
@@ -4641,7 +5247,8 @@
           "en": "Android (OkHttp)",
           "zh-Hans": "Android（OkHttp）",
           "zh-Hant": "Android（OkHttp）",
-          "ja": "Android（OkHttp）"
+          "ja": "Android（OkHttp）",
+          "ru": "Android (OkHttp)"
         }
       },
       {
@@ -4650,7 +5257,8 @@
           "en": "Edge",
           "zh-Hans": "Edge",
           "zh-Hant": "Edge",
-          "ja": "Edge"
+          "ja": "Edge",
+          "ru": "Edge"
         }
       },
       {
@@ -4659,7 +5267,8 @@
           "en": "360 Browser",
           "zh-Hans": "360 浏览器",
           "zh-Hant": "360 瀏覽器",
-          "ja": "360ブラウザ"
+          "ja": "360ブラウザ",
+          "ru": "360 Browser"
         }
       },
       {
@@ -4668,7 +5277,8 @@
           "en": "QQ Browser",
           "zh-Hans": "QQ 浏览器",
           "zh-Hant": "QQ 瀏覽器",
-          "ja": "QQブラウザ"
+          "ja": "QQブラウザ",
+          "ru": "QQ Browser"
         }
       },
       {
@@ -4677,7 +5287,8 @@
           "en": "Random (picked at start)",
           "zh-Hans": "随机（启动时选定）",
           "zh-Hant": "隨機（啟動時選定）",
-          "ja": "ランダム（起動時に選択）"
+          "ja": "ランダム（起動時に選択）",
+          "ru": "Случайный (выбирается при запуске)"
         }
       },
       {
@@ -4686,7 +5297,8 @@
           "en": "Fully randomized",
           "zh-Hans": "完全随机",
           "zh-Hant": "完全隨機",
-          "ja": "完全にランダム"
+          "ja": "完全にランダム",
+          "ru": "Полностью случайный"
         }
       },
       {
@@ -4695,7 +5307,8 @@
           "en": "Chrome 120",
           "zh-Hans": "Chrome 120",
           "zh-Hant": "Chrome 120",
-          "ja": "Chrome 120"
+          "ja": "Chrome 120",
+          "ru": "Chrome 120"
         }
       },
       {
@@ -4704,7 +5317,8 @@
           "en": "Firefox 120",
           "zh-Hans": "Firefox 120",
           "zh-Hant": "Firefox 120",
-          "ja": "Firefox 120"
+          "ja": "Firefox 120",
+          "ru": "Firefox 120"
         }
       },
       {
@@ -4713,7 +5327,8 @@
           "en": "Safari 16",
           "zh-Hans": "Safari 16",
           "zh-Hant": "Safari 16",
-          "ja": "Safari 16"
+          "ja": "Safari 16",
+          "ru": "Safari 16"
         }
       },
       {
@@ -4722,7 +5337,8 @@
           "en": "Chrome PSK (old)",
           "zh-Hans": "Chrome PSK（旧）",
           "zh-Hant": "Chrome PSK（舊）",
-          "ja": "Chrome PSK（旧）"
+          "ja": "Chrome PSK（旧）",
+          "ru": "Chrome PSK (устар.)"
         }
       },
       {
@@ -4731,7 +5347,8 @@
           "en": "Chrome PSK shuffled (old)",
           "zh-Hans": "Chrome PSK 乱序（旧）",
           "zh-Hant": "Chrome PSK 亂序（舊）",
-          "ja": "Chrome PSKシャッフル（旧）"
+          "ja": "Chrome PSKシャッフル（旧）",
+          "ru": "Chrome PSK, перемешанный (устар.)"
         }
       },
       {
@@ -4740,7 +5357,8 @@
           "en": "Chrome padded PSK shuffled (old)",
           "zh-Hans": "Chrome 填充 PSK 乱序（旧）",
           "zh-Hant": "Chrome 填充 PSK 亂序（舊）",
-          "ja": "Chrome パディング付きPSKシャッフル（旧）"
+          "ja": "Chrome パディング付きPSKシャッフル（旧）",
+          "ru": "Chrome PSK с заполнением, перемешанный (устар.)"
         }
       },
       {
@@ -4749,7 +5367,8 @@
           "en": "Chrome post-quantum (old)",
           "zh-Hans": "Chrome 后量子（旧）",
           "zh-Hant": "Chrome 後量子（舊）",
-          "ja": "Chrome 耐量子（旧）"
+          "ja": "Chrome 耐量子（旧）",
+          "ru": "Chrome постквантовый (устар.)"
         }
       },
       {
@@ -4758,7 +5377,8 @@
           "en": "Chrome post-quantum PSK (old)",
           "zh-Hans": "Chrome 后量子 PSK（旧）",
           "zh-Hant": "Chrome 後量子 PSK（舊）",
-          "ja": "Chrome 耐量子PSK（旧）"
+          "ja": "Chrome 耐量子PSK（旧）",
+          "ru": "Chrome постквантовый PSK (устар.)"
         }
       },
       {
@@ -4767,7 +5387,8 @@
           "en": "None",
           "zh-Hans": "不伪装",
           "zh-Hant": "不偽裝",
-          "ja": "なし"
+          "ja": "なし",
+          "ru": "Нет"
         }
       }
     ],
@@ -4778,13 +5399,15 @@
       "en": "Host",
       "zh-Hans": "Host 域名",
       "zh-Hant": "Host 網域",
-      "ja": "ホスト"
+      "ja": "ホスト",
+      "ru": "Хост"
     },
     "summary": {
       "en": "The Host header and TLS domain the plugin presents.",
       "zh-Hans": "插件使用的 Host 请求头和 TLS 域名。",
       "zh-Hant": "外掛使用的 Host 標頭與 TLS 網域。",
-      "ja": "プラグインが提示するHostヘッダーとTLSのドメインです。"
+      "ja": "プラグインが提示するHostヘッダーとTLSのドメインです。",
+      "ru": "Host-заголовок и домен TLS, которые показывает плагин."
     },
     "example": "example.com"
   },
@@ -4793,13 +5416,15 @@
       "en": "Plugin Mode",
       "zh-Hans": "插件模式",
       "zh-Hant": "外掛模式",
-      "ja": "プラグインのモード"
+      "ja": "プラグインのモード",
+      "ru": "Режим плагина"
     },
     "summary": {
       "en": "The plugin's transport. Only websocket is supported.",
       "zh-Hans": "插件的传输方式，目前只支持 websocket。",
       "zh-Hant": "外掛的傳輸方式，目前只支援 websocket。",
-      "ja": "プラグインのトランスポートです。websocketだけに対応しています。"
+      "ja": "プラグインのトランスポートです。websocketだけに対応しています。",
+      "ru": "Транспорт плагина. Поддерживается только websocket."
     },
     "presets": [
       {
@@ -4808,7 +5433,8 @@
           "en": "WebSocket",
           "zh-Hans": "WebSocket",
           "zh-Hant": "WebSocket",
-          "ja": "WebSocket"
+          "ja": "WebSocket",
+          "ru": "WebSocket"
         }
       }
     ]
@@ -4818,13 +5444,15 @@
       "en": "Imitated Site",
       "zh-Hans": "伪装网站",
       "zh-Hant": "偽裝網站",
-      "ja": "まねるサイト"
+      "ja": "まねるサイト",
+      "ru": "Имитируемый сайт"
     },
     "summary": {
       "en": "The site JLS imitates. It must match the server.",
       "zh-Hans": "JLS 模仿的网站，须与服务器一致。",
       "zh-Hant": "JLS 模仿的網站，須與伺服器一致。",
-      "ja": "JLSがまねるサイトです。サーバと合わせる必要があります。"
+      "ja": "JLSがまねるサイトです。サーバと合わせる必要があります。",
+      "ru": "Сайт, который имитирует JLS. Должен совпадать с сервером."
     },
     "example": "www.example.com"
   },
@@ -4833,13 +5461,15 @@
       "en": "Speed Mode",
       "zh-Hans": "加速模式",
       "zh-Hant": "加速模式",
-      "ja": "速度モード"
+      "ja": "速度モード",
+      "ru": "Скоростной режим"
     },
     "summary": {
       "en": "Presets from normal to fast3; faster modes use more traffic.",
       "zh-Hans": "从 normal 到 fast3，越快越耗流量。",
       "zh-Hant": "從 normal 到 fast3，越快越耗流量。",
-      "ja": "normalからfast3までのプリセットです。速いモードほど通信量が増えます。"
+      "ja": "normalからfast3までのプリセットです。速いモードほど通信量が増えます。",
+      "ru": "Пресеты от normal до fast3; более быстрые режимы расходуют больше трафика."
     },
     "presets": [
       {
@@ -4848,7 +5478,8 @@
           "en": "Normal",
           "zh-Hans": "普通",
           "zh-Hant": "普通",
-          "ja": "標準"
+          "ja": "標準",
+          "ru": "Обычный"
         }
       },
       {
@@ -4857,7 +5488,8 @@
           "en": "Fast",
           "zh-Hans": "快速",
           "zh-Hant": "快速",
-          "ja": "速い"
+          "ja": "速い",
+          "ru": "Быстрый"
         }
       },
       {
@@ -4866,7 +5498,8 @@
           "en": "Faster",
           "zh-Hans": "更快",
           "zh-Hant": "更快",
-          "ja": "より速い"
+          "ja": "より速い",
+          "ru": "Еще быстрее"
         }
       },
       {
@@ -4875,7 +5508,8 @@
           "en": "Fastest",
           "zh-Hans": "最快",
           "zh-Hant": "最快",
-          "ja": "最速"
+          "ja": "最速",
+          "ru": "Самый быстрый"
         }
       }
     ]
@@ -4885,13 +5519,15 @@
       "en": "Obfs Host",
       "zh-Hans": "混淆域名",
       "zh-Hant": "混淆網域",
-      "ja": "偽装のホスト"
+      "ja": "偽装のホスト",
+      "ru": "Хост obfs"
     },
     "summary": {
       "en": "The site the traffic pretends to visit.",
       "zh-Hans": "流量伪装访问的网站域名。",
       "zh-Hant": "流量偽裝造訪的網站網域。",
-      "ja": "通信が訪問先を装うサイトです。"
+      "ja": "通信が訪問先を装うサイトです。",
+      "ru": "Сайт, который якобы посещает трафик."
     },
     "example": "www.bing.com"
   },
@@ -4900,13 +5536,15 @@
       "en": "Obfs Mode",
       "zh-Hans": "混淆模式",
       "zh-Hant": "混淆模式",
-      "ja": "偽装のモード"
+      "ja": "偽装のモード",
+      "ru": "Режим obfs"
     },
     "summary": {
       "en": "Makes traffic look like TLS or HTTP. It must match the server.",
       "zh-Hans": "把流量伪装成 TLS 或 HTTP，须与服务器一致。",
       "zh-Hant": "把流量偽裝成 TLS 或 HTTP，須與伺服器一致。",
-      "ja": "通信をTLSかHTTPに見せかけます。サーバと合わせる必要があります。"
+      "ja": "通信をTLSかHTTPに見せかけます。サーバと合わせる必要があります。",
+      "ru": "Делает трафик похожим на TLS или HTTP. Должен совпадать с сервером."
     },
     "presets": [
       {
@@ -4915,7 +5553,8 @@
           "en": "TLS",
           "zh-Hans": "TLS",
           "zh-Hant": "TLS",
-          "ja": "TLS"
+          "ja": "TLS",
+          "ru": "TLS"
         }
       },
       {
@@ -4924,7 +5563,8 @@
           "en": "HTTP",
           "zh-Hans": "HTTP",
           "zh-Hant": "HTTP",
-          "ja": "HTTP"
+          "ja": "HTTP",
+          "ru": "HTTP"
         }
       }
     ]
@@ -4934,13 +5574,15 @@
       "en": "Imitated Site",
       "zh-Hans": "伪装网站",
       "zh-Hant": "偽裝網站",
-      "ja": "まねるサイト"
+      "ja": "まねるサイト",
+      "ru": "Имитируемый сайт"
     },
     "summary": {
       "en": "A real TLS 1.3 site Restls imitates. It must match the server.",
       "zh-Hans": "Restls 模仿的真实 TLS 1.3 网站，须与服务器一致。",
       "zh-Hant": "Restls 模仿的真實 TLS 1.3 網站，須與伺服器一致。",
-      "ja": "Restlsがまねる実際のTLS 1.3のサイトです。サーバと合わせる必要があります。"
+      "ja": "Restlsがまねる実際のTLS 1.3のサイトです。サーバと合わせる必要があります。",
+      "ru": "Настоящий сайт с TLS 1.3, который имитирует Restls. Должен совпадать с сервером."
     },
     "example": "www.microsoft.com"
   },
@@ -4949,13 +5591,15 @@
       "en": "Handshake Site",
       "zh-Hans": "握手网站",
       "zh-Hant": "交握網站",
-      "ja": "ハンドシェイクのサイト"
+      "ja": "ハンドシェイクのサイト",
+      "ru": "Сайт рукопожатия"
     },
     "summary": {
       "en": "The real TLS site ShadowTLS borrows for its handshake. It must match the server.",
       "zh-Hans": "ShadowTLS 借来握手的真实网站，须与服务器一致。",
       "zh-Hant": "ShadowTLS 借來交握的真實網站，須與伺服器一致。",
-      "ja": "ShadowTLSがハンドシェイクに借りる実際のTLSのサイトです。サーバと合わせる必要があります。"
+      "ja": "ShadowTLSがハンドシェイクに借りる実際のTLSのサイトです。サーバと合わせる必要があります。",
+      "ru": "Настоящий сайт с TLS, у которого ShadowTLS заимствует рукопожатие. Должен совпадать с сервером."
     },
     "example": "www.microsoft.com"
   },
@@ -4964,13 +5608,15 @@
       "en": "Host",
       "zh-Hans": "Host 域名",
       "zh-Hant": "Host 網域",
-      "ja": "ホスト"
+      "ja": "ホスト",
+      "ru": "Хост"
     },
     "summary": {
       "en": "The Host header and TLS domain the plugin presents.",
       "zh-Hans": "插件使用的 Host 请求头和 TLS 域名。",
       "zh-Hant": "外掛使用的 Host 標頭與 TLS 網域。",
-      "ja": "プラグインが提示するHostヘッダーとTLSのドメインです。"
+      "ja": "プラグインが提示するHostヘッダーとTLSのドメインです。",
+      "ru": "Host-заголовок и домен TLS, которые показывает плагин."
     },
     "example": "example.com"
   },
@@ -4979,13 +5625,15 @@
       "en": "Plugin Mode",
       "zh-Hans": "插件模式",
       "zh-Hant": "外掛模式",
-      "ja": "プラグインのモード"
+      "ja": "プラグインのモード",
+      "ru": "Режим плагина"
     },
     "summary": {
       "en": "The plugin's transport. Only websocket is supported.",
       "zh-Hans": "插件的传输方式，目前只支持 websocket。",
       "zh-Hant": "外掛的傳輸方式，目前只支援 websocket。",
-      "ja": "プラグインのトランスポートです。websocketだけに対応しています。"
+      "ja": "プラグインのトランスポートです。websocketだけに対応しています。",
+      "ru": "Транспорт плагина. Поддерживается только websocket."
     },
     "presets": [
       {
@@ -4994,7 +5642,8 @@
           "en": "WebSocket",
           "zh-Hans": "WebSocket",
           "zh-Hant": "WebSocket",
-          "ja": "WebSocket"
+          "ja": "WebSocket",
+          "ru": "WebSocket"
         }
       }
     ]
@@ -5004,13 +5653,15 @@
       "en": "Protocol Plugin",
       "zh-Hans": "协议插件",
       "zh-Hant": "協定外掛",
-      "ja": "プロトコルのプラグイン"
+      "ja": "プロトコルのプラグイン",
+      "ru": "Плагин протокола"
     },
     "summary": {
       "en": "The SSR protocol plugin. It must match the server.",
       "zh-Hans": "SSR 的协议插件，须与服务器一致。",
       "zh-Hant": "SSR 的協定外掛，須與伺服器一致。",
-      "ja": "SSRのプロトコルプラグインです。サーバと合わせる必要があります。"
+      "ja": "SSRのプロトコルプラグインです。サーバと合わせる必要があります。",
+      "ru": "Плагин протокола SSR. Должен совпадать с сервером."
     },
     "presets": [
       {
@@ -5019,7 +5670,8 @@
           "en": "origin",
           "zh-Hans": "origin",
           "zh-Hant": "origin",
-          "ja": "origin"
+          "ja": "origin",
+          "ru": "origin"
         }
       },
       {
@@ -5028,7 +5680,8 @@
           "en": "auth_sha1_v4",
           "zh-Hans": "auth_sha1_v4",
           "zh-Hant": "auth_sha1_v4",
-          "ja": "auth_sha1_v4"
+          "ja": "auth_sha1_v4",
+          "ru": "auth_sha1_v4"
         }
       },
       {
@@ -5037,7 +5690,8 @@
           "en": "auth_aes128_md5",
           "zh-Hans": "auth_aes128_md5",
           "zh-Hant": "auth_aes128_md5",
-          "ja": "auth_aes128_md5"
+          "ja": "auth_aes128_md5",
+          "ru": "auth_aes128_md5"
         }
       },
       {
@@ -5046,7 +5700,8 @@
           "en": "auth_aes128_sha1",
           "zh-Hans": "auth_aes128_sha1",
           "zh-Hant": "auth_aes128_sha1",
-          "ja": "auth_aes128_sha1"
+          "ja": "auth_aes128_sha1",
+          "ru": "auth_aes128_sha1"
         }
       },
       {
@@ -5055,7 +5710,8 @@
           "en": "auth_chain_a",
           "zh-Hans": "auth_chain_a",
           "zh-Hant": "auth_chain_a",
-          "ja": "auth_chain_a"
+          "ja": "auth_chain_a",
+          "ru": "auth_chain_a"
         }
       },
       {
@@ -5064,7 +5720,8 @@
           "en": "auth_chain_b",
           "zh-Hans": "auth_chain_b",
           "zh-Hant": "auth_chain_b",
-          "ja": "auth_chain_b"
+          "ja": "auth_chain_b",
+          "ru": "auth_chain_b"
         }
       }
     ]
@@ -5074,19 +5731,22 @@
       "en": "UDP Packet Encoding",
       "zh-Hans": "UDP 包编码",
       "zh-Hant": "UDP 封包編碼",
-      "ja": "UDPパケットの符号化"
+      "ja": "UDPパケットの符号化",
+      "ru": "Кодирование пакетов UDP"
     },
     "summary": {
       "en": "How UDP packets are wrapped: packetaddr for V2Ray 5+, xudp for Xray. It must match the server.",
       "zh-Hans": "UDP 包的封装方式，须与服务器一致。",
       "zh-Hant": "UDP 封包的封裝方式，須與伺服器一致。",
-      "ja": "UDPパケットの包み方です。V2Ray 5以降はpacketaddr、Xrayはxudpです。サーバと合わせる必要があります。"
+      "ja": "UDPパケットの包み方です。V2Ray 5以降はpacketaddr、Xrayはxudpです。サーバと合わせる必要があります。",
+      "ru": "Как упаковываются пакеты UDP: packetaddr для V2Ray 5+, xudp для Xray. Должно совпадать с сервером."
     },
     "unset": {
       "en": "XUDP",
       "zh-Hans": "XUDP",
       "zh-Hant": "XUDP",
-      "ja": "XUDP"
+      "ja": "XUDP",
+      "ru": "XUDP"
     },
     "presets": [
       {
@@ -5095,7 +5755,8 @@
           "en": "XUDP",
           "zh-Hans": "XUDP",
           "zh-Hant": "XUDP",
-          "ja": "XUDP"
+          "ja": "XUDP",
+          "ru": "XUDP"
         }
       },
       {
@@ -5104,7 +5765,8 @@
           "en": "PacketAddr",
           "zh-Hans": "PacketAddr",
           "zh-Hant": "PacketAddr",
-          "ja": "PacketAddr"
+          "ja": "PacketAddr",
+          "ru": "PacketAddr"
         }
       },
       {
@@ -5113,7 +5775,8 @@
           "en": "Packet",
           "zh-Hans": "Packet",
           "zh-Hant": "Packet",
-          "ja": "Packet"
+          "ja": "Packet",
+          "ru": "Packet"
         }
       }
     ]
@@ -5123,19 +5786,22 @@
       "en": "UDP Packet Encoding",
       "zh-Hans": "UDP 包编码",
       "zh-Hant": "UDP 封包編碼",
-      "ja": "UDPパケットの符号化"
+      "ja": "UDPパケットの符号化",
+      "ru": "Кодирование пакетов UDP"
     },
     "summary": {
       "en": "How UDP packets are wrapped: packetaddr for V2Ray 5+, xudp for Xray. It must match the server.",
       "zh-Hans": "UDP 包的封装方式，须与服务器一致。",
       "zh-Hant": "UDP 封包的封裝方式，須與伺服器一致。",
-      "ja": "UDPパケットの包み方です。V2Ray 5以降はpacketaddr、Xrayはxudpです。サーバと合わせる必要があります。"
+      "ja": "UDPパケットの包み方です。V2Ray 5以降はpacketaddr、Xrayはxudpです。サーバと合わせる必要があります。",
+      "ru": "Как упаковываются пакеты UDP: packetaddr для V2Ray 5+, xudp для Xray. Должно совпадать с сервером."
     },
     "unset": {
       "en": "Plain",
       "zh-Hans": "不封装",
       "zh-Hant": "不封裝",
-      "ja": "通常"
+      "ja": "通常",
+      "ru": "Обычное"
     },
     "presets": [
       {
@@ -5144,7 +5810,8 @@
           "en": "PacketAddr",
           "zh-Hans": "PacketAddr",
           "zh-Hant": "PacketAddr",
-          "ja": "PacketAddr"
+          "ja": "PacketAddr",
+          "ru": "PacketAddr"
         }
       },
       {
@@ -5153,7 +5820,8 @@
           "en": "Packet",
           "zh-Hans": "Packet",
           "zh-Hant": "Packet",
-          "ja": "Packet"
+          "ja": "Packet",
+          "ru": "Packet"
         }
       },
       {
@@ -5162,7 +5830,8 @@
           "en": "XUDP",
           "zh-Hans": "XUDP",
           "zh-Hant": "XUDP",
-          "ja": "XUDP"
+          "ja": "XUDP",
+          "ru": "XUDP"
         }
       }
     ]
@@ -5172,19 +5841,22 @@
       "en": "ALPN",
       "zh-Hans": "ALPN",
       "zh-Hant": "ALPN",
-      "ja": "ALPN"
+      "ja": "ALPN",
+      "ru": "ALPN"
     },
     "summary": {
       "en": "Application protocols offered in the TLS handshake, in order of preference.",
       "zh-Hans": "TLS 握手时提供的应用层协议，按优先顺序。",
       "zh-Hant": "TLS 交握時提供的應用層協定，依優先順序。",
-      "ja": "TLSハンドシェイクで提示するアプリケーションプロトコルです。優先順に並べます。"
+      "ja": "TLSハンドシェイクで提示するアプリケーションプロトコルです。優先順に並べます。",
+      "ru": "Прикладные протоколы, предлагаемые при рукопожатии TLS, в порядке предпочтения."
     },
     "unset": {
       "en": "h2 and HTTP/1.1 (HTTP/1.1 over WebSocket)",
       "zh-Hans": "h2 和 HTTP/1.1（WebSocket 时为 HTTP/1.1）",
       "zh-Hant": "h2 和 HTTP/1.1（WebSocket 時為 HTTP/1.1）",
-      "ja": "h2とHTTP/1.1（WebSocket上のHTTP/1.1）"
+      "ja": "h2とHTTP/1.1（WebSocket上のHTTP/1.1）",
+      "ru": "h2 и HTTP/1.1 (HTTP/1.1 через WebSocket)"
     },
     "presets": [
       {
@@ -5193,7 +5865,8 @@
           "en": "HTTP/2",
           "zh-Hans": "HTTP/2",
           "zh-Hant": "HTTP/2",
-          "ja": "HTTP/2"
+          "ja": "HTTP/2",
+          "ru": "HTTP/2"
         }
       },
       {
@@ -5202,7 +5875,8 @@
           "en": "HTTP/1.1",
           "zh-Hans": "HTTP/1.1",
           "zh-Hant": "HTTP/1.1",
-          "ja": "HTTP/1.1"
+          "ja": "HTTP/1.1",
+          "ru": "HTTP/1.1"
         }
       }
     ]
@@ -5212,13 +5886,15 @@
       "en": "Snell 6 Mode",
       "zh-Hans": "Snell 6 模式",
       "zh-Hant": "Snell 6 模式",
-      "ja": "Snell 6のモード"
+      "ja": "Snell 6のモード",
+      "ru": "Режим Snell 6"
     },
     "summary": {
       "en": "How Snell 6 carries the data; it must match the server.",
       "zh-Hans": "Snell 6 的传输方式，须与服务器一致。",
       "zh-Hant": "Snell 6 的傳輸方式，須與伺服器一致。",
-      "ja": "Snell 6でデータをどう運ぶかです。サーバと合わせる必要があります。"
+      "ja": "Snell 6でデータをどう運ぶかです。サーバと合わせる必要があります。",
+      "ru": "Как Snell 6 передает данные; должен совпадать с сервером."
     },
     "presets": [
       {
@@ -5227,7 +5903,8 @@
           "en": "Standard (encrypted, disguised)",
           "zh-Hans": "标准（加密并伪装）",
           "zh-Hant": "標準（加密並偽裝）",
-          "ja": "標準（暗号化と偽装あり）"
+          "ja": "標準（暗号化と偽装あり）",
+          "ru": "Стандартный (шифрование и маскировка)"
         }
       },
       {
@@ -5236,7 +5913,8 @@
           "en": "Encrypted only",
           "zh-Hans": "仅加密",
           "zh-Hant": "僅加密",
-          "ja": "暗号化のみ"
+          "ja": "暗号化のみ",
+          "ru": "Только шифрование"
         }
       },
       {
@@ -5245,44 +5923,66 @@
           "en": "Unencrypted (unsafe)",
           "zh-Hans": "不加密（不安全）",
           "zh-Hant": "不加密（不安全）",
-          "ja": "暗号化なし（安全でない）"
+          "ja": "暗号化なし（安全でない）",
+          "ru": "Без шифрования (небезопасно)"
         }
       }
     ]
   },
-  "proxies[snell].user-key": {
+  "proxies[snell].userkey": {
     "title": {
       "en": "User Key",
       "zh-Hans": "用户密钥",
       "zh-Hant": "使用者金鑰",
-      "ja": "ユーザーキー"
+      "ja": "ユーザーキー",
+      "ru": "Ключ пользователя"
     },
     "summary": {
       "en": "Your own key on a Snell 6 server several people share, as your provider gives it.",
       "zh-Hans": "多人共用的 Snell 6 服务器上你自己的密钥，照服务商给的填。",
       "zh-Hant": "多人共用的 Snell 6 伺服器上你自己的金鑰，照服務商給的填。",
-      "ja": "複数人で共有するSnell 6のサーバで使う、ご自身の鍵です。プロバイダの案内どおりに入力します。"
+      "ja": "複数人で共有するSnell 6のサーバで使う個人用の鍵です。プロバイダの案内どおりに入力します。",
+      "ru": "Ваш собственный ключ на сервере Snell 6, которым пользуются несколько человек, в том виде, как его выдает провайдер."
     },
     "example": "your-user-key"
+  },
+  "proxies[snell].user-key": {
+    "title": {
+      "en": "User Key (Old Name)",
+      "zh-Hans": "用户密钥（旧写法）",
+      "zh-Hant": "使用者金鑰（舊寫法）",
+      "ja": "ユーザーキー（旧名称）",
+      "ru": "Ключ пользователя (старое имя)"
+    },
+    "summary": {
+      "en": "The same key written the old way; it still works. If User Key is filled in too, User Key is used.",
+      "zh-Hans": "同一个密钥的旧写法，仍然有效；「用户密钥」也填了时以「用户密钥」为准。",
+      "zh-Hant": "同一個金鑰的舊寫法，仍然有效；「使用者金鑰」也填了時以「使用者金鑰」為準。",
+      "ja": "同じ鍵の古い書き方で、引き続き使えます。「ユーザーキー」も入力されている場合は「ユーザーキー」が使われます。",
+      "ru": "Тот же ключ в старой записи; он по-прежнему работает. Если заполнен и «Ключ пользователя», используется он."
+    }
   },
   "proxies[vless].xudp": {
     "title": {
       "en": "XUDP (Legacy)",
       "zh-Hans": "XUDP",
       "zh-Hant": "XUDP",
-      "ja": "XUDP（旧）"
+      "ja": "XUDP（旧）",
+      "ru": "XUDP (устар.)"
     },
     "summary": {
       "en": "The old switch for xudp encoding. Use UDP Packet Encoding instead.",
       "zh-Hans": "xudp 编码的旧开关，请改用「UDP 包编码」。",
       "zh-Hant": "xudp 編碼的舊開關，請改用「UDP 封包編碼」。",
-      "ja": "xudpの符号化の古い切り替えです。代わりに「UDPパケットの符号化」を使ってください。"
+      "ja": "xudpの符号化の古い切り替えです。代わりに「UDPパケットの符号化」を使ってください。",
+      "ru": "Старый переключатель кодирования xudp. Вместо него используйте «Кодирование пакетов UDP»."
     },
     "unset": {
       "en": "On, unless PacketAddr is used",
       "zh-Hans": "开启（使用 PacketAddr 时关闭）",
       "zh-Hant": "開啟（使用 PacketAddr 時關閉）",
-      "ja": "PacketAddrを使う場合を除いてオン"
+      "ja": "PacketAddrを使う場合を除いてオン",
+      "ru": "Включено, если не используется PacketAddr"
     }
   }
 }

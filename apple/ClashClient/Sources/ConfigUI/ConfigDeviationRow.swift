@@ -231,7 +231,7 @@ struct ConfigDeviationSection: View {
                 ))
                     .accessibilityIdentifier(identifierPrefix + ".heading")
             } footer: {
-                Text("Reported by the core that is running, about the fields on this page. Editing them changes the next start, not this one.")
+                Text("This is what’s in use now. Changes take effect the next time you connect.")
             }
         }
     }

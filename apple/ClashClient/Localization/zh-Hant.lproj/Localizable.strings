@@ -73,8 +73,8 @@
 "Simplified Chinese" = "簡體中文";
 "System Default" = "跟隨系統";
 "System Dynamic" = "系統動態";
-"System Dynamic uses the app's native adaptive tint. Pure black affects dark backgrounds while preserving semantic surfaces and contrast." = "系統動態使用App的原生自適應強調色。純黑只改變深色背景，並保留語義表面與對比度。";
-"Text size follows iOS Dynamic Type and accessibility settings." = "文字大小跟隨 iOS 動態字型與輔助功能設定。";
+"System Dynamic uses Clash’s own colors. Pure black changes only the background in dark mode." = "「系統動態」用 Clash 自帶的顏色。純黑只改深色模式的背景。";
+"Text size follows your system settings." = "文字大小跟著系統設定走。";
 "Theme" = "主題";
 "Theme Mode" = "主題模式";
 "Tools" = "工具";

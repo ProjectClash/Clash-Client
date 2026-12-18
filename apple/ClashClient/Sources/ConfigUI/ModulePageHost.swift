@@ -91,11 +91,13 @@ struct ModulePageHost: View {
                 ModuleQuickAddCard(
                     isAdding: model.isAdding,
                     refusal: model.addRefusal,
-                    add: { input in Task { _ = await model.add(input) } },
+                    add: { input in Task { _ = await model.add(input, feedback: feedback) } },
                     create: {
                         model.addRefusal = nil
                         open(.manual)
-                    }
+                    },
+                    importFiles: { urls in Task { _ = await model.importFiles(urls, feedback: feedback) } },
+                    progress: model.importProgress
                 )
             }
         ) { mode, dismiss in
@@ -106,13 +108,26 @@ struct ModulePageHost: View {
                 refusals: model.addRefusals,
                 offeredLink: addRequest.link,
                 add: { input, name in
-                    Task { if await model.add(input, name: name) { dismiss() } }
+                     
+                     
+                    Task {
+                        var closed = false
+                        if await model.add(input, name: name, feedback: feedback, began: { closed = true; dismiss() }), !closed { dismiss() }
+                    }
                 },
                 cancel: {
                     model.addRefusal = nil
                     dismiss()
                 },
-                edited: { model.addRefusal = nil }
+                edited: { model.addRefusal = nil },
+                importFiles: { urls, name in
+                    Task {
+                        var closed = false
+                        if await model.importFiles(urls, name: name, feedback: feedback, began: { closed = true; dismiss() }), !closed {
+                            dismiss()
+                        }
+                    }
+                }
             )
              
             .onDisappear { addRequest.settle() }

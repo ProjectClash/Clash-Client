@@ -43,19 +43,24 @@ struct ProxiesOverviewModel: Equatable, Sendable {
          
          
         let placeholderType: String?
+         
+         
+        let loginURL: URL?
 
         init(
             name: String,
             type: String,
             isGroup: Bool,
             chainedThrough: String? = nil,
-            placeholderType: String? = nil
+            placeholderType: String? = nil,
+            loginURL: URL? = nil
         ) {
             self.name = name
             self.type = type
             self.isGroup = isGroup
             self.chainedThrough = chainedThrough
             self.placeholderType = placeholderType
+            self.loginURL = loginURL
         }
 
          
@@ -65,7 +70,7 @@ struct ProxiesOverviewModel: Equatable, Sendable {
         func withProtocol(_ kernelType: String?) -> Member {
             guard !isGroup, type.isEmpty || type == name, let kernelType, !kernelType.isEmpty else { return self }
             return Member(name: name, type: kernelType, isGroup: false,
-                          chainedThrough: chainedThrough, placeholderType: placeholderType)
+                          chainedThrough: chainedThrough, placeholderType: placeholderType, loginURL: loginURL)
         }
     }
 
@@ -116,6 +121,14 @@ struct ProxiesOverviewModel: Equatable, Sendable {
          
          
         var carriedSelection: String? = nil
+         
+         
+         
+         
+         
+         
+         
+        var refusedSelection: String? = nil
 
         private var normalizedType: String {
             type.lowercased()
@@ -148,8 +161,16 @@ struct ProxiesOverviewModel: Equatable, Sendable {
          
         var allowsOfflineConfiguredRoute: Bool { isManual || configuredSelection != nil }
 
+         
+         
+         
+         
+         
+         
+         
         func mayHold(_ name: String) -> Bool {
-            memberTotal != nil || members.contains { $0.name == name }
+            members.contains { $0.name == name }
+                || (memberTotal != nil && name != refusedSelection)
         }
     }
 
@@ -426,9 +447,10 @@ struct ProxiesOverviewModel: Equatable, Sendable {
             guard let name = dictionary["name"] as? String else {
                 return nil
             }
-            let explicitNames =
+            let explicitNames = firstOccurrences(
                 ((dictionary["proxies"] as? [Any]) ?? [])
                     .compactMap { $0 as? String }
+            )
 
             let flag = { (key: String) in
                 (dictionary[key] as? Bool) ?? false
@@ -812,6 +834,8 @@ struct ProxiesOverviewModel: Equatable, Sendable {
             proxies: proxies,
             groups: groups.map { group in
                 guard !group.isSynthesized else { return group }
+                 
+                 
                 let stored = selectedMap[group.name].flatMap { group.mayHold($0) ? $0 : nil }
                 let selection = stored ?? group.defaultSelection
                 guard selection != group.configuredSelection else {
@@ -830,8 +854,12 @@ struct ProxiesOverviewModel: Equatable, Sendable {
                     isSynthesized: group.isSynthesized,
                     icon: group.icon,
                     drawsFromProviders: group.drawsFromProviders,
+                     
+                     
+                     
                     memberTotal: group.memberTotal,
-                    carriedSelection: group.carriedSelection
+                    carriedSelection: group.carriedSelection,
+                    refusedSelection: group.refusedSelection
                 )
             },
             providers: providers,
@@ -1030,13 +1058,22 @@ extension ProxiesOverviewModel {
 
      
      
+    private static func firstOccurrences(_ names: [String]) -> [String] {
+        var seen = Set<String>()
+        return names.filter { seen.insert($0).inserted }
+    }
+
      
      
      
      
      
      
-    func applyingKernelCatalog(_ data: Data) -> ProxiesOverviewModel? {
+     
+     
+     
+     
+    func applyingKernelCatalog(_ data: Data, asked: [String: String] = [:]) -> ProxiesOverviewModel? {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let decoded = root["proxies"] as? [String: Any] else { return nil }
          
@@ -1073,7 +1110,11 @@ extension ProxiesOverviewModel {
 
         let rebuilt = groups.map { group -> Group in
             guard let kernel = kernelProxies[group.name] as? [String: Any],
-                  let all = kernel["all"] as? [String] else { return group }
+                  let listed = kernel["all"] as? [String] else { return group }
+             
+             
+             
+            let all = Self.firstOccurrences(listed)
             let known = Dictionary(group.members.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
             let members = all.map { name -> Member in
                 let kernelType = ((kernelProxies[name] as? [String: Any])?["type"] as? String)
@@ -1113,6 +1154,21 @@ extension ProxiesOverviewModel {
             let defaultSelection: String? = isManual
                 ? (kernelNow ?? group.defaultSelection.flatMap { all.contains($0) ? $0 : nil } ?? all.first)
                 : nil
+             
+             
+             
+             
+             
+            let memberTotal = (kernel["total"] as? Int)
+                .map { $0 - ((kernel[ModuleRouteHiding.hiddenMembersKey] as? [String])?.count ?? 0) - (listed.count - all.count) }
+                .flatMap { $0 > all.count ? $0 : nil }
+             
+             
+             
+             
+            let refused = isManual && memberTotal != nil
+                ? asked[group.name].flatMap { $0 != kernelNow && !all.contains($0) ? $0 : nil }
+                : nil
             return Group(
                 name: group.name,
                 type: group.type,
@@ -1124,13 +1180,8 @@ extension ProxiesOverviewModel {
                 isSynthesized: group.isSynthesized,
                 icon: icon,
                 drawsFromProviders: group.drawsFromProviders,
-                 
-                 
-                 
-                 
-                memberTotal: (kernel["total"] as? Int)
-                    .map { $0 - ((kernel[ModuleRouteHiding.hiddenMembersKey] as? [String])?.count ?? 0) }
-                    .flatMap { $0 > all.count ? $0 : nil }
+                memberTotal: memberTotal,
+                refusedSelection: refused
             )
         }
 
@@ -1231,7 +1282,8 @@ extension ProxiesOverviewModel {
         do {
              
              
-            return applyingKernelCatalog(try OfflineProxyCatalogLoader.catalog(input, holder: nil)) ?? self
+            let asked = (try? JSONDecoder().decode([String: String].self, from: Data(input.selectionsJSON.utf8))) ?? [:]
+            return applyingKernelCatalog(try OfflineProxyCatalogLoader.catalog(input, holder: nil), asked: asked) ?? self
         } catch OfflineProxyCatalogError.refused(let reason) {
             var model = self
             model.catalogRefusal = reason

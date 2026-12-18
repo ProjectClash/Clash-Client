@@ -38,21 +38,21 @@ enum ProviderNoticeCopy {
                 [key, mineJSON, theirsJSON]
             )
         case .nameCollision:
-            return .copy("The profile URL now has a source with this name too; your keys were merged over it.")
+            return .copy("The link now has a source with this name too. Your changes were added to it.")
         case .legacyUnfrozen(let differingKeys):
              
              
              
              
             return .format(
-                "%@ had been held to an older copy of the profile URL and now follows it again. Changed with that: %@. If any of these was your own edit, set it again.",
+                "%@ updates with the link again. What changed: %@. If any of these were your own edits, set them again.",
                 [notice.provider, changedList(differingKeys, locale: locale)]
             )
         case .baselineRemoved:
-            return .copy("The profile URL no longer has this source; your edit of it was dropped.")
+            return .copy("The link no longer has this source, so your changes to it are gone too.")
         case .payloadNodeRemoved(let node):
             return .format(
-                "The profile URL no longer has the node %@; the dialer you set on it was dropped.",
+                "The link no longer has the node %@, so the Dialer Proxy you set for it is gone too.",
                 [node]
             )
         }

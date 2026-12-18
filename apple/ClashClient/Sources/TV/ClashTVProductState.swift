@@ -575,9 +575,9 @@ enum ClashTVOutboundMode: String, CaseIterable, Equatable, Sendable {
      
     var explanation: String {
         switch self {
-        case .global: String(localized: "Send all traffic through the selected proxy")
-        case .rule: String(localized: "Route traffic by the profile rules")
-        case .direct: String(localized: "Connect directly, without a proxy")
+        case .global: String(localized: "Everything uses the node you choose")
+        case .rule: String(localized: "Uses a proxy only when needed")
+        case .direct: String(localized: "Doesn’t use a proxy")
         }
     }
 }

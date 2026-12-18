@@ -37,11 +37,11 @@ enum MaterializeError: Error, Equatable {
         }
     }
 
-    static let sealedWithoutKeyReason = "this provider is encrypted and the configuration has no key for it"
-    static let undecryptableReason = "this provider could not be decrypted with the configuration's key"
+    static let sealedWithoutKeyReason = "this one is encrypted, and the profile has no key for it"
+    static let undecryptableReason = "the key is wrong, so these nodes can’t be opened"
      
-    static let undecryptableFormat = "this provider could not be decrypted with the configuration's key: %@"
-    static let unsafeHeaderReason = "this provider's header cannot be sent as written"
+    static let undecryptableFormat = "the key is wrong, so these nodes can’t be opened: %@"
+    static let unsafeHeaderReason = "the headers set for this link can’t be used"
 }
 
  
@@ -104,7 +104,7 @@ struct ProviderDownloadFailuresError: Error, LocalizedError {
 struct ProviderValidationWarning: Equatable {
      
      
-    static let clientAuthoredReason = "the core could not read this rule set"
+    static let clientAuthoredReason = "this rule set can’t be used"
 
     let provider: String
      
@@ -287,10 +287,12 @@ enum ProviderNote: Hashable, Codable, Sendable {
      
      
      
-    init(recorded sentence: String) {
+    init(recorded: String) {
+         
+        let sentence = AuthoredText.keySaidNow(recorded)
         switch sentence {
-        case ProviderFetchDeferred.sentence, ProviderFetchDeferred.sentenceUntil1012,
-             ProviderFetchDeferred.previousSentence:
+        case ProviderFetchDeferred.sentence, ProviderFetchDeferred.sentenceUntil1218,
+             ProviderFetchDeferred.sentenceUntil1012, ProviderFetchDeferred.previousSentence:
             self = .notDownloadedYet
         case Self.legacyFetchedByCoreSentence:
             self = .fetchedByCore(outbound: nil)
@@ -368,11 +370,14 @@ struct ProviderFetchDeferred: LocalizedError, Equatable {
     let provider: String
      
      
-    static let sentence = "Not downloaded yet — downloads after you connect"
+    static let sentence = "Downloads when you connect"
      
-    static let sentenceUntil1012 = "Not downloaded yet — downloads after you connect, or tap Sync."
      
-    static let previousSentence = "Not downloaded yet; Clash fetches it in the background after the switch."
+    static let sentenceUntil1218 = #"Not downloaded yet — downloads after you connect"#
+     
+    static let sentenceUntil1012 = #"Not downloaded yet — downloads after you connect, or tap Sync."#
+     
+    static let previousSentence = #"Not downloaded yet; Clash fetches it in the background after the switch."#
     var errorDescription: String? { Self.sentence }
 }
 

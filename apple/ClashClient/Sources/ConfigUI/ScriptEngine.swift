@@ -24,8 +24,8 @@ enum ScriptEngine {
         var errorDescription: String? {
             switch self {
             case .timedOut:
-                return "The script ran too long and was stopped. A loop that never ends will do this."
-            case .contextUnavailable: return "script engine unavailable"
+                return "The script ran too long and was stopped. Check it for a loop that never ends."
+            case .contextUnavailable: return "scripts can’t run right now"
             case .evaluationFailed(let message): return "script error: \(message)"
             case .missingMain: return "script must define main(config)"
             case .threw(let message): return "script threw: \(message)"

@@ -194,7 +194,7 @@ struct ProviderLoadDetailView: View {
             }
             Section {
             } footer: {
-                Text(clash: .copy("What each source cost to load this start. Temporary parse memory is returned by the system after startup."))
+                Text(clash: .copy("How much memory each one used this time. What’s needed only for loading is freed after you connect."))
             }
         }
         .navigationTitle(

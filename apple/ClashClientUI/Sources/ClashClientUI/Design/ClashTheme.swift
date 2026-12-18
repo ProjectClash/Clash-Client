@@ -262,6 +262,16 @@ public enum ClashTheme {
          
         public static let destinationRowIconSize: CGFloat = 26
 
+         
+         
+         
+        public static let settingsCardCornerRadius: CGFloat = 10
+
+         
+         
+         
+        public static let settingsContentMaximumWidth: CGFloat = 704
+
         public enum Sidebar {
              
              

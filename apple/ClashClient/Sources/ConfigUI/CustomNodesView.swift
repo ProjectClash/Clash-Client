@@ -105,6 +105,10 @@ struct CustomNodesView: View {
     let savePayloadAsync: ((String?) async throws -> Void)?
     let onSaved: (() -> Void)?
     let libraryDraft: Bool
+     
+     
+     
+    let joining: CustomNodesJoining?
     let isFirstConfigurationStep: Bool
     @State private var isSaving = false
     private var isBusy: Bool { isApplying || isSaving }
@@ -214,6 +218,7 @@ struct CustomNodesView: View {
         onSaved: (() -> Void)? = nil,
         libraryDraft: Bool = false,
         isFirstConfigurationStep: Bool = false,
+        joining: CustomNodesJoining? = nil,
         applyEdits: (() -> Void)? = nil,
         isApplying: Bool = false,
         renameNode: @escaping (_ old: String, _ new: String) throws -> Void
@@ -233,6 +238,7 @@ struct CustomNodesView: View {
         self.onSaved = onSaved
         self.libraryDraft = libraryDraft
         self.isFirstConfigurationStep = isFirstConfigurationStep
+        self.joining = joining
         self.applyEdits = applyEdits
         self.isApplying = isApplying
         self.renameNode = renameNode
@@ -494,6 +500,41 @@ struct CustomNodesView: View {
 
     @ViewBuilder
     private var customSection: some View {
+         
+         
+         
+        if let joining {
+            Section {
+                Text(verbatim: joining.line(locale: locale))
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("custom-nodes.joining")
+            }
+            if customPayload.isEmpty {
+                Section {
+#if os(macOS)
+                    macAddRow
+#else
+                    touchAddRow
+#endif
+                }
+            } else {
+                Section {
+#if os(macOS)
+                    nodeRows
+                    macAddRow
+#else
+                    touchNodeRows
+                    touchAddRow
+#endif
+                }
+            }
+        } else {
+            ownSourceSection
+        }
+    }
+
+    @ViewBuilder
+    private var ownSourceSection: some View {
 #if os(macOS)
          
          
@@ -748,7 +789,7 @@ struct CustomNodesView: View {
          
          
          
-        Text(clash: .copy("These nodes are a source of their own. A configuration uses them once it turns this source on, under Node Sources."))
+        Text(clash: .copy("To use these nodes, turn them on under Node Sources in your profile."))
     }
 
     @ViewBuilder
@@ -866,7 +907,7 @@ struct CustomNodesView: View {
                 }.value
                 guard nodes.count == 1, let node = nodes.first else {
                     pasteRefusal = ShareLinkPasteRefusal(reason: .copy(
-                        "Paste one share link at a time. A whole panel's worth of links is a profile URL — add it as a profile."))
+                        "Paste one node link at a time. For the link from your provider, use Add Profile."))
                     return
                 }
                 guard let record = Self.record(fromNodeJSON: node) else {
@@ -1256,5 +1297,19 @@ private struct CustomNodesOwnToolbar<Items: ToolbarContent>: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+ 
+ 
+ 
+struct CustomNodesJoining: Equatable {
+     
+    let name: String
+     
+    let count: Int
+
+    func line(locale: Locale) -> String {
+        ClashCopy.format("New nodes go to “%1$@” (%2$lld so far).", locale: locale, name, Int64(count))
     }
 }

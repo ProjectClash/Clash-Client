@@ -58,7 +58,7 @@ enum ModuleScriptValues {
      
      
     static func bytes(_ value: JSValue, textAllowed: Bool) -> Data? {
-        if value.isString { return textAllowed ? Data((value.toString() ?? "").utf8) : nil }
+        if value.isString { return textAllowed ? utf8(value) : nil }
         guard value.isObject, let context = value.context else { return nil }
         let ctx = context.jsGlobalContextRef
         var exception: JSValueRef?
@@ -80,6 +80,100 @@ enum ModuleScriptValues {
         let offset = JSObjectGetTypedArrayByteOffset(ctx, object, &exception)
         guard exception == nil, let base = JSObjectGetTypedArrayBytesPtr(ctx, object, &exception) else { return nil }
         return Data(bytes: base.advanced(by: offset), count: length)
+    }
+
+     
+     
+     
+     
+     
+     
+     
+    static func utf8(_ value: JSValue) -> Data {
+        utf8(value, writingWith: { JSStringGetUTF8CString($0, $1, $2) }, stopsAtTheEnd: writerStopsAtTheEnd)
+    }
+
+     
+     
+     
+     
+    typealias UTF8CStringWriter = (JSStringRef, UnsafeMutablePointer<CChar>, Int) -> Int
+
+     
+     
+     
+     
+    static let writerStopsAtTheEnd = !ProcessInfo.processInfo.isMacCatalystApp
+        && javaScriptCoreStopsAtTheEnd(on: ProcessInfo.processInfo.operatingSystemVersion)
+
+     
+     
+     
+     
+     
+     
+     
+     
+    static func javaScriptCoreStopsAtTheEnd(on version: OperatingSystemVersion) -> Bool {
+        #if os(macOS)
+        let first = (14, 5, 0)
+        #else
+        let first = (17, 5, 0)
+        #endif
+        return (version.majorVersion, version.minorVersion, version.patchVersion) >= first
+    }
+
+     
+     
+     
+     
+    static let wholeRoomUnitsAtMost = Int(Int32.max) / 4
+
+     
+     
+     
+    static func room(units count: Int, maximum: Int, stopsAtTheEnd: Bool) -> Int? {
+        if stopsAtTheEnd { return count + 1 }
+        guard count <= wholeRoomUnitsAtMost else { return nil }
+        return maximum
+    }
+
+    static func utf8(_ value: JSValue, writingWith write: UTF8CStringWriter, stopsAtTheEnd: Bool) -> Data {
+        if let context = value.context,
+           let string = JSValueToStringCopy(context.jsGlobalContextRef, value.jsValueRef, nil) {
+            defer { JSStringRelease(string) }
+            let count = JSStringGetLength(string)
+            guard count > 0 else { return Data() }
+            if let ascii = asciiUTF8(string, count: count, write: write, stopsAtTheEnd: stopsAtTheEnd) { return ascii }
+        }
+        let utf8 = (value.toString() ?? "").utf8
+        var data = Data(count: utf8.count)
+        data.withUnsafeMutableBytes { $0.copyBytes(from: utf8) }
+        return data
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    private static func asciiUTF8(_ string: JSStringRef, count: Int, write: UTF8CStringWriter, stopsAtTheEnd: Bool) -> Data? {
+        guard let room = room(units: count, maximum: JSStringGetMaximumUTF8CStringSize(string), stopsAtTheEnd: stopsAtTheEnd),
+              room > count, let buffer = malloc(room) else { return nil }
+        let written = write(string, buffer.assumingMemoryBound(to: CChar.self), room)
+        guard written == count + 1,
+              !UnsafeRawBufferPointer(start: buffer, count: count).contains(where: { $0 > 0x7F }) else {
+            free(buffer)
+            return nil
+        }
+        guard room > count + 1 else { return Data(bytesNoCopy: buffer, count: count, deallocator: .free) }
+        let kept = Data(bytes: buffer, count: count)
+        free(buffer)
+        return kept
     }
 
     static func uint8Array(_ data: Data, in context: JSContext) -> JSValue? {

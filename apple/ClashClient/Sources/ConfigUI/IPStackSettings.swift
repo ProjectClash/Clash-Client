@@ -123,6 +123,6 @@ enum IPStackSettingsError: LocalizedError {
     case invalidSnapshot
 
     var errorDescription: String? {
-        String(localized: "The saved IP Stack settings are invalid or require a newer app version. They have not been changed.")
+        String(localized: "These settings can’t be read. Update Clash first. Nothing has been changed.")
     }
 }

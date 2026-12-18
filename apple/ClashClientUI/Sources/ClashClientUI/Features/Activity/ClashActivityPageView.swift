@@ -111,6 +111,10 @@ public struct ClashActivityPageView<
      
      
     @State private var query = ""
+#if os(iOS)
+     
+    @StateObject private var search = ClashActivitySearchRequest()
+#endif
 #if os(macOS)
      
      
@@ -166,6 +170,7 @@ public struct ClashActivityPageView<
                 .clashRegularStripPage {
                     if showsLensStrip { strip }
                 }
+                .environment(\.clashActivitySearch, openableSearch)
         )
             .task(id: locale) { options = Self.options(in: locale) }
              
@@ -241,6 +246,15 @@ public struct ClashActivityPageView<
      
      
      
+     
+     
+    private var openableSearch: ClashActivitySearchRequest? {
+#if os(iOS)
+        if #available(iOS 17, *) { return search }
+#endif
+        return nil
+    }
+
     @ViewBuilder
     private func searchField<Content: View>(_ content: Content) -> some View {
         switch searchFieldStyle {
@@ -259,10 +273,18 @@ public struct ClashActivityPageView<
                  
                  
                  
-                content.searchable(text: $query, placement: .toolbar, prompt: lens.searchPrompt)
+                content.searchable(text: $query, isPresented: $search.isPresented, placement: .toolbar, prompt: lens.searchPrompt)
                     .clashBottomSearchClearance()
                     .toolbar { DefaultToolbarItem(kind: .search, placement: .bottomBar) }
                     .toolbar(.hidden, for: .tabBar)
+            } else if #available(iOS 17, *) {
+                content.searchable(
+                    text: $query,
+                    isPresented: $search.isPresented,
+                    placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: lens.searchPrompt
+                )
+                .clashBottomSearchClearance()
             } else {
                 content.searchable(
                     text: $query,
@@ -276,8 +298,18 @@ public struct ClashActivityPageView<
                 .clashBottomSearchClearance()
             #endif
         case .standard:
+            #if os(iOS)
+            if #available(iOS 17, *) {
+                content.searchable(text: $query, isPresented: $search.isPresented, prompt: lens.searchPrompt)
+                    .clashBottomSearchClearance()
+            } else {
+                content.searchable(text: $query, prompt: lens.searchPrompt)
+                    .clashBottomSearchClearance()
+            }
+            #else
             content.searchable(text: $query, prompt: lens.searchPrompt)
                 .clashBottomSearchClearance()
+            #endif
         }
     }
 

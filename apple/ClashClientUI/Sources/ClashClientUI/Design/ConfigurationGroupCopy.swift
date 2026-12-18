@@ -79,7 +79,7 @@ public extension ConfigurationFieldCopy {
     func groupProblems(in catalog: ConfigurationFieldCatalog) -> [String] {
         var problems: Set<String> = []
         for group in copyGroups(in: catalog) {
-            for language in Language.allCases {
+            for language in GroupWords.languages {
                 let lang = language.rawValue
                 guard let header = group.header[lang], !header.isEmpty else { continue }
                 let named = group.rows.compactMap { row -> (key: String, title: String, isToggle: Bool)? in
@@ -119,6 +119,13 @@ public extension ConfigurationFieldCopy {
 
  
 enum GroupWords {
+     
+     
+     
+     
+     
+    static let languages: [ConfigurationFieldCopy.Language] = [.en, .zhHans, .zhHant]
+
      
      
     static let capitalsAllowed: Set<String> = [

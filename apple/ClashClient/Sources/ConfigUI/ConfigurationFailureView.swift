@@ -27,8 +27,8 @@ struct ConfigurationFailureView: View {
      
     static func lastKnownGoodLine(_ kept: Kept) -> ClashDisplayText {
         switch kept {
-        case .configuration: .copy("The last known good configuration remains published.")
-        case .file: .copy("Still using the last working file.")
+        case .configuration: .copy("Still using your earlier profile.")
+        case .file: .copy("Still using the earlier file.")
         }
     }
 

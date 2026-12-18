@@ -1,5 +1,6 @@
 import ClashClientUI
 import SwiftUI
+import UniformTypeIdentifiers
 #if os(iOS)
 import UIKit
 #elseif os(macOS)
@@ -14,10 +15,14 @@ import AppKit
  
  
  
+ 
+ 
 struct ModuleAddModuleSheet: View {
     enum Input: Equatable {
         case link(String)
         case text(String)
+         
+        case links([String])
     }
 
     let isAdding: Bool
@@ -32,7 +37,10 @@ struct ModuleAddModuleSheet: View {
     let add: (Input, String) -> Void
     let cancel: () -> Void
     let edited: () -> Void
+     
+    let importFiles: ([URL], String) -> Void
     @State private var mode: ClashModulesAddMode
+    @State private var pickingFiles = false
     @State private var link: String
      
     @State private var written: String?
@@ -45,7 +53,8 @@ struct ModuleAddModuleSheet: View {
 
     init(mode: ClashModulesAddMode = .link, isAdding: Bool, refusal: ClashDisplayText?, refusals: Int = 0,
          offeredLink: String? = nil,
-         add: @escaping (Input, String) -> Void, cancel: @escaping () -> Void, edited: @escaping () -> Void) {
+         add: @escaping (Input, String) -> Void, cancel: @escaping () -> Void, edited: @escaping () -> Void,
+         importFiles: @escaping ([URL], String) -> Void = { _, _ in }) {
         self.isAdding = isAdding
         self.refusal = refusal
         self.refusals = refusals
@@ -53,6 +62,7 @@ struct ModuleAddModuleSheet: View {
         self.add = add
         self.cancel = cancel
         self.edited = edited
+        self.importFiles = importFiles
         _mode = State(initialValue: offeredLink == nil ? mode : .link)
         _link = State(initialValue: offeredLink ?? "")
     }
@@ -107,7 +117,7 @@ struct ModuleAddModuleSheet: View {
                     Section {
                         nameField
                     } footer: {
-                        Text("Leave blank to use the source's suggested name.")
+                        Text("Leave it blank to name it automatically.")
                     }
                 }
                 .clashPageTitle("Add Module")
@@ -171,8 +181,14 @@ struct ModuleAddModuleSheet: View {
                 .disabled(isAdding)
                 .accessibilityIdentifier("modules.add.paste")
             }
+            Button { pickingFiles = true } label: {
+                Label { Text(clash: .copy("Import File")) } icon: { Image(systemName: ClashSymbol.arrowUpDocument.name) }
+            }
+            .disabled(isAdding)
+            .accessibilityIdentifier("modules.add.file")
+            .moduleFileImporter(isPresented: $pickingFiles) { importFiles($0, name) }
         } footer: {
-            Text("Paste a link to a module, or the module itself.")
+            Text("Paste a module link or the module itself. You can add several links or files at once.")
         }
     }
 
@@ -291,17 +307,57 @@ struct ModuleAddModuleSheet: View {
 
      
      
+     
     static func input(forPasted pasted: String) -> Input {
         if let carried = ModuleInstallLink.moduleLink(in: pasted) { return .link(carried) }
         let trimmed = pasted.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmed.contains("\n"), let url = URL(string: trimmed), let scheme = url.scheme?.lowercased(),
-           scheme == "http" || scheme == "https", url.host?.isEmpty == false {
-            return .link(trimmed)
-        }
+        if !trimmed.contains("\n"), isLink(trimmed) { return .link(trimmed) }
+        if let links = links(in: pasted), links.count > 1 { return .links(links) }
         return .text(pasted)
+    }
+
+     
+     
+     
+    nonisolated static func links(in text: String) -> [String]? {
+        var links: [String] = []
+        for line in text.components(separatedBy: .newlines) {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.isEmpty { continue }
+            if let carried = ModuleInstallLink.moduleLink(in: trimmed) {
+                links.append(carried)
+            } else if isLink(trimmed) {
+                links.append(trimmed)
+            } else {
+                return nil
+            }
+        }
+        return links.isEmpty ? nil : links
+    }
+
+     
+     
+     
+    private nonisolated static func isLink(_ text: String) -> Bool {
+        guard !text.contains(where: \.isWhitespace), let url = URL(string: text),
+              let scheme = url.scheme?.lowercased() else { return false }
+        return (scheme == "http" || scheme == "https") && url.host?.isEmpty == false
     }
 }
 
+private extension View {
+     
+     
+     
+    func moduleFileImporter(isPresented: Binding<Bool>, picked: @escaping ([URL]) -> Void) -> some View {
+        fileImporter(isPresented: isPresented, allowedContentTypes: [.data], allowsMultipleSelection: true) { result in
+            if case .success(let urls) = result, !urls.isEmpty { picked(urls) }
+        }
+    }
+}
+
+ 
+ 
  
  
  
@@ -312,7 +368,11 @@ struct ModuleQuickAddCard: View {
     let refusal: ClashDisplayText?
     let add: (ModuleAddModuleSheet.Input) -> Void
     let create: () -> Void
+    var importFiles: ([URL]) -> Void = { _ in }
+     
+    var progress: ClashModulesSnapshot.Batch?
     @State private var link = ""
+    @State private var pickingFiles = false
 
     private var typedLink: String { link.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -343,7 +403,12 @@ struct ModuleQuickAddCard: View {
             if isAdding {
                 HStack(spacing: ClashTheme.Spacing.compact) {
                     ProgressView().controlSize(.small)
-                    if let host = URL(string: typedLink)?.host {
+                    if let progress {
+                        Text(verbatim: "\(progress.done) / \(progress.total)")
+                            .font(.subheadline)
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    } else if let host = URL(string: typedLink)?.host {
                         Text(clash: .format("Downloading %@…", [host]))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
@@ -358,6 +423,12 @@ struct ModuleQuickAddCard: View {
              
              
              
+            Button { pickingFiles = true } label: {
+                Label(ClashCopy.key("Import File"), systemImage: ClashSymbol.arrowUpDocument.name)
+            }
+            .disabled(isAdding)
+            .accessibilityIdentifier("modules.quick-add.file")
+            .moduleFileImporter(isPresented: $pickingFiles, picked: importFiles)
             Button(action: create) {
                 Label(ClashCopy.key("New Module"), systemImage: ClashSymbol.docBadgePlus.name)
             }
@@ -401,9 +472,12 @@ enum ModuleInstallLink {
 
      
      
+     
+     
+     
     static func moduleLink(in text: String) -> String? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.contains("\n"), let url = URL(string: trimmed),
+        guard !trimmed.contains(where: \.isWhitespace), let url = URL(string: trimmed),
               let carried = moduleLink(from: url), !carried.isEmpty else { return nil }
         return carried
     }

@@ -129,11 +129,11 @@ struct LegacySettingsAttention: Equatable, Identifiable {
         case .sourceUnavailable(let index):
             let p = profile(index, in: profiles)
             return .init(kind: .sourceUnavailable(profileID: p.id, label: p.label),
-                         message: .format("The profile %@ has no local copy, so its settings could not be checked.", [p.label ?? "?"]),
+                         message: .format("The content of %@ is missing, so its settings couldn’t be checked.", [p.label ?? "?"]),
                          actions: [open(p.id)], emphasised: false)
         case .legacyOverrideReappeared:
             return .init(kind: .legacyConfigReappeared,
-                         message: .copy("A previous version's app-wide settings are present alongside the current ones."),
+                         message: .copy("Settings from your earlier version have appeared again next to your current ones."),
                          actions: [
                             .init(id: "use-previous", title: .copy("Use Previous"), resolution: .useLegacyConfig, destructive: false),
                             .init(id: "discard-previous", title: .copy("Discard Previous"), resolution: .discardLegacyConfig, destructive: true),
@@ -141,7 +141,7 @@ struct LegacySettingsAttention: Equatable, Identifiable {
         case .semanticMismatch(let index):
             let p = profile(index, in: profiles)
             return .init(kind: .semanticMismatch(profileID: p.id, label: p.label),
-                         message: .format("Carrying the settings over would change how the profile %@ runs.", [p.label ?? "?"]),
+                         message: .format("Settings from your earlier version would make %@ work differently, so they weren’t moved.", [p.label ?? "?"]),
                          actions: [
                             .init(id: "show-profile", title: .copy("Show Profile"), resolution: .openProfile(id: p.id), destructive: false),
                             .init(id: "keep-as-is", title: .copy("Keep As Is"), resolution: .acknowledge, destructive: false),
@@ -149,7 +149,7 @@ struct LegacySettingsAttention: Equatable, Identifiable {
         case .conflictingState(let index):
             let p = profile(index, in: profiles)
             return .init(kind: .partialUpgrade(profileID: p.id, label: p.label),
-                         message: .format("The settings carry-over stopped partway; the profile %@ is still on the previous layout.", [p.label ?? "?"]),
+                         message: .format("Your settings were only partly moved. %@ hasn’t been done yet.", [p.label ?? "?"]),
                          actions: [
                             .init(id: "finish", title: .copy("Finish Carry-over"), resolution: .finishConfigUpgrade, destructive: false),
                             .init(id: "undo", title: .copy("Undo Carry-over"), resolution: .undoConfigUpgrade, destructive: true),
@@ -157,15 +157,15 @@ struct LegacySettingsAttention: Equatable, Identifiable {
         case .runtimeGenerationFailed(let index):
             let p = profile(index, in: profiles)
             return .init(kind: .profileNotPreparable(profileID: p.id, label: p.label),
-                         message: .format("The profile %@ could not be prepared with its settings.", [p.label ?? "?"]),
+                         message: .format("Settings from your earlier version don’t work with %@, so they weren’t moved.", [p.label ?? "?"]),
                          actions: [open(p.id)], emphasised: false)
         case .commitFailed:
             return .init(kind: .commitFailed,
-                         message: .copy("The settings carry-over could not be saved; the previous settings are back in place."),
+                         message: .copy("That didn’t work. Your earlier settings are still in use."),
                          actions: [ok], emphasised: false)
         case .rollbackFailed:
             return .init(kind: .rollbackFailed,
-                         message: .copy("The settings carry-over was interrupted and could not be undone automatically. Restore a backup before changing profiles."),
+                         message: .copy("Your settings weren’t fully moved. Restore a backup first, then change your profiles."),
                          actions: [ok], emphasised: true)
         }
     }
@@ -177,51 +177,51 @@ struct LegacySettingsAttention: Equatable, Identifiable {
         case .sourceUnavailable(let index):
             let p = profile(index, in: profiles)
             return .init(kind: .sourceUnavailable(profileID: p.id, label: p.label),
-                         message: .format("The profile %@ has no local copy, so its settings could not be checked.", [p.label ?? "?"]),
+                         message: .format("The content of %@ is missing, so its settings couldn’t be checked.", [p.label ?? "?"]),
                          actions: [open(p.id)], emphasised: false)
         case .conflictingProfile(let index):
             let p = profile(index, in: profiles)
             return .init(kind: .scriptOwnedByProfile(profileID: p.id, label: p.label),
-                         message: .format("The profile %@ already has a post-processing script, so the previous version's script was not carried over.", [p.label ?? "?"]),
+                         message: .format("%@ already has a script, so the one from your earlier version wasn’t moved.", [p.label ?? "?"]),
                          actions: [open(p.id), .init(id: "discard-script", title: .copy("Discard Previous Script"), resolution: .discardLegacyScript, destructive: true)],
                          emphasised: false)
         case .libraryCollision:
             return .init(kind: .scriptLibraryCollision,
-                         message: .copy("A script in the library uses the name reserved for the previous version's script."),
+                         message: .copy("One of your scripts has the same name as the one from your earlier version."),
                          actions: [.init(id: "show-scripts", title: .copy("Show Scripts"), resolution: .openScripts, destructive: false),
                                    .init(id: "discard-script", title: .copy("Discard Previous Script"), resolution: .discardLegacyScript, destructive: true)],
                          emphasised: false)
         case .runtimeGenerationFailed(let index):
             let p = profile(index, in: profiles)
             return .init(kind: .profileNotPreparable(profileID: p.id, label: p.label),
-                         message: .format("The profile %@ could not be prepared with the previous version's script.", [p.label ?? "?"]),
+                         message: .format("Settings from your earlier version don’t work with %@, so they weren’t moved.", [p.label ?? "?"]),
                          actions: [open(p.id), .init(id: "discard-script", title: .copy("Discard Previous Script"), resolution: .discardLegacyScript, destructive: true)],
                          emphasised: false)
         case .semanticMismatch(let index):
             let p = profile(index, in: profiles)
             return .init(kind: .semanticMismatch(profileID: p.id, label: p.label),
-                         message: .format("Carrying the script over would change how the profile %@ runs.", [p.label ?? "?"]),
+                         message: .format("Settings from your earlier version would make %@ work differently, so they weren’t moved.", [p.label ?? "?"]),
                          actions: [.init(id: "show-profile", title: .copy("Show Profile"), resolution: .openProfile(id: p.id), destructive: false),
                                    .init(id: "keep-as-is", title: .copy("Keep As Is"), resolution: .acknowledge, destructive: false)],
                          emphasised: false)
         case .legacyWriterReappeared:
             return .init(kind: .legacyScriptReappeared,
-                         message: .copy("A previous version's app-wide script is present alongside the current one."),
+                         message: .copy("The script from your earlier version has appeared again next to your current one."),
                          actions: [.init(id: "use-previous", title: .copy("Use Previous"), resolution: .useLegacyScript, destructive: false),
                                    .init(id: "discard-previous", title: .copy("Discard Previous"), resolution: .discardLegacyScript, destructive: true)],
                          emphasised: false)
         case .invalidPhase:
             return .init(kind: .scriptStateInvalid,
-                         message: .copy("The previous script carry-over left an unknown state."),
+                         message: .copy("The script from your earlier version may not have been moved completely."),
                          actions: [.init(id: "retry", title: .copy("Retry"), resolution: .retryScriptUpgrade, destructive: false)],
                          emphasised: false)
         case .commitFailed:
             return .init(kind: .commitFailed,
-                         message: .copy("The script carry-over could not be saved; the previous settings are back in place."),
+                         message: .copy("That didn’t work. Your earlier settings are still in use."),
                          actions: [ok], emphasised: false)
         case .rollbackFailed:
             return .init(kind: .rollbackFailed,
-                         message: .copy("The script carry-over was interrupted and could not be undone automatically. Restore a backup before changing profiles."),
+                         message: .copy("Your settings weren’t fully moved. Restore a backup first, then change your profiles."),
                          actions: [ok], emphasised: true)
         }
     }

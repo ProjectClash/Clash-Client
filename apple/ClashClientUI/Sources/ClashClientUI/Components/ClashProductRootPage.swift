@@ -605,17 +605,22 @@ struct ClashProductRootPage<Content: View>: View {
      
      
     let hostsSelfDrawnCards: Bool
+     
+     
+    let maximumContentWidth: CGFloat?
     let content: Content
 
     init(
         palette: ClashProductPalette,
         accessibilityIdentifier: String,
         hostsSelfDrawnCards: Bool = false,
+        maximumContentWidth: CGFloat? = nil,
         @ViewBuilder content: () -> Content
     ) {
         self.palette = palette
         self.accessibilityIdentifier = accessibilityIdentifier
         self.hostsSelfDrawnCards = hostsSelfDrawnCards
+        self.maximumContentWidth = maximumContentWidth
         self.content = content()
     }
 
@@ -663,9 +668,10 @@ struct ClashProductRootPage<Content: View>: View {
                 alignedLargeTitle
                 content
             }
+            .frame(maxWidth: maximumContentWidth ?? .infinity, alignment: .leading)
             .padding(.horizontal, ClashTheme.Layout.cardHorizontalInset)
             .padding(.vertical, ClashTheme.Spacing.section)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
     }
 
@@ -768,272 +774,336 @@ public extension View {
 }
 
  
+ 
+ 
+ 
+ 
+ 
+ 
 struct ClashProductPageSection<Content: View>: View {
-    let title: String
-    let palette: ClashProductPalette
-    let presentationClass: ClashPresentationClass
+    let heading: String?
     let content: Content
 
-    init(
-        title: String,
-        palette: ClashProductPalette,
-        presentationClass: ClashPresentationClass,
-        @ViewBuilder content: () -> Content
-    ) {
-        self.title = title
-        self.palette = palette
-        self.presentationClass = presentationClass
+    init(heading: String?, @ViewBuilder content: () -> Content) {
+        self.heading = heading
         self.content = content()
     }
 
-    @ViewBuilder
     var body: some View {
-         
-         
-         
-         
-         
-         
-         
-        if ClashPlatformLayout.pageUsesSystemSettingsIdiom {
-            Section {
-                content
-            } header: {
-                Text(clash: .copy(title))
+        VStack(alignment: .leading, spacing: ClashTheme.Spacing.compact) {
+            if let heading {
+                Text(clash: .copy(heading))
+                    .font(Metrics.headingFont)
+                    .foregroundStyle(Metrics.headingColor)
+                    .padding(.horizontal, Metrics.headingInset)
+                    .accessibilityAddTraits(.isHeader)
             }
-        } else {
-            VStack(alignment: .leading, spacing: ClashTheme.Spacing.compact) {
-                Text(clash: .copy(title))
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, ClashTheme.Layout.cardHorizontalInset)
-
-                primaryCard
+            VStack(spacing: ClashTheme.Spacing.cardGap) {
+                content
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private typealias Metrics = ClashProductCardMetrics
+}
+
+ 
+ 
+struct ClashProductCard<Content: View>: View {
+    let palette: ClashProductPalette
+    let presentationClass: ClashPresentationClass
+     
+     
+     
+    let isInteractive: Bool
+    let content: Content
+
+    init(
+        palette: ClashProductPalette,
+        presentationClass: ClashPresentationClass,
+        isInteractive: Bool = false,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.palette = palette
+        self.presentationClass = presentationClass
+        self.isInteractive = isInteractive
+        self.content = content()
     }
 
      
      
      
-    private var primaryCard: AnyView {
-        let rows = VStack(spacing: 0) {
-            content
-        }
-        .padding(
-            .vertical,
-            presentationClass == .regularTouch
-                || presentationClass == .desktop
-                ? ClashTheme.Spacing.compact
-                : 0
-        )
-        .padding(.horizontal, ClashTheme.Spacing.standard)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        let traditionalCard = ClashCardSurface(
-            fill: palette.card,
-            separator: palette.separator,
-            cornerRadius: ClashTheme.Radius.groupedSection
-        ) {
-            rows
-        }
-
-         
-         
-         
-         
-         
-         
-         
-        if usesTraditionalPrimaryCard
-            || !ClashPlatformLayout.touchCardWearsSystemMaterial {
-            return AnyView(traditionalCard)
-        }
-        if #available(iOS 26.0, macOS 26.0, tvOS 26.0, *) {
+    var body: AnyView {
+        if Self.wearsSystemMaterial(for: presentationClass),
+           #available(iOS 26.0, macOS 26.0, tvOS 26.0, *) {
              
              
+             
+             
+            let clipped = content
+                .clipShape(
+                    RoundedRectangle(
+                        cornerRadius: ClashTheme.Radius.liquidGlassCard,
+                        style: .continuous
+                    )
+                )
+             
+             
+             
+             
+             
+            if isInteractive {
+                 
+                 
+                return AnyView(
+                    clipped
+                        .glassEffect(
+                            .regular.interactive(),
+                            in: .rect(
+                                cornerRadius: ClashTheme.Radius.liquidGlassCard
+                            )
+                        )
+                        .clashGlassFollowsColorScheme()
+                )
+            }
              
              
             return AnyView(
-                rows
-                    .clipShape(
-                        RoundedRectangle(
-                            cornerRadius: ClashTheme.Radius.liquidGlassCard,
-                            style: .continuous
+                clipped.background {
+                    Color.clear
+                        .glassEffect(
+                            .regular,
+                            in: .rect(
+                                cornerRadius: ClashTheme.Radius.liquidGlassCard
+                            )
                         )
-                    )
-                    .glassEffect(
-                        .regular,
-                        in: .rect(
-                            cornerRadius: ClashTheme.Radius.liquidGlassCard
-                        )
-                    )
+                        .clashGlassFollowsColorScheme()
+                }
             )
         }
-        return AnyView(traditionalCard)
+        return AnyView(
+            ClashCardSurface(
+                fill: palette.card,
+                separator: palette.separator,
+                cornerRadius: Self.cornerRadius
+            ) {
+                content
+            }
+        )
     }
 
      
      
      
      
-    static func usesTraditionalPrimaryCard(
+     
+     
+     
+     
+    static func wearsSystemMaterial(
         for presentationClass: ClashPresentationClass
     ) -> Bool {
-         
-         
-         
-         
-         
-         
-        presentationClass == .desktop
+        presentationClass != .desktop
+            && !ClashPlatformLayout.pageUsesSystemSettingsIdiom
+            && ClashPlatformLayout.touchCardWearsSystemMaterial
     }
 
-    private var usesTraditionalPrimaryCard: Bool {
-        Self.usesTraditionalPrimaryCard(for: presentationClass)
+    static var cornerRadius: CGFloat {
+        ClashPlatformLayout.pageUsesSystemSettingsIdiom
+            ? ClashTheme.MacOS.settingsCardCornerRadius
+            : ClashTheme.Radius.groupedSection
     }
 }
 
  
-public struct ClashProductDestinationRow<Icon: View>: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.locale) private var locale
-
-    public let presentation: ClashProductDestinationPresentation
-    public let symbol: ClashSymbol
-    public let tint: Color
-    public let presentationClass: ClashPresentationClass
-    public let palette: ClashProductPalette
-    private let icon: (ClashSymbol) -> Icon
-
-    public init(
-        presentation: ClashProductDestinationPresentation,
-        symbol: ClashSymbol,
-        tint: Color,
-        presentationClass: ClashPresentationClass,
-        palette: ClashProductPalette,
-        @ViewBuilder icon: @escaping (ClashSymbol) -> Icon
-    ) {
-        self.presentation = presentation
-        self.symbol = symbol
-        self.tint = tint
-        self.presentationClass = presentationClass
-        self.palette = palette
-        self.icon = icon
+ 
+ 
+enum ClashProductCardMetrics {
+     
+    static var pageMaximumWidth: CGFloat? {
+        isMac ? ClashTheme.MacOS.settingsContentMaximumWidth : nil
     }
 
-    public var body: some View {
-        Group {
-            if dynamicTypeSize >= .accessibility1 {
-                VStack(
-                    alignment: .leading,
-                    spacing: ClashTheme.Spacing.standard
-                ) {
-                    HStack {
-                        leadingIcon
-                        Spacer(minLength: ClashTheme.Spacing.standard)
-                        disclosureIcon
-                    }
+    private static var isMac: Bool { ClashPlatformLayout.pageUsesSystemSettingsIdiom }
 
-                    destinationCopy
+    static var headingFont: Font { isMac ? .headline : .footnote.weight(.semibold) }
+    static var headingColor: Color { isMac ? .primary : .secondary }
+    static var headingInset: CGFloat { isMac ? ClashTheme.Spacing.cardGap : ClashTheme.Layout.cardHorizontalInset }
+
+     
+     
+    static var rowInset: CGFloat { isMac ? ClashTheme.Spacing.cardGap : ClashTheme.Spacing.standard }
+     
+     
+    static func dividerInset(for size: DynamicTypeSize) -> CGFloat {
+         
+         
+        if isMac || size.isAccessibilitySize { return rowInset }
+        let grown = ClashTheme.Layout.resolvedDestinationRowIconSize * (ClashProductIconWell<EmptyView>.scale(for: size) - 1)
+        return rowInset + ClashTheme.Layout.destinationRowDividerInset + grown
+    }
+
+     
+    static func rowHeight(for presentationClass: ClashPresentationClass) -> CGFloat {
+        if isMac { return 44 }
+        return presentationClass == .compactTouch ? 52 : 56
+    }
+
+    static var cardPadding: EdgeInsets {
+        isMac
+            ? EdgeInsets(top: 11, leading: 12, bottom: 10, trailing: 12)
+            : EdgeInsets(top: 14, leading: 16, bottom: 13, trailing: 16)
+    }
+    static var cardHeight: CGFloat { isMac ? 78 : 88 }
+}
+
+ 
+ 
+ 
+ 
+struct ClashProductIconWell<Icon: View>: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    let tint: Color
+    let icon: Icon
+
+    init(tint: Color, @ViewBuilder icon: () -> Icon) {
+        self.tint = tint
+        self.icon = icon()
+    }
+
+    var body: some View {
+        let scale = Self.scale(for: dynamicTypeSize)
+        ClashIconWell(tint: tint, size: ClashTheme.Layout.resolvedDestinationRowIconSize * scale,
+                      cornerRadius: ClashTheme.Radius.icon * scale) {
+            icon.dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+    }
+
+     
+     
+    nonisolated static func scale(for size: DynamicTypeSize) -> CGFloat {
+        let body: CGFloat
+        switch size {
+        case .xSmall, .small, .medium, .large: body = 17
+        case .xLarge: body = 19
+        case .xxLarge: body = 21
+        case .xxxLarge: body = 23
+        default: body = 28
+        }
+        return body / 17
+    }
+}
+
+ 
+ 
+ 
+struct ClashProductDestinationRow<Icon: View>: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    let title: ClashDisplayText
+    let value: ClashDisplayText?
+    let symbol: ClashSymbol
+    let tint: Color
+    let presentationClass: ClashPresentationClass
+    let icon: (ClashSymbol) -> Icon
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: ClashTheme.Spacing.compact) {
+                    HStack {
+                        well
+                        Spacer(minLength: ClashTheme.Spacing.standard)
+                        chevron
+                    }
+                    name
+                    valueText
                 }
             } else {
-                 
-                 
-                 
-                 
-                HStack(
-                    alignment: .center,
-                    spacing: ClashTheme.Spacing.row
-                ) {
-                    leadingIcon
-                    destinationCopy
+                HStack(spacing: ClashTheme.Spacing.row) {
+                    well
+                    name
                     Spacer(minLength: 0)
-                    disclosureIcon
+                    valueText.multilineTextAlignment(.trailing)
+                    chevron
                 }
             }
         }
-         
-         
-         
-         
-         
-        .padding(
-            .vertical,
-            ClashMacSettingsMetrics.rowVerticalInset(
-                touch: ClashTheme.Spacing.compact
-            )
+        .padding(.vertical, ClashTheme.Spacing.compact)
+        .padding(.horizontal, ClashProductCardMetrics.rowInset)
+        .frame(
+            maxWidth: .infinity,
+            minHeight: ClashProductCardMetrics.rowHeight(for: presentationClass),
+            alignment: .leading
         )
-         
-         
-         
-         
-        .frame(minHeight: rowFloor)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    private var leadingIcon: some View {
-        ClashIconWell(tint: tint) {
-            icon(symbol)
-                .font(.body.weight(.semibold))
+    private var well: some View {
+        ClashProductIconWell(tint: tint) {
+            icon(symbol).font(.body.weight(.semibold))
         }
     }
 
-    private var destinationCopy: some View {
-        VStack(
-            alignment: .leading,
-            spacing: ClashTheme.Typography.rowSubtitleGap(locale)
-        ) {
-            Text(clash: presentation.title)
-                .font(.body)
-                .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
+    private var name: some View {
+        Text(clash: title)
+            .font(.body)
+            .foregroundStyle(.primary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
 
-            Text(clash: presentation.subtitle)
-                .font(ClashTheme.Typography.rowSubtitle(locale))
+    @ViewBuilder
+    private var valueText: some View {
+        if let value {
+            Text(clash: value)
+                .font(.body)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private var disclosureIcon: some View {
+    private var chevron: some View {
         icon(.chevronForward)
             .font(.footnote.weight(.semibold))
             .foregroundStyle(.tertiary)
             .accessibilityHidden(true)
     }
+}
 
-     
-     
-     
-     
-    private var ownsRowMetrics: Bool {
-        !ClashPlatformLayout.pageUsesSystemSettingsIdiom
-    }
+ 
+ 
+struct ClashProductDestinationCard<Icon: View>: View {
+    let title: ClashDisplayText
+    let symbol: ClashSymbol
+    let tint: Color
+    let icon: (ClashSymbol) -> Icon
 
-     
-     
-     
-     
-     
-     
-    private var rowFloor: CGFloat? {
-        guard ownsRowMetrics else { return nil }
-        if let regular = destinationRowMinHeight { return regular }
-        return hasSubtitle ? ClashTheme.Layout.destinationRowTargetHeight : nil
-    }
-
-    private var hasSubtitle: Bool {
-        switch presentation.subtitle {
-        case .verbatim(let value), .copy(let value): return !value.isEmpty
-        default: return true
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ClashProductIconWell(tint: tint) {
+                icon(symbol).font(.body.weight(.semibold))
+            }
+             
+             
+            Spacer(minLength: ClashTheme.Spacing.compact)
+            Text(clash: title)
+                .font(.body)
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    private var destinationRowMinHeight: CGFloat? {
-        presentationClass == .regularTouch || presentationClass == .desktop
-            ? ClashTheme.Regular.Detail.destinationRowMinHeight
-            : nil
+        .padding(ClashProductCardMetrics.cardPadding)
+        .frame(
+            maxWidth: .infinity,
+            minHeight: ClashProductCardMetrics.cardHeight,
+            maxHeight: .infinity,
+            alignment: .topLeading
+        )
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

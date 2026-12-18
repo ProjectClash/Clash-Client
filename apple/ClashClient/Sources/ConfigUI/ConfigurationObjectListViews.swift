@@ -533,7 +533,9 @@ struct ConfigurationObjectItemView: View {
                 }
             }
             if case .object(let entries)? = node {
-                for entry in entries where known.insert(entry.key).inserted {
+                for entry in entries where known.insert(entry.key).inserted
+                    && !ConfigurationSectionKeys.isHiddenOnThisPlatform(at:
+                        location.steps + [.index(index)] + (path + [entry.key]).map(ConfigurationDocumentStep.key)) {
                     rows.append(Row(key: entry.key, path: path + [entry.key], field: nil, value: entry.value))
                 }
             }

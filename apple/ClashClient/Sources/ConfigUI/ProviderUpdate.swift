@@ -14,11 +14,11 @@ enum ProviderRuntimeCatalogError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .unavailable:
-            return "Live provider status is unavailable. Connect Clash and try again."
+            return "Connect Clash first."
         case .invalidName:
-            return "The provider name is invalid."
+            return "That didn’t work. Try again."
         case .invalidResponse:
-            return "Clash Core returned an invalid provider status response."
+            return "That didn’t work. Try again."
         case .notNow:
             return nil
         }

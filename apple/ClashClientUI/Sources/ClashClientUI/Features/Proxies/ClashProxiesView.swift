@@ -414,6 +414,9 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
             && p.configurationPage == q.configurationPage
              
              
+            && p.offlineConfiguration == q.offlineConfiguration
+             
+             
              
              
              
@@ -1129,15 +1132,14 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
             case .disconnected:
                 catalogStateCard(
                     title: "Connect to View Proxies",
-                    message:
-                        "The active connection supplies the current groups, nodes, and selections.",
+                     
+                    message: "",
                     symbol: .serverRack
                 )
             case .loading:
                 catalogStateCard(
                     title: "Loading Proxies",
-                    message:
-                        "Reading the current proxy catalog.",
+                    message: "",
                     symbol: .serverRack,
                     isLoading: true
                 )
@@ -1833,7 +1835,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
                      
                      
                     if snapshot.proxies.offersUnpin(for: group), selection != nil {
-                        Button("Unfix") {
+                        Button("Choose Automatically") {
                             unpin(group)
                         }
                         .font(.caption)
@@ -2112,7 +2114,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
         ClashProxiesNodeMenu.items(
             choosable: group?.allowsMemberChoice == true,
             onTop: onTop(of: member, in: group),
-            measures: snapshot.proxies.offersLatencyTests && !snapshot.proxies.isEmptyGroup(member),
+            measures: snapshot.proxies.measuresNow && !snapshot.proxies.isEmptyGroup(member),
             isNode: ClashProxyBrowsing.inspects(member),
             isEditable: snapshot.proxies.canEdit(member),
             isSelfBuilt: snapshot.proxies.configurationPage?.selfBuiltNodes.contains(member.name) == true,
@@ -2158,6 +2160,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
             detailRoute: line.route,
             latency: pulseLatency(member) ?? memberLatency(member),
             showsLatency: !empty,
+            canTest: snapshot.proxies.measuresNow,
             failureCategory:
                 snapshot.proxies.failureCategories[member.name] ?? "",
             isCurrent: group.flatMap(visibleSelection) == member.name,
@@ -2166,6 +2169,10 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
             action: { choose(member, in: group) },
             inspect: ClashProxyBrowsing.inspects(member)
                 ? { send(.inspectMember(name: member.name)) }
+                : nil,
+             
+            signIn: member.loginURL != nil
+                ? { send(.signIn(node: member.name)) }
                 : nil,
             nodeSourceLabels: snapshot.proxies.nodeSourceLabels,
             pulse: empty ? nil : latencyPulse,
@@ -2516,7 +2523,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
                 Text("Direct Mode")
                     .font(.headline)
                 Text(
-                    "This mode sends all traffic without a proxy, so proxy groups and nodes are not listed."
+                    "No proxy in use. To choose a node, switch to Rule or Global."
                 )
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -2540,7 +2547,7 @@ public struct ClashProxiesView<Icon: View>: View, Equatable {
                     .foregroundStyle(.secondary)
                 Text("No Proxies")
                     .font(.headline)
-                Text("This profile has no proxy groups or nodes.")
+                Text("This profile has no nodes yet.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -3020,12 +3027,14 @@ struct ClashProxyMemberCard: View, Equatable {
             && a.detailRoute == b.detailRoute
             && a.latency == b.latency
             && a.showsLatency == b.showsLatency
+            && a.canTest == b.canTest
             && a.failureCategory == b.failureCategory
             && a.isCurrent == b.isCurrent
             && a.size == b.size
             && a.fill == b.fill
             && (a.inspect == nil) == (b.inspect == nil)
             && (a.onTest == nil) == (b.onTest == nil)
+            && (a.signIn == nil) == (b.signIn == nil)
             && a.nodeSourceLabels == b.nodeSourceLabels
     }
 
@@ -3059,6 +3068,11 @@ struct ClashProxyMemberCard: View, Equatable {
      
      
      
+    var canTest = true
+     
+     
+     
+     
      
      
     var failureCategory: String = ""
@@ -3070,6 +3084,9 @@ struct ClashProxyMemberCard: View, Equatable {
      
      
     var inspect: (() -> Void)?
+     
+     
+    var signIn: (() -> Void)? = nil
      
      
      
@@ -3124,7 +3141,7 @@ struct ClashProxyMemberCard: View, Equatable {
     private var slotTest: (() -> Void)? {
         onTest.map { test in
             {
-                guard ClashLatencyTap.canTap(shown: shownLatency, tap: latencyTap, now: Date()) else { return }
+                guard canTest, ClashLatencyTap.canTap(shown: shownLatency, tap: latencyTap, now: Date()) else { return }
                 let tap = ClashLatencyTap(before: latencyTap?.before ?? shownLatency, at: Date())
                 latencyTap = tap
                 test()
@@ -3204,12 +3221,18 @@ struct ClashProxyMemberCard: View, Equatable {
         .accessibilityValue(isCurrent ? "Selected" : "")
         .latencyTestAction(
             slotTest.map { test in ClashProxyLatencyAffordance.of(shownLatency) == .inProgress ? {} : test },
-            offered: showsLatency
+             
+            offered: showsLatency && canTest && signIn == nil
         )
         .accessibilityIdentifier("proxies.member.\(member.name)")
         inspectButton
             .alignmentGuide(.clashLatencyRow) { $0[VerticalAlignment.center] }
             .padding(.trailing, ClashTheme.Spacing.compact)
+         
+         
+        signInButton
+            .alignmentGuide(.clashLatencyRow) { $0[VerticalAlignment.center] }
+            .padding(.trailing, (inspect == nil ? 0 : 24) + numberInset)
         }
         .onReceive(
             pulse ?? Empty<ClashLatencyPulse, Never>().eraseToAnyPublisher()
@@ -3276,6 +3299,62 @@ struct ClashProxyMemberCard: View, Equatable {
         }
     }
 
+     
+     
+     
+    @ViewBuilder
+    private var signInButton: some View {
+        if let signIn {
+            Button(action: signIn) {
+                signInWord
+                    .foregroundStyle(.tint)
+            }
+            .buttonStyle(.borderless)
+            .help(Text(ClashCopy.key("Sign in to Tailscale to use this node.")))
+            .accessibilityHint(Text(ClashCopy.key("Sign in to Tailscale to use this node.")))
+            .accessibilityIdentifier("proxies.member.signIn.\(member.name)")
+        }
+    }
+
+    private var signInWord: some View {
+        Text(ClashCopy.key("Sign In"))
+            .font(.caption.weight(.semibold))
+            .lineLimit(1)
+            .fixedSize()
+    }
+
+     
+     
+     
+     
+     
+     
+     
+    private func numberSlot(_ indicator: ClashProxyLatencyIndicator) -> some View {
+        ZStack(alignment: .trailing) {
+            indicator
+                .latencySlot(shown: showsLatency && signIn == nil)
+            if signIn != nil {
+                signInWord
+                    .hidden()
+                    .accessibilityHidden(true)
+                    .layoutPriority(1)
+            }
+        }
+        .alignmentGuide(.clashLatencyRow) { $0[VerticalAlignment.center] }
+        .layoutPriority(1)
+    }
+
+     
+     
+    private var numberInset: CGFloat {
+        if dynamicTypeSize.isAccessibilitySize { return ClashTheme.Spacing.row }
+        switch size {
+        case .standard: return ClashTheme.Spacing.row
+        case .compact, .minimal: return ClashTheme.Spacing.compact
+        }
+    }
+
     @ViewBuilder
     private var chainLine: some View {
         if let entry = member.chainedThrough {
@@ -3331,14 +3410,13 @@ struct ClashProxyMemberCard: View, Equatable {
             chainLine
              
              
-            ClashProxyLatencyIndicator(
+            numberSlot(ClashProxyLatencyIndicator(
                 state: shownLatency,
                 settled: settledLatency,
                 failureCategory: failureCategory,
-                onTest: slotTest
-            )
-                .latencySlot(shown: showsLatency)
-                .alignmentGuide(.clashLatencyRow) { $0[VerticalAlignment.center] }
+                onTest: slotTest,
+                canTest: canTest
+            ))
         }
         .padding(ClashTheme.Spacing.row)
         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -3357,14 +3435,13 @@ struct ClashProxyMemberCard: View, Equatable {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 4)
-                    ClashProxyLatencyIndicator(
+                    numberSlot(ClashProxyLatencyIndicator(
                         state: shownLatency,
                         settled: settledLatency,
                         failureCategory: failureCategory,
-                        onTest: slotTest
-                    )
-                        .latencySlot(shown: showsLatency)
-                        .alignmentGuide(.clashLatencyRow) { $0[VerticalAlignment.center] }
+                        onTest: slotTest,
+                        canTest: canTest
+                    ))
                 }
                 chainLine
             }
@@ -3394,14 +3471,13 @@ struct ClashProxyMemberCard: View, Equatable {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 2)
-                    ClashProxyLatencyIndicator(
+                    numberSlot(ClashProxyLatencyIndicator(
                         state: shownLatency,
                         settled: settledLatency,
                         failureCategory: failureCategory,
-                        onTest: slotTest
-                    )
-                        .latencySlot(shown: showsLatency)
-                        .alignmentGuide(.clashLatencyRow) { $0[VerticalAlignment.center] }
+                        onTest: slotTest,
+                        canTest: canTest
+                    ))
                 }
             }
         }
@@ -3429,14 +3505,13 @@ struct ClashProxyMemberCard: View, Equatable {
              
              
              
-            ClashProxyLatencyIndicator(
+            numberSlot(ClashProxyLatencyIndicator(
                 state: shownLatency,
                 settled: settledLatency,
                 failureCategory: failureCategory,
-                onTest: slotTest
-            )
-                .latencySlot(shown: showsLatency)
-                .alignmentGuide(.clashLatencyRow) { $0[VerticalAlignment.center] }
+                onTest: slotTest,
+                canTest: canTest
+            ))
         }
         .padding(.horizontal, ClashTheme.Spacing.compact)
         .padding(.vertical, 6)
@@ -3482,6 +3557,10 @@ private struct ClashProxyLatencyIndicator: View {
      
      
     var onTest: (() -> Void)?
+     
+     
+     
+    var canTest = true
 
      
      
@@ -3502,8 +3581,13 @@ private struct ClashProxyLatencyIndicator: View {
                  
                  
                 let inProgress = ClashProxyLatencyAffordance.of(state) == .inProgress
-                Button(action: inProgress ? {} : onTest) { indicator }
+                Button(action: inProgress || !canTest ? {} : onTest) { indicator }
                     .buttonStyle(.borderless)
+                    .accessibilityHint(
+                        canTest
+                            ? "Measures proxy latency"
+                            : "Connect before testing latency"
+                    )
             } else {
                 indicator
             }
@@ -3544,7 +3628,12 @@ private struct ClashProxyLatencyIndicator: View {
              
             Image(systemName: ClashSymbol.bolt.rawValue)
                 .font(.caption2)
-                .foregroundStyle(.tint)
+                 
+                 
+                 
+                 
+                 
+                .foregroundStyle(canTest ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.secondary))
                 .accessibilityLabel("Test latency")
         case .measured(let milliseconds):
             Text("\(milliseconds)ms")
@@ -3955,7 +4044,7 @@ private struct ClashProxyGroupHeader<Icon: View>: View, Equatable {
                      
                      
                     if showsUnpin {
-                        Button("Unfix") {
+                        Button("Choose Automatically") {
                             onUnpin()
                         }
                         .font(.caption)
@@ -4590,6 +4679,11 @@ struct ProxyDerivedIndex: Equatable {
                  
                  
                 hasher.combine(member.latencyKey)
+                 
+                 
+                 
+                 
+                hasher.combine(member.loginURL)
             }
         }
         return hasher.finalize()

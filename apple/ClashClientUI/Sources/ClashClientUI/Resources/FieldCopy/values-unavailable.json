@@ -4,31 +4,36 @@
       "en": "There's no BBRv3 here, so this connection runs BBR instead.",
       "zh-Hans": "这里没有 BBRv3，会按 BBR 运行。",
       "zh-Hant": "這裡沒有 BBRv3，會按 BBR 執行。",
-      "ja": "ここではBBRv3が使えないため、この接続は代わりにBBRで動きます。"
+      "ja": "ここではBBRv3が使えないため、この接続は代わりにBBRで動きます。",
+      "ru": "Здесь нет BBRv3, поэтому это соединение работает на BBR."
     },
     "easytier": {
       "en": "EasyTier isn't built into the iPhone, iPad and Apple TV version; such a node refuses every connection.",
       "zh-Hans": "iPhone、iPad 和 Apple TV 版没有内置 EasyTier，这种节点会拒绝所有连接。",
       "zh-Hant": "iPhone、iPad 和 Apple TV 版沒有內建 EasyTier，這種節點會拒絕所有連線。",
-      "ja": "iPhone、iPad、Apple TV版にはEasyTierが組み込まれていません。この種のノードはすべての接続を拒否します。"
+      "ja": "iPhone、iPad、Apple TV版にはEasyTierが組み込まれていません。この種のノードはすべての接続を拒否します。",
+      "ru": "EasyTier не встроен в версию для iPhone, iPad и Apple TV; такой узел отклоняет все соединения."
     },
     "faketcp": {
       "en": "FakeTCP only works on Linux, so every connection through this node fails here; pick UDP if the server offers it.",
       "zh-Hans": "FakeTCP 只能在 Linux 上用，这里经过这个节点的连接都会失败；服务器支持的话改用 UDP。",
       "zh-Hant": "FakeTCP 只能在 Linux 上用，這裡經過這個節點的連線都會失敗；伺服器支援的話改用 UDP。",
-      "ja": "FakeTCPはLinuxでしか動かないため、このノード経由の接続はここではすべて失敗します。サーバが対応していればUDPを選んでください。"
+      "ja": "FakeTCPはLinuxでしか動かないため、このノード経由の接続はここではすべて失敗します。サーバが対応していればUDPを選んでください。",
+      "ru": "FakeTCP работает только в Linux, поэтому здесь все соединения через этот узел завершаются сбоем; если сервер предлагает UDP, лучше выбрать его."
     },
     "redir": {
       "en": "Apple doesn't let apps open a redirect listener, so this listener won't open here.",
       "zh-Hans": "苹果不允许 App 打开重定向监听，这里打不开这种监听。",
       "zh-Hant": "Apple 不允許 App 開啟重新導向監聽，這裡開不了這種監聽。",
-      "ja": "Appleはアプリにリダイレクトリスナーを開かせないため、このリスナーはここでは開きません。"
+      "ja": "Appleはアプリにリダイレクトリスナーを開かせないため、このリスナーはここでは開きません。",
+      "ru": "Apple не позволяет приложениям открывать прослушиватель redirect, поэтому здесь он не откроется."
     },
     "tproxy": {
       "en": "Transparent proxying is Linux-only, so this listener won't open here.",
       "zh-Hans": "透明代理只有 Linux 支持，这里打不开这种监听。",
       "zh-Hant": "透明代理只有 Linux 支援，這裡開不了這種監聽。",
-      "ja": "透過プロキシはLinux専用のため、このリスナーはここでは開きません。"
+      "ja": "透過プロキシはLinux専用のため、このリスナーはここでは開きません。",
+      "ru": "Прозрачное проксирование есть только в Linux, поэтому здесь этот прослушиватель не откроется."
     }
   }
 }

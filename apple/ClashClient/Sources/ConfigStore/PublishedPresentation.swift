@@ -65,6 +65,9 @@ enum PublishedPresentation {
          
          
         var excludeAPNsRoute = false
+         
+         
+        var blockSTUN = false
 
          
         static func live() -> Settings {
@@ -77,7 +80,8 @@ enum PublishedPresentation {
                 udpFallback: String(describing: UDPFallbackSettings.policy()),
                 excludeAPNsRoute: ClashTunnelRouteShaping.Switches.read(
                     from: UDPFallbackSettings.appGroupDefaults
-                ).excludeAPNsRoute
+                ).excludeAPNsRoute,
+                blockSTUN: STUNBlockSettings.isBlocked()
             )
         }
     }
@@ -155,6 +159,9 @@ enum PublishedPresentation {
          
          
         if settings.excludeAPNsRoute { add(Data("excludeAPNsRoute".utf8)) }
+         
+         
+        if settings.blockSTUN { add(Data("blockSTUN".utf8)) }
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 

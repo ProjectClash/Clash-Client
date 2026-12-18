@@ -198,3 +198,124 @@ struct ClashProviderStopRecord: Codable, Equatable {
         return try? decoder().decode(Self.self, from: data)
     }
 }
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+enum ExpectedConfigurationGate {
+    typealias Revision = ClashStartupOutcomeRecord.Revision
+
+     
+     
+    static let capability = "select-expect-v1"
+
+     
+    static let requestKey = "expect"
+
+     
+    static func fields(_ expect: Revision) -> [String: Any] {
+        [requestKey: ["profileID": expect.profileID, "revision": expect.revision]]
+    }
+
+     
+    static func expect(in request: [String: Any]) -> Revision? {
+        guard let named = request[requestKey] as? [String: Any],
+              let profileID = named["profileID"] as? String,
+              let revision = named["revision"] as? String else { return nil }
+        return Revision(profileID: profileID, revision: revision)
+    }
+
+     
+     
+    static func admits(running: Revision?, expect: Revision) -> Bool {
+        running == expect
+    }
+
+     
+    static let made = Data(#"{"ok":true,"checked":true}"#.utf8)
+
+     
+     
+    static func anotherRuns(_ running: Revision?) -> Data {
+        encoded(["anotherRuns": running.map(spelled) ?? NSNull()])
+    }
+
+     
+     
+     
+     
+    static func whatRuns(stopped: Bool, settling: Bool, running: Revision?) -> Data {
+        if stopped { return encoded(["stopped": true]) }
+        guard !settling, let running else { return encoded(["settling": true]) }
+        return encoded(["runs": spelled(running)])
+    }
+
+    private static func spelled(_ revision: Revision) -> [String: Any] {
+        ["profileID": revision.profileID, "revision": revision.revision]
+    }
+
+    private static func encoded(_ object: [String: Any]) -> Data {
+        (try? JSONSerialization.data(withJSONObject: object)) ?? Data(#"{"error":"?"}"#.utf8)
+    }
+
+    private static func object(_ data: Data?) -> [String: Any]? {
+        data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+    }
+
+    private static func revision(_ value: Any?) -> Revision? {
+        guard let named = value as? [String: Any], let profileID = named["profileID"] as? String,
+              let revision = named["revision"] as? String else { return nil }
+        return Revision(profileID: profileID, revision: revision)
+    }
+
+     
+    enum Answer: Equatable {
+         
+        case made
+         
+        case anotherRuns(Revision?)
+         
+        case madeUnchecked
+         
+        case refused(String)
+         
+        case none
+    }
+
+    static func answer(of data: Data?) -> Answer {
+        guard let answer = object(data) else { return .none }
+        if let runs = answer["anotherRuns"] { return .anotherRuns(revision(runs)) }
+        if answer["checked"] as? Bool == true { return .made }
+        if answer["ok"] as? Bool == true { return .madeUnchecked }
+        if let error = answer["error"] as? String { return .refused(error) }
+        return .none
+    }
+
+     
+    enum Running: Equatable {
+        case runs(Revision)
+         
+        case settling
+         
+        case stopped
+         
+        case notSaid
+
+         
+         
+        static func read(before: Running, after: Running) -> Running {
+            before == after ? after : .settling
+        }
+    }
+
+    static func running(of data: Data?) -> Running {
+        guard let answer = object(data) else { return .notSaid }
+        if answer["stopped"] as? Bool == true { return .stopped }
+        if answer["settling"] as? Bool == true { return .settling }
+        return revision(answer["runs"]).map(Running.runs) ?? .notSaid
+    }
+}

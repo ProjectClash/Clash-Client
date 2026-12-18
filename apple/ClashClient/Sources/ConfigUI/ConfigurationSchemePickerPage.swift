@@ -208,7 +208,7 @@ struct ConfigurationSchemePickerSnapshot: Equatable {
  
  
  
-struct ConfigurationSchemePickerPage: View {
+struct ConfigurationSchemePickerPage: View, Equatable {
     typealias Choice = ConfigurationSchemeChooser.Choice
 
     @ObservedObject var state: ConfigurationPageState
@@ -232,7 +232,7 @@ struct ConfigurationSchemePickerPage: View {
      
     static let title = "Rule Schemes of “%@”"
      
-    static let changeNote = "Takes effect at once; custom rules and the override script are kept."
+    static let changeNote = "Takes effect right away. Your custom rules and script stay."
      
     static let addNote = "Added schemes are used for “%@” right away."
 
@@ -244,6 +244,19 @@ struct ConfigurationSchemePickerPage: View {
         self.setUsesOriginal = setUsesOriginal
         self.libraryChanged = libraryChanged
         _quickAdd = StateObject(wrappedValue: ProfileQuickAddController(model: state.model, target: .rules))
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.state === rhs.state && lhs.session === rhs.session
+            && (lhs.setUsesOriginal == nil) == (rhs.setUsesOriginal == nil)
     }
 
      
@@ -307,6 +320,11 @@ struct ConfigurationSchemePickerPage: View {
     private var isBusy: Bool { state.choosing || session.isSaving }
 
     var body: some View {
+         
+         
+         
+         
+        let _ = ClashPerf.count("configuration.scheme-picker.body")
         Form {
             if let library {
                 sections(ConfigurationSchemePickerSnapshot.make(library: library, profileID: state.profileID,

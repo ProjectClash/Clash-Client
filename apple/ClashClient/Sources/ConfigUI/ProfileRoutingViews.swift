@@ -24,7 +24,7 @@ struct ProfileRouteFocus: Equatable {
             switch self {
             case .excludedRoutes: ["route-exclude-address"]
             case .ruleSetRoutes: ["route-address-set", "route-exclude-address-set"]
-            case .tunnelAddresses: ["inet6-address", "loopback-address"]
+            case .tunnelAddresses: ["inet6-address", "loopback-address"].filter { !ConfigurationSectionKeys.isHiddenOnThisPlatform("tun." + $0) }
             case .behavior: ["strict-route", "endpoint-independent-nat", "udp-timeout", "icmp-timeout"]
             }
         }
@@ -36,6 +36,7 @@ struct ProfileRouteFocus: Equatable {
     init(door: Door?, key: String) { self.door = door; self.key = key }
 
     init?(tunKey key: String) {
+        guard !ConfigurationSectionKeys.isHiddenOnThisPlatform("tun." + key) else { return nil }
         switch key {
         case "route-address": door = nil
         case "route-exclude-address": door = .excludedRoutes
@@ -88,7 +89,7 @@ private struct ProfileRouteSaveNote: View {
         Section {
             Label {
                 Text(clash: .copy(note.scopeFooter == nil
-                    ? "Saving applies tunnel and route settings to every profile and may restart the active tunnel."
+                    ? "Applies to all your profiles. You may be reconnected."
                     : "Saving may restart the tunnel."))
                     .font(ClashPlatformLayout.pageUsesSystemSettingsIdiom ? ClashMacSettingsType.footnote : .footnote)
                     .foregroundStyle(.secondary)
@@ -319,7 +320,7 @@ struct ProfileRoutePresetView: View {
             Section {
                 routeDestination(
                     title: "Excluded Routes",
-                    summary: listSummary(draft.excludedRoutes, noun: "routes"),
+                    summary: excludedRoutesSummary,
                     identifier: "profile-route-preset.exclusions"
                 ) {
                     ProfileRouteExcludedRoutesView(routes: $draft.excludedRoutes, inheritedRoutes: draft.inheritedListBase("tun.route-exclude-address"))
@@ -339,7 +340,7 @@ struct ProfileRoutePresetView: View {
                 }
 
                 routeDestination(
-                    title: "Tunnel Addresses",
+                    title: "VPN Addresses",
                     summary: addressSummary,
                     identifier: "profile-route-preset.addresses"
                 ) {
@@ -508,7 +509,7 @@ struct ProfileRoutePresetView: View {
 
     private func routeDestination<Destination: View>(
         title: String,
-        summary: String,
+        summary: ClashDisplayText,
         identifier: String,
         @ViewBuilder destination: () -> Destination
     ) -> some View {
@@ -530,13 +531,13 @@ struct ProfileRoutePresetView: View {
             if ClashPlatformLayout.pageUsesSystemSettingsIdiom {
                 ClashMacNavigationRowLabel(
                     .copy(title),
-                    subtitle: .copy(summary)
+                    subtitle: summary
                 )
             } else {
                 VStack(alignment: .leading, spacing: ClashTheme.Spacing.tight) {
                     Text(clash: .copy(title))
                         .foregroundStyle(.primary)
-                    Text(clash: .copy(summary))
+                    Text(clash: summary)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -545,47 +546,64 @@ struct ProfileRoutePresetView: View {
         .accessibilityIdentifier(identifier)
     }
 
-    private func listSummary(_ value: ProfileStringListOverride, noun: String) -> String {
-        value.isOverridden ? "Override · \(value.values.count) \(noun)" : "Source default"
+     
+     
+    private var excludedRoutesSummary: ClashDisplayText {
+        let routes = draft.excludedRoutes
+        guard routes.isOverridden else { return .copy("Source default") }
+        return .format("Override · %@ routes", [ClashCopy.count(routes.values.count, locale: locale)])
     }
 
-    private var ruleSetSummary: String {
+    private var ruleSetSummary: ClashDisplayText {
         let overrides = [draft.includedRouteSets, draft.excludedRouteSets]
             .filter(\.isOverridden)
-        guard !overrides.isEmpty else { return "Source default" }
-        return "\(overrides.count) lists customized · \(overrides.reduce(0) { $0 + $1.values.count }) providers"
+        guard !overrides.isEmpty else { return .copy("Source default") }
+        return .format("%@ lists customized · %@ providers", [
+            ClashCopy.count(overrides.count, locale: locale),
+            ClashCopy.count(overrides.reduce(0) { $0 + $1.values.count }, locale: locale),
+        ])
     }
 
-    private var addressSummary: String {
+    private var addressSummary: ClashDisplayText {
+        #if os(iOS)
+        let overrides = [draft.ipv6Addresses]
+            .filter(\.isOverridden)
+        #else
         let overrides = [draft.ipv6Addresses, draft.loopbackAddresses]
             .filter(\.isOverridden)
-        guard !overrides.isEmpty else { return "Source default" }
-        return "\(overrides.count) lists customized · \(overrides.reduce(0) { $0 + $1.values.count }) addresses"
+        #endif
+        guard !overrides.isEmpty else { return .copy("Source default") }
+        return .format("%@ lists customized · %@ addresses", [
+            ClashCopy.count(overrides.count, locale: locale),
+            ClashCopy.count(overrides.reduce(0) { $0 + $1.values.count }, locale: locale),
+        ])
     }
 
-    private var behaviorSummary: String {
+    private var behaviorSummary: ClashDisplayText {
         var count = [draft.strictRoute, draft.endpointIndependentNAT]
             .filter { $0 != .profileDefault }.count
         if !draft.udpTimeoutSeconds.isEmpty { count += 1 }
         if !draft.icmpTimeoutSeconds.isEmpty { count += 1 }
-        return count == 0 ? "Source default" : "\(count) settings customized"
+        return count == 0
+            ? .copy("Source default")
+            : .format("%@ settings customized", [ClashCopy.count(count, locale: locale)])
     }
 
     private var routeFooter: String {
         switch draft.preset {
         case .subscription:
-            return "Use each profile source's route coverage."
+            return "Follow what the profile says."
         case .bypassPrivate:
-            return "Keep private and local networks outside the VPN while routing public addresses through Clash."
+            return "Everything goes through Clash except your local network."
         case .custom:
-            return "Add the IPv4 and IPv6 prefixes that should enter Clash. Swipe a prefix to remove it."
+            return "Only the addresses you add here go through Clash. Swipe left to delete one."
         }
     }
 
     private func routePrefixError(_ value: String) -> String? {
         ProfileRoutePresetDraft.isValidRoutePrefix(value)
             ? nil
-            : "Use IPv4 or IPv6 CIDR notation, such as 192.0.2.0/24."
+            : "Enter an IP range, like 192.168.0.0/16."
     }
 
      
@@ -595,7 +613,7 @@ struct ProfileRoutePresetView: View {
      
     private var restoreDefaults: (() -> Void)? {
         let booleans = ProfileRoutePresetDraft.inheritedKeyPaths
-        let lists = ProfileRoutePresetDraft.inheritedListKeyPaths
+        let lists = ProfileRoutePresetDraft.inheritedListKeyPaths.filter { !ConfigurationSectionKeys.isHiddenOnThisPlatform($0) }
         guard draft.hasOverrides(keyPaths: booleans) || draft.hasListOverrides(keyPaths: lists) else {
             return nil
         }
@@ -625,7 +643,7 @@ struct ProfileRoutePresetView: View {
         } catch let bounded as ProfileRoutingDraftError {
             error = bounded.localizedDescription
         } catch {
-            self.error = "Route coverage could not be saved. The previous configuration is still available."
+            self.error = "Couldn’t save. Your earlier settings are still in use."
         }
         return false
     }
@@ -649,7 +667,7 @@ private struct ProfileRouteExcludedRoutesView: View {
             Section {
                 sourcePicker("Excluded Routes", value: $routes, inherited: inheritedRoutes, upstreamDefault: UpstreamListDefault.pinned(for: "tun.route-exclude-address"))
             } footer: {
-                Text("Override with an empty list to clear exclusions supplied by the profile.")
+                Text("Save it empty to exclude nothing.")
             }
 
             InheritedEntriesSection(
@@ -681,7 +699,7 @@ private struct ProfileRouteExcludedRoutesView: View {
     private func routePrefixError(_ value: String) -> String? {
         ProfileRoutePresetDraft.isValidRoutePrefix(value)
             ? nil
-            : "Use IPv4 or IPv6 CIDR notation, such as 192.168.0.0/16."
+            : "Enter an IP range, like 192.168.0.0/16."
     }
 }
 
@@ -738,7 +756,7 @@ private struct ProfileRouteRuleSetsView: View {
             } header: {
                 Text("Routes Kept Outside Clash")
             } footer: {
-                Text("Use IP-CIDR rule-provider names from this profile. Clash resolves them before starting the Network Extension.")
+                Text("Enter the names of IP rule sets in this profile. Takes effect when you connect.")
             }
             if let note { ProfileRouteSaveNote(note: note) }
         }
@@ -749,7 +767,7 @@ private struct ProfileRouteRuleSetsView: View {
     private func ruleSetError(_ value: String) -> String? {
         ProfileRoutePresetDraft.isValidRouteSetName(value)
             ? nil
-            : "Enter an IP-CIDR rule-provider name."
+            : "Enter the name of an IP rule set in this profile."
     }
 }
 
@@ -768,7 +786,7 @@ private struct ProfileTunnelAddressesView: View {
         ScrollViewReader { proxy in
             ClashMacSettingsFormContainer(scopeFooter: note?.scope) {
                 Section {
-                    sourcePicker("Tunnel IPv6 Addresses", value: $ipv6Addresses, inherited: inheritedIPv6, upstreamDefault: UpstreamListDefault.pinned(for: "tun.inet6-address"))
+                    sourcePicker("VPN IPv6 Addresses", value: $ipv6Addresses, inherited: inheritedIPv6, upstreamDefault: UpstreamListDefault.pinned(for: "tun.inet6-address"))
                         .modifier(ProfileRouteMark(active: marked == "inet6-address"))
                         .id("inet6-address")
                     if ipv6Addresses.isOverridden {
@@ -781,15 +799,16 @@ private struct ProfileTunnelAddressesView: View {
                         )
                     }
                     InheritedEntriesSection(
-                        title: "Tunnel IPv6 Addresses",
+                        title: "VPN IPv6 Addresses",
                         state: listState($ipv6Addresses.wrappedValue, inherited: inheritedIPv6,
                                          upstreamDefault: UpstreamListDefault.pinned(for: "tun.inet6-address")),
                         identifier: "profile-route-inherited.inet6-address"
                     )
                 } footer: {
-                    Text("Use an IPv6 prefix assigned to the tunnel. Leave this at the profile default unless the profile documents a required value.")
+                    Text("You can usually leave this alone. Fill it in only if your profile says you need to.")
                 }
 
+                #if !os(iOS)
                 Section {
                     sourcePicker("Loopback Addresses", value: $loopbackAddresses, inherited: inheritedLoopback, upstreamDefault: UpstreamListDefault.pinned(for: "tun.loopback-address"))
                         .modifier(ProfileRouteMark(active: marked == "loopback-address"))
@@ -813,8 +832,9 @@ private struct ProfileTunnelAddressesView: View {
                         identifier: "profile-route-inherited.loopback-address"
                     )
                 } footer: {
-                    Text("Enter plain IPv4 or IPv6 addresses without a prefix length.")
+                    Text("Enter an IP address, like 192.168.1.1.")
                 }
+                #endif
                 if let note { ProfileRouteSaveNote(note: note) }
             }
              
@@ -825,19 +845,19 @@ private struct ProfileTunnelAddressesView: View {
             }
         }
         
-        .clashPageTitle("Tunnel Addresses")
+        .clashPageTitle("VPN Addresses")
     }
 
     private func ipv6PrefixError(_ value: String) -> String? {
         ProfileRoutePresetDraft.isValidIPv6Prefix(value)
             ? nil
-            : "Use IPv6 CIDR notation, such as fd00::1/126."
+            : "Enter an IPv6 range, like fd00::1/126."
     }
 
     private func ipAddressError(_ value: String) -> String? {
         ProfileRoutePresetDraft.isValidIPAddress(value)
             ? nil
-            : "Use a plain IPv4 or IPv6 address without a prefix length."
+            : "Enter an IP address, like 192.168.1.1."
     }
 }
 
@@ -874,7 +894,7 @@ private struct ProfileRouteBehaviorView: View {
                 } header: {
                     Text("Routing")
                 } footer: {
-                    Text("Strict routing prevents traffic from escaping the selected tunnel routes. Endpoint-independent NAT changes UDP endpoint mapping behavior.")
+                    Text("Strict routing keeps traffic from going around Clash. If you’re not sure, leave both as they are.")
                 }
 
                 Section {
@@ -902,7 +922,7 @@ private struct ProfileRouteBehaviorView: View {
                 } header: {
                     Text("Session Timeouts")
                 } footer: {
-                    Text("UDP: leave empty to follow the profile, or enter seconds. Zero means the default, not zero seconds. ICMP is answered inside the tunnel.")
+                    Text("Enter seconds, or leave it empty to follow the profile. 0 means the default, not 0 seconds.")
                 }
                 if let note { ProfileRouteSaveNote(note: note) }
             }
@@ -1263,7 +1283,7 @@ struct ProfileProxyChainsView: View {
         } catch let bounded as PipelineError {
             error = bounded.localizedDescription
         } catch {
-            self.error = "Proxy chains could not be saved. The previous configuration is still available."
+            self.error = "Couldn’t save. Your earlier settings are still in use."
         }
         return false
     }

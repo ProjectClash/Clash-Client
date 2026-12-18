@@ -82,13 +82,13 @@ struct UDPFallbackSettingsView: View {
             if let profileOverride, profileOverride != shownPolicy {
                 Section {
                     Text(clash: .formatCopy(
-                        "The active profile overrides this: %@ is in force.",
+                        "The profile in use has its own setting: %@.",
                         [title(of: profileOverride)]
                     ))
                     .accessibilityIdentifier("udp.fallback.profile-override")
                 } footer: {
                     Text(clash: .copy(
-                        "This page sets the default for every profile. Change it on the profile to take the override off."
+                        "This page applies to all profiles. To use it for this one too, change the setting inside the profile."
                     ))
                 }
             }
@@ -96,7 +96,7 @@ struct UDPFallbackSettingsView: View {
             if let coverage {
                 Section {
                     Text(clash: .copy(
-                        "Already covered by a rule in this configuration. Nothing is added."
+                        "The profile in use already has a rule for this."
                     ))
                     .accessibilityIdentifier("udp.fallback.coverage")
                     Text(verbatim: coverage.ruleText)
@@ -126,7 +126,7 @@ struct UDPFallbackSettingsView: View {
             } footer: {
                  
                 Text(clash: .copy(
-                    "None of these apply while the outbound carries UDP. Hysteria2, TUIC and any line with udp on — including UDP over TCP — take the rule as matched and never reach this."
+                    "If your node supports UDP, you don’t need any of these."
                 ))
             }
         }
@@ -201,7 +201,7 @@ struct UDPFallbackSettingsView: View {
         switch policy {
         case .quic: "Reject QUIC"
         case .quicAllPorts: "Reject QUIC on 443 and 80"
-        case .allUDP: "Reject all fallthrough UDP"
+        case .allUDP: "Reject all UDP that can’t use the proxy"
         case .off: "Off"
         }
     }
@@ -214,19 +214,19 @@ struct UDPFallbackSettingsView: View {
              
              
              
-            "Rejects UDP on port 443 that no rule could carry. Web and API traffic falls back to HTTP/2 through the proxy instead of leaving over DIRECT. Games, FaceTime, voice calls and STUN are untouched."
+            "Websites go through the proxy instead. Games, FaceTime, and voice calls aren’t affected, but they still show your real IP."
         case .quicAllPorts:
-            "Adds the rarely used HTTP/3 port. Same behaviour otherwise."
+            "Same as above, and also covers one more port that’s rarely used."
         case .allUDP:
-            "Nothing leaks. Games, voice and video calls that relied on the fallthrough will stop working unless a rule sends them to DIRECT — they have no TCP fallback to drop to."
+            "UDP that can’t use the proxy no longer shows your real IP. If a node doesn’t support UDP, games and voice or video calls stop working."
         case .off:
-            "Nothing is added to the configuration; this is what it does on its own. Traffic the outbound cannot carry leaves over DIRECT with your own address, and the connection shows no rule name. UDP applications are never interrupted."
+            "If a node doesn’t support UDP, that traffic connects directly and shows your real IP. Games and calls keep working."
         }
     }
 
     private func coverageFooter(_ coverage: UDPFallbackGuard.Coverage) -> String {
         coverage.precedesMatch
-            ? "That rule runs before MATCH, so it also rejects QUIC on traffic headed for DIRECT — wider than this setting would go."
-            : "This configuration already rejects the traffic this setting covers."
+            ? "That rule covers more. Websites that connect directly switch to HTTP/2 too."
+            : "It does the same thing, so there’s nothing to change here."
     }
 }

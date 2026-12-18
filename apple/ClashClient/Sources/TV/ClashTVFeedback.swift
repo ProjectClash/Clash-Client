@@ -299,7 +299,7 @@ enum ClashTVFeedback {
      
     static var globalNotConfirmed: ClashFeedbackPresentation {
         .error(title: ClashFeedbackCopy.modeNotChanged,
-               message: .copy("Clash couldn't confirm what GLOBAL is set to, so Global mode wasn't turned on. Try again in a moment."),
+               message: .copy("Didn’t switch. Try again in a moment."),
                accessibilityIdentifier: "tvos.feedback.globalNotConfirmed")
     }
 

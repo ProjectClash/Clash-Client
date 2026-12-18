@@ -6,7 +6,7 @@ enum ProfilePostMergeScriptOwnershipError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .duplicateWriters:
-            return "Migrate the previous app-wide script before enabling a profile script."
+            return "Move your old app-wide script first, then turn this on."
         }
     }
 }

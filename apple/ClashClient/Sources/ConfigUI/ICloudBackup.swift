@@ -57,9 +57,9 @@ struct ICloudBackupStore {
         var errorDescription: String? {
             switch self {
             case .invalidEntry:
-                return "That iCloud backup is no longer available. Refresh the list and try again."
+                return "This backup is gone. Refresh the list and choose another one."
             case .readOnlyVersion:
-                return "Previous iCloud versions cannot be deleted directly. Restore one or keep a conflict copy instead."
+                return "Older versions can’t be deleted. You can restore one or save it as a copy."
             }
         }
     }

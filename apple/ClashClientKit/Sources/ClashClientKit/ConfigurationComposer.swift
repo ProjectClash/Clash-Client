@@ -83,12 +83,15 @@ public enum ConfigurationCompositionError: LocalizedError, Equatable {
              
              
              
-            return "These rules work only in their original configuration, so choose Original or another scheme under Rule Scheme."
+            return "These rules only work with the profile they came from. In Rule Scheme, choose Original Configuration or another scheme."
         case .rulesCannotLeaveTheOriginal:
-            return "These rules work only in their original configuration and can't be saved as a rule scheme."
-        case .duplicateSource: return "A source was selected more than once."
-        case .invalidDocument: return "A selected source is not a configuration object."
-        case .duplicateName: return "Two entries in one source share a name. Rename one of them."
+            return "These rules only work with the profile they came from, so they can’t be saved as a scheme."
+        case .duplicateSource: return "The same source is selected twice. Remove one."
+        case .invalidDocument: return "One of the sources you chose can’t be used. Remove it and try again."
+        case .duplicateName(_, let name):
+             
+             
+            return String(format: "Two items are both named \u{201C}%@\u{201D}. Rename one.", name)
         case .unresolvedDependency(_, let name):
              
              

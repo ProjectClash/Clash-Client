@@ -65,15 +65,15 @@ struct ConfigurationTextEditRefusal: LocalizedError, Equatable, Sendable {
      
     var errorDescription: String? {
         switch code {
-        case .anchor: return "This part uses YAML anchors or aliases. Edit it in the source."
+        case .anchor: return "This part can’t be edited here. Edit the source instead."
         case .encrypted: return "This configuration is encrypted. Edit it in the source."
-        case .multiDocument: return "This file holds more than one YAML document. Edit it in the source."
+        case .multiDocument: return "This profile can’t be edited here. Edit its source instead."
         case .notFound: return "That item is no longer in the configuration."
         case .typeMismatch: return "That item is not the kind of value this change is for."
         case .unsupportedStyle: return "This part is written in a way the editor cannot change safely. Edit it in the source."
         case .invalidRequest: return "The configuration cannot take this change."
         case .unsafeEdit: return "This change would reach further than it should, so nothing was saved. Edit it in the source."
-        case .unsafeReference: return "A place that names it cannot be rewritten safely, so nothing was renamed. Edit it in the source."
+        case .unsafeReference: return "Not renamed. Rename it in the source instead."
         case nil: return "The core refused this change."
         }
     }
@@ -290,7 +290,7 @@ enum ConfigurationTextEditing {
             if (error as Error) is CancellationError { throw CancellationError() }
             throw error
         }
-        guard let box else { throw ConfigTransformsError.bridgeReturnedNil(operation) }
+        guard let box else { throw ConfigTransformsError.nilResult(operation) }
         return box.value
     }
 

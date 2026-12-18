@@ -32,11 +32,11 @@ enum UDPEgressDiagnosis {
         let named = outbound.trimmingCharacters(in: .whitespacesAndNewlines)
         if message.contains(refusal) {
             return named.isEmpty
-                ? "The line this traffic took does not carry UDP. HTTP and HTTPS proxies have no UDP transport at all, and Shadowsocks or Trojan lines can have it switched off. Pick a UDP-capable outbound and test again."
+                ? "This node doesn’t support UDP. Choose another one and test again."
                 : "\(named) does not carry UDP. HTTP and HTTPS proxies have no UDP transport at all, and Shadowsocks or Trojan lines can have it switched off. Pick a UDP-capable outbound and test again."
         }
         if message.contains(quicSilence) {
-            return "HTTP/3 needs UDP, and nothing came back. The most likely reason is that the line in use does not carry UDP — HTTP and HTTPS proxies never do. Turn HTTP/3 off to measure over HTTP/1.1 and HTTP/2, or switch to a UDP-capable line."
+            return "No reply. This node probably doesn’t support UDP. Choose another one, or turn off HTTP/3 and test again."
         }
         return nil
     }

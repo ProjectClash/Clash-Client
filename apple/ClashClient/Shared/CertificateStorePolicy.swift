@@ -55,7 +55,7 @@ enum CertificateStorePolicy {
      
     static func title(for value: String) -> String {
         switch normalized(value) {
-        case "system": "System (explicit)"
+        case "system": "System"
         case "mozilla": "Mozilla bundle"
         case "chrome": "Chrome bundle"
         case "none": "None"
@@ -68,15 +68,15 @@ enum CertificateStorePolicy {
     static func detail(for value: String) -> String {
         switch normalized(value) {
         case "mozilla", "chrome":
-            "Skips the system trust service on every verification. Enterprise and self-signed roots installed on this device stop being trusted."
+            "Certificates you or your company installed on this device stop working."
         case "none":
-            "Trusts nothing by default. Only for configurations that pin their own certificates."
+            "Trusts no certificates. Choose this only if your profile says which ones to trust."
         case "system":
-            "The platform's own trust, selected explicitly."
+            "Uses your system’s certificates."
         case platform:
-            "The platform's own trust. Nothing is changed."
+            "Uses your system’s certificates."
         default:
-            "Not a store the core recognises. Clash will refuse to start until this is changed."
+            "This value doesn’t work, and Clash can’t connect with it. Choose another one."
         }
     }
 }

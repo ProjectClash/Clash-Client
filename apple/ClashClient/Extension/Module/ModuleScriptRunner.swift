@@ -259,6 +259,10 @@ final class ModuleScriptRunner: ModuleScriptRunning, @unchecked Sendable {
             return .timedOut
         case .skipped(.stopped(let stop)):
             return .unavailable(reason(stop))
+        case .skipped(.lowMemory(let needed, _)):
+             
+             
+            return .lowMemory(neededBytes: needed)
         case .skipped:
              
              

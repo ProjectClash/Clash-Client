@@ -392,6 +392,16 @@ public struct ClashConnectionsView<Icon: View>: View {
     @State private var sort: ClashActivityConnectionSort =
         .recent
     @State private var keywords: Set<String> = []
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    @State private var chosenGroups: Set<String> = []
     @State private var confirmsCloseAll = false
      
      
@@ -415,6 +425,8 @@ public struct ClashConnectionsView<Icon: View>: View {
     @State private var preparedBarTotal = 0
     @State private var preparedBarSummaries: [ClashActivityChainSummary] = []
      
+    @State private var preparedGroups: [ClashActivityPolicyGroupChoice] = []
+     
      
     @State private var hasPrepared = false
      
@@ -428,6 +440,8 @@ public struct ClashConnectionsView<Icon: View>: View {
     @State private var preparedTraffic: (upload: Int64, download: Int64) = (0, 0)
     @State private var tableSelectionCount = 0
     @Environment(\.clashPushRoute) private var pushRoute
+     
+    @Environment(\.clashActivitySearch) private var activitySearch
 
     public init(
         snapshot: AppleClientSnapshot,
@@ -461,6 +475,11 @@ public struct ClashConnectionsView<Icon: View>: View {
             .task(id: isShown ? preparationKey : nil) {
                 guard isShown else { return }
                 await prepareConnections()
+            }
+             
+             
+            .onChange(of: keywords) { keywords in
+                chosenGroups = ClashActivityProjection.rememberedGroups(chosenGroups, keywords: keywords)
             }
             .clashActivityLensToolbar(active: isShown) { toolbarContent }
             .confirmationDialog(
@@ -716,6 +735,7 @@ public struct ClashConnectionsView<Icon: View>: View {
                 summaries: preparedBarSummaries,
                 total: preparedBarTotal,
                 keywords: $keywords,
+                chosen: $chosenGroups,
                 nodeSourceLabels: nodeSourceLabels
             )
             if !chainSummaries.isEmpty {
@@ -791,6 +811,7 @@ public struct ClashConnectionsView<Icon: View>: View {
         let query: String
         let sort: ClashActivityConnectionSort
         let keywords: Set<String>
+        let chosenGroups: Set<String>
     }
 
     private var preparationKey: ConnectionsPreparationKey {
@@ -818,7 +839,8 @@ public struct ClashConnectionsView<Icon: View>: View {
             decryption: decryption.finalize(),
             query: query,
             sort: sort,
-            keywords: keywords
+            keywords: keywords,
+            chosenGroups: chosenGroups
         )
     }
 
@@ -828,6 +850,9 @@ public struct ClashConnectionsView<Icon: View>: View {
         let query = query
         let sort = sort
         let keywords = keywords
+#if !os(macOS)
+        let menuGroups = chosenGroups
+#endif
         let locale = locale
          
          
@@ -840,7 +865,8 @@ public struct ClashConnectionsView<Icon: View>: View {
                 total: Int,
                 summaries: [ClashActivityChainSummary],
                 barTotal: Int,
-                barSummaries: [ClashActivityChainSummary]
+                barSummaries: [ClashActivityChainSummary],
+                groups: [ClashActivityPolicyGroupChoice]
             ) in
 #if os(macOS)
              
@@ -852,14 +878,10 @@ public struct ClashConnectionsView<Icon: View>: View {
             let outbounds = Set(values.compactMap(\.chains.first))
             let chosen = keywords.intersection(outbounds).map { $0.lowercased() }
             let projectionKeywords = keywords.subtracting(outbounds)
-#else
-            let projectionKeywords = keywords
-#endif
             let projected = ClashActivityProjection.connections(
                 values, query: query, sort: sort, keywords: projectionKeywords,
                 limit: nil
             )
-#if os(macOS)
             let unchosen = projected
             let full = chosen.isEmpty ? projected : projected.filter { connection in
                 chosen.allSatisfy { keyword in
@@ -868,7 +890,12 @@ public struct ClashConnectionsView<Icon: View>: View {
                 }
             }
 #else
-            let full = projected
+             
+             
+            let choice = ClashActivityProjection.connectionsChoosingPolicyGroup(
+                values, query: query, sort: sort, keywords: keywords, chosenGroups: menuGroups
+            )
+            let full = choice.connections
 #endif
 #if os(macOS)
              
@@ -886,7 +913,8 @@ public struct ClashConnectionsView<Icon: View>: View {
                 total: full.count,
                 summaries: ClashActivityProjection.chainSummaries(full),
                 barTotal: unchosen.count,
-                barSummaries: ClashActivityProjection.chainSummaries(unchosen)
+                barSummaries: ClashActivityProjection.chainSummaries(unchosen),
+                groups: []
             )
 #else
             return (
@@ -899,7 +927,8 @@ public struct ClashConnectionsView<Icon: View>: View {
                 total: full.count,
                 summaries: ClashActivityProjection.chainSummaries(full),
                 barTotal: 0,
-                barSummaries: []
+                barSummaries: [],
+                groups: choice.groups
             )
 #endif
         }.value
@@ -913,6 +942,22 @@ public struct ClashConnectionsView<Icon: View>: View {
         preparedSummaries = result.summaries
         preparedBarTotal = result.barTotal
         preparedBarSummaries = result.barSummaries
+        preparedGroups = result.groups
+#if !os(macOS)
+         
+         
+         
+        chosenGroups = ClashActivityProjection.rememberedGroups(
+            chosenGroups, keywords: keywords, listed: Set(result.groups.map(\.id)))
+#endif
+#if os(macOS)
+         
+         
+         
+         
+        chosenGroups = ClashActivityProjection.rememberedGroups(
+            chosenGroups, keywords: keywords, listed: ClashActivityMacFilterBar.outbounds(result.barSummaries))
+#endif
         hasPrepared = true
     }
 
@@ -1016,6 +1061,39 @@ public struct ClashConnectionsView<Icon: View>: View {
 #if !os(macOS)
                  
                  
+                 
+                Menu {
+                    Section("Policy Groups") {
+                        Picker(selection: policyGroupChoice) {
+                            Text("All").tag(String?.none)
+                            ForEach(preparedGroups) { group in
+                                Text(verbatim: "\(ClashActivityTableRow.shown(group.id, nodeSourceLabels, decrypted: chainSummaries.decryptedHops, locale: locale)) (\(group.connectionCount))")
+                                    .tag(String?.some(group.id))
+                            }
+                        } label: {
+                            Text("Policy Groups")
+                        }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                    }
+                    if let search = activitySearch {
+                        Button {
+                            search.isPresented = true
+                        } label: {
+                            Label("Search", systemImage: ClashSymbol.magnifyingglass.rawValue)
+                        }
+                        .accessibilityIdentifier("connections.filter.search")
+                    }
+                } label: {
+                    Label(
+                        "Filter",
+                        systemImage: ClashSymbol.line3HorizontalDecrease.rawValue
+                    )
+                }
+                .accessibilityIdentifier("connections.filter")
+
+                 
+                 
                 Menu {
                     Picker("Sort", selection: $sort) {
                         ForEach(
@@ -1065,6 +1143,22 @@ public struct ClashConnectionsView<Icon: View>: View {
             .clashReaderControlGroupStyle()
         }
     }
+
+#if !os(macOS)
+     
+     
+     
+    private var policyGroupChoice: Binding<String?> {
+        let names = Set(preparedGroups.map(\.id))
+        return Binding(
+            get: { keywords.intersection(names).sorted().first },
+            set: {
+                chosenGroups = $0.map { [$0] } ?? []
+                keywords = ClashActivityProjection.choosing($0, in: keywords, among: names)
+            }
+        )
+    }
+#endif
 
     private func send(_ command: ClashActivityCommand) {
         Task { @MainActor in
@@ -1412,7 +1506,7 @@ public struct ClashRequestsView<Icon: View>: View {
                     retry: { send(.refresh) }
                 )
             }
-            ClashActivityMacFilterBar(summaries: [], total: entries.count, keywords: $keywords, nodeSourceLabels: nodeSourceLabels)
+            ClashActivityMacFilterBar(summaries: [], total: entries.count, keywords: $keywords, chosen: .constant([]), nodeSourceLabels: nodeSourceLabels)
             if entries.isEmpty {
                 ScrollView {
                     ClashEmptyState(

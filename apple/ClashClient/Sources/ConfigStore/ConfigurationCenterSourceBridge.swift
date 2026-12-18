@@ -680,7 +680,7 @@ enum ConfigurationLegacyRegistration {
          
         guard !PlaintextSourceMigration.needsConversion(profile) else {
             throw PipelineError.sourceUnavailable(
-                "A required credential is missing, invalid, or conflicts with the proxy identity.")
+                "A password is missing or wrong. Fill it in and try again.")
         }
         let yaml = try String(contentsOf: ProfileSourceStore.runnableURL(workingDirectory: workingDir,
             profileID: profile.id), encoding: .utf8)
@@ -1724,14 +1724,14 @@ enum ConfigurationCollectionContentBridge {
         } else if collection.type == "file" {
             guard let path = collection.location,
                   let value = source.resourceFiles?[path] ?? source.resourceFiles?[URL(fileURLWithPath: path).lastPathComponent] else {
-                result.notes = ["The collection file is missing. Import its companion file again from the source."]; return result
+                result.notes = ["A file is missing. Import it again in the source."]; return result
             }
             data = value
         } else {
             guard cache != nil, let bytes = try? Data(contentsOf: dir.appendingPathComponent(cache?.payloadFile ?? "payload"), options: .mappedIfSafe) else {
                 result.notes = [entry.id.kind == .rules
-                    ? "The rules are at a link. Use Update Source to download and view them."
-                    : "The nodes are at a link. Use Update Source to download and view them."]
+                    ? "Choose Update Source to see the rules."
+                    : "Choose Update Source to see the nodes."]
                 return result
             }
             data = bytes

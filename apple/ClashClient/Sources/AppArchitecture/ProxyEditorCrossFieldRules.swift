@@ -78,7 +78,7 @@ enum ProxyEditorCrossFieldRules {
             let tcpOnly = ["shadow-tls-opts", "restls-opts", "jls-opts"]
             if let container = tcpOnly.first(where: { hasObject($0) }) {
                 found.append(Violation(
-                    message: "This security layer needs a TCP transport. Change the network, or remove the layer.",
+                    message: "This layer only works over TCP. Choose another transport, or remove the layer.",
                     key: container
                 ))
             }
@@ -115,7 +115,7 @@ enum ProxyEditorCrossFieldRules {
            nested("ss-opts", "enabled") == "true",
            nested("ss-opts", "password").isEmpty {
             found.append(Violation(
-                message: "The Shadowsocks layer needs a password. Set one, or turn the layer off.",
+                message: "Enter a password for the Shadowsocks layer, or turn it off.",
                 key: "ss-opts"
             ))
         }
@@ -131,7 +131,7 @@ enum ProxyEditorCrossFieldRules {
         if keypairIsTLS,
            !value("certificate").isEmpty != !value("private-key").isEmpty {
             found.append(Violation(
-                message: "A client certificate needs its private key. Set both, or clear both.",
+                message: "Fill in both the certificate and the private key, or neither.",
                 key: value("certificate").isEmpty ? "certificate" : "private-key"
             ))
         }
@@ -143,7 +143,7 @@ enum ProxyEditorCrossFieldRules {
             let cert = value("cert"), key = value("key")
             if !cert.isEmpty != !key.isEmpty {
                 found.append(Violation(
-                    message: "OpenVPN needs the certificate and its key together. Set both, or clear both.",
+                    message: "Fill in both the certificate and the private key, or neither.",
                     key: cert.isEmpty ? "cert" : "key"
                 ))
             } else if cert.isEmpty, value("username").isEmpty {
@@ -151,7 +151,7 @@ enum ProxyEditorCrossFieldRules {
                      
                      
                      
-                    message: "OpenVPN needs either a certificate and key, or a username.",
+                    message: "Fill in a certificate and private key, or a username.",
                     key: "username"
                 ))
             }
@@ -169,8 +169,8 @@ enum ProxyEditorCrossFieldRules {
             if !alpn.isEmpty, !alpn.contains(required) {
                 found.append(Violation(
                     message: usesQUIC
-                        ? "With QUIC on, this proxy needs h3 among its ALPN protocols. Add it, or clear the list."
-                        : "This proxy needs h2 among its ALPN protocols. Add it, clear the list, or turn QUIC on.",
+                        ? "With QUIC on, ALPN has to include h3. Add it, or clear ALPN."
+                        : "ALPN has to include h2. Add it, clear ALPN, or turn on QUIC.",
                     key: "alpn"
                 ))
             }
@@ -181,7 +181,7 @@ enum ProxyEditorCrossFieldRules {
            let low = Int(value("padding-min")), let high = Int(value("padding-max")),
            high < low {
             found.append(Violation(
-                message: "The maximum padding cannot be smaller than the minimum.",
+                message: "The maximum padding can’t be smaller than the minimum.",
                 key: "padding-max"
             ))
         }
@@ -192,7 +192,7 @@ enum ProxyEditorCrossFieldRules {
         if typeID == "sudoku", hasObject("httpmask"),
            !value("http-mask-mode").isEmpty || !value("http-mask-host").isEmpty {
             found.append(Violation(
-                message: "The HTTP mask options replace the separate HTTP mask rows. Use one or the other.",
+                message: "HTTP masking is filled in twice. Keep either the options here or the separate rows.",
                 key: "httpmask"
             ))
         }
@@ -203,7 +203,7 @@ enum ProxyEditorCrossFieldRules {
            !value("obfs").isEmpty,
            value("obfs-password").isEmpty {
             found.append(Violation(
-                message: "Obfuscation needs its password. Set one, or clear the obfuscation.",
+                message: "Enter a password for obfuscation, or turn it off.",
                 key: "obfs-password"
             ))
         }
@@ -214,7 +214,7 @@ enum ProxyEditorCrossFieldRules {
             let version = Int(value("version")) ?? 1
             if version < 3 {
                 found.append(Violation(
-                    message: "Snell carries UDP from version 3. Raise the version, or turn UDP off.",
+                    message: "Snell supports UDP from version 3. Choose a newer version, or turn off UDP.",
                     key: "version"
                 ))
             }
@@ -227,7 +227,7 @@ enum ProxyEditorCrossFieldRules {
         if typeID == "hysteria2",
            !isWritten("port"), !isWritten("ports") {
             found.append(Violation(
-                message: "Hysteria 2 needs a port, or a port range to hop across.",
+                message: "Enter a port or port range.",
                 key: "port"
             ))
         }
@@ -248,7 +248,7 @@ enum ProxyEditorCrossFieldRules {
         if typeID == "masque", value("network") != "h3-l4proxy",
            value("ip").isEmpty, value("ipv6").isEmpty {
             found.append(Violation(
-                message: "MASQUE needs a local address. Give it an IPv4 address or an IPv6 address.",
+                message: "Enter a local address. IPv4 or IPv6 both work.",
                 key: "ip"
             ))
         }
@@ -266,7 +266,7 @@ enum ProxyEditorCrossFieldRules {
         if typeID == "openvpn",
            !value("tls-auth").isEmpty, !value("tls-crypt").isEmpty {
             found.append(Violation(
-                message: "OpenVPN takes tls-auth or tls-crypt, not both. Clear one of them.",
+                message: "Fill in either tls-auth or tls-crypt, not both.",
                 key: "tls-crypt"
             ))
         }
@@ -276,7 +276,7 @@ enum ProxyEditorCrossFieldRules {
         if typeID == "openvpn", !value("tls-crypt-v2").isEmpty,
            !value("tls-auth").isEmpty || !value("tls-crypt").isEmpty {
             found.append(Violation(
-                message: "OpenVPN takes tls-crypt-v2 on its own. Clear tls-auth and tls-crypt.",
+                message: "With tls-crypt-v2, leave tls-auth and tls-crypt empty.",
                 key: "tls-crypt-v2"
             ))
         }
@@ -287,7 +287,7 @@ enum ProxyEditorCrossFieldRules {
            !value("private-key-passphrase").isEmpty,
            value("private-key").isEmpty {
             found.append(Violation(
-                message: "A passphrase needs the private key it unlocks.",
+                message: "Enter the private key that goes with this passphrase.",
                 key: "private-key"
             ))
         }
@@ -296,7 +296,7 @@ enum ProxyEditorCrossFieldRules {
         if typeID == "masque", let timeout = Int(value("handshake-timeout")),
            timeout < 0 {
             found.append(Violation(
-                message: "The handshake timeout cannot be negative.",
+                message: "For the handshake timeout, enter 0 or more.",
                 key: "handshake-timeout"
             ))
         }
@@ -310,7 +310,7 @@ enum ProxyEditorCrossFieldRules {
                     .filter { !$0.isEmpty }
                 if parts.count != 3 {
                     found.append(Violation(
-                        message: "Reserved takes exactly three bytes.",
+                        message: "Enter three numbers for Reserved, or clear it.",
                         key: "reserved"
                     ))
                 }
@@ -325,7 +325,7 @@ enum ProxyEditorCrossFieldRules {
             let high = Int(value("obfs-max-packet-size")) ?? 0
             if (low > 0 || high > 0), low <= 0 || high < low {
                 found.append(Violation(
-                    message: "The obfuscation packet sizes need a positive minimum and a maximum no smaller than it.",
+                    message: "For the obfuscation packet size, the minimum has to be above 0, and the maximum can’t be smaller.",
                     key: "obfs-max-packet-size"
                 ))
             }
@@ -338,14 +338,14 @@ enum ProxyEditorCrossFieldRules {
             let allowed = elementLists("peers", "allowed-ips")
             if allowed.contains(where: { $0.isEmpty }) {
                 found.append(Violation(
-                    message: "Every WireGuard peer needs its allowed IPs. Fill them in, or remove the peer.",
+                    message: "Fill in allowed-ips for every WireGuard peer, or delete the ones you don’t use.",
                     key: "peers"
                 ))
             }
             let reserved = elementLists("peers", "reserved")
             if reserved.contains(where: { !$0.isEmpty && $0.count != 3 }) {
                 found.append(Violation(
-                    message: "A WireGuard peer's reserved value is exactly three bytes. Give it three, or clear it.",
+                    message: "Enter three numbers for Reserved, or clear it.",
                     key: "peers"
                 ))
             }
@@ -359,7 +359,7 @@ enum ProxyEditorCrossFieldRules {
         if typeID == "wireguard",
            value("ip").isEmpty, value("ipv6").isEmpty {
             found.append(Violation(
-                message: "WireGuard needs a local address. Give it an IPv4 address, an IPv6 address, or both.",
+                message: "Enter a local address. IPv4 or IPv6 both work.",
                 key: "ip"
             ))
         }
@@ -378,8 +378,8 @@ enum ProxyEditorCrossFieldRules {
             if !expected.isEmpty, !expected.contains(mode) {
                 found.append(Violation(
                     message: mode.isEmpty
-                        ? "This plugin needs a mode. Choose one under plugin-opts."
-                        : "This plugin does not run in that mode. Choose another under plugin-opts.",
+                        ? "Choose a mode for the plugin in plugin-opts."
+                        : "This plugin can’t use that mode. Choose another one in plugin-opts.",
                     key: "plugin-opts"
                 ))
             }
@@ -419,12 +419,12 @@ enum ProxyEditorCrossFieldRules {
             let range = isWritten("port-range")
             if !port, !range {
                 found.append(Violation(
-                    message: "Mieru needs a port or a port range. Fill in one of them.",
+                    message: "Enter a port or port range.",
                     key: "port"
                 ))
             } else if port, range {
                 found.append(Violation(
-                    message: "Mieru takes a port or a port range, not both. Clear one of them.",
+                    message: "Fill in either the port or the port range, not both.",
                     key: "port-range"
                 ))
             }
@@ -453,15 +453,15 @@ enum ProxyEditorCrossFieldRules {
          
         case "shadow-tls":
             required = ["host"]
-            message = "Shadow-TLS needs a host. Open the obfuscation options and fill it in."
+            message = "Fill in host in the obfuscation options."
          
         case "restls":
             required = ["password", "host", "version-hint"]
-            message = "RESTLS needs a password, a host and a version hint. Open the obfuscation options and fill them in."
+            message = "Fill in password, host, and version-hint in the obfuscation options."
          
         case "jls":
             required = ["host", "username", "password"]
-            message = "JLS needs a host, a username and a password. Open the obfuscation options and fill them in."
+            message = "Fill in host, username, and password in the obfuscation options."
         default:
             return []
         }

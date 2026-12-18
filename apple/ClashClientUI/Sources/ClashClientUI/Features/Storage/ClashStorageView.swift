@@ -40,7 +40,7 @@ public enum ClashStorageArea: String, CaseIterable, Codable, Identifiable, Senda
      
     public var unreclaimableReason: String? {
         switch self {
-        case .library: "The library removes its own unused data whenever it is written."
+        case .library: "What’s no longer used is cleaned up automatically."
         case .providerCaches: "The core clears this cache each time it starts."
         case .other: "The core's own working files and the downloaded dashboard."
         case .configurations, .geodata, .compiledGeodata, .logs, .temporary: nil
@@ -201,7 +201,7 @@ public struct ClashStorageView: View {
                 }
             } footer: {
                 Text(clash: .copy(
-                    "Removes configurations no longer listed, superseded revisions and downloads, log files from earlier days, and temporary files. Data any configuration still uses is never touched."
+                    "Clears old versions, old logs, temporary files, and profiles you’ve already deleted. Nothing in use is touched."
                 ))
             }
 
@@ -236,7 +236,7 @@ public struct ClashStorageView: View {
                     Text(clash: .copy(
                         tunnelIsRunning
                             ? "Disconnect first to reset local data."
-                            : "Deletes every configuration, module, certificate, setting, and stored credential on this device. Any certificate you installed is no longer used; create, install, and trust a new one. The VPN configuration in Settings and your iCloud backups stay."
+                            : "Deletes every profile, module, certificate, setting, and password on this device. You’ll need to install a new certificate. The VPN in system settings and your iCloud backups stay."
                     ))
                 }
             }
@@ -259,7 +259,7 @@ public struct ClashStorageView: View {
             }
         } message: {
             Text(clash: .copy(
-                "Deletes every configuration, module, certificate, setting, and stored credential on this device. Any certificate you installed is no longer used; create, install, and trust a new one. The VPN configuration in Settings and your iCloud backups stay. Clash starts over as on first launch."
+                "Deletes every profile, module, certificate, setting, and password on this device. You’ll need to install a new certificate. The VPN in system settings and your iCloud backups stay. Clash will be like new."
             ))
         }
     }
@@ -323,7 +323,7 @@ public struct ClashStorageView: View {
      
     private func unreclaimableReason(for row: ClashStorageRow) -> String? {
         if row.area == .compiledGeodata, tunnelIsRunning {
-            return "Disconnect first to clean up compiled geo data."
+            return "Disconnect first, then clean up."
         }
         return row.area.unreclaimableReason
     }

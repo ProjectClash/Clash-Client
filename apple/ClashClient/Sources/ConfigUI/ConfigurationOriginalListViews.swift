@@ -261,7 +261,7 @@ struct ConfigurationKeptRulesView: View {
         .onDisappear { pager.close() }
     }
 
-    static let note: ClashDisplayText = .copy("These rules are too many to edit one by one here. They run as written in the configuration's file.")
+    static let note: ClashDisplayText = .copy("Too many rules to edit one by one here. They all still work.")
 }
 
  
@@ -657,7 +657,7 @@ struct ConfigurationOriginalProxyProvidersView: View {
                 } header: {
                     Text(clash: .copy("Node Library"))
                 } footer: {
-                    Text(clash: .copy("A link is added whole, and this configuration downloads it from the link itself: editing the link's nodes in the Node Library does not reach it here. To take single nodes, use Proxies."))
+                    Text(clash: .copy("The whole link is added and updates by itself. Edits you make to its nodes in Node Library don’t show up here. To add only a few nodes, use Proxies."))
                 }
             }
             Section {

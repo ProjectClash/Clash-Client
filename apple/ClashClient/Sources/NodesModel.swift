@@ -17,6 +17,13 @@ struct ProxyGroup: Identifiable, Equatable {
      
      
     let memberPlaceholderTypes: [String: String]
+     
+     
+     
+     
+     
+     
+    let memberLoginURLs: [String: URL]
     let configurationDetails: ProxyGroupConfigurationDetails?
      
     let hidden: Bool
@@ -62,14 +69,27 @@ struct ProxyGroup: Identifiable, Equatable {
      
      
      
+    let readThrough: Int
+     
+     
+     
+     
+     
+     
+     
     let listsEveryGroup: Bool
     var id: String { name }
      
-    var hasEveryMember: Bool { members.count + hiddenMembers.count >= memberTotal }
+    var hasEveryMember: Bool { members.count + hiddenMembers.count + repeatedPlaces >= memberTotal }
+     
+    private var repeatedPlaces: Int {
+        max(0, readThrough - (members.count - outOfPlace.count) - hiddenMembers.count)
+    }
      
     var carriedSelection: String? { outOfPlace.contains(now) ? now : nil }
      
-    var shownMemberTotal: Int { max(memberTotal - hiddenMembers.count, members.count) }
+     
+    var shownMemberTotal: Int { max(memberTotal - hiddenMembers.count - repeatedPlaces, members.count) }
      
      
     var isEmpty: Bool { hasEveryMember && (emptyFallback.map { members == [$0] } ?? false) }
@@ -167,6 +187,7 @@ struct ProxyGroup: Identifiable, Equatable {
          memberGroupNames: Set<String> = [],
          memberResolvedNames: [String: String] = [:],
          memberPlaceholderTypes: [String: String] = [:],
+         memberLoginURLs: [String: URL] = [:],
          configurationDetails: ProxyGroupConfigurationDetails? = nil,
          hidden: Bool = false,
          testURL: String? = nil,
@@ -176,13 +197,18 @@ struct ProxyGroup: Identifiable, Equatable {
          memberTotal: Int? = nil,
          hiddenMembers: Set<String> = [],
          outOfPlace: Set<String> = [],
+         readThrough: Int? = nil,
          listsEveryGroup: Bool = false) {
-        self.memberTotal = max(memberTotal ?? members.count + hiddenMembers.count, members.count + hiddenMembers.count)
         self.hiddenMembers = hiddenMembers
-        self.outOfPlace = outOfPlace.intersection(members)
+        let listedOutOfPlace = outOfPlace.intersection(members)
+        let through = readThrough ?? members.count - listedOutOfPlace.count + hiddenMembers.count
+        self.outOfPlace = listedOutOfPlace
+        self.readThrough = through
+        self.memberTotal = max(memberTotal ?? 0, members.count + hiddenMembers.count, through)
         self.listsEveryGroup = listsEveryGroup
         self.hidden = hidden
         self.memberPlaceholderTypes = memberPlaceholderTypes
+        self.memberLoginURLs = memberLoginURLs
         self.testURL = testURL
         self.iconURL = iconURL
         self.emptyFallback = emptyFallback
@@ -202,6 +228,11 @@ struct ProxyGroup: Identifiable, Equatable {
 @MainActor
 protocol NodesCommanding: AnyObject, Sendable {
     var isConnected: Bool { get }
+     
+     
+     
+     
+    var tunnelIsUp: Bool { get }
      
      
      
@@ -236,6 +267,12 @@ protocol NodesCommanding: AnyObject, Sendable {
      
      
     func closeConnectionsMoved(by picks: [ProxyGroupPick]) async
+     
+     
+     
+     
+     
+    func closeConnectionsMoved(by picks: [ProxyGroupPick], whileRuns expect: ExpectedConfigurationGate.Revision) async -> Bool
     func reconnectAfterRuntimeChange()
      
      
@@ -281,6 +318,42 @@ protocol NodesCommanding: AnyObject, Sendable {
      
      
     func nodesProviderReadings(named name: String, since: Int64) async -> [String: Int]?
+     
+     
+     
+     
+     
+    var checksSelections: Bool { get }
+     
+     
+     
+     
+    var proxiesRunning: ExpectedConfigurationGate.Running { get }
+     
+    func whatRuns() async -> ExpectedConfigurationGate.Running
+     
+     
+     
+    func select(group: String, name: String, expect: ExpectedConfigurationGate.Revision) async -> Bool
+     
+    func unfix(group: String, expect: ExpectedConfigurationGate.Revision) async -> Bool
+}
+
+extension NodesCommanding {
+    var checksSelections: Bool { false }
+    var proxiesRunning: ExpectedConfigurationGate.Running { .notSaid }
+    func whatRuns() async -> ExpectedConfigurationGate.Running { .notSaid }
+    func closeConnectionsMoved(by picks: [ProxyGroupPick], whileRuns expect: ExpectedConfigurationGate.Revision) async -> Bool {
+        guard await whatRuns() == .runs(expect) else { return false }
+        await closeConnectionsMoved(by: picks)
+        return true
+    }
+    func select(group: String, name: String, expect: ExpectedConfigurationGate.Revision) async -> Bool {
+        await select(group: group, name: name)
+    }
+    func unfix(group: String, expect: ExpectedConfigurationGate.Revision) async -> Bool {
+        await unfix(group: group)
+    }
 }
 
  
@@ -301,6 +374,10 @@ enum SelectionFailure: Equatable, Sendable {
      
      
     case notHeld
+     
+     
+     
+    case anotherRuns
 }
 
  
@@ -439,6 +516,7 @@ extension ClashCommandClient: NodesCommanding {
 extension NodesCommanding {
      
     var isReopeningControlSession: Bool { false }
+    var tunnelIsUp: Bool { isConnected }
     var coreSession: String? { nil }
 
     func extensionFootprintBytes() async -> Int64 { 0 }
@@ -469,17 +547,308 @@ extension JSONEncoder {
 struct NodesRuntimeIdentity: Equatable {
     let profileID: String
     let revision: String
+     
+     
+     
+     
+     
+     
+    var confirmed = true
+     
+     
+     
+    var awaited = true
+     
+     
+     
+    var awaitedUntil: Date?
+
+    init(profileID: String, revision: String, confirmed: Bool = true) {
+        self.profileID = profileID
+        self.revision = revision
+        self.confirmed = confirmed
+    }
+
+    static func == (lhs: NodesRuntimeIdentity, rhs: NodesRuntimeIdentity) -> Bool {
+        lhs.profileID == rhs.profileID && lhs.revision == rhs.revision
+    }
 
     static func load() -> NodesRuntimeIdentity? {
-        guard let container = ClashAppIdentifiers.appGroupContainer,
-        let store = try? ConfigResourceStore(containerURL: container),
-        let pointer = try? store.activeIdentity() else {
-            return nil
+        load(from: ClashAppIdentifiers.appGroupContainer, now: Date())
+    }
+
+     
+    static func load(from container: URL?, now: Date) -> NodesRuntimeIdentity? {
+        guard let container else { return nil }
+        let record = StartupOutcomeRecord.read(from: container)
+        guard let store = try? ConfigResourceStore(containerURL: container),
+              let pointer = try? store.activeIdentity() else {
+            return running(published: nil, record: record, publishedAt: nil, now: now)
         }
-        return NodesRuntimeIdentity(
-            profileID: pointer.profileID,
-            revision: pointer.revision
+        return running(published: pointer, record: record, publishedAt: store.activePointerWrittenAt(), now: now)
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    static let unconfirmedGrace: TimeInterval = 30
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    static func running(published: ActiveConfigurationPointer?, record: StartupOutcomeRecord?,
+                        publishedAt: Date?, now: Date) -> NodesRuntimeIdentity? {
+        guard let published else {
+             
+             
+             
+             
+             
+            return record?.running.map { NodesRuntimeIdentity(profileID: $0.profileID, revision: $0.revision) }
+        }
+        guard let identity = running(published: published, record: record) else { return nil }
+        guard !identity.confirmed else { return identity }
+        if let publishedAt {
+            let waited = now.timeIntervalSince(publishedAt)
+            if waited >= 0, waited < unconfirmedGrace {
+                var awaited = identity
+                awaited.awaitedUntil = publishedAt.addingTimeInterval(unconfirmedGrace)
+                return awaited
+            }
+        }
+        if let named = record?.running {
+            let running = NodesRuntimeIdentity(profileID: named.profileID, revision: named.revision)
+            notePastTheWait(identity, reading: #"\#(named.profileID)/\#(named.revision), the configuration the extension last named"#,
+                            record: record, publishedAt: publishedAt)
+            return running
+        }
+        notePastTheWait(identity, reading: #"nothing: what runs is not known until the tunnel names it"#, record: record, publishedAt: publishedAt)
+        var notKnown = identity
+        notKnown.awaited = false
+        return notKnown
+    }
+
+    private static let pastTheGraceLock = NSLock()
+     
+     
+     
+    nonisolated(unsafe) private static var pastTheWaitNoted: String?
+     
+     
+    nonisolated(unsafe) static var pastTheWaitLine: (String) -> Void = { FrameLogFile.append($0) }
+
+     
+     
+     
+    private static func notePastTheWait(_ identity: NodesRuntimeIdentity, reading: String,
+                                        record: StartupOutcomeRecord?, publishedAt: Date?) {
+        pastTheGraceLock.lock()
+        let noted = "\(identity.profileID)/\(identity.revision) \(reading)"
+        let first = pastTheWaitNoted != noted
+        if first { pastTheWaitNoted = noted }
+        pastTheGraceLock.unlock()
+        guard first else { return }
+        let recorded = record.map {
+            "\($0.operation ?? "-") \($0.outcome) requested=\($0.requested.map { "\($0.profileID)/\($0.revision)" } ?? "-") "
+                + "running=\($0.running.map { "\($0.profileID)/\($0.revision)" } ?? "-") at=\($0.at.map { "\($0)" } ?? "-")"
+        } ?? "none"
+        pastTheWaitLine(
+            "selection target: no record of \(identity.profileID)/\(identity.revision) within \(Int(unconfirmedGrace))s "
+                + "of its publication (published at \(publishedAt.map { "\($0)" } ?? "unknown")); reading \(reading). record: \(recorded)"
         )
+    }
+
+    static func running(published: ActiveConfigurationPointer?, record: StartupOutcomeRecord?) -> NodesRuntimeIdentity? {
+        guard let published else { return nil }
+        guard let record, record.requested?.profileID == published.profileID,
+              record.requested?.revision == published.revision else {
+            return NodesRuntimeIdentity(profileID: published.profileID, revision: published.revision, confirmed: false)
+        }
+        if record.runsPreviousRevision {
+            guard let running = record.running else {
+                return NodesRuntimeIdentity(profileID: published.profileID, revision: published.revision, confirmed: false)
+            }
+            return NodesRuntimeIdentity(profileID: running.profileID, revision: running.revision)
+        }
+        return NodesRuntimeIdentity(profileID: published.profileID, revision: published.revision,
+                                    confirmed: record.outcome == .started || record.outcome == .reloaded)
+    }
+}
+
+ 
+ 
+ 
+ 
+enum SelectionTarget: Equatable {
+     
+     
+    case running(NodesRuntimeIdentity)
+     
+     
+    case unconfirmed
+     
+     
+     
+     
+    case notKnown
+     
+    case offline(profileID: String)
+     
+     
+    case unknown
+
+     
+    var profileID: String? {
+        switch self {
+        case .running(let identity): identity.profileID
+        case .offline(let profileID): profileID
+        case .unconfirmed, .notKnown, .unknown: nil
+        }
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+enum SelectionOperationTarget: Equatable {
+    case running(ExpectedConfigurationGate.Revision)
+    case offline(profileID: String)
+    case notKnown
+}
+
+ 
+struct SelectionOperation: Equatable {
+    let target: SelectionOperationTarget
+    let group: String
+     
+     
+     
+    let sequence: UInt64
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+enum SelectionsReplayed {
+     
+    static let defaultsKey = "nodes.selections.writtenPerConfiguration"
+
+     
+     
+    static func done(profileID: String, core: String, in defaults: UserDefaults?) -> Bool {
+        guard let defaults else { return true }
+        return (defaults.dictionary(forKey: defaultsKey) as? [String: String])?[profileID] == core
+    }
+
+    static func markDone(profileID: String, core: String, in defaults: UserDefaults?) {
+        guard let defaults else { return }
+        var written = (defaults.dictionary(forKey: defaultsKey) as? [String: String]) ?? [:]
+        written[profileID] = core
+        defaults.set(written, forKey: defaultsKey)
+    }
+
+     
+     
+     
+    enum Written: Equatable {
+        case none
+        case every
+        case groups(Set<String>)
+    }
+
+     
+     
+     
+    static let groupsDefaultsKey = "nodes.selections.writtenGroupsPerConfiguration"
+
+    static func written(profileID: String, core: String, in defaults: UserDefaults?) -> Written {
+         
+        guard let defaults else { return .every }
+         
+         
+        if let mark = defaults.dictionary(forKey: groupsDefaultsKey)?[profileID] as? [String: Any],
+           mark["core"] as? String == core {
+            return .groups(Set(mark["groups"] as? [String] ?? []))
+        }
+        return done(profileID: profileID, core: core, in: defaults) ? .every : .none
+    }
+
+    static func markWritten(_ groups: Set<String>, profileID: String, core: String, in defaults: UserDefaults?) {
+        guard let defaults else { return }
+        var marks = defaults.dictionary(forKey: groupsDefaultsKey) ?? [:]
+        marks[profileID] = ["core": core, "groups": groups.sorted()]
+        defaults.set(marks, forKey: groupsDefaultsKey)
+    }
+
+     
+     
+     
+    static func noteWritten(_ group: String, profileID: String, core: String, in defaults: UserDefaults?) {
+        guard case .groups(let groups) = written(profileID: profileID, core: core, in: defaults),
+              !groups.contains(group) else { return }
+        markWritten(groups.union([group]), profileID: profileID, core: core, in: defaults)
+    }
+}
+
+extension SelectionsReplayed.Written {
+     
+    func covers(_ group: String) -> Bool {
+        switch self {
+        case .none: false
+        case .every: true
+        case .groups(let groups): groups.contains(group)
+        }
     }
 }
 
@@ -545,7 +914,7 @@ enum ConfigurationSections {
               let outline = try? JSONDecoder().decode(Outline.self, from: Data(json.utf8)), outline.ok
         else { return nil }
         guard let section = outline.sections?.first(where: { $0.key == key }), let items = section.items else { return [] }
-        let lines = yaml.split(separator: "\n", omittingEmptySubsequences: false)
+        let lines = TopLevelYAMLSections.lines(of: yaml)
         return items.compactMap { item in
             guard item.start >= 1, item.end <= lines.count, item.start <= item.end else { return nil }
             let text = lines[(item.start - 1)...(item.end - 1)].joined(separator: "\n")
@@ -570,9 +939,9 @@ enum ConfigurationSections {
         var from = yaml.startIndex
         while let key = yaml.range(of: "proxies:", range: from..<yaml.endIndex) {
             from = key.upperBound
-            guard key.lowerBound == yaml.startIndex || yaml[yaml.index(before: key.lowerBound)] == "\n" else { continue }
-            var lines = yaml[key.upperBound...].split(separator: "\n", maxSplits: 64, omittingEmptySubsequences: false)
-                .makeIterator()
+             
+            guard key.lowerBound == yaml.startIndex || yaml[yaml.index(before: key.lowerBound)].isNewline else { continue }
+            var lines = TopLevelYAMLSections.lines(of: yaml[key.upperBound...], maxSplits: 64).makeIterator()
             let inline = (lines.next() ?? "").trimmingCharacters(in: .whitespaces)
             if !inline.isEmpty, !inline.hasPrefix("#") {
                  
@@ -652,7 +1021,7 @@ enum ConfigurationSections {
         let counts = Dictionary(dropped.map { ($0.key, $0.items?.count ?? 0) }, uniquingKeysWith: { first, _ in first })
         var kept: [Substring] = []
         var lineNumber = 0
-        for line in yaml.split(separator: "\n", omittingEmptySubsequences: false) {
+        for line in TopLevelYAMLSections.lines(of: yaml) {
             lineNumber += 1
             if dropped.contains(where: { lineNumber >= $0.start && lineNumber <= $0.end }) { continue }
             kept.append(line)
@@ -1806,6 +2175,17 @@ enum NodeInventory {
 
      
      
+     
+     
+    static func signInLink(_ raw: Any?) -> URL? {
+        guard let text = raw as? String, let url = URL(string: text),
+              let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let host = url.host, !host.isEmpty else { return nil }
+        return url
+    }
+
+     
+     
     static func isURLRecordKey(_ key: String) -> Bool {
         ClashLatencyKey.nodeName(ofRecordKey: key) != nil
     }
@@ -2106,7 +2486,7 @@ enum NodeInventory {
             String: (
                 type: String, now: String, members: [String], hidden: Bool,
                 testURL: String?, iconURL: String?, emptyFallback: String?, fixed: String?,
-                total: Int?, outOfPlace: [String], listsEveryGroup: Bool
+                total: Int?, outOfPlace: [String], readThrough: Int, listsEveryGroup: Bool
             )
         ] = [:]
         var proxyTypes: [String: String] = [:]
@@ -2115,6 +2495,7 @@ enum NodeInventory {
          
          
         var proxyPlaceholderTypes: [String: String] = [:]
+        var proxyLoginURLs: [String: URL] = [:]
          
         var hiddenByGroup: [String: Set<String>] = [:]
         var delays: [String: Int] = [:]
@@ -2168,6 +2549,9 @@ enum NodeInventory {
             if let placeholder = proxy["placeholderType"] as? String, !placeholder.isEmpty {
                 proxyPlaceholderTypes[name] = native(placeholder)
             }
+            if let login = signInLink(proxy["loginURL"]) {
+                proxyLoginURLs[name] = login
+            }
             if let history = proxy["history"] as? [[String: Any]], let last = history.last {
                 delays[name] = last["delay"] as? Int ?? -1
             }
@@ -2175,9 +2559,9 @@ enum NodeInventory {
                 urlRecords[name] = extra
             }
             if let members = proxy["all"] as? [String] {
-                if let hidden = proxy[ModuleRouteHiding.hiddenMembersKey] as? [String], !hidden.isEmpty {
-                    hiddenByGroup[name] = Set(hidden.map(native))
-                }
+                let hidden = proxy[ModuleRouteHiding.hiddenMembersKey] as? [String] ?? []
+                if !hidden.isEmpty { hiddenByGroup[name] = Set(hidden.map(native)) }
+                let outOfPlace = proxy["outOfPlace"] as? [String] ?? []
                 let declaredURL = (proxy["testUrl"] as? String)
                     .flatMap { $0.isEmpty ? nil : native($0) }
                 let declaredIcon = (proxy["icon"] as? String)
@@ -2205,7 +2589,9 @@ enum NodeInventory {
                      
                     proxy["total"] as? Int,
                      
-                    ((proxy["outOfPlace"] as? [String]) ?? []).map(native),
+                    outOfPlace.map(native),
+                     
+                    members.count + hidden.count - outOfPlace.count,
                      
                     proxy["listsEveryGroup"] as? Bool ?? false
                 )
@@ -2239,6 +2625,10 @@ enum NodeInventory {
                 memberPlaceholderTypes: Dictionary(uniqueKeysWithValues: value.members.compactMap {
                     member in proxyPlaceholderTypes[member].map { (member, $0) }
                 }),
+                 
+                memberLoginURLs: Dictionary(uniqueKeysWithValues: value.members.compactMap {
+                    member in rawGroups[member] == nil ? proxyLoginURLs[member].map { (member, $0) } : nil
+                }),
                 configurationDetails: groupConfigurationDetailsByName[name],
                 hidden: value.hidden,
                 testURL: value.testURL,
@@ -2248,6 +2638,7 @@ enum NodeInventory {
                 memberTotal: value.total,
                 hiddenMembers: hiddenByGroup[name] ?? [],
                 outOfPlace: Set(value.outOfPlace),
+                readThrough: value.readThrough,
                  
                  
                  
@@ -2360,6 +2751,9 @@ enum NodeInventory {
                     survivors.contains($0.key)
                 },
                 memberPlaceholderTypes: group.memberPlaceholderTypes.filter {
+                    survivors.contains($0.key)
+                },
+                memberLoginURLs: group.memberLoginURLs.filter {
                     survivors.contains($0.key)
                 },
                 configurationDetails: group.configurationDetails,
@@ -2783,6 +3177,24 @@ final class NodesModel: ObservableObject {
      
     static var postSweepSelectionSyncNanoseconds: UInt64 = 11_000_000_000
     private var postSweepSelectionSync: Task<Void, Never>?
+     
+     
+     
+     
+     
+    private var signInPending: (node: String, openedAt: Date, core: String?, runtime: NodesRuntimeIdentity?)?
+    private var signInReturnRead: Task<Void, Never>?
+     
+     
+    private var signInLinksAwaited: [String: Date] = [:]
+    private var signInLinkRead: Task<Void, Never>?
+     
+    private var latencyRunsUnderWay = 0
+     
+     
+    private var followUpReads = 0
+     
+    @Published private(set) var signInsFinished = 0
     @Published private(set) var latencyCompletedCount = 0
     @Published private(set) var latencyTotalCount = 0
 
@@ -2794,7 +3206,20 @@ final class NodesModel: ObservableObject {
      
      
      
-    private var unfixesUnanswered: [String: (core: String, pin: String?)] = [:]
+     
+     
+     
+     
+    private var groupVerbs: [String: UInt64] = [:]
+     
+     
+     
+     
+     
+     
+     
+    private var unfixesUnanswered: [String: (core: String?, pin: String?, profileID: String?, running: NodesRuntimeIdentity?,
+                                             madeFor: ExpectedConfigurationGate.Revision?)] = [:]
      
      
      
@@ -2834,6 +3259,9 @@ final class NodesModel: ObservableObject {
      
     private var restoredAutomaticPinsKey: String?
     private let automaticPinsDefaults: UserDefaults?
+     
+     
+    private let selectionsCore: String
      
      
     private(set) var notesOfAnUnnamedCore = 0
@@ -2918,10 +3346,20 @@ final class NodesModel: ObservableObject {
         globalOverDirectConsent: GlobalOverDirectConsent = .shared,
          
          
-        automaticPinsDefaults: UserDefaults? = nil
+        automaticPinsDefaults: UserDefaults? = nil,
+        selectionsCore: String = AppBuildInfo.current().coreVersion,
+        waitEndSleep: @escaping @Sendable (TimeInterval) async -> Void = {
+            try? await Task.sleep(nanoseconds: UInt64(max(0, $0) * 1_000_000_000))
+        },
+         
+         
+        offlineNodeProbe: ((String, String?) async -> OfflineNodeProbe.Result)? = nil
     ) {
+        self.waitEndSleep = waitEndSleep
+        self.offlineNodeProbe = offlineNodeProbe
         self.globalOverDirectConsent = globalOverDirectConsent
         self.automaticPinsDefaults = automaticPinsDefaults
+        self.selectionsCore = selectionsCore
         self.preferences = preferences
         self.protocolDetailsLoader = protocolDetailsLoader
         self.groupConfigurationDetailsLoader = groupConfigurationDetailsLoader
@@ -2942,6 +3380,12 @@ final class NodesModel: ObservableObject {
      
      
     private let runtimeRestartGrace: TimeInterval
+     
+     
+    private let waitEndSleep: @Sendable (TimeInterval) async -> Void
+     
+     
+    private(set) var waitEndRefresh: Task<Void, Never>?
     private let memorySentryNow: @Sendable () -> UInt64
     private let memorySentrySleep: @Sendable (UInt64) async throws -> Void
      
@@ -3154,8 +3598,11 @@ final class NodesModel: ObservableObject {
             && global.membership(of: group, among: groups) != .notMember
     }
 
+     
+     
     @discardableResult
-    func select(group: String, name: String, byReader: Bool = true) async -> PickOutcome {
+    func select(group: String, name: String, byReader: Bool = true,
+                madeFor: SelectionOperationTarget? = nil) async -> PickOutcome {
          
          
          
@@ -3166,6 +3613,32 @@ final class NodesModel: ObservableObject {
               ProxyGroupControlKind(rawType: targetGroup.type).acceptsMemberChoice else { return .notSent }
         let listed = targetGroup.membership(of: name, among: groups)
         guard listed != .notMember else { return .notSent }
+         
+         
+         
+         
+         
+         
+         
+         
+         
+         
+         
+        let checked = madeFor ?? checkedOperationTarget()
+        let expect = checked.flatMap(Self.revision(of:))
+        let pickVerb = checked.map(Self.verbProfile(of:)) ?? verbProfile()
+        guard case .profile(let pickProfile) = pickVerb else {
+            ClashLogStore.shared.append("pick not made  group=\(group) -> \(name)  the configuration it belongs to is not known yet",
+                                        stream: .app, level: .warning)
+             
+             
+             
+            refuse(group: group, verb: .select, appSaid: .copy(pickVerb.refusal))
+            return .notAnswered
+        }
+         
+         
+        groupVerbs[group, default: 0] &+= 1
         let automatic = ProxyGroupControlKind(rawType: targetGroup.type).canBeUnpinned
          
          
@@ -3176,6 +3649,22 @@ final class NodesModel: ObservableObject {
          
         defer { isSwitchingProxy = false }
         let overTheChannel = command.isConnected
+         
+         
+         
+         
+         
+         
+        let madeOn = (target: selectionTarget(), core: command.coreSession)
+        func stillOnWhatThePickWasMadeIn() -> Bool {
+             
+            if let expect { return command.proxiesRunning == .runs(expect) }
+            let now = selectionTarget()
+            let same = madeOn.target == .unknown ? now == .unknown : Self.sameRunningConfiguration(madeOn.target, now)
+             
+            if let before = madeOn.core, let after = command.coreSession, before != after { return false }
+            return same
+        }
         if command.isConnected {
             isSwitchingProxy = true
             let movesGlobal = byReader && pickMovesGlobal(group, command: command)
@@ -3189,11 +3678,18 @@ final class NodesModel: ObservableObject {
                     if readerGlobalPicksInFlight == 0 { globalPutHeldBackByAPick = false }
                 }
             }
+             
+            func send(_ group: String, _ name: String) async -> Bool {
+                if let expect { return await command.select(group: group, name: name, expect: expect) }
+                return await command.select(group: group, name: name)
+            }
+             
+            func refusedForAnother(_ made: Bool) -> Bool { !made && expect != nil && command.lastSelectionFailure == .anotherRuns }
             let putsAtSend = (inFlight: globalModePutsInFlight, sent: globalModePutSerial)
-            var confirmed = await command.select(
-                group: group,
-                name: name
-            )
+            var confirmed = await send(group, name)
+            if refusedForAnother(confirmed) {
+                return pickOutrunByAReload(group: group, name: name, taken: false, byReader: byReader, profileID: pickProfile)
+            }
             let crossedAPut = putsAtSend.inFlight > 0 || globalModePutsInFlight > 0 || globalModePutSerial != putsAtSend.sent
              
              
@@ -3201,15 +3697,24 @@ final class NodesModel: ObservableObject {
              
             if confirmed { noteKernelAcceptedSelection(group: group, name: name) }
             await applyInventoryOffMain(command.proxiesData, reason: .selectionReadback)
+            guard stillOnWhatThePickWasMadeIn() else {
+                return pickOutrunByAReload(group: group, name: name, taken: confirmed, byReader: byReader, profileID: pickProfile)
+            }
              
              
              
              
             if confirmed || crossedAPut, movesGlobal, group == GlobalProxySelectionPolicy.groupName,
                groups.first(where: { $0.name == group })?.holdsSelection(name) == false {
-                confirmed = await command.select(group: group, name: name)
+                confirmed = await send(group, name)
+                if refusedForAnother(confirmed) {
+                    return pickOutrunByAReload(group: group, name: name, taken: true, byReader: byReader, profileID: pickProfile)
+                }
                 if confirmed { noteKernelAcceptedSelection(group: group, name: name) }
                 await applyInventoryOffMain(command.proxiesData, reason: .selectionReadback)
+                guard stillOnWhatThePickWasMadeIn() else {
+                    return pickOutrunByAReload(group: group, name: name, taken: confirmed, byReader: byReader, profileID: pickProfile)
+                }
             }
              
              
@@ -3234,14 +3739,15 @@ final class NodesModel: ObservableObject {
                  
                  
                 let unanswered = automatic && !confirmed && command.lastSelectionFailure == .notAnswered
-                if movesGlobal { await putBackTheReadersRouteAfterAFailedPick(command: command) }
+                if movesGlobal { await putBackTheReadersRouteAfterAFailedPick(command: command, expect: expect) }
                 if letGo {
                      
                      
                      
                      
                     await leaveTheGroupOnTheCoresChoice(
-                        group, after: name, was: targetGroup.now, byReader: byReader, command: command)
+                        group, after: name, was: targetGroup.now, byReader: byReader, profileID: pickProfile,
+                        madeFor: expect, command: command)
                 } else {
                     refuse(group: group, verb: .select,
                            appSaid: .copy(outcome == .notListed ? Self.groupDoesNotListThePick : Self.notPassedToTheCore))
@@ -3272,22 +3778,32 @@ final class NodesModel: ObservableObject {
                case let globalLists = global.membership(of: group, among: groups),
                globalLists != .notMember {
                 let retargetPutsAtSend = (inFlight: globalModePutsInFlight, sent: globalModePutSerial)
-                var retargeted = await command.select(
-                    group: global.name,
-                    name: group
-                )
+                var retargeted = await send(global.name, group)
+                if refusedForAnother(retargeted) {
+                    return pickOutrunByAReload(group: group, name: name, taken: true, byReader: byReader, profileID: pickProfile)
+                }
                 let retargetCrossedAPut = retargetPutsAtSend.inFlight > 0 || globalModePutsInFlight > 0
                     || globalModePutSerial != retargetPutsAtSend.sent
                 if retargeted { noteKernelAcceptedSelection(group: global.name, name: group) }
                 await command.refreshMetadata()
                 await applyInventoryOffMain(command.proxiesData, reason: .selectionReadback)
                  
+                guard stillOnWhatThePickWasMadeIn() else {
+                    return pickOutrunByAReload(group: group, name: name, taken: true, byReader: byReader, profileID: pickProfile)
+                }
+                 
                  
                 if retargeted || retargetCrossedAPut,
                    groups.first(where: { $0.name == GlobalProxySelectionPolicy.groupName })?.holdsSelection(group) == false {
-                    retargeted = await command.select(group: global.name, name: group)
+                    retargeted = await send(global.name, group)
+                    if refusedForAnother(retargeted) {
+                        return pickOutrunByAReload(group: group, name: name, taken: true, byReader: byReader, profileID: pickProfile)
+                    }
                     if retargeted { noteKernelAcceptedSelection(group: global.name, name: group) }
                     await applyInventoryOffMain(command.proxiesData, reason: .selectionReadback)
+                    guard stillOnWhatThePickWasMadeIn() else {
+                        return pickOutrunByAReload(group: group, name: name, taken: true, byReader: byReader, profileID: pickProfile)
+                    }
                 }
                 if retargeted,
                    groups.first(where: { $0.name == GlobalProxySelectionPolicy.groupName })?.holdsSelection(group) == true {
@@ -3301,7 +3817,7 @@ final class NodesModel: ObservableObject {
                     ClashLogStore.shared.append(
                         "GLOBAL not put on group=\(group)  outcome=\(outcome)  core=\(command.lastCommandError)",
                         stream: .app, level: .warning)
-                    if movesGlobal { await putBackTheReadersRouteAfterAFailedPick(command: command) }
+                    if movesGlobal { await putBackTheReadersRouteAfterAFailedPick(command: command, expect: expect) }
                     globalSays = outcome == .notListed ? Self.globalLeavesTheGroupOut : Self.notPassedToTheCore
                 }
             }
@@ -3316,13 +3832,17 @@ final class NodesModel: ObservableObject {
         let keyBefore = automatic && overTheChannel ? automaticPinsKeyNow(command: command) : nil
         let carriesKey = automatic && overTheChannel && automaticPinsKeyIsCurrent(command: command)
         if byReader {
-            preferences?.saveSelection(group: group, proxy: name)
+            preferences?.saveSelection(group: group, proxy: name, profileID: pickProfile)
         } else {
              
              
              
              
-            preferences?.restoreSelection(group: group, proxy: name)
+            preferences?.restoreSelection(group: group, proxy: name, profileID: pickProfile)
+        }
+         
+        if overTheChannel, !automatic, let pickProfile {
+            SelectionsReplayed.noteWritten(group, profileID: pickProfile, core: selectionsCore, in: automaticPinsDefaults)
         }
         if automatic {
             if overTheChannel {
@@ -3350,8 +3870,82 @@ final class NodesModel: ObservableObject {
          
          
          
-        if command.isConnected, shouldCloseConnectionsOnSwitch() {
-            await command.closeConnectionsMoved(by: moved)
+         
+        if command.isConnected, shouldCloseConnectionsOnSwitch(), stillOnWhatThePickWasMadeIn() {
+            await closeMoved(moved, madeFor: expect, command: command)
+        }
+        return .taken
+    }
+
+     
+     
+    private var appliedProxiesRunning: ExpectedConfigurationGate.Running = .notSaid
+
+     
+     
+     
+     
+     
+    func checkedOperationTarget() -> SelectionOperationTarget? {
+        guard let command, command.checksSelections else { return nil }
+        if case .runs(let running) = appliedProxiesRunning { return .running(running) }
+        return .notKnown
+    }
+
+    nonisolated static func revision(of target: SelectionOperationTarget) -> ExpectedConfigurationGate.Revision? {
+        if case .running(let running) = target { return running }
+        return nil
+    }
+
+     
+     
+    private static func verbProfile(of target: SelectionOperationTarget) -> VerbProfile {
+        switch target {
+        case .running(let running): .profile(running.profileID)
+        case .offline(let profileID): .profile(profileID)
+        case .notKnown: .wait
+        }
+    }
+
+     
+     
+     
+    private func closeMoved(_ moved: [ProxyGroupPick], madeFor expect: ExpectedConfigurationGate.Revision?,
+                            command: NodesCommanding) async {
+        if let expect {
+            guard await command.closeConnectionsMoved(by: moved, whileRuns: expect) else {
+                ClashLogStore.shared.append(
+                    #"connections not closed  groups=\#(moved.map(\.group).joined(separator: ","))  made for \#(expect.profileID)/\#(expect.revision), another configuration runs"#,
+                    stream: .app, level: .info)
+                return
+            }
+            return
+        }
+        await command.closeConnectionsMoved(by: moved)
+    }
+
+     
+     
+     
+     
+     
+    private func pickOutrunByAReload(group: String, name: String, taken: Bool, byReader: Bool,
+                                     profileID: String?) -> PickOutcome {
+        let said = taken ? #"taken"# : #"not answered"#
+        ClashLogStore.shared.append(
+            #"pick \#(said)  group=\#(group) -> \#(name)  then another configuration ran: nothing more sent"#,
+            stream: .app, level: .warning)
+        guard taken else {
+            refuse(group: group, verb: .select, appSaid: .copy(Self.notPassedToTheCore))
+            return .notAnswered
+        }
+         
+        if let profileID {
+            if byReader {
+                preferences?.saveSelection(group: group, proxy: name, profileID: profileID)
+            } else {
+                preferences?.restoreSelection(group: group, proxy: name, profileID: profileID)
+            }
         }
         return .taken
     }
@@ -3364,8 +3958,8 @@ final class NodesModel: ObservableObject {
     func pickFromPage(group: String, member: String) {
          
          
-        let waits = picks.pick(group, member) { [weak self] group, member in
-            _ = await self?.select(group: group, name: member)
+        let waits = picks.pick(group, member) { [weak self] group, member, madeFor in
+            _ = await self?.select(group: group, name: member, madeFor: madeFor)
         }
         guard waits else { return }
          
@@ -3384,13 +3978,20 @@ final class NodesModel: ObservableObject {
      
      
      
-    private func putBackTheReadersRouteAfterAFailedPick(command: NodesCommanding) async {
+    private func putBackTheReadersRouteAfterAFailedPick(command: NodesCommanding,
+                                                        expect: ExpectedConfigurationGate.Revision?) async {
         guard globalPutHeldBackByAPick, readerGlobalPicksInFlight == 1 else { return }
         globalPutHeldBackByAPick = false
         let group = GlobalProxySelectionPolicy.groupName
         guard let wanted = readerGlobalRoute,
               groups.first(where: { $0.name == group })?.holdsSelection(wanted) == false else { return }
-        if await command.select(group: group, name: wanted) { noteKernelAcceptedSelection(group: group, name: wanted) }
+        var put: Bool
+        if let expect {
+            put = await command.select(group: group, name: wanted, expect: expect)
+        } else {
+            put = await command.select(group: group, name: wanted)
+        }
+        if put { noteKernelAcceptedSelection(group: group, name: wanted) }
         await applyInventoryOffMain(command.proxiesData, reason: .selectionReadback)
         ClashLogStore.shared.append(#"GLOBAL put back on \#(wanted)  the reader's pick did not take"#, stream: .app, level: .info)
     }
@@ -3407,8 +4008,11 @@ final class NodesModel: ObservableObject {
      
      
      
-    private func putGlobal(_ route: String, command: NodesCommanding) async -> PickOutcome {
+    private func putGlobal(_ route: String, command: NodesCommanding, profileID globalProfile: String?) async -> PickOutcome {
         let group = GlobalProxySelectionPolicy.groupName
+         
+         
+         
         let globalSerial = readerGlobalSerial
         globalModePutSerial &+= 1
         globalModePutsInFlight += 1
@@ -3444,7 +4048,7 @@ final class NodesModel: ObservableObject {
                 stream: .app, level: .info)
             return outcome
         }
-        preferences?.restoreSelection(group: group, proxy: route)
+        preferences?.restoreSelection(group: group, proxy: route, profileID: globalProfile)
         noteRouteChanged()
         ClashLogStore.shared.append("node switched  group=\(group) -> \(route)  by Global mode", stream: .app)
         if shouldCloseConnectionsOnSwitch() {
@@ -3456,26 +4060,36 @@ final class NodesModel: ObservableObject {
      
      
      
-    static let groupDoesNotListThePick = "This group doesn't include that node, so it kept its current choice."
+    static let groupDoesNotListThePick = "Didn’t switch. Try another node."
 
      
      
     static let globalLeavesTheGroupOut =
-        "In Global mode, GLOBAL doesn't include this group, so Global mode still uses GLOBAL's own choice."
+        "Global mode doesn’t use this group. Switch to Rule mode to use it."
 
      
      
     static let groupUsesAnotherAfterAFailedPick =
-        "“%@” didn't pass this group's test just now, so the group is using “%@” instead."
+        "“%@” isn’t working right now, so “%@” is in use."
 
      
     static let groupIsNotPinnedAfterAFailedPick =
-        "“%@” didn't pass this group's test just now, so the group isn't pinned to it."
+        "“%@” isn’t working right now. Try another node."
 
      
      
      
-    static let notPassedToTheCore = "Clash couldn't pass this to the core just now. Try again."
+    static let notPassedToTheCore = "That didn’t go through. Try again."
+
+     
+     
+     
+    static let whatRunsIsNotKnown = "That didn't go through. Reconnect, then try again."
+
+     
+     
+     
+    var whatRunsWaitsForAReconnect: Bool { selectionTarget() == .notKnown }
 
      
     enum GlobalModeCheck: Equatable, Sendable {
@@ -3493,30 +4107,66 @@ final class NodesModel: ObservableObject {
      
      
      
+    static func sameRunningConfiguration(_ first: SelectionTarget, _ second: SelectionTarget) -> Bool {
+        switch (first, second) {
+        case let (.running(a), .running(b)): return a.profileID == b.profileID && a.revision == b.revision
+        case let (.offline(a), .offline(b)): return a == b
+        default: return false
+        }
+    }
+
+     
+     
+     
+     
      
      
      
     func checkGlobalMode() async -> GlobalModeCheck {
         guard let command, command.isConnected else { return .notYetKnown }
+         
+         
+         
+         
+         
+         
+        let read = selectionTarget()
+        let globalProfile: String?
+        switch read {
+        case .running(let running): globalProfile = running.profileID
+        case .unconfirmed, .notKnown: return .notYetKnown
+        case .offline, .unknown: globalProfile = nil
+        }
         await command.refreshMetadata()
         await applyInventoryOffMain(command.proxiesData, reason: .selectionReadback)
+         
+         
+         
+         
+         
+         
+         
+         
+        let again = selectionTarget()
+        let unchanged = read == .unknown ? again == .unknown : Self.sameRunningConfiguration(read, again)
+        guard unchanged else { return .notYetKnown }
         guard let global = groups.first(where: { $0.name == GlobalProxySelectionPolicy.groupName }) else {
             return .notYetKnown
         }
         guard GlobalProxySelectionPolicy.refusal(groups: groups) == nil else { return .notProxy }
 
-        if let state = preferences?.load(), state.globalPickedByReader {
+        if let globalProfile, let state = preferences?.load(profileID: globalProfile), state.globalPickedByReader {
              
             if let stored = state.selectedMap[global.name], !global.holdsSelection(stored),
                global.membership(of: stored, among: groups) != .notMember {
-                if await putGlobal(stored, command: command) == .notAnswered { return .notYetKnown }
+                if await putGlobal(stored, command: command, profileID: globalProfile) == .notAnswered { return .notYetKnown }
             }
             return await globalModeJudged(command: command)
         }
         switch GlobalProxySelectionPolicy.decide(groups: groups, preferredGroupName: currentGroupName) {
         case .write(let route), .handToKernel(let route):
              
-            if await putGlobal(route, command: command) == .notAnswered { return .notYetKnown }
+            if await putGlobal(route, command: command, profileID: globalProfile) == .notAnswered { return .notYetKnown }
         case .keep, .none:
             break
         }
@@ -3582,9 +4232,12 @@ final class NodesModel: ObservableObject {
              
              
              
+             
             func held() -> [[Int]] {
                 wanting.map { name in
-                    groups.first { $0.name == name }.map { [$0.members.count + $0.hiddenMembers.count, $0.hasEveryMember ? 1 : 0] } ?? []
+                    groups.first { $0.name == name }.map {
+                        [$0.members.count + $0.hiddenMembers.count, $0.readThrough, $0.hasEveryMember ? 1 : 0]
+                    } ?? []
                 }
             }
             let before = held()
@@ -3602,6 +4255,175 @@ final class NodesModel: ObservableObject {
     var globalExit: ClashTunnelOutboundMode.GlobalExit? {
         GlobalProxySelectionPolicy.exit(groups: groups)
     }
+
+     
+     
+     
+    func signInLink(for name: String) -> URL? {
+        for group in groups {
+            if let link = group.memberLoginURLs[name] { return link }
+        }
+        return nil
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    func groupToSwitchBeforeSignIn(of node: String) -> String? {
+        let mode = command?.mode.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard mode != "direct", signInLink(for: node) != nil else { return nil }
+        let byName = Dictionary(groups.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+         
+         
+        func offered(in group: ProxyGroup) -> Int {
+            let kept = ProxyBrowsingVisibility.members(group.members, of: group.name,
+                                                       mode: ProxyBrowsingVisibility.Mode(coreValue: mode ?? ""), name: { $0 })
+            return group.shownMemberTotal - (group.members.count - kept.count)
+        }
+        func choice(from start: String) -> String? {
+            var choice: String?
+            var seen = Set<String>()
+            var name = start
+            while let group = byName[name], seen.insert(name).inserted {
+                if !group.hidden, offered(in: group) > 1, ProxyGroupControlKind(rawType: group.type) == .manual { choice = name }
+                if group.now == node { return choice }
+                name = group.now
+            }
+            return nil
+        }
+        if mode == "global" { return choice(from: GlobalProxySelectionPolicy.groupName) }
+        for group in groups where group.name != GlobalProxySelectionPolicy.groupName {
+            if let choice = choice(from: group.name) { return choice }
+        }
+        return nil
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+    func signIn(node name: String, open: (URL) -> Void) {
+        guard let listed = signInLink(for: name),
+              let link = NodeInventory.signInLink(listed.absoluteString) else { return }
+        signInPending = (name, Date(), command?.coreSession, currentRuntimeIdentity())
+        open(link)
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    func returnedFromSignIn() {
+        guard let pending = signInPending else { return }
+        let node = pending.node
+        guard Date().timeIntervalSince(pending.openedAt) < Self.signInPendingLifetime else {
+            signInPending = nil
+            return
+        }
+        signInReturnRead?.cancel()
+        signInReturnRead = Task { @MainActor [weak self] in
+            let until = Date().addingTimeInterval(Self.signInReturnWait)
+            await self?.readGroupSelectionsAfterASweep(when: "sign-in-return")
+            var readAgain = false
+            while let self, !Task.isCancelled {
+                 
+                 
+                 
+                let coreAnswers = self.groupsAreTheCores && self.command?.isConnected == true
+                guard !coreAnswers || self.signInLink(for: node) != nil else { return await self.signedIn(node) }
+                try? await Task.sleep(nanoseconds: Self.signInReturnRereadNanoseconds)
+                 
+                guard !Task.isCancelled, Date() < until, !readAgain || self.isListSeen else { return }
+                guard self.followUpReads == 0 else { continue }
+                await self.readGroupSelectionsAfterASweep(when: "sign-in-return-again")
+                readAgain = true
+            }
+        }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    private func signedIn(_ node: String) async {
+        let opened = signInPending
+        if opened?.node == node { signInPending = nil }
+        guard let command, command.isConnected,
+              groups.contains(where: { $0.memberTypes[node].map(Self.isTailscale) ?? false }) else { return }
+        if let opened, opened.node == node, let core = opened.core, opened.runtime == currentRuntimeIdentity() {
+            Task { [weak self] in await self?.saySignedIn(on: core) }
+        }
+        guard !isTestingLatency, latencyRunsUnderWay == 0 else { return }
+        await testAlone(node, inGroup: nil)
+    }
+
+     
+     
+     
+     
+    private func saySignedIn(on core: String) async {
+        for _ in 0..<50 where command?.coreSession == nil {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+        if command?.coreSession == core { signInsFinished += 1 }
+    }
+
+     
+     
+    private var isListSeen: Bool { isFollowingHealthChecks && !healthCheckFollowPaused }
+
+     
+     
+     
+     
+    static var signInReturnRereadNanoseconds: UInt64 = 4_000_000_000
+
+     
+     
+     
+    static var signInPendingLifetime: TimeInterval = 600
+
+     
+     
+     
+     
+     
+     
+    static var signInLinkWait: TimeInterval = 40
+    static var signInReturnWait: TimeInterval = 35
 
      
      
@@ -3635,7 +4457,16 @@ final class NodesModel: ObservableObject {
              
              
              
-            let forgotten = preferences?.clearSelection(group: group) ?? false
+             
+             
+            let shownVerb = verbProfile()
+            guard case .profile(let shown) = shownVerb else {
+                ClashLogStore.shared.append("unfix  tunnel down  group=\(group)  the page's configuration is not known yet",
+                                            stream: .app, level: .warning)
+                refuse(group: group, verb: .unfix, appSaid: .copy(shownVerb.refusal))
+                return
+            }
+            let forgotten = preferences?.clearSelection(group: group, profileID: shown) ?? false
              
              
              
@@ -3651,20 +4482,36 @@ final class NodesModel: ObservableObject {
         }
         guard let target = groups.first(where: { $0.name == group }) else {
             ClashLogStore.shared.append("unfix refused  no such group=\(group)", stream: .app, level: .warning)
-            refuse(group: group, verb: .unfix, appSaid: "This group is no longer in the running configuration.")
+            refuse(group: group, verb: .unfix, appSaid: "This group is no longer in the profile in use.")
             return
         }
         guard ProxyGroupControlKind(rawType: target.type).canBeUnpinned else {
             ClashLogStore.shared.append("unfix refused  group=\(group) type=\(target.type) cannot be unpinned", stream: .app, level: .warning)
-            refuse(group: group, verb: .unfix, appSaid: .format("A %@ group has no pin to release.", [target.type]))
+            refuse(group: group, verb: .unfix, appSaid: .copy("This group doesn’t choose nodes automatically."))
             return
         }
          
          
          
         guard !unfixingGroups.contains(group) else { return }
+         
+         
+         
+         
+         
+        let checked = checkedOperationTarget()
+        let expect = checked.flatMap(Self.revision(of:))
+        let unpinVerb = checked.map(Self.verbProfile(of:)) ?? verbProfile()
+        guard case .profile(let unpinProfile) = unpinVerb else {
+            ClashLogStore.shared.append("unfix  group=\(group)  not sent: the running configuration is not confirmed yet",
+                                        stream: .app, level: .warning)
+            refuse(group: group, verb: .unfix, appSaid: .copy(unpinVerb.refusal))
+            return
+        }
         unfixingGroups.insert(group)
         defer { unfixingGroups.remove(group) }
+        groupVerbs[group, default: 0] &+= 1
+        let verb = groupVerbs[group]
          
          
          
@@ -3689,10 +4536,40 @@ final class NodesModel: ObservableObject {
             )
             await test(group: target)
         }
+         
+         
+        guard stillShows(unpinProfile, madeFor: expect) else {
+            ClashLogStore.shared.append(
+                "unfix  group=\(group)  dropped: the configuration changed while it re-measured  was=\(unpinProfile ?? "-")",
+                stream: .app, level: .warning)
+            return
+        }
+         
+         
+        guard groupVerbs[group] == verb else {
+            ClashLogStore.shared.append(
+                #"unfix  group=\#(group)  dropped: the reader picked in the group while it re-measured"#,
+                stream: .app, level: .warning)
+            return
+        }
+         
+         
+         
+         
+        let sentTo = UnfixSentTo(core: command.coreSession, target: selectionTarget(), madeFor: expect)
+        func send() async -> Bool {
+            if let expect { return await command.unfix(group: group, expect: expect) }
+            return await command.unfix(group: group)
+        }
+         
+         
+        func refusedForAnother() -> Bool { expect != nil && command.lastSelectionFailure == .anotherRuns }
         let keyBefore = automaticPinsKeyNow(command: command)
         let carriesKey = automaticPinsKeyIsCurrent(command: command)
-        if let preferences, let pinned = preferences.load()?.selectedMap[group] {
-            guard preferences.clearSelection(group: group) else {
+         
+         
+        if let preferences, let pinned = preferences.load(profileID: unpinProfile)?.selectedMap[group] {
+            guard preferences.clearSelection(group: group, profileID: unpinProfile) else {
                  
                  
                  
@@ -3700,20 +4577,32 @@ final class NodesModel: ObservableObject {
                     "unfix refused  group=\(group)  the profile's pin could not be cleared",
                     stream: .app, level: .warning
                 )
-                refuse(group: group, verb: .unfix, appSaid: "The profile's saved selection could not be cleared.")
+                refuse(group: group, verb: .unfix, appSaid: "Couldn’t resume automatic selection. Try again.")
                 return
             }
-            if !(await command.unfix(group: group)) {
+            if !(await send()) {
                 let refusal = command.lastCommandError
+                if refusedForAnother() {
+                    _ = preferences.restoreSelection(group: group, proxy: pinned, profileID: unpinProfile)
+                    Self.logUnfixMadeForAnother(group: group, refusal: refusal)
+                    return
+                }
                  
-                guard await unfixLanded(group: group, command: command, refusal: refusal) else {
+                guard await unfixLanded(group: group, command: command, refusal: refusal, sentTo: sentTo) else {
+                     
+                     
+                     
+                    guard groupVerbs[group] == verb else {
+                        Self.logUnfixOvertaken(group: group, refusal: refusal)
+                        return
+                    }
                     ClashLogStore.shared.append(
                         "unfix refused by core  group=\(group)  reason=\(refusal)",
                         stream: .app, level: .warning
                     )
                     refuse(group: group, verb: .unfix, coreSaid: refusal)
-                    awaitLateRelease(group: group, command: command, pin: pinned)
-                    if !preferences.restoreSelection(group: group, proxy: pinned) {
+                    awaitLateRelease(group: group, sentTo: sentTo, pin: pinned, profileID: unpinProfile)
+                    if !preferences.restoreSelection(group: group, proxy: pinned, profileID: unpinProfile) {
                          
                          
                          
@@ -3724,17 +4613,31 @@ final class NodesModel: ObservableObject {
                     return
                 }
             }
-        } else if !(await command.unfix(group: group)) {
+        } else if !(await send()) {
             let refusal = command.lastCommandError
-            guard await unfixLanded(group: group, command: command, refusal: refusal) else {
+            if refusedForAnother() {
+                Self.logUnfixMadeForAnother(group: group, refusal: refusal)
+                return
+            }
+            guard await unfixLanded(group: group, command: command, refusal: refusal, sentTo: sentTo) else {
+                guard groupVerbs[group] == verb else {
+                    Self.logUnfixOvertaken(group: group, refusal: refusal)
+                    return
+                }
                 ClashLogStore.shared.append(
                     "unfix refused by core  group=\(group)  reason=\(refusal)",
                     stream: .app, level: .warning
                 )
                 refuse(group: group, verb: .unfix, coreSaid: refusal)
-                awaitLateRelease(group: group, command: command, pin: nil)
+                awaitLateRelease(group: group, sentTo: sentTo, pin: nil, profileID: unpinProfile)
                 return
             }
+        }
+         
+         
+        guard groupVerbs[group] == verb else {
+            await holdTheReadersLaterPin(group: group, profileID: unpinProfile, madeFor: expect, command: command)
+            return
         }
         actionRefusals[group] = nil
          
@@ -3752,32 +4655,162 @@ final class NodesModel: ObservableObject {
      
      
      
-    private func unfixLanded(group: String, command: NodesCommanding, refusal: String) async -> Bool {
+     
+     
+     
+     
+     
+    private func unfixLanded(group: String, command: NodesCommanding, refusal: String, sentTo: UnfixSentTo) async -> Bool {
         guard await command.nodesRefreshMetadata(), let data = command.proxiesData else { return false }
+         
+         
+        let readOf = command.proxiesRunning
         let released = await Task.detached(priority: .userInitiated) {
             Self.coreShowsReleased(group: group, in: data)
         }.value
-        if released {
+        guard released else { return false }
+         
+         
+         
+        if let madeFor = sentTo.madeFor {
+            guard readOf == .runs(madeFor) else {
+                ClashLogStore.shared.append(
+                    #"unfix  group=\#(group)  read-back shows released, not taken: it is not of \#(madeFor.profileID)/\#(madeFor.revision), the DELETE's"#,
+                    stream: .app, level: .warning)
+                return false
+            }
             ClashLogStore.shared.append(
                 #"unfix  group=\#(group)  reply lost, read-back shows released  reason=\#(refusal)"#,
+                stream: .app, level: .warning)
+            return true
+        }
+         
+         
+         
+        let now = selectionTarget()
+        let stillRuns = sentTo.target == .unknown
+            ? now == .unknown
+            : Self.sameRunningConfiguration(sentTo.target, now)
+        guard command.coreSession == sentTo.core, stillRuns else {
+            let runsNow = Self.runsLabel(now)
+            let wentTo = Self.runsLabel(sentTo.target)
+            let coreNow = command.coreSession ?? #"-"#
+            let coreThen = sentTo.core ?? #"-"#
+            ClashLogStore.shared.append(
+                #"unfix  group=\#(group)  read-back shows released, not taken: the core runs \#(runsNow), the DELETE went to \#(wentTo)  core=\#(coreNow) was=\#(coreThen)"#,
                 stream: .app, level: .warning
             )
+            return false
         }
-        return released
+        ClashLogStore.shared.append(
+            #"unfix  group=\#(group)  reply lost, read-back shows released  reason=\#(refusal)"#,
+            stream: .app, level: .warning
+        )
+        return true
     }
 
      
      
      
-    private func awaitLateRelease(group: String, command: NodesCommanding, pin: String?) {
-         
-         
-         
-         
-        guard let core = command.coreSession else { return }
-        unfixesUnanswered[group] = (core, pin)
+    private static func logUnfixMadeForAnother(group: String, refusal: String) {
+        ClashLogStore.shared.append(
+            #"unfix  group=\#(group)  not made: \#(refusal)"#, stream: .app, level: .warning)
     }
 
+     
+     
+    private func stillShows(_ profileID: String?, madeFor expect: ExpectedConfigurationGate.Revision?) -> Bool {
+        if let expect { return checkedOperationTarget() == .running(expect) }
+        guard case .profile(let now) = verbProfile() else { return false }
+        return now == profileID
+    }
+
+     
+     
+     
+     
+    private func holdTheReadersLaterPin(group: String, profileID: String?,
+                                        madeFor expect: ExpectedConfigurationGate.Revision?,
+                                        command: NodesCommanding) async {
+        guard let pin = preferences?.load(profileID: profileID)?.selectedMap[group] else {
+            ClashLogStore.shared.append(#"unfix  group=\#(group)  released, and the reader picked in the group since: no pin recorded"#,
+                                        stream: .app, level: .info)
+            await applyInventoryOffMain(command.proxiesData, reason: .selectionReadback)
+            return
+        }
+         
+         
+         
+        guard let expect else {
+            ClashLogStore.shared.append(#"unfix  group=\#(group)  released, and the reader picked \#(pin) since: not put back, the extension does not check"#,
+                                        stream: .app, level: .info)
+            await applyInventoryOffMain(command.proxiesData, reason: .selectionReadback)
+            return
+        }
+        let holds = NodeInventory.parse(command.proxiesData).0.first { $0.name == group }?.holdsSelection(pin) == true
+        if !holds {
+            let put = await command.select(group: group, name: pin, expect: expect)
+            if put { noteKernelAcceptedSelection(group: group, name: pin) }
+            ClashLogStore.shared.append(
+                #"unfix  group=\#(group)  released, and the reader picked \#(pin) since: put back=\#(put)"#,
+                stream: .app, level: put ? .info : .warning)
+        }
+        await applyInventoryOffMain(command.proxiesData, reason: .selectionReadback)
+    }
+
+    private static func logUnfixOvertaken(group: String, refusal: String) {
+        ClashLogStore.shared.append(
+            #"unfix  group=\#(group)  not taken, and the reader picked in the group since: nothing put back  reason=\#(refusal)"#,
+            stream: .app, level: .warning)
+    }
+
+     
+     
+    private struct UnfixSentTo {
+        let core: String?
+        let target: SelectionTarget
+         
+         
+        var madeFor: ExpectedConfigurationGate.Revision? = nil
+    }
+
+     
+    private static func runsLabel(_ target: SelectionTarget) -> String {
+        if case .running(let running) = target { return running.profileID + "/" + running.revision }
+        return #"not known"#
+    }
+
+     
+     
+     
+    private func awaitLateRelease(group: String, sentTo: UnfixSentTo, pin: String?, profileID: String?) {
+         
+         
+         
+         
+         
+         
+        guard sentTo.core != nil || sentTo.madeFor != nil else { return }
+         
+         
+         
+        unfixesUnanswered[group] = (sentTo.core, pin, profileID, runningConfiguration(sentTo.target), sentTo.madeFor)
+    }
+
+     
+     
+    private func runningConfiguration(_ target: SelectionTarget) -> NodesRuntimeIdentity? {
+        if case .running(let running) = target { return running }
+        return nil
+    }
+
+     
+     
+     
+     
+     
+     
+     
      
      
      
@@ -3791,16 +4824,42 @@ final class NodesModel: ObservableObject {
         guard let command, command.isConnected, isRuntimeAvailable else { return }
         for (group, sent) in unfixesUnanswered {
             guard actionRefusals[group]?.verb == .unfix else { unfixesUnanswered[group] = nil; continue }
-            guard let core = command.coreSession else { continue }
-            guard core == sent.core else { unfixesUnanswered[group] = nil; continue }
+            if let madeFor = sent.madeFor {
+                 
+                guard case .runs(let runs) = appliedProxiesRunning else { continue }
+                guard runs == madeFor else {
+                    unfixesUnanswered[group] = nil
+                    ClashLogStore.shared.append(
+                        #"unfix  group=\#(group)  late release dropped: the page reads \#(runs.profileID)/\#(runs.revision), the DELETE was made for \#(madeFor.profileID)/\#(madeFor.revision)"#,
+                        stream: .app, level: .warning)
+                    continue
+                }
+            } else {
+                guard let core = command.coreSession else { continue }
+                guard core == sent.core else { unfixesUnanswered[group] = nil; continue }
+                let now = selectionTarget()
+                if case .unconfirmed = now { continue }
+                let running = runningConfiguration(now)
+                guard let went = sent.running, let runs = running, runs == went else {
+                    unfixesUnanswered[group] = nil
+                    let runsNow = running.map { $0.profileID + "/" + $0.revision } ?? #"not known"#
+                    let wentTo = sent.running.map { $0.profileID + "/" + $0.revision } ?? #"not known"#
+                    ClashLogStore.shared.append(
+                        #"unfix  group=\#(group)  late release dropped: the core runs \#(runsNow), the DELETE went to \#(wentTo)"#,
+                        stream: .app, level: .warning
+                    )
+                    continue
+                }
+            }
             guard let target = groups.first(where: { $0.name == group }),
                   ProxyGroupControlKind(rawType: target.type).canBeUnpinned,
                   (target.fixed ?? "").isEmpty else { continue }
             unfixesUnanswered[group] = nil
             actionRefusals[group] = nil
             var forgotten = false
-            if let pin = sent.pin, let preferences, preferences.load()?.selectedMap[group] == pin {
-                forgotten = preferences.clearSelection(group: group)
+            if let pin = sent.pin, let preferences,
+               preferences.load(profileID: sent.profileID)?.selectedMap[group] == pin {
+                forgotten = preferences.clearSelection(group: group, profileID: sent.profileID)
             }
             ClashLogStore.shared.append(
                 #"unfix  group=\#(group)  landed after its read-back failed  profile pin forgotten=\#(forgotten)"#,
@@ -3832,7 +4891,7 @@ final class NodesModel: ObservableObject {
     func noteOfflinePick(group: String, refusal: String?) {
         guard let refusal else { actionRefusals[group] = nil; return }
         refuse(group: group, verb: .select, coreSaid: refusal,
-               otherwise: "The running proxy group did not confirm the selected route.")
+               otherwise: "That didn’t go through. Try again.")
     }
 
      
@@ -3843,7 +4902,7 @@ final class NodesModel: ObservableObject {
         group: String,
         verb: ClashGroupActionRefusal.RefusedVerb,
         coreSaid reason: String,
-        otherwise silent: String = "The core did not release this group's pin."
+        otherwise silent: String = "Couldn’t resume automatic selection. Try again."
     ) {
         let sentence = reason.trimmingCharacters(in: .whitespacesAndNewlines)
         actionRefusals[group] = sentence.isEmpty
@@ -3947,13 +5006,24 @@ final class NodesModel: ObservableObject {
         )
     }
 
-    func test(_ name: String, inGroup groupName: String? = nil) async {
+     
+     
+     
+    func test(_ name: String, inGroup groupName: String? = nil, offlineProfileID: String? = nil) async {
          
          
         testAllSession &+= 1
+        await testAlone(name, inGroup: groupName, offlineProfileID: offlineProfileID)
+    }
+
+    private func testAlone(_ name: String, inGroup groupName: String?, offlineProfileID: String? = nil) async {
          
          
         let target = NodeInventory.latencyTarget(of: name, inGroup: groupName, groups: groups)
+        if !tunnelIsUp, let probe = offlineNodeProbe {
+            await testOffline(target.name, profileID: offlineProfileID ?? offlineGroupsProfileID, probe: probe)
+            return
+        }
         await runLatencyTest(
             plan: makeLatencyPlan(
                 groups: [ProxyGroup(name: "requested", type: "", now: target.name, members: [target.name])],
@@ -4055,6 +5125,13 @@ final class NodesModel: ObservableObject {
         if reason == .backgrounded { healthCheckFollowPaused = true }
         postSweepSelectionSync?.cancel()
         postSweepSelectionSync = nil
+         
+         
+        if reason != .requested {
+            signInLinkRead?.cancel()
+            signInLinkRead = nil
+            signInLinksAwaited = [:]
+        }
         await cancelLatencyTests(reason: reason, expectedOperation: nil)
     }
 
@@ -4219,6 +5296,14 @@ final class NodesModel: ObservableObject {
      
     func startMemorySentry(cancellation: LatencyProbeCancellation) -> Task<Void, Never> {
         latencyCancellation = cancellation
+#if os(macOS)
+         
+         
+         
+         
+         
+        return Task {}
+#else
         let operation = MemorySentryOperation(cancellation: cancellation, runID: latencyRunID)
         let clockNow = memorySentryNow
         let sentrySleep = memorySentrySleep
@@ -4303,6 +5388,7 @@ final class NodesModel: ObservableObject {
                 }
             }
         }
+#endif
     }
 
      
@@ -4312,6 +5398,8 @@ final class NodesModel: ObservableObject {
         endpoint: String? = nil
     ) async {
         guard let command, command.isConnected else { return }
+        latencyRunsUnderWay += 1
+        defer { latencyRunsUnderWay -= 1 }
 
         latencyRunID &+= 1
         let runID = latencyRunID
@@ -4607,10 +5695,14 @@ final class NodesModel: ObservableObject {
         completed: Int, total: Int, finished: Bool
     ) {
         let terminals = NodeInventory.groupTerminalKeys(groups: groups, defaultURL: defaultDelayTestURL)
+         
+         
+         
+        let pressed = tunnelIsUp ? [] : offlineTesting
         latencySweepConduit.send(LatencySweepBatch(
-            results: results, testing: testing, groupTerminals: resolvedNowByGroup,
+            results: results, testing: testing.union(pressed), groupTerminals: resolvedNowByGroup,
             groupTerminalKeys: terminals,
-            completed: completed, total: total, finished: finished
+            completed: completed, total: total, finished: finished && pressed.isEmpty
         ))
     }
 
@@ -4645,6 +5737,83 @@ final class NodesModel: ObservableObject {
      
      
     @Published private(set) var failureReasons: [String: String] = [:]
+
+     
+     
+    private let offlineNodeProbe: ((String, String?) async -> OfflineNodeProbe.Result)?
+
+     
+    var measuresOffline: Bool { offlineNodeProbe != nil }
+     
+     
+     
+    var tunnelIsUp: Bool { command.map { $0.isConnected || $0.tunnelIsUp } ?? false }
+
+     
+     
+     
+    @Published private(set) var offlineReadings = OfflineNodeReadings()
+     
+    @Published private(set) var offlineTesting: Set<String> = []
+     
+     
+     
+    private var offlinePresses: [String: UInt64] = [:]
+    private var offlinePressSerial: UInt64 = 0
+     
+    private var offlineCompleted = 0
+    private var offlineTotal = 0
+
+     
+     
+     
+     
+    private func testOffline(
+        _ name: String, profileID: String?,
+        probe: (String, String?) async -> OfflineNodeProbe.Result
+    ) async {
+        if offlineReadings.profileID != profileID {
+            offlineReadings = OfflineNodeReadings(profileID: profileID)
+            offlinePresses = [:]
+        }
+        guard offlinePresses[name] == nil else { return }
+        if offlinePresses.isEmpty { (offlineCompleted, offlineTotal) = (0, 0) }
+        offlinePressSerial &+= 1
+        let press = offlinePressSerial
+        offlinePresses[name] = press
+        offlineTotal += 1
+        offlineTesting = Set(offlinePresses.keys)
+        sendOfflineBatch(of: nil)
+        let result = await probe(name, profileID)
+        guard offlinePresses[name] == press else { return }
+        offlinePresses[name] = nil
+        offlineCompleted += 1
+        offlineTesting = Set(offlinePresses.keys)
+         
+         
+        guard !tunnelIsUp else { return }
+        offlineReadings.file(result, for: name)
+        sendOfflineBatch(of: name)
+    }
+
+     
+     
+    private func sendOfflineBatch(of name: String?) {
+        var landed = OfflineNodeReadings()
+        if let name { landed.delays[name] = offlineReadings.delays[name] }
+        latencySweepConduit.send(LatencySweepBatch(
+            results: landed.over([:], readingURLs: NodeInventory.readingURLs(of: groups)),
+            testing: offlineTesting, groupTerminals: [:],
+            completed: offlineCompleted, total: offlineTotal, finished: offlineTesting.isEmpty,
+            reasons: offlineReadings.reasons, offlineProfileID: offlineReadings.profileID
+        ))
+    }
+
+    private func forgetOfflineReadings() {
+        offlinePresses = [:]
+        if !offlineTesting.isEmpty { offlineTesting = [] }
+        if offlineReadings != OfflineNodeReadings() { offlineReadings = OfflineNodeReadings() }
+    }
 
      
      
@@ -4829,11 +5998,14 @@ final class NodesModel: ObservableObject {
              
              
             let settledDelays = sweepDelays
+             
+            let failingTailscaleNodes = Self.tailscaleNodesARunFoundFailing(sweepDelays, in: groups)
             commitSweepToPublished(
                 completed: summary.completedCount,
                 total: summary.totalCount
             )
-            schedulePostSweepSelectionSync()
+            schedulePostSweepSelectionSync(readsAtTheEnd: !failingTailscaleNodes.isEmpty)
+            if !failingTailscaleNodes.isEmpty { readUntilSignInLinks(of: failingTailscaleNodes) }
              
              
              
@@ -4918,16 +6090,63 @@ final class NodesModel: ObservableObject {
      
      
      
-    private func schedulePostSweepSelectionSync() {
+     
+     
+     
+     
+    private func schedulePostSweepSelectionSync(readsAtTheEnd forced: Bool = false) {
         postSweepSelectionSync?.cancel()
          
          
          
-        let readsAtTheEnd = lastRunMeasuredAnAutomaticGroupsMember
+        let readsAtTheEnd = forced || lastRunMeasuredAnAutomaticGroupsMember
         postSweepSelectionSync = Task { @MainActor [weak self] in
             if readsAtTheEnd { await self?.readGroupSelectionsAfterASweep(when: "run-end") }
             try? await Task.sleep(nanoseconds: Self.postSweepSelectionSyncNanoseconds)
             await self?.readGroupSelectionsAfterASweep(when: "pick-cache-expired")
+        }
+    }
+
+     
+     
+     
+     
+     
+    static func tailscaleNodesARunFoundFailing(_ readings: [String: Int], in groups: [ProxyGroup]) -> Set<String> {
+        let failed = readings.compactMap { key, value in
+            value <= 0 && !NodeInventory.isURLRecordKey(key) ? key : nil
+        }
+        return Set(failed.filter { name in
+            groups.contains { $0.memberTypes[name].map(isTailscale) ?? false }
+        })
+    }
+
+     
+     
+     
+     
+     
+     
+    private func readUntilSignInLinks(of nodes: Set<String>) {
+        let until = Date().addingTimeInterval(Self.signInLinkWait)
+        for node in nodes { signInLinksAwaited[node] = until }
+        guard signInLinkRead == nil else { return }
+        signInLinkRead = Task { @MainActor [weak self] in
+            while let self, !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: Self.signInReturnRereadNanoseconds)
+                guard !Task.isCancelled else { return }
+                let now = Date()
+                self.signInLinksAwaited = self.signInLinksAwaited.filter {
+                    $0.value > now && self.signInLink(for: $0.key) == nil
+                }
+                guard !self.signInLinksAwaited.isEmpty, self.isListSeen else {
+                    self.signInLinksAwaited = [:]
+                    self.signInLinkRead = nil
+                    return
+                }
+                guard self.followUpReads == 0 else { continue }
+                await self.readGroupSelectionsAfterASweep(when: "sign-in-link")
+            }
         }
     }
 
@@ -4951,9 +6170,12 @@ final class NodesModel: ObservableObject {
      
     private func readGroupSelectionsAfterASweep(when: String) async {
         guard !Task.isCancelled, let command, command.isConnected, !isTestingLatency else { return }
+        followUpReads += 1
+        defer { followUpReads -= 1 }
         await command.refreshMetadata()
         guard !Task.isCancelled, command.isConnected, !isTestingLatency else { return }
         await reloadInventoryOffMain(command: command)
+        await rereadSignInsPastTheFirstPage()
         let groupCount = groups.count
         ClashLogStore.shared.append(
             "sweep follow-up  group selections re-read  groups=\(groupCount)  when=\(when)",
@@ -5416,7 +6638,10 @@ final class NodesModel: ObservableObject {
         }
          
          
-        if data == appliedProxiesData, providerCatalog == appliedProviderCatalog, !groups.isEmpty { return }
+        if data == appliedProxiesData, providerCatalog == appliedProviderCatalog, !groups.isEmpty {
+            noteWhatTheReadIsOf(data)
+            return
+        }
         if let stillWanted, !stillWanted() { return }
         publishInventory(data: data, proxies: parsed.0, inventory: parsed.1,
                          providerCatalog: providerCatalog)
@@ -5465,9 +6690,19 @@ final class NodesModel: ObservableObject {
            protocolDetailsByNodeName == appliedProtocolDetails,
            groupConfigurationDetailsByName == appliedGroupDetails,
            !groups.isEmpty {
+            noteWhatTheReadIsOf(data)
             return false
         }
         return true
+    }
+
+     
+     
+     
+     
+    private func noteWhatTheReadIsOf(_ data: Data?) {
+        guard let command, command.proxiesData == data else { return }
+        appliedProxiesRunning = command.isConnected ? command.proxiesRunning : .notSaid
     }
 
     private func publishInventory(
@@ -5480,6 +6715,7 @@ final class NodesModel: ObservableObject {
         providerCatalog: ProviderRuntimeCatalog
     ) {
         appliedProxiesData = data
+        appliedProxiesRunning = command.map { $0.isConnected && $0.proxiesData == data ? $0.proxiesRunning : .notSaid } ?? .notSaid
         appliedProviderCatalog = providerCatalog
         noteWhetherGroupsAreTheCores()
         appliedProtocolDetails = protocolDetailsByNodeName
@@ -5509,6 +6745,7 @@ final class NodesModel: ObservableObject {
         }
         runtimeRestartRequestedAt = nil
         isRuntimeAvailable = true
+        forgetOfflineReadings()
         lastRuntimeInventory = data
         await applyInventoryOffMain(data, reason: .periodicRefresh, stillWanted: stillWanted)
          
@@ -5569,6 +6806,7 @@ final class NodesModel: ObservableObject {
         if command.isConnected, let data = command.proxiesData {
             runtimeRestartRequestedAt = nil
             isRuntimeAvailable = true
+            forgetOfflineReadings()
              
              
              
@@ -5806,6 +7044,7 @@ final class NodesModel: ObservableObject {
              
              
             memberPlaceholderTypes: current.memberPlaceholderTypes,
+            memberLoginURLs: current.memberLoginURLs,
             configurationDetails: current.configurationDetails,
             hidden: current.hidden,
             testURL: current.testURL,
@@ -5823,6 +7062,7 @@ final class NodesModel: ObservableObject {
             memberTotal: current.memberTotal,
             hiddenMembers: current.hiddenMembers,
             outOfPlace: current.outOfPlace,
+            readThrough: current.readThrough,
             listsEveryGroup: current.listsEveryGroup
         )
     }
@@ -6105,7 +7345,9 @@ final class NodesModel: ObservableObject {
         }
         unnamedCoreSkipped = nil
          
+         
         if let identity = observedRuntimeIdentity, identity.profileID != state.profileID { return nil }
+        guard case .running(let running) = selectionTarget(), running.profileID == state.profileID else { return nil }
         return (core, state, automaticPinsKey(of: state, core: core))
     }
 
@@ -6247,16 +7489,20 @@ final class NodesModel: ObservableObject {
      
      
      
+     
+     
+     
     private func leaveTheGroupOnTheCoresChoice(
-        _ group: String, after name: String, was before: String?, byReader: Bool, command: NodesCommanding
+        _ group: String, after name: String, was before: String?, byReader: Bool, profileID: String?,
+        madeFor expect: ExpectedConfigurationGate.Revision?, command: NodesCommanding
     ) async {
         let keyBefore = automaticPinsKeyNow(command: command)
         let carriesKey = automaticPinsKeyIsCurrent(command: command)
-        let recorded = preferences?.load()?.selectedMap[group]
+        let recorded = preferences?.load(profileID: profileID)?.selectedMap[group]
         if byReader {
-            preferences?.saveSelection(group: group, proxy: name)
+            preferences?.saveSelection(group: group, proxy: name, profileID: profileID)
         } else {
-            preferences?.restoreSelection(group: group, proxy: name)
+            preferences?.restoreSelection(group: group, proxy: name, profileID: profileID)
         }
         carryAnsweredAutomaticPins(from: keyBefore, group: group, pinned: true, command: command)
         if carriesKey { moveAutomaticPinsKey(command: command) }
@@ -6276,12 +7522,57 @@ final class NodesModel: ObservableObject {
         guard let inUse, inUse != before else { return }
         noteRouteChanged()
         if command.isConnected, shouldCloseConnectionsOnSwitch() {
-            await command.closeConnectionsMoved(by: [ProxyGroupPick(group: group, member: inUse)])
+            await closeMoved([ProxyGroupPick(group: group, member: inUse)], madeFor: expect, command: command)
+        }
+    }
+
+     
+     
+    private static let pastTheWaitBeat: TimeInterval = 0.5
+     
+    private var waitEndRefreshFor: Date?
+
+     
+     
+     
+     
+     
+     
+    private func refreshAtTheEndOfTheWait() {
+        guard let until = runtimeIdentityLoader()?.awaitedUntil, until != waitEndRefreshFor else { return }
+        waitEndRefreshFor = until
+        waitEndRefresh?.cancel()
+        let delay = max(0, until.timeIntervalSinceNow) + Self.pastTheWaitBeat
+        let sleep = waitEndSleep
+        waitEndRefresh = Task { [weak self] in
+            await sleep(delay)
+            guard !Task.isCancelled, let self else { return }
+            FrameLogFile.append(#"selection target: the wait for the publication's record ended; reading what runs again"#)
+            await self.refresh()
         }
     }
 
     private func restoreActiveProfileSelectionIfNeeded(command: NodesCommanding) async {
         guard let state = preferences?.load() else { return }
+         
+         
+         
+         
+         
+         
+         
+         
+        switch selectionTarget() {
+        case .unconfirmed:
+             
+             
+            refreshAtTheEndOfTheWait()
+            return
+        case .notKnown: return
+        case .running(let running): if running.profileID != state.profileID { return }
+        case .offline, .unknown:
+            if let last = currentRuntimeIdentity(), last.profileID != state.profileID { return }
+        }
          
          
          
@@ -6338,6 +7629,16 @@ final class NodesModel: ObservableObject {
             guard let shown = group.members.first(where: { !hidden.contains($0) }) else { continue }
             restorePlan.append((group.name, shown, false))
         }
+         
+         
+         
+         
+         
+         
+         
+         
+         
+        var leftOutOfTheWholeReplay = false
         for group in groups where !restorePlan.contains(where: { $0.group == group.name }) {
             guard let preferred = state.selectedMap[group.name], group.acceptsMemberChoice, !hidden.contains(preferred) else { continue }
              
@@ -6360,10 +7661,26 @@ final class NodesModel: ObservableObject {
             case .notMember:
                  
                  
+                 
+                if !ProxyGroupControlKind(rawType: group.type).canBeUnpinned { leftOutOfTheWholeReplay = true }
+                 
+                 
                 if hidden.contains(group.now), let shown = group.members.first(where: { !hidden.contains($0) }) {
                     restorePlan.append((group.name, shown, false))
                 }
             }
+        }
+         
+         
+         
+         
+         
+         
+         
+         
+        let kernelGroups = Set(groups.map(\.name))
+        if state.selectedMap.contains(where: { !kernelGroups.contains($0.key) && !hidden.contains($0.value) }) {
+            leftOutOfTheWholeReplay = true
         }
          
          
@@ -6375,6 +7692,13 @@ final class NodesModel: ObservableObject {
          
         var refusedStored: [String] = []
         var restoredManualGroup: String?
+         
+         
+         
+        let writtenUnderThisCore = SelectionsReplayed.written(
+            profileID: state.profileID, core: selectionsCore, in: automaticPinsDefaults)
+         
+        var writtenNow: Set<String> = []
         for item in restorePlan {
             guard let current = groups.first(
                 where: { $0.name == item.group }
@@ -6385,7 +7709,7 @@ final class NodesModel: ObservableObject {
                item.group != GlobalProxySelectionPolicy.groupName {
                 restoredManualGroup = restoredManualGroup ?? item.group
             }
-            guard !current.holdsSelection(item.member) else { continue }
+            guard !writtenUnderThisCore.covers(item.group) || !current.holdsSelection(item.member) else { continue }
             guard stillTheSame() else { return }
             let confirmed = await command.select(
                 group: item.group,
@@ -6416,6 +7740,7 @@ final class NodesModel: ObservableObject {
                 }
                 continue
             }
+            if state.selectedMap[item.group] == item.member { writtenNow.insert(item.group) }
         }
 
         if command.mode.trimmingCharacters(
@@ -6458,7 +7783,7 @@ final class NodesModel: ObservableObject {
                         break asking
                     }
                     guard stillTheSame() else { return }
-                    let outcome = await putGlobal(candidate, command: command)
+                    let outcome = await putGlobal(candidate, command: command, profileID: state.profileID)
                      
                      
                     if outcome == .taken, let latest = preferences?.load() {
@@ -6485,8 +7810,19 @@ final class NodesModel: ObservableObject {
          
         guard !leftOpen, stillTheSame() else { return }
         for group in refusedStored {
-            _ = preferences?.clearSelection(group: group)
+            _ = preferences?.clearSelection(group: group, profileID: state.profileID)
             if group == GlobalProxySelectionPolicy.groupName { readerGlobalRoute = nil }
+        }
+        if writtenUnderThisCore != .every {
+            var groups: Set<String> = []
+            if case .groups(let before) = writtenUnderThisCore { groups = before }
+            let marked = groups.union(writtenNow)
+            if marked != groups || writtenUnderThisCore == .none {
+                SelectionsReplayed.markWritten(marked, profileID: state.profileID, core: selectionsCore, in: automaticPinsDefaults)
+            }
+        }
+        if !leftOutOfTheWholeReplay, !SelectionsReplayed.done(profileID: state.profileID, core: selectionsCore, in: automaticPinsDefaults) {
+            SelectionsReplayed.markDone(profileID: state.profileID, core: selectionsCore, in: automaticPinsDefaults)
         }
         restoredRuntimeKey = preferences?.load().map(selectionRuntimeKey) ?? runtimeKey
     }
@@ -6507,6 +7843,75 @@ final class NodesModel: ObservableObject {
         return (currentRuntimeIdentity().map {
             "\($0.profileID)|\($0.revision)"
         } ?? state.profileID) + "|" + selectionFingerprint
+    }
+
+     
+     
+     
+    func selectionTarget() -> SelectionTarget {
+        if command?.isConnected == true {
+            if let running = runtimeIdentityLoader() {
+                return running.confirmed ? .running(running) : running.awaited ? .unconfirmed : .notKnown
+            }
+             
+             
+             
+             
+             
+             
+             
+            return preferences?.load() == nil ? .unknown : .notKnown
+        }
+         
+         
+        guard !groupsAreTheCores, let shown = offlineGroupsProfileID else { return .unknown }
+         
+         
+         
+        if let applied = appliedProxiesData, applied == command?.proxiesData { return .unknown }
+        return .offline(profileID: shown)
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    private enum VerbProfile {
+        case profile(String?), wait
+         
+        case reconnect
+
+         
+        var refusal: String {
+            if case .reconnect = self { return NodesModel.whatRunsIsNotKnown }
+            return NodesModel.notPassedToTheCore
+        }
+    }
+
+    private func verbProfile() -> VerbProfile {
+         
+         
+         
+         
+        guard let command else { return .profile(nil) }
+        if !command.isConnected, let shown = appliedProxiesData, command.proxiesData == shown {
+            return .profile(observedRuntimeIdentity?.profileID ?? currentRuntimeIdentity()?.profileID)
+        }
+        let target = selectionTarget()
+        if let id = target.profileID { return .profile(id) }
+        if command.isConnected, target == .unknown { return .profile(nil) }
+        if target == .notKnown { return .reconnect }
+        return .wait
     }
 
     private func currentRuntimeIdentity() -> NodesRuntimeIdentity? {
@@ -6534,6 +7939,10 @@ final class NodesModel: ObservableObject {
         observedRuntimeIdentity = identity
          
         testAllSession &+= 1
+         
+         
+        signInReturnRead?.cancel()
+        signInReturnRead = nil
 
         await cancelLatencyTests(reason: .superseded)
         providerCatalogGeneration &+= 1
@@ -6865,6 +8274,11 @@ struct LatencySweepBatch: Equatable, Sendable {
     let completed: Int
     let total: Int
     let finished: Bool
+     
+     
+    var reasons: [String: String] = [:]
+     
+    var offlineProfileID: String?
 }
 
  
@@ -6997,7 +8411,7 @@ extension NodesModel {
          
          
          
-        var pages: [(group: String, members: [NodeMember], read: [NodeMember], from: Int)] = []
+        var pages: [(group: String, members: [NodeMember], read: [NodeMember], from: Int, total: Int)] = []
          
          
         var source: (command: NodesCommanding?, connected: Bool, list: String?)?
@@ -7033,12 +8447,22 @@ extension NodesModel {
          
          
          
+         
+         
+         
+         
+         
         let firstPageWhole = current.members.count - current.outOfPlace.count + current.hiddenMembers.count
             >= min(NodePaging.firstMembers, current.memberTotal)
         let from = kept?.from ?? (firstPageWhole ? NodePaging.firstMembers : 0)
         var read = kept?.members ?? []
         var pending: [NodeMember] = []
         var nextLanding = max(Self.firstMemberLanding, read.count * 2)
+         
+         
+         
+         
+        var total = current.memberTotal
         func land() {
             if let reads {
                  
@@ -7050,19 +8474,23 @@ extension NodesModel {
                     reads.pages.removeAll()
                 }
                 reads.source = (command, connected, list)
-                reads.pages.append((groupName, pending, read, from))
+                reads.pages.append((groupName, pending, read, from, total))
                 pending.removeAll(keepingCapacity: true)
                 return
             }
              
              
-            if let list { extendedMembers[groupName] = (list, read, from) }
+            if let list {
+                read = keepingRereads(read, of: groupName, list: list, from: from)
+                extendedMembers[groupName] = (list, read, from)
+            }
             guard !pending.isEmpty, let index = groups.firstIndex(where: { $0.name == groupName }) else { return }
-            groups[index] = Self.extending(groups[index], with: pending, in: groups, inOrder: true)
+            groups[index] = Self.extending(groups[index], with: pending, in: groups,
+                                           endingAt: from + read.count, of: total)
             pending.removeAll(keepingCapacity: true)
         }
         var offset = from + read.count
-        while offset < current.memberTotal {
+        while offset < total {
             guard let page = try? await source.groupMembers(groupName, offset: offset, limit: NodePaging.page),
                   !page.members.isEmpty
             else {
@@ -7075,6 +8503,7 @@ extension NodesModel {
              
             guard isSameSource(command, connected: connected, list: list) else { return }
             if let pageRevision = page.revision, let revision, pageRevision != revision { return }
+            total = max(total, page.total)
             read += page.members
             pending += page.members
             offset += page.members.count
@@ -7106,11 +8535,105 @@ extension NodesModel {
         else { return }
         var landed = groups
         for page in reads.pages {
-            if let list = source.list { extendedMembers[page.group] = (list, page.read, page.from) }
+            if let list = source.list {
+                extendedMembers[page.group] = (list, keepingRereads(page.read, of: page.group, list: list, from: page.from),
+                                               page.from)
+            }
             guard let index = landed.firstIndex(where: { $0.name == page.group }) else { continue }
-            landed[index] = Self.extending(landed[index], with: page.members, in: landed, inOrder: true)
+            landed[index] = Self.extending(landed[index], with: page.members, in: landed,
+                                           endingAt: page.from + page.read.count, of: page.total)
         }
         groups = landed
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    private func rereadSignInsPastTheFirstPage() async {
+        guard let source = memberPages, let list = nodeListIdentity else { return }
+        var asked: [(group: String, name: String, offset: Int?)] = []
+        for (group, kept) in extendedMembers where kept.list == list {
+            for (index, member) in kept.members.enumerated() where Self.isTailscale(member.type) {
+                asked.append((group: group, name: member.name, offset: kept.from + index))
+            }
+        }
+        for store in [searchedList == list ? searchedMembers : [:], onTopList == list ? onTopMembers : [:]] {
+            for (group, members) in store {
+                for member in members where Self.isTailscale(member.type) {
+                    asked.append((group: group, name: member.name, offset: nil))
+                }
+            }
+        }
+        guard !asked.isEmpty else { return }
+        var seen = Set<String>()
+        for (group, name, offset) in asked where seen.insert("\(group)\n\(name)").inserted {
+             
+            guard !Task.isCancelled else { return }
+            let page: GroupMembersPage?
+            if let offset {
+                page = try? await source.groupMembers(group, offset: offset, limit: 1)
+            } else {
+                page = try? await source.searchGroupMembers(group, query: name, offset: 0, limit: NodePaging.page)
+            }
+            guard !Task.isCancelled else { return }
+             
+             
+            guard nodeListIdentity == list else { return }
+            guard let page else { continue }
+            if let pageRevision = page.revision, let shown = command?.nodeListRevision, pageRevision != shown { return }
+            guard let fresh = page.members.first(where: { $0.name == name }) else { continue }
+            replaceHeldMember(fresh, in: group)
+        }
+    }
+
+     
+     
+     
+    nonisolated static func isTailscale(_ type: String) -> Bool {
+        type.utf8.count == 9 && type.caseInsensitiveCompare("tailscale") == .orderedSame
+    }
+
+     
+     
+     
+     
+     
+     
+    private func keepingRereads(_ read: [NodeMember], of group: String, list: String, from: Int) -> [NodeMember] {
+        guard let landed = extendedMembers[group], landed.list == list, landed.from == from,
+              !landed.members.isEmpty, landed.members.count <= read.count,
+              landed.members.last?.name == read[landed.members.count - 1].name
+        else { return read }
+        return landed.members + read.dropFirst(landed.members.count)
+    }
+
+     
+     
+    private func replaceHeldMember(_ member: NodeMember, in group: String) {
+        func replacing(_ members: [NodeMember]) -> [NodeMember] {
+            members.map { $0.name == member.name ? member : $0 }
+        }
+        if let kept = extendedMembers[group] {
+            extendedMembers[group] = (kept.list, replacing(kept.members), kept.from)
+        }
+        if let hits = searchedMembers[group] { searchedMembers[group] = replacing(hits) }
+        if let onTop = onTopMembers[group] { onTopMembers[group] = replacing(onTop) }
+        guard let index = groups.firstIndex(where: { $0.name == group }),
+              groups[index].members.contains(member.name),
+              !groups[index].memberGroupNames.contains(member.name) else { return }
+        let link = NodeInventory.signInLink(member.loginURL)
+        guard groups[index].memberLoginURLs[member.name] != link else { return }
+        groups[index] = Self.replacingLoginURL(of: member.name, with: link, in: groups[index])
     }
 
      
@@ -7128,8 +8651,8 @@ extension NodesModel {
              
              
             var extended = group
-            if let read = extendedMembers[group.name]?.members, !read.isEmpty {
-                extended = Self.extending(extended, with: read, in: fresh, inOrder: true)
+            if let kept = extendedMembers[group.name], !kept.members.isEmpty {
+                extended = Self.extending(extended, with: kept.members, in: fresh, endingAt: kept.from + kept.members.count)
             }
             if let hits = searchedMembers[group.name], !hits.isEmpty {
                 extended = Self.extending(extended, with: hits, in: fresh)
@@ -7139,6 +8662,22 @@ extension NodesModel {
             }
             return extended
         }
+    }
+
+     
+    nonisolated static func replacingLoginURL(of name: String, with link: URL?, in group: ProxyGroup) -> ProxyGroup {
+        var logins = group.memberLoginURLs
+        logins[name] = link
+        return ProxyGroup(
+            name: group.name, type: group.type, now: group.now, members: group.members,
+            resolvedNow: group.resolvedNow, memberTypes: group.memberTypes, memberGroupNames: group.memberGroupNames,
+            memberResolvedNames: group.memberResolvedNames, memberPlaceholderTypes: group.memberPlaceholderTypes,
+            memberLoginURLs: logins,
+            configurationDetails: group.configurationDetails, hidden: group.hidden,
+            testURL: group.testURL, iconURL: group.iconURL, emptyFallback: group.emptyFallback,
+            fixed: group.fixed, memberTotal: group.memberTotal, hiddenMembers: group.hiddenMembers,
+            outOfPlace: group.outOfPlace, listsEveryGroup: group.listsEveryGroup
+        )
     }
 
      
@@ -7152,8 +8691,11 @@ extension NodesModel {
      
      
      
+     
+     
     nonisolated static func extending(_ group: ProxyGroup, with page: [NodeMember], in groups: [ProxyGroup],
-                                      inOrder: Bool = false) -> ProxyGroup {
+                                      endingAt end: Int? = nil, of total: Int = 0) -> ProxyGroup {
+        let inOrder = end != nil
         let byName = Dictionary(groups.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
         func resolve(_ name: String) -> String {
             var current = name
@@ -7181,6 +8723,7 @@ extension NodesModel {
         var groupNames = group.memberGroupNames
         var resolved = group.memberResolvedNames
         var placeholders = group.memberPlaceholderTypes
+        var logins = group.memberLoginURLs
         let hidden = ModuleRouteHiding.hiddenNames()
         var hiddenMembers = group.hiddenMembers
         for member in page {
@@ -7199,18 +8742,24 @@ extension NodesModel {
             if byName[member.name] != nil {
                 groupNames.insert(member.name)
                 resolved[member.name] = resolve(member.name)
-            } else if let placeholder = member.placeholderType {
-                placeholders[member.name] = placeholder
+            } else {
+                if let placeholder = member.placeholderType { placeholders[member.name] = placeholder }
+                if let login = NodeInventory.signInLink(member.loginURL) { logins[member.name] = login }
             }
         }
+         
+         
+         
+        var readThrough = group.readThrough
+        if let end, end - page.count <= readThrough { readThrough = max(readThrough, end) }
         return ProxyGroup(
             name: group.name, type: group.type, now: group.now, members: members,
             resolvedNow: group.resolvedNow, memberTypes: types, memberGroupNames: groupNames,
-            memberResolvedNames: resolved, memberPlaceholderTypes: placeholders,
+            memberResolvedNames: resolved, memberPlaceholderTypes: placeholders, memberLoginURLs: logins,
             configurationDetails: group.configurationDetails, hidden: group.hidden,
             testURL: group.testURL, iconURL: group.iconURL, emptyFallback: group.emptyFallback,
-            fixed: group.fixed, memberTotal: group.memberTotal, hiddenMembers: hiddenMembers,
-            outOfPlace: outOfPlace, listsEveryGroup: group.listsEveryGroup
+            fixed: group.fixed, memberTotal: max(group.memberTotal, total), hiddenMembers: hiddenMembers,
+            outOfPlace: outOfPlace, readThrough: readThrough, listsEveryGroup: group.listsEveryGroup
         )
     }
 }
@@ -7336,7 +8885,8 @@ enum SequenceLines {
             for byte in bytes where byte == UInt8(ascii: "\n") { count += 1 }
             return count
         }
-        return max(0, (section.hasSuffix("\n") ? lines : lines + 1) - 1)
+         
+        return max(0, (section.utf8.last == UInt8(ascii: "\n") ? lines : lines + 1) - 1)
     }
 
      
@@ -7348,7 +8898,8 @@ enum SequenceLines {
             for byte in bytes where byte == UInt8(ascii: "\n") { count += 1 }
             return count
         }
-        return max(0, (section.hasSuffix("\n") ? lines : lines + 1) - 1)
+         
+        return max(0, (section.utf8.last == UInt8(ascii: "\n") ? lines : lines + 1) - 1)
     }
 
      

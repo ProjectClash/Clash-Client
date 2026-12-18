@@ -1,5 +1,8 @@
 import NetworkExtension
 import os.log
+#if os(iOS)
+import WidgetKit
+#endif
 
  
  
@@ -39,6 +42,28 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         (try? ConfigResourceStore(containerURL: container))?
             .providersDirectory(profileID: revision.profileID, revision: revision.revision)?
             .deletingLastPathComponent().appendingPathComponent("config.resolved.yaml")
+    }
+    #endif
+    #if os(iOS)
+     
+     
+     
+    private static let vpnControlKind = "org.example.clash.vpn-control"
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    private static func reloadVPNControl(reason: String) {
+        if #available(iOS 18.0, *) {
+            ControlCenter.shared.reloadControls(ofKind: vpnControlKind)
+            ClashLogStore.shared.append(#"requested Control Center reload (\#(reason))"#, stream: .app)
+        }
     }
     #endif
 
@@ -94,9 +119,16 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
 
         #endif
+        #if os(iOS)
+        Self.reloadVPNControl(reason: "start")
+        #endif
     }
 
     override func stopTunnel(with reason: NEProviderStopReason) async {
+        #if os(iOS)
+         
+        Self.reloadVPNControl(reason: "stop")
+        #endif
         #if os(iOS) || os(macOS)
          
          

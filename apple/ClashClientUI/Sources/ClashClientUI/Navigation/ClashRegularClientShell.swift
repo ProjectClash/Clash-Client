@@ -1527,7 +1527,7 @@ public struct ClashRegularClientShell<
     private var regularRootTitle: String {
         navigationState.selectedRoot == .home
             ? ""
-            : navigationState.selectedRoot.pageTitle
+            : navigationState.selectedRoot.title
     }
 
     private var regularNavigationTitle: String {

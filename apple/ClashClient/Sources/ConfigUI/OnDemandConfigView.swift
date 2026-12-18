@@ -412,7 +412,7 @@ private struct OnDemandRuleEditor: View {
             } header: {
                 Text("SSID Match")
             } footer: {
-                Text("Leave empty to ignore SSID. Use Connect for inclusion or Disconnect for exclusion.")
+                Text("Enter Wi-Fi names, or leave it empty for any network. Connect turns Clash on there; Disconnect turns it off.")
             }
 
             Section("DNS Search Domain Match") {
@@ -452,7 +452,7 @@ private struct OnDemandRuleEditor: View {
             } header: {
                 Text("Probe URL")
             } footer: {
-                Text("Optional. Use a credential-free http or https probe; Apple requires HTTP 200 for a match.")
+                Text("Optional. This applies only if this site opens. Don’t put passwords in the link.")
             }
 
             if draft.action == .evaluate {
@@ -490,7 +490,7 @@ private struct OnDemandRuleEditor: View {
                 } header: {
                     Text("Connection Rules")
                 } footer: {
-                    Text("Destination domains are evaluated in this order after the outer rule matches.")
+                    Text("Once the conditions above fit, domains are checked in this order.")
                 }
             }
 
@@ -648,7 +648,7 @@ private struct OnDemandEvaluateRuleEditor: View {
             } header: {
                 Text("Match Domains")
             } footer: {
-                Text("Required. Destination host suffixes matched by this connection rule.")
+                Text("Required. The domains this rule is for.")
             }
             Section {
                 StringListEditor(
@@ -661,7 +661,7 @@ private struct OnDemandEvaluateRuleEditor: View {
             } header: {
                 Text("Evaluation DNS Servers")
             } footer: {
-                Text("Optional IP addresses used by Connect If Needed while checking direct reachability.")
+                Text("Optional. Clash connects only if these IP addresses can’t be reached.")
             }
             Section {
                 clashPromptField(
@@ -676,7 +676,7 @@ private struct OnDemandEvaluateRuleEditor: View {
             } header: {
                 Text("Evaluation Probe URL")
             } footer: {
-                Text("Optional credential-free http or https URL used by Connect If Needed.")
+                Text("Optional. Clash connects only if this site doesn’t open. Don’t put passwords in the link.")
             }
             if !error.isEmpty {
                 Section { ClashStatusMessage(text: .copy(error), kind: .error) }

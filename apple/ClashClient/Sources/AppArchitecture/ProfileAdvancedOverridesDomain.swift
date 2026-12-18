@@ -27,7 +27,7 @@ enum ProfileAdvancedOverridesError: LocalizedError, Equatable {
         case .invalidCustomConfiguration:
             return "The custom groups or rules are not valid. The previous configuration remains unchanged."
         case .customOverridesLeavePatchOut:
-            return "This configuration still uses custom overrides, which leave these settings out. Remove the custom overrides first, then save again."
+            return "Remove your custom overrides first. Until then, changes here have no effect."
         case let .validationFailed(reason):
              
              
@@ -38,10 +38,10 @@ enum ProfileAdvancedOverridesError: LocalizedError, Equatable {
              
              
             guard let reason, !reason.isEmpty else {
-                return "The generated configuration could not be validated. The previous configuration remains available."
+                return "Not saved, because the profile wouldn’t work this way. Everything is as it was."
             }
             return ClashCopy.format(
-                "The generated configuration could not be validated: %@",
+                "Not saved, because the profile wouldn’t work this way: %@",
                 locale: .current,
                 reason
             )
@@ -221,13 +221,13 @@ enum ProfileRuntimeTrustError: LocalizedError, Equatable {
         case .invalidUserAgent:
             return "Enter a short, printable User-Agent, or use the profile default."
         case .invalidGeositeMatcher:
-            return "Choose a supported GeoSite matcher, or use the profile default."
+            return "Choose one, or follow the profile."
         case .invalidFingerprint:
             return "Each ClientHello fingerprint must be a short, printable value."
         case .invalidCertificate:
             return "Import public PEM certificates only. Private keys are never accepted here."
         case .validationFailed:
-            return "The generated configuration could not be validated. The previous configuration remains available."
+            return "Not saved, because the profile wouldn’t work this way. Everything is as it was."
         }
     }
 }

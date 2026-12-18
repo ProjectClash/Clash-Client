@@ -1331,8 +1331,16 @@ final class ModulePageModel: ObservableObject {
      
      
      
-    func add(_ input: ModuleAddModuleSheet.Input, name: String = "") async -> Bool {
-        guard let deps else { return false }
+     
+    func add(_ input: ModuleAddModuleSheet.Input, name: String = "", feedback: ClashFeedbackCenter? = nil,
+             began: () -> Void = {}) async -> Bool {
+         
+         
+        guard let deps, !isAdding else { return false }
+        if case .links(let links) = input {
+            return await importItems(links.map { ImportItem(label: $0, file: nil, source: .link($0)) }, name: name,
+                                     feedback: feedback, began: began)
+        }
         isAdding = true
         addRefusal = nil
         defer { isAdding = false }
@@ -1342,6 +1350,7 @@ final class ModulePageModel: ObservableObject {
             case .link(let link):
                 record = try await deps.modules.add(url: ModuleInstallLink.moduleLink(in: link) ?? link)
             case .text(let text): record = try await deps.modules.add(text: text)
+            case .links: return false  
             }
              
              
@@ -1361,6 +1370,197 @@ final class ModulePageModel: ObservableObject {
         }
         await reload()
         return true
+    }
+
+     
+
+     
+    static let importOperation = "modules.import"
+     
+    nonisolated static let alreadyInTheList: ClashDisplayText = .copy("Already in the list.")
+     
+    nonisolated static let fileCouldNotBeOpened: ClashDisplayText = .copy("This file couldn't be opened, so it wasn't added.")
+
+     
+    @Published private(set) var importProgress: ClashModulesSnapshot.Batch?
+
+     
+    struct ImportItem: Equatable, Sendable {
+        enum Source: Equatable, Sendable {
+            case link(String)
+             
+            case text(String, fallbackName: String)
+             
+            case notText
+            case unreadable
+        }
+
+         
+        let label: String
+         
+        let file: String?
+        let source: Source
+    }
+
+     
+     
+     
+    nonisolated static func items(fromFiles urls: [URL]) -> [ImportItem] {
+        let sorted = urls.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+        return sorted.flatMap { url -> [ImportItem] in
+            let name = url.lastPathComponent
+             
+            let access = url.startAccessingSecurityScopedResource()
+            defer { if access { url.stopAccessingSecurityScopedResource() } }
+            guard let data = try? Data(contentsOf: url) else { return [ImportItem(label: name, file: name, source: .unreadable)] }
+            guard let text = String(data: data, encoding: .utf8) else { return [ImportItem(label: name, file: name, source: .notText)] }
+            if let links = ModuleAddModuleSheet.links(in: text) {
+                return links.map { ImportItem(label: $0, file: name, source: .link($0)) }
+            }
+            let stem = (name as NSString).deletingPathExtension.trimmingCharacters(in: .whitespaces)
+            return [ImportItem(label: name, file: name, source: .text(text, fallbackName: stem.isEmpty ? name : stem))]
+        }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    func importFiles(_ urls: [URL], name: String = "", feedback: ClashFeedbackCenter? = nil,
+                     began: () -> Void = {}) async -> Bool {
+        guard deps != nil, !urls.isEmpty, !isAdding else { return false }
+        isAdding = true
+        addRefusal = nil
+         
+         
+        let closedAlready = urls.count > 1
+        if closedAlready { began() }
+        let items = await Task.detached(priority: .userInitiated) { Self.items(fromFiles: urls) }.value
+        return await importItems(items, name: name, feedback: feedback, closedAlready: closedAlready, began: began)
+    }
+
+    private enum ImportResult {
+        case added(ModuleRecord)
+        case already
+        case failed(ClashDisplayText)
+    }
+
+    private func importItems(_ items: [ImportItem], name: String, feedback: ClashFeedbackCenter?,
+                             closedAlready: Bool = false, began: () -> Void) async -> Bool {
+        guard let deps, !items.isEmpty else {
+            isAdding = false
+            return false
+        }
+        isAdding = true
+        addRefusal = nil
+        defer {
+            importProgress = nil
+            isAdding = false
+        }
+        let several = items.count > 1
+        if several {
+            if !closedAlready { began() }
+            importProgress = .init(done: 0, total: items.count, isRunning: true)
+        }
+        var outcome = ImportOutcome()
+        var single: ImportResult?
+        for (index, item) in items.enumerated() {
+            let result = await importOne(item, deps)
+            single = result
+            switch result {
+            case .added: outcome.added += 1
+            case .already:
+                outcome.already += 1
+                outcome.lines.append("\(item.label): \(ClashCopy.string(for: Self.alreadyInTheList, locale: locale))")
+            case .failed(let why):
+                outcome.failed += 1
+                outcome.lines.append("\(item.label): \(ClashCopy.string(for: why, locale: locale))")
+            }
+            if several { importProgress = .init(done: index + 1, total: items.count, isRunning: true) }
+        }
+        if !several, let single, let item = items.first {
+            switch single {
+            case .added(let record):
+                 
+                if !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    do {
+                        try await deps.modules.rename(record.id, to: name)
+                    } catch {
+                        ClashLogStore.shared.append(#"modules: the name typed for \#(record.id) was not kept: \#(error.localizedDescription)"#, stream: .app)
+                    }
+                }
+            case .already:
+                break
+            case .failed(let why):
+                 
+                addRefusal = item.file.map { .verbatim("\($0): \(ClashCopy.string(for: why, locale: locale))") } ?? why
+                addRefusals += 1
+                return false
+            }
+        }
+        await reload()
+        if several || outcome.already > 0, let said = outcome.presentation() {
+            feedback?.show(said, operation: Self.importOperation)
+        }
+        return true
+    }
+
+     
+     
+    private func importOne(_ item: ImportItem, _ deps: Dependencies) async -> ImportResult {
+        switch item.source {
+        case .unreadable:
+            return .failed(Self.fileCouldNotBeOpened)
+        case .notText:
+            return .failed(ModuleStore.authoredText(for: ModuleRefusal.notText).displayText)
+        case .link(let link):
+            do {
+                let listed = Set(((try? await deps.modules.state().modules) ?? []).map(\.id))
+                let record = try await deps.modules.add(url: ModuleInstallLink.moduleLink(in: link) ?? link)
+                 
+                return listed.contains(record.id) ? .already : .added(record)
+            } catch {
+                return .failed(ModuleStore.authoredText(for: error).displayText)
+            }
+        case .text(let text, let fallbackName):
+             
+            if (try? await deps.modules.hasLocalModule(text: text)) == true { return .already }
+            do {
+                return .added(try await deps.modules.add(text: text, fallbackName: fallbackName))
+            } catch {
+                return .failed(ModuleStore.authoredText(for: error).displayText)
+            }
+        }
+    }
+
+     
+     
+     
+     
+    struct ImportOutcome {
+        var added = 0
+        var failed = 0
+        var already = 0
+        var lines: [String] = []
+
+        func presentation() -> ClashFeedbackPresentation? {
+            guard added + failed + already > 0 else { return nil }
+            let id = "feedback.modules.import"
+            let message = lines.isEmpty ? nil : ClashDisplayText.verbatim(lines.joined(separator: "\n"))
+            if added == 0 && failed == 0 {
+                return .information(title: ClashFeedbackCopy.allAlreadyInTheList, isBatchSummary: true, accessibilityIdentifier: id)
+            }
+            let title = ClashFeedbackCopy.batch(added: added, failed: failed)
+            if failed == 0 { return .success(title: title, message: message, isBatchSummary: true, accessibilityIdentifier: id) }
+            if added == 0 { return .error(title: title, message: message, isBatchSummary: true, accessibilityIdentifier: id) }
+            return .warning(title: title, message: message, isBatchSummary: true, accessibilityIdentifier: id)
+        }
     }
 
      

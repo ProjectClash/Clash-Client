@@ -48,7 +48,7 @@ struct GeoTrimManageView: View {
                 } header: {
                     Text(verbatim: "GEOIP").textCase(nil)
                 } footer: {
-                    Text(clash: .copy("Switched-off GEO rules are not loaded on the next start."))
+                    Text(clash: .copy("The ones you turn off aren’t loaded the next time you connect."))
                 }
             }
         }

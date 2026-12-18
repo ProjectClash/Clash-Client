@@ -481,13 +481,13 @@ public enum ConfigurationLibraryError: LocalizedError, Equatable {
     case originalKeepsSourceDNS
     public var errorDescription: String? {
         switch self {
-        case .originalKeepsSourceDNS: return "Use Original Configuration keeps the source's own DNS. Turn it off to choose DNS for this configuration."
+        case .originalKeepsSourceDNS: return "To choose your own DNS, turn off Use Original Configuration first."
         case .invalidAdvancedSettings: return NSLocalizedString("Edit nodes and rules in their own settings.", comment: "Advanced settings field ownership")
         case .readOnlyRuleScheme: return "Copy this rule scheme before editing it."
         case .invalidFinalRule: return "Keep exactly one MATCH rule at the end."
-        case .referencedBy: return "Something still references this item. Change that reference before deleting it."
+        case .referencedBy: return "It’s still in use. Replace it there first, then delete it."
         case .missingNodes: return NSLocalizedString("No nodes were found. Try another link or file, or create a node manually.", comment: "First profile import")
-        case .missingNodeSource: return "Turn on a node source for this configuration first."
+        case .missingNodeSource: return "Choose a node source for this profile first."
         case .missingRules: return "No routing rules were found in this source."
         case .retainedSnapshot: return "Its link or file was deleted, so this kept copy can't be changed."
         case .readOnlySource: return "Built-in sources cannot be deleted."
@@ -509,13 +509,13 @@ public enum ConfigurationLibraryError: LocalizedError, Equatable {
      
     public var copyKey: String {
         switch self {
-        case .originalKeepsSourceDNS: return "Use Original Configuration keeps the source's own DNS. Turn it off to choose DNS for this configuration."
+        case .originalKeepsSourceDNS: return "To choose your own DNS, turn off Use Original Configuration first."
         case .invalidAdvancedSettings: return "Edit nodes and rules in their own settings."
         case .readOnlyRuleScheme: return "Copy this rule scheme before editing it."
         case .invalidFinalRule: return "Keep exactly one MATCH rule at the end."
-        case .referencedBy: return "Something still references this item. Change that reference before deleting it."
+        case .referencedBy: return "It’s still in use. Replace it there first, then delete it."
         case .missingNodes: return "No nodes were found. Try another link or file, or create a node manually."
-        case .missingNodeSource: return "Turn on a node source for this configuration first."
+        case .missingNodeSource: return "Choose a node source for this profile first."
         case .missingRules: return "No routing rules were found in this source."
         case .retainedSnapshot: return "Its link or file was deleted, so this kept copy can't be changed."
         case .readOnlySource: return "Built-in sources cannot be deleted."

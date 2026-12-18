@@ -16,8 +16,27 @@ import UIKit
  
 enum AppTab: String, CaseIterable, Hashable, Sendable {
     case home
-    case utilities
+    case profiles
     case more
+
+     
+     
+    static func showing(_ root: ClashClientUI.ClashRootDestination) -> AppTab {
+        switch root {
+        case .home, .proxies, .rules: .home
+        case .profiles: .profiles
+        case .activity, .more, .about: .more
+        }
+    }
+
+     
+    var root: ClashClientUI.ClashRootDestination {
+        switch self {
+        case .home: .home
+        case .profiles: .profiles
+        case .more: .more
+        }
+    }
 }
 typealias AppNavigationDestination = ClashClientUI.AppleClientDestination
 
@@ -71,11 +90,10 @@ enum AppShellLayoutSelector {
         switch selectedRoot {
         case .proxies: .proxiesSheet
         case .rules: .rulesSheet
-        case .profiles: .profileCenter
          
          
          
-        case .home, .utilities, .more, .activity, .about:
+        case .home, .profiles, .more, .activity, .about:
             nil
         }
     }
@@ -85,27 +103,6 @@ enum AppShellLayoutSelector {
 enum AppShellCompactHandoff: Equatable, Sendable {
     case proxiesSheet
     case rulesSheet
-    case profileCenter
-}
-
-extension AppShellLayoutSelector {
-     
-     
-     
-     
-     
-     
-     
-     
-    static func regularHandoff(
-        for profileCenter: AppNavigationDestination?,
-        sessionPage: ClashClientUI.ClashRootDestination?
-    ) -> ClashClientUI.ClashRootDestination? {
-         
-         
-        if let sessionPage { return sessionPage }
-        return profileCenter == .profiles ? .profiles : nil
-    }
 }
 
  
@@ -498,12 +495,10 @@ struct ProfileSheetState: Equatable {
      
     mutating func route(
         to destination: AppNavigationDestination,
-        layout: AppShellLayout,
         navigationState: inout ClashClientUI.AppleClientNavigationState
     ) {
         AppShellNavigationRouter.navigate(
             to: destination,
-            layout: layout,
             navigationState: &navigationState,
             profileCenterDestination: &centre
         )
@@ -512,19 +507,12 @@ struct ProfileSheetState: Equatable {
 
      
      
-    mutating func narrow(into handoff: AppShellCompactHandoff) {
-        guard handoff == .profileCenter else { return }
-        centre = .profiles
-        isPicking = false
-    }
-
      
      
     mutating func widen(sessionPage: ClashClientUI.ClashRootDestination?) -> ClashClientUI.ClashRootDestination? {
-        guard let root = AppShellLayoutSelector.regularHandoff(for: centre, sessionPage: sessionPage)
-        else { return nil }
-        centre = nil
-        return root
+        guard let sessionPage else { return nil }
+        drop()
+        return sessionPage
     }
 }
 
@@ -767,13 +755,8 @@ enum ReaderSelection {
  
 enum AppShellNavigationRouter {
      
-     
-    static func raisesTheProfileCentre(
-        _ destination: AppNavigationDestination,
-        layout: AppShellLayout
-    ) -> Bool {
+    static func raisesTheProfileCentre(_ destination: AppNavigationDestination) -> Bool {
         switch destination {
-        case .profiles: layout == .compactTabs
         case .profileImport, .profileDetail, .modules: true
         default: false
         }
@@ -798,19 +781,13 @@ enum AppShellNavigationRouter {
 
     static func navigate(
         to destination: AppNavigationDestination,
-        layout: AppShellLayout,
         navigationState: inout ClashClientUI.AppleClientNavigationState,
         profileCenterDestination: inout AppNavigationDestination?
     ) {
         switch destination {
          
          
-         
-         
-        case .profiles where layout == .regularSidebar:
-            profileCenterDestination = nil
-            navigationState.navigate(to: destination)
-        case .profiles, .profileImport, .profileDetail, .modules:
+        case .profileImport, .profileDetail, .modules:
             profileCenterDestination = destination
         default:
             profileCenterDestination = nil
@@ -841,9 +818,8 @@ extension ClashSystemRoute {
              
             case .logs:
                 return .utilities(.activity)
-            case .tools, .utilities:
-                return .utilities(.root)
-            case .more:
+             
+            case .tools, .utilities, .more:
                 return .more(.root)
             }
         }

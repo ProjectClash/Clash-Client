@@ -57,7 +57,7 @@ enum PipelineError: LocalizedError {
         case .notModifiedWithoutActive:
             return .app("The profile URL was not modified, but this profile has no active revision.")
         case .preflightFailed(let reason):
-            return .app("Configuration validation failed: %@", arguments: [reason])
+            return .app("This profile can’t be used: %@", arguments: [reason])
         case .providerNotFound(let name):
             return .app("Provider '%@' is no longer present in this profile.", arguments: [name])
         case .activationReadback:
@@ -3178,8 +3178,11 @@ final class ProfileActivationCoordinator {
              
             let seedFacts = seeds
             let runtimeYAML = coreRouteCache.runtimeYAML
+             
+             
+            let blocksSTUN = STUNBlockSettings.isBlocked()
             let finalizeText = { (mergedYAML: String, handover: ModuleFinalizeHandover) throws -> FinalizedText in
-                let prependRules = handover.prependRules
+                let prependRules = STUNBlockSettings.prependRules(handover.prependRules, blocked: blocksSTUN)
                 let ruleProviders = handover.ruleSets?.definitions
                 let file = ConfigTransforms.sameText(mergedYAML, runtimeYAML) ? finalizedFile : nil
                  
@@ -3240,11 +3243,15 @@ final class ProfileActivationCoordinator {
                 }
                  
                  
+                try Self.carrySTUNBlock(blocksSTUN, into: &publication)
+                 
+                 
                  
                  
                 let rulesAsWritten = publication.preflight.ok && ConfigTransforms.ruleIndexPath(in: publication.text) != nil
                     ? PublishedRulesAsWritten.section(ofFinalized: mergedYAML, prepending: prependRules ?? []) : nil
-                return FinalizedText(publication: publication, setUpRefused: setUpRefused, rulesAsWritten: rulesAsWritten)
+                return FinalizedText(publication: publication, setUpRefused: setUpRefused, rulesAsWritten: rulesAsWritten,
+                                     rulesPutFirst: STUNBlockSettings.prependRules([], blocked: blocksSTUN) ?? [])
             }
              
              
@@ -3581,6 +3588,18 @@ final class ProfileActivationCoordinator {
                             listenerPortsAnswered: portsAnswered, notices: notices, geoSiteCategories: categories)
     }
 
+     
+     
+     
+     
+    static func carrySTUNBlock(_ blocked: Bool, into publication: inout ConfigTransforms.FinalizedPublication) throws {
+        var text = publication.text
+        try STUNBlockSettings.carryEveryModeRule(blocked, into: &text)
+        publication = .init(text: text, preflight: publication.preflight, geodataMode: publication.geodataMode,
+                            listenerPorts: publication.listenerPorts, listenerPortsAnswered: publication.listenerPortsAnswered,
+                            notices: publication.notices, geoSiteCategories: publication.geoSiteCategories)
+    }
+
     private struct FinalizedText {
         let publication: ConfigTransforms.FinalizedPublication
         let setUpRefused: Bool
@@ -3588,6 +3607,10 @@ final class ProfileActivationCoordinator {
          
          
         var rulesAsWritten: String? = nil
+         
+         
+         
+        var rulesPutFirst: [String] = []
     }
 
      
@@ -3853,7 +3876,9 @@ final class ProfileActivationCoordinator {
             return .refused(finalized.publication.preflight.errorMessage ?? "preflight failed")
         }
          
-        if let difference = ModuleActivationStep.readBack(finalized.publication.text, outcome: outcome) {
+         
+        if let difference = ModuleActivationStep.readBack(finalized.publication.text, outcome: outcome,
+                                                          rulesBefore: finalized.rulesPutFirst) {
             return .misread(difference)
         }
         return .accepted(finalized)

@@ -7,13 +7,15 @@
           "en": "Basics",
           "zh-Hans": "基本",
           "zh-Hant": "基本",
-          "ja": "基本"
+          "ja": "基本",
+          "ru": "Основное"
         },
         "footer": {
           "en": "Whether Clash resolves domain names, and in which mode.",
           "zh-Hans": "是否由 Clash 负责解析域名，以及用哪种模式。",
           "zh-Hant": "是否由 Clash 負責解析網域，以及用哪種模式。",
-          "ja": "Clashがドメイン名を解決するかどうかと、そのモードです。"
+          "ja": "Clashがドメイン名を解決するかどうかと、そのモードです。",
+          "ru": "Разрешает ли Clash доменные имена и в каком режиме."
         },
         "keys": [
           "enable",
@@ -31,13 +33,15 @@
           "en": "Upstream Servers",
           "zh-Hans": "上游服务器",
           "zh-Hant": "上游伺服器",
-          "ja": "上流のサーバ"
+          "ja": "上流のサーバ",
+          "ru": "Вышестоящие серверы"
         },
         "footer": {
           "en": "Bootstrap DNS takes IP addresses only; it looks up the other servers' names.",
           "zh-Hans": "引导 DNS 只能填 IP，用来解析其他服务器的域名。",
           "zh-Hant": "引導 DNS 只能填 IP，用來解析其他伺服器的網域。",
-          "ja": "ブートストラップDNSにはIPアドレスしか指定できません。ほかのサーバの名前を解決するために使います。"
+          "ja": "ブートストラップDNSにはIPアドレスしか指定できません。ほかのサーバの名前を解決するために使います。",
+          "ru": "Bootstrap DNS принимает только IP-адреса; он находит имена остальных серверов."
         },
         "keys": [
           "default-nameserver",
@@ -55,13 +59,15 @@
           "en": "Per-Domain Servers",
           "zh-Hans": "按域名分流",
           "zh-Hant": "按網域分流",
-          "ja": "ドメイン別のサーバ"
+          "ja": "ドメイン別のサーバ",
+          "ru": "Серверы для доменов"
         },
         "footer": {
           "en": "Sends certain domains to the servers you choose.",
           "zh-Hans": "让特定域名交给指定的服务器解析。",
           "zh-Hant": "讓特定網域交給指定的伺服器解析。",
-          "ja": "特定のドメインを選んだサーバに送ります。"
+          "ja": "特定のドメインを選んだサーバに送ります。",
+          "ru": "Направляет определенные домены на выбранные серверы."
         },
         "keys": [
           "nameserver-policy",
@@ -74,13 +80,15 @@
           "en": "Fallback Rules",
           "zh-Hans": "备用规则",
           "zh-Hant": "備用規則",
-          "ja": "フォールバックの条件"
+          "ja": "フォールバックの条件",
+          "ru": "Правила резерва"
         },
         "footer": {
           "en": "When the fallback servers' answer is used instead of the main servers'.",
           "zh-Hans": "什么情况下改用备用服务器的解析结果。",
           "zh-Hant": "什麼情況下改用備用伺服器的解析結果。",
-          "ja": "メインのサーバの代わりにフォールバックサーバの応答を使う条件です。"
+          "ja": "メインのサーバの代わりにフォールバックサーバの応答を使う条件です。",
+          "ru": "Когда ответ резервных серверов используется вместо ответа основных."
         },
         "keys": [
           "fallback-filter",
@@ -93,20 +101,23 @@
           "en": "Fake-IP",
           "zh-Hans": "虚拟 IP",
           "zh-Hant": "虛擬 IP",
-          "ja": "Fake-IP"
+          "ja": "Fake-IP",
+          "ru": "Fake-IP"
         },
         "footer": {
           "en": "Applies only when DNS Mode is Fake IP; usually left alone.",
           "zh-Hans": "只在 DNS 模式为虚拟 IP 时生效；一般不用改。",
           "zh-Hant": "只在 DNS 模式為虛擬 IP 時生效；一般不用改。",
-          "ja": "DNSモードがFake-IPのときだけ適用されます。通常は変更しません。"
+          "ja": "DNSモードがFake-IPのときだけ適用されます。通常は変更しません。",
+          "ru": "Действует только при режиме DNS Fake IP; обычно не трогают."
         },
         "keys": [
           "fake-ip-range",
           "fake-ip-range6",
           "fake-ip-filter",
           "fake-ip-filter-mode",
-          "fake-ip-ttl"
+          "fake-ip-ttl",
+          "fake-ip-disable-mapping"
         ]
       },
       {
@@ -115,7 +126,8 @@
           "en": "More Settings",
           "zh-Hans": "更多设置",
           "zh-Hant": "更多設定",
-          "ja": "その他の設定"
+          "ja": "その他の設定",
+          "ru": "Другие настройки"
         },
         "keys": [
           "*"
@@ -129,13 +141,15 @@
           "en": "Basics",
           "zh-Hans": "基本",
           "zh-Hant": "基本",
-          "ja": "基本"
+          "ja": "基本",
+          "ru": "Основное"
         },
         "footer": {
           "en": "Takes over the device's traffic through a virtual network interface.",
           "zh-Hans": "用虚拟网卡接管设备的流量。",
           "zh-Hant": "用虛擬網卡接管裝置的流量。",
-          "ja": "仮想のネットワークインターフェースを通して、デバイスの通信を引き受けます。"
+          "ja": "仮想のネットワークインターフェースを通して、デバイスの通信を引き受けます。",
+          "ru": "Перехватывает трафик устройства через виртуальный сетевой интерфейс."
         },
         "keys": [
           "enable",
@@ -152,13 +166,15 @@
           "en": "DNS Hijack",
           "zh-Hans": "DNS 劫持",
           "zh-Hant": "DNS 劫持",
-          "ja": "DNSの引き受け"
+          "ja": "DNSの引き受け",
+          "ru": "Перехват DNS"
         },
         "footer": {
           "en": "Hands DNS queries sent to these addresses to Clash.",
           "zh-Hans": "把发往这些地址的 DNS 查询交给 Clash 处理。",
           "zh-Hant": "把發往這些位址的 DNS 查詢交給 Clash 處理。",
-          "ja": "これらのアドレスに送られたDNSクエリをClashに渡します。"
+          "ja": "これらのアドレスに送られたDNSクエリをClashに渡します。",
+          "ru": "Передает Clash запросы DNS, отправленные на эти адреса."
         },
         "keys": [
           "dns-hijack",
@@ -171,13 +187,15 @@
           "en": "Routes",
           "zh-Hans": "路由",
           "zh-Hant": "路由",
-          "ja": "経路"
+          "ja": "経路",
+          "ru": "Маршруты"
         },
         "footer": {
           "en": "Which destinations go through the virtual interface and which bypass it.",
           "zh-Hans": "哪些目标地址走虚拟网卡，哪些绕开。",
           "zh-Hant": "哪些目標位址走虛擬網卡，哪些繞開。",
-          "ja": "どの宛先を仮想インターフェースに通し、どれを迂回させるか。"
+          "ja": "どの宛先を仮想インターフェースに通し、どれを迂回させるか。",
+          "ru": "Какие направления идут через виртуальный интерфейс, а какие его обходят."
         },
         "keys": [
           "strict-route",
@@ -204,13 +222,15 @@
           "en": "Include & Exclude",
           "zh-Hans": "包含与排除",
           "zh-Hant": "包含與排除",
-          "ja": "含める・除外する"
+          "ja": "含める・除外する",
+          "ru": "Включения и исключения"
         },
         "footer": {
           "en": "Empty means all traffic comes in; fill these to take only some of it or to skip some.",
           "zh-Hans": "不填就接管所有流量；填了只接管或跳过列出的部分。",
           "zh-Hant": "不填就接管所有流量；填了只接管或略過列出的部分。",
-          "ja": "空欄ならすべての通信を引き受けます。一部だけ引き受けるときや、一部を除くときに入力します。"
+          "ja": "空欄ならすべての通信を引き受けます。一部だけ引き受けるときや、一部を除くときに入力します。",
+          "ru": "Пусто — приходит весь трафик; заполните, чтобы взять только часть или пропустить часть."
         },
         "keys": [
           "include-interface",
@@ -236,7 +256,8 @@
           "en": "More Settings",
           "zh-Hans": "更多设置",
           "zh-Hant": "更多設定",
-          "ja": "その他の設定"
+          "ja": "その他の設定",
+          "ru": "Другие настройки"
         },
         "keys": [
           "*"
@@ -250,13 +271,15 @@
           "en": "Basics",
           "zh-Hans": "基本",
           "zh-Hant": "基本",
-          "ja": "基本"
+          "ja": "基本",
+          "ru": "Основное"
         },
         "footer": {
           "en": "Reads the domain name from connections so domain rules can match them.",
           "zh-Hans": "从连接内容里认出域名，让域名规则也能命中。",
           "zh-Hant": "從連線內容裡認出網域，讓網域規則也能命中。",
-          "ja": "接続からドメイン名を読み取り、ドメインのルールで照合できるようにします。"
+          "ja": "接続からドメイン名を読み取り、ドメインのルールで照合できるようにします。",
+          "ru": "Определяет доменное имя по соединениям, чтобы по нему могли сработать доменные правила."
         },
         "keys": [
           "enable",
@@ -271,13 +294,15 @@
           "en": "Protocols & Ports",
           "zh-Hans": "协议与端口",
           "zh-Hant": "協定與連接埠",
-          "ja": "プロトコルとポート"
+          "ja": "プロトコルとポート",
+          "ru": "Протоколы и порты"
         },
         "footer": {
           "en": "Ports are set per protocol; the two old keys stay only for compatibility.",
           "zh-Hans": "端口按协议分别设置；两项旧写法仅为兼容保留。",
           "zh-Hant": "連接埠依協定分別設定；兩項舊寫法僅為相容保留。",
-          "ja": "ポートはプロトコルごとに設定します。古い2つのキーは互換性のためだけに残っています。"
+          "ja": "ポートはプロトコルごとに設定します。古い2つのキーは互換性のためだけに残っています。",
+          "ru": "Порты задаются для каждого протокола; два старых ключа остаются только для совместимости."
         },
         "keys": [
           "sniff",
@@ -291,13 +316,15 @@
           "en": "Always & Skip",
           "zh-Hans": "强制与跳过",
           "zh-Hant": "強制與略過",
-          "ja": "常にスニッフ・除外"
+          "ja": "常にスニッフ・除外",
+          "ru": "Всегда и пропуск"
         },
         "footer": {
           "en": "Domains and addresses that are always sniffed or always skipped.",
           "zh-Hans": "总是嗅探或一律跳过的域名和地址。",
           "zh-Hant": "總是嗅探或一律略過的網域和位址。",
-          "ja": "常にスニッフする、または常に除くドメインとアドレスです。"
+          "ja": "常にスニッフする、または常に除くドメインとアドレスです。",
+          "ru": "Домены и адреса, для которых домен определяется всегда или не определяется никогда."
         },
         "keys": [
           "force-domain",
@@ -312,7 +339,8 @@
           "en": "More Settings",
           "zh-Hans": "更多设置",
           "zh-Hant": "更多設定",
-          "ja": "その他の設定"
+          "ja": "その他の設定",
+          "ru": "Другие настройки"
         },
         "keys": [
           "*"

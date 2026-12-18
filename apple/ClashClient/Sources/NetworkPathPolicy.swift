@@ -193,22 +193,22 @@ enum NetworkPathPolicy {
             return NetworkPathPolicyDecision(
                 action: .deferOperation,
                 title: "Low Data Mode",
-                message: "Automatic profile URL and resource updates wait until Low Data Mode is no longer active."
+                message: "Automatic updates wait until you turn off Low Data Mode."
             )
         }
         if snapshot.isExpensive, !settings.allowExpensiveUpdates {
             return NetworkPathPolicyDecision(
                 action: .deferOperation,
                 title: "Metered Network",
-                message: "Automatic profile URL and resource updates wait for an unmetered network."
+                message: "Automatic updates wait until you’re on a network without data charges."
             )
         }
         return NetworkPathPolicyDecision(
             action: .allow,
             title: "Updates Allowed",
             message: snapshot.supportsIPv4
-                ? "The current path can run automatic updates."
-                : "The IPv6-only path can run automatic updates using system DNS and NAT64 when needed."
+                ? "Automatic updates can run now."
+                : "Automatic updates can run now."
         )
     }
 
@@ -236,8 +236,8 @@ enum NetworkPathPolicy {
             action: .allow,
             title: "Network Available",
             message: snapshot.supportsIPv4
-                ? "The current path is ready."
-                : "The current path is IPv6-only; Clash uses system DNS/NAT64 for compatible destinations."
+                ? "Your network is working."
+                : "Your network is working."
         )
     }
 
@@ -250,22 +250,22 @@ enum NetworkPathPolicy {
                 action: action,
                 title: "Network Unavailable",
                 message: snapshot.status == .unknown
-                    ? "Clash has not received a usable network path yet. Try again after the network status appears."
-                    : "Connect to a usable network and try again."
+                    ? "You’re not on a network yet. Connect to one, then try again."
+                    : "You’re not on a network yet. Connect to one, then try again."
             )
         }
         guard snapshot.supportsIPv4 || snapshot.supportsIPv6 else {
             return NetworkPathPolicyDecision(
                 action: action,
                 title: "No IP Route",
-                message: "The current path cannot route IPv4 or IPv6 traffic."
+                message: "This network has no internet access. Switch to another one and try again."
             )
         }
         guard snapshot.supportsDNS else {
             return NetworkPathPolicyDecision(
                 action: action,
                 title: "DNS Unavailable",
-                message: "The current path has no system DNS service, so Clash will not start a hostname-based batch operation."
+                message: "This network has no internet access. Switch to another one and try again."
             )
         }
         return nil

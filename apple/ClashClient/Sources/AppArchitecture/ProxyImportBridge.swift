@@ -651,6 +651,19 @@ enum ProxyImportBridge {
         }
     }()
 
+     
+     
+     
+     
+     
+    static let buildableNodeSchemes: Set<String> = {
+        guard let schemes = (try? capabilityDocument())?["schemes"] as? [[String: Any]] else { return [] }
+        return Set(schemes.compactMap { item in
+            guard item["pasteRole"] as? String == "node", item["status"] as? String == "supported" else { return nil }
+            return item["scheme"] as? String
+        })
+    }()
+
     private static let capabilityLog = Logger(
         subsystem: "org.example.clash", category: "proxyimport")
 

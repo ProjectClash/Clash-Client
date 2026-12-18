@@ -419,7 +419,7 @@ public struct ClashMacSourceContentPage: View {
             }
             if isRetained {
                  
-                Text(clash: .copy("This saved copy no longer receives source updates."))
+                Text(clash: .copy("This is a saved copy. It no longer updates."))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("configuration-center.source.retained")
@@ -498,7 +498,7 @@ public struct ClashMacSourceContentPage: View {
             } header: {
                 Text(clash: .copy("Profile URL"))
             } footer: {
-                Text(clash: .copy("Profile URL updates replace local node edits."))
+                Text(clash: .copy("After an update, nodes you changed go back to how they were."))
             }
         }
     }

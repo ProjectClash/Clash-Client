@@ -110,10 +110,15 @@ struct ClashMacGeoValuePickerPage: View {
         let needle = query.trimmingCharacters(in: .whitespaces)
         guard !needle.isEmpty else { return values }
         let folded = needle.lowercased()
-        return values.filter { value in
+        let found = values.filter { value in
             value.contains(folded)
                 || (resource.regionName(value)?.localizedCaseInsensitiveContains(needle) ?? false)
         }
+         
+         
+        return resource == .geoSite
+            ? ClashGeoSiteAttributes.rows(found, query: needle, catalogue: values)
+            : found
     }
 
     var body: some View {
@@ -180,7 +185,12 @@ struct ClashMacGeoValuePickerPage: View {
         }
         .task {
             guard !loaded else { return }
-            values = await load(resource)
+             
+             
+            let catalogue = await load(resource)
+            values = resource == .geoSite
+                ? ClashGeoSiteAttributes.catalogue(catalogue, keeping: [current])
+                : catalogue
             loaded = true
         }
     }
@@ -223,10 +233,15 @@ struct ClashMacGeoValuesChecklist: View {
         let all = written + listed
         let needle = query.trimmingCharacters(in: .whitespaces)
         guard !needle.isEmpty else { return all }
-        return all.filter { value in
+        let found = all.filter { value in
             value.localizedCaseInsensitiveContains(needle)
                 || (resource.regionName(value)?.localizedCaseInsensitiveContains(needle) ?? false)
         }
+         
+         
+        return resource == .geoSite
+            ? ClashGeoSiteAttributes.rows(found, query: needle, catalogue: values)
+            : found
     }
 
     var body: some View {

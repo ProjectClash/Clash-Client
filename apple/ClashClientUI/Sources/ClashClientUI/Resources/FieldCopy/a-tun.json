@@ -4,13 +4,15 @@
       "en": "TUN",
       "zh-Hans": "TUN",
       "zh-Hant": "TUN",
-      "ja": "TUN"
+      "ja": "TUN",
+      "ru": "TUN"
     },
     "summary": {
       "en": "The virtual network interface that carries the device's traffic.",
       "zh-Hans": "接管设备流量的虚拟网卡。",
       "zh-Hant": "接管裝置流量的虛擬網卡。",
-      "ja": "デバイスの通信を運ぶ仮想のネットワークインターフェースです。"
+      "ja": "デバイスの通信を運ぶ仮想のネットワークインターフェースです。",
+      "ru": "Виртуальный сетевой интерфейс, по которому идет трафик устройства."
     }
   },
   "tun.enable": {
@@ -18,19 +20,22 @@
       "en": "TUN",
       "zh-Hans": "启用 TUN",
       "zh-Hant": "啟用 TUN",
-      "ja": "TUN"
+      "ja": "TUN",
+      "ru": "TUN"
     },
     "summary": {
       "en": "Takes over all of the device's traffic through a virtual network interface.",
       "zh-Hans": "通过虚拟网卡接管设备的全部流量。",
       "zh-Hant": "透過虛擬網卡接管裝置的全部流量。",
-      "ja": "仮想のネットワークインターフェースを通して、デバイスの通信をすべて引き受けます。"
+      "ja": "仮想のネットワークインターフェースを通して、デバイスの通信をすべて引き受けます。",
+      "ru": "Перехватывает весь трафик устройства через виртуальный сетевой интерфейс."
     },
     "platform": {
       "en": "Always on here: the VPN itself carries the TUN.",
       "zh-Hans": "这里始终开启：VPN 本身就是 TUN。",
       "zh-Hant": "這裡始終開啟：VPN 本身就是 TUN。",
-      "ja": "ここでは常にオンです。VPN自体がTUNを運びます。"
+      "ja": "ここでは常にオンです。VPN自体がTUNを運びます。",
+      "ru": "Здесь всегда включено: TUN обеспечивает сам VPN."
     }
   },
   "tun.device": {
@@ -38,26 +43,30 @@
       "en": "TUN Interface Name",
       "zh-Hans": "TUN 网卡名",
       "zh-Hant": "TUN 網卡名稱",
-      "ja": "TUNインターフェース名"
+      "ja": "TUNインターフェース名",
+      "ru": "Имя интерфейса TUN"
     },
     "summary": {
       "en": "The TUN interface's name; on macOS it must start with utun.",
       "zh-Hans": "TUN 网卡的名字，macOS 上须以 utun 开头。",
       "zh-Hant": "TUN 網卡的名稱，macOS 上須以 utun 開頭。",
-      "ja": "TUNインターフェースの名前です。macOSではutunで始まる必要があります。"
+      "ja": "TUNインターフェースの名前です。macOSではutunで始まる必要があります。",
+      "ru": "Имя интерфейса TUN; в macOS оно должно начинаться с utun."
     },
     "unset": {
       "en": "Automatic",
       "zh-Hans": "自动",
       "zh-Hant": "自動",
-      "ja": "自動"
+      "ja": "自動",
+      "ru": "Автоматически"
     },
     "example": "utun0",
     "platform": {
       "en": "Fixed here: the tunnel always uses Clash's own virtual interface.",
       "zh-Hans": "这里固定使用 Clash 自己的虚拟网卡。",
       "zh-Hant": "這裡固定使用 Clash 自己的虛擬網卡。",
-      "ja": "ここでは固定です。トンネルは常にClash独自の仮想インターフェースを使います。"
+      "ja": "ここでは固定です。トンネルは常にClash独自の仮想インターフェースを使います。",
+      "ru": "Здесь задано жестко: туннель всегда использует собственный виртуальный интерфейс Clash."
     }
   },
   "tun.stack": {
@@ -65,19 +74,22 @@
       "en": "Network Stack",
       "zh-Hans": "网络栈",
       "zh-Hant": "網路堆疊",
-      "ja": "ネットワークスタック"
+      "ja": "ネットワークスタック",
+      "ru": "Сетевой стек"
     },
     "summary": {
       "en": "The network stack that handles TUN traffic; keep the default unless something breaks.",
       "zh-Hans": "处理 TUN 流量的网络栈，没有问题就保持默认。",
       "zh-Hant": "處理 TUN 流量的網路堆疊，沒有問題就保持預設。",
-      "ja": "TUNの通信を扱うネットワークスタックです。問題が起きない限り既定のままにしてください。"
+      "ja": "TUNの通信を扱うネットワークスタックです。問題が起きない限り既定のままにしてください。",
+      "ru": "Сетевой стек для трафика TUN; не меняйте значение по умолчанию без необходимости."
     },
     "unset": {
       "en": "sing-box stack (Go)",
       "zh-Hans": "sing-box 协议栈（Go）",
       "zh-Hant": "sing-box 協定堆疊（Go）",
-      "ja": "sing-boxスタック（Go）"
+      "ja": "sing-boxスタック（Go）",
+      "ru": "Стек sing-box (Go)"
     },
     "presets": [
       {
@@ -86,7 +98,8 @@
           "en": "gVisor",
           "zh-Hans": "gVisor",
           "zh-Hant": "gVisor",
-          "ja": "gVisor"
+          "ja": "gVisor",
+          "ru": "gVisor"
         }
       },
       {
@@ -95,7 +108,8 @@
           "en": "System",
           "zh-Hans": "系统",
           "zh-Hant": "系統",
-          "ja": "システム"
+          "ja": "システム",
+          "ru": "System"
         }
       },
       {
@@ -104,7 +118,8 @@
           "en": "Mixed",
           "zh-Hans": "混合",
           "zh-Hant": "混合",
-          "ja": "ミックス"
+          "ja": "ミックス",
+          "ru": "Mixed"
         }
       },
       {
@@ -113,7 +128,8 @@
           "en": "mihomo stack (MIPS)",
           "zh-Hans": "mihomo 协议栈（MIPS）",
           "zh-Hant": "mihomo 協定堆疊（MIPS）",
-          "ja": "mihomoスタック（MIPS）"
+          "ja": "mihomoスタック（MIPS）",
+          "ru": "Стек mihomo (MIPS)"
         }
       },
       {
@@ -122,7 +138,8 @@
           "en": "sing-box stack (Go)",
           "zh-Hans": "sing-box 协议栈（Go）",
           "zh-Hant": "sing-box 協定堆疊（Go）",
-          "ja": "sing-boxスタック（Go）"
+          "ja": "sing-boxスタック（Go）",
+          "ru": "Стек sing-box (Go)"
         }
       }
     ],
@@ -130,7 +147,8 @@
       "en": "The tunnel always runs the sing-box (Go) stack, whatever stack the file names.",
       "zh-Hans": "隧道一律运行 sing-box 协议栈（Go），不管文件写的是哪个栈。",
       "zh-Hant": "隧道一律執行 sing-box 協定堆疊（Go），不管檔案寫的是哪個堆疊。",
-      "ja": "ここではファイルに何を書いても、トンネルは常にsing-box（Go）スタックで動きます。"
+      "ja": "ここではファイルに何を書いても、トンネルは常にsing-box（Go）スタックで動きます。",
+      "ru": "Туннель всегда работает на стеке sing-box (Go), какой бы стек ни указан в файле."
     }
   },
   "tun.congestion-controller": {
@@ -138,19 +156,22 @@
       "en": "TCP Congestion Control",
       "zh-Hans": "TCP 拥塞控制",
       "zh-Hant": "TCP 壅塞控制",
-      "ja": "TCPの輻輳制御"
+      "ja": "TCPの輻輳制御",
+      "ru": "Управление перегрузкой TCP"
     },
     "summary": {
       "en": "The congestion control for TCP inside the tunnel.",
       "zh-Hans": "隧道内 TCP 的拥塞控制算法。",
       "zh-Hant": "隧道內 TCP 的壅塞控制演算法。",
-      "ja": "トンネル内のTCPの輻輳制御です。"
+      "ja": "トンネル内のTCPの輻輳制御です。",
+      "ru": "Управление перегрузкой для TCP внутри туннеля."
     },
     "unset": {
       "en": "CUBIC",
       "zh-Hans": "CUBIC",
       "zh-Hant": "CUBIC",
-      "ja": "CUBIC"
+      "ja": "CUBIC",
+      "ru": "CUBIC"
     },
     "presets": [
       {
@@ -159,7 +180,8 @@
           "en": "CUBIC",
           "zh-Hans": "CUBIC",
           "zh-Hant": "CUBIC",
-          "ja": "CUBIC"
+          "ja": "CUBIC",
+          "ru": "CUBIC"
         }
       },
       {
@@ -168,7 +190,8 @@
           "en": "Reno",
           "zh-Hans": "Reno",
           "zh-Hant": "Reno",
-          "ja": "Reno"
+          "ja": "Reno",
+          "ru": "Reno"
         }
       },
       {
@@ -177,7 +200,8 @@
           "en": "BBR",
           "zh-Hans": "BBR",
           "zh-Hant": "BBR",
-          "ja": "BBR"
+          "ja": "BBR",
+          "ru": "BBR"
         }
       },
       {
@@ -186,7 +210,8 @@
           "en": "BBRv3",
           "zh-Hans": "BBRv3",
           "zh-Hant": "BBRv3",
-          "ja": "BBRv3"
+          "ja": "BBRv3",
+          "ru": "BBRv3"
         }
       }
     ]
@@ -196,19 +221,22 @@
       "en": "Hijacked Addresses",
       "zh-Hans": "劫持的地址",
       "zh-Hant": "劫持的位址",
-      "ja": "引き受けるアドレス"
+      "ja": "引き受けるアドレス",
+      "ru": "Перехватываемые адреса"
     },
     "summary": {
       "en": "DNS queries sent to these addresses are answered by the core.",
       "zh-Hans": "发往这些地址的 DNS 查询交给内核处理。",
       "zh-Hant": "送往這些位址的 DNS 查詢交給核心處理。",
-      "ja": "これらのアドレスに送られたDNSクエリにはコアが答えます。"
+      "ja": "これらのアドレスに送られたDNSクエリにはコアが答えます。",
+      "ru": "DNS-запросы на эти адреса обрабатывает ядро."
     },
     "unset": {
       "en": "All DNS queries",
       "zh-Hans": "所有 DNS 查询",
       "zh-Hant": "所有 DNS 查詢",
-      "ja": "すべてのDNSクエリ"
+      "ja": "すべてのDNSクエリ",
+      "ru": "Все DNS-запросы"
     },
     "example": "any:53",
     "presets": [
@@ -218,7 +246,8 @@
           "en": "All DNS queries",
           "zh-Hans": "所有 DNS 查询",
           "zh-Hant": "所有 DNS 查詢",
-          "ja": "すべてのDNSクエリ"
+          "ja": "すべてのDNSクエリ",
+          "ru": "Все DNS-запросы"
         }
       },
       {
@@ -227,7 +256,8 @@
           "en": "All DNS queries over TCP",
           "zh-Hans": "所有 TCP 上的 DNS 查询",
           "zh-Hant": "所有 TCP 上的 DNS 查詢",
-          "ja": "TCP経由のすべてのDNSクエリ"
+          "ja": "TCP経由のすべてのDNSクエリ",
+          "ru": "Все DNS-запросы по TCP"
         }
       }
     ],
@@ -235,7 +265,8 @@
       "en": "Fixed here: every DNS query in the tunnel goes to Clash.",
       "zh-Hans": "这里固定接管隧道里的全部 DNS 查询，交给 Clash 处理。",
       "zh-Hant": "這裡固定接管通道裡的全部 DNS 查詢，交給 Clash 處理。",
-      "ja": "ここでは固定です。トンネル内のDNSクエリはすべてClashに届きます。"
+      "ja": "ここでは固定です。トンネル内のDNSクエリはすべてClashに届きます。",
+      "ru": "Здесь задано жестко: все DNS-запросы в туннеле идут в Clash."
     }
   },
   "tun.dns-mode": {
@@ -243,13 +274,15 @@
       "en": "DNS Mode",
       "zh-Hans": "DNS 模式",
       "zh-Hant": "DNS 模式",
-      "ja": "DNSモード"
+      "ja": "DNSモード",
+      "ru": "Режим DNS"
     },
     "summary": {
       "en": "Whether the tunnel becomes the system's DNS, and whether DNS sent past it to other networks is taken too.",
       "zh-Hans": "是否把隧道设成系统 DNS，以及是否把绕开它发往其他网络的 DNS 查询也接过来。",
       "zh-Hant": "是否把通道設成系統 DNS，以及是否把繞開它送往其他網路的 DNS 查詢也接過來。",
-      "ja": "トンネルがシステムのDNSになるかどうか、およびトンネルをすり抜けてほかのネットワークへ送られるDNSも引き受けるかどうかです。"
+      "ja": "トンネルがシステムのDNSになるかどうか、およびトンネルをすり抜けてほかのネットワークへ送られるDNSも引き受けるかどうかです。",
+      "ru": "Становится ли туннель DNS системы и перехватывается ли также DNS, отправленный мимо него в другие сети."
     },
     "presets": [
       {
@@ -258,7 +291,8 @@
           "en": "Don't Set",
           "zh-Hans": "不设置",
           "zh-Hant": "不設定",
-          "ja": "設定しない"
+          "ja": "設定しない",
+          "ru": "Не задавать"
         }
       },
       {
@@ -267,7 +301,8 @@
           "en": "System DNS",
           "zh-Hans": "设为系统 DNS",
           "zh-Hant": "設為系統 DNS",
-          "ja": "システムDNS"
+          "ja": "システムDNS",
+          "ru": "Системный DNS"
         }
       },
       {
@@ -276,7 +311,8 @@
           "en": "System DNS, Others Taken Too",
           "zh-Hans": "设为系统 DNS，其他的也接过来",
           "zh-Hant": "設為系統 DNS，其他的也接過來",
-          "ja": "システムDNSと、すり抜けるものも引き受ける"
+          "ja": "システムDNSと、すり抜けるものも引き受ける",
+          "ru": "Системный DNS, остальное тоже перехватывать"
         }
       }
     ],
@@ -284,7 +320,8 @@
       "en": "Not set here: the app points this device's DNS at the tunnel itself.",
       "zh-Hans": "这里固定不设：设备的 DNS 由 App 自己指向隧道。",
       "zh-Hant": "這裡固定不設：裝置的 DNS 由 App 自己指向通道。",
-      "ja": "ここでは設定しません。このデバイスのDNSはアプリがトンネル自体に向けます。"
+      "ja": "ここでは設定しません。このデバイスのDNSはアプリがトンネル自体に向けます。",
+      "ru": "Здесь не задается: приложение само направляет DNS этого устройства на туннель."
     }
   },
   "tun.auto-route": {
@@ -292,19 +329,22 @@
       "en": "Set Routes Automatically",
       "zh-Hans": "自动设置路由",
       "zh-Hant": "自動設定路由",
-      "ja": "経路を自動で設定"
+      "ja": "経路を自動で設定",
+      "ru": "Задавать маршруты автоматически"
     },
     "summary": {
       "en": "Sends all traffic into the TUN interface automatically.",
       "zh-Hans": "自动把全部流量路由进 TUN。",
       "zh-Hant": "自動把全部流量路由進 TUN。",
-      "ja": "すべての通信を自動でTUNインターフェースに流します。"
+      "ja": "すべての通信を自動でTUNインターフェースに流します。",
+      "ru": "Автоматически направляет весь трафик в интерфейс TUN."
     },
     "platform": {
       "en": "Off here: the app sets up the routes itself.",
       "zh-Hans": "这里固定关闭：路由由 App 自己设置。",
       "zh-Hant": "這裡固定關閉：路由由 App 自己設定。",
-      "ja": "ここではオフです。経路はアプリが設定します。"
+      "ja": "ここではオフです。経路はアプリが設定します。",
+      "ru": "Здесь выключено: приложение само настраивает маршруты."
     }
   },
   "tun.auto-detect-interface": {
@@ -312,19 +352,22 @@
       "en": "Pick Outbound Interface",
       "zh-Hans": "自动选择出口网卡",
       "zh-Hant": "自動選擇出口網卡",
-      "ja": "アウトバウンドのインターフェースを選ぶ"
+      "ja": "アウトバウンドのインターフェースを選ぶ",
+      "ru": "Выбирать исходящий интерфейс"
     },
     "summary": {
       "en": "Chooses the physical interface traffic leaves through automatically.",
       "zh-Hans": "自动选择流量出去的物理网卡。",
       "zh-Hant": "自動選擇流量出去的實體網卡。",
-      "ja": "通信が出ていく物理インターフェースを自動で選びます。"
+      "ja": "通信が出ていく物理インターフェースを自動で選びます。",
+      "ru": "Автоматически выбирает физический интерфейс, через который уходит трафик."
     },
     "platform": {
       "en": "Off here: the tunnel chooses its own outgoing interface.",
       "zh-Hans": "这里固定关闭：出口网卡由隧道自己选择。",
       "zh-Hant": "這裡固定關閉：出口網卡由通道自己選擇。",
-      "ja": "ここではオフです。送信に使うインターフェースはトンネルが選びます。"
+      "ja": "ここではオフです。送信に使うインターフェースはトンネルが選びます。",
+      "ru": "Здесь выключено: туннель сам выбирает исходящий интерфейс."
     }
   },
   "tun.mtu": {
@@ -332,25 +375,29 @@
       "en": "MTU",
       "zh-Hans": "MTU",
       "zh-Hant": "MTU",
-      "ja": "MTU"
+      "ja": "MTU",
+      "ru": "MTU"
     },
     "summary": {
       "en": "The largest packet the TUN interface carries; keep the default unless something breaks.",
       "zh-Hans": "TUN 能传的最大数据包，没有问题就保持默认。",
       "zh-Hant": "TUN 能傳的最大封包，沒有問題就保持預設。",
-      "ja": "TUNインターフェースが運ぶパケットの最大サイズです。問題が起きない限り既定のままにしてください。"
+      "ja": "TUNインターフェースが運ぶパケットの最大サイズです。問題が起きない限り既定のままにしてください。",
+      "ru": "Наибольший пакет, который передает интерфейс TUN; не меняйте значение по умолчанию без необходимости."
     },
     "unset": {
       "en": "9000",
       "zh-Hans": "9000",
       "zh-Hant": "9000",
-      "ja": "9000"
+      "ja": "9000",
+      "ru": "9000"
     },
     "platform": {
       "en": "Fixed here: the tunnel picks the MTU when it starts.",
       "zh-Hans": "这里由隧道启动时自己决定 MTU。",
       "zh-Hant": "這裡由通道啟動時自己決定 MTU。",
-      "ja": "ここでは固定です。MTUはトンネルの起動時に決まります。"
+      "ja": "ここでは固定です。MTUはトンネルの起動時に決まります。",
+      "ru": "Здесь задано жестко: туннель выбирает MTU при запуске."
     }
   },
   "tun.gso": {
@@ -358,19 +405,22 @@
       "en": "GSO",
       "zh-Hans": "GSO 分段卸载",
       "zh-Hant": "GSO 分段卸載",
-      "ja": "GSO"
+      "ja": "GSO",
+      "ru": "GSO"
     },
     "summary": {
       "en": "Linux only: turns on generic segmentation offload for more throughput.",
       "zh-Hans": "仅 Linux：开启通用分段卸载，提升吞吐。",
       "zh-Hant": "僅 Linux：開啟通用分段卸載，提升傳輸量。",
-      "ja": "Linux専用。汎用セグメンテーションオフロードを有効にしてスループットを上げます。"
+      "ja": "Linux専用。汎用セグメンテーションオフロードを有効にしてスループットを上げます。",
+      "ru": "Только Linux: включает generic segmentation offload для большей пропускной способности."
     },
     "platform": {
       "en": "Off here: the tunnel doesn't use segmentation offload.",
       "zh-Hans": "这里固定关闭：隧道不使用分段卸载。",
       "zh-Hant": "這裡固定關閉：通道不使用分段卸載。",
-      "ja": "ここではオフです。トンネルはセグメンテーションオフロードを使いません。"
+      "ja": "ここではオフです。トンネルはセグメンテーションオフロードを使いません。",
+      "ru": "Здесь выключено: туннель не использует segmentation offload."
     }
   },
   "tun.gso-max-size": {
@@ -378,25 +428,29 @@
       "en": "GSO Maximum Size",
       "zh-Hans": "GSO 最大长度",
       "zh-Hant": "GSO 最大長度",
-      "ja": "GSOの最大サイズ"
+      "ja": "GSOの最大サイズ",
+      "ru": "Максимальный размер GSO"
     },
     "summary": {
       "en": "The largest block, in bytes, GSO hands over at once.",
       "zh-Hans": "GSO 每个数据块的最大字节数。",
       "zh-Hant": "GSO 每個資料塊的最大位元組數。",
-      "ja": "GSOが一度に渡すブロックの最大サイズ（バイト）です。"
+      "ja": "GSOが一度に渡すブロックの最大サイズ（バイト）です。",
+      "ru": "Наибольший блок в байтах, который GSO передает за раз."
     },
     "unset": {
       "en": "65536",
       "zh-Hans": "65536",
       "zh-Hant": "65536",
-      "ja": "65536"
+      "ja": "65536",
+      "ru": "65536"
     },
     "platform": {
       "en": "Not used: segmentation offload is off here.",
       "zh-Hans": "不起作用：这里分段卸载是关闭的。",
       "zh-Hant": "不起作用：這裡分段卸載是關閉的。",
-      "ja": "使用しません。ここではセグメンテーションオフロードがオフです。"
+      "ja": "使用しません。ここではセグメンテーションオフロードがオフです。",
+      "ru": "Не используется: segmentation offload здесь выключен."
     }
   },
   "tun.inet6-address": {
@@ -404,19 +458,22 @@
       "en": "TUN IPv6 Address",
       "zh-Hans": "TUN IPv6 地址",
       "zh-Hant": "TUN IPv6 位址",
-      "ja": "TUNのIPv6アドレス"
+      "ja": "TUNのIPv6アドレス",
+      "ru": "IPv6-адрес TUN"
     },
     "summary": {
       "en": "The IPv6 address of the TUN interface; IPv6 must be on too.",
       "zh-Hans": "TUN 网卡的 IPv6 地址，需同时开启 IPv6。",
       "zh-Hant": "TUN 網卡的 IPv6 位址，需同時開啟 IPv6。",
-      "ja": "TUNインターフェースのIPv6アドレスです。IPv6もオンにする必要があります。"
+      "ja": "TUNインターフェースのIPv6アドレスです。IPv6もオンにする必要があります。",
+      "ru": "Адрес IPv6 интерфейса TUN; IPv6 тоже должен быть включен."
     },
     "unset": {
       "en": "fdfe:dcba:9876::1/126",
       "zh-Hans": "fdfe:dcba:9876::1/126",
       "zh-Hant": "fdfe:dcba:9876::1/126",
-      "ja": "fdfe:dcba:9876::1/126"
+      "ja": "fdfe:dcba:9876::1/126",
+      "ru": "fdfe:dcba:9876::1/126"
     },
     "example": "fdfe:dcba:9876::1/126"
   },
@@ -425,25 +482,29 @@
       "en": "Table Number",
       "zh-Hans": "路由表编号",
       "zh-Hant": "路由表編號",
-      "ja": "テーブル番号"
+      "ja": "テーブル番号",
+      "ru": "Номер таблицы"
     },
     "summary": {
       "en": "Linux only: the routing table automatic routes are written to.",
       "zh-Hans": "仅 Linux：自动路由使用的路由表编号。",
       "zh-Hant": "僅 Linux：自動路由使用的路由表編號。",
-      "ja": "Linux専用。自動で設定する経路を書き込むルーティングテーブルです。"
+      "ja": "Linux専用。自動で設定する経路を書き込むルーティングテーブルです。",
+      "ru": "Только Linux: таблица маршрутизации, в которую записываются автоматические маршруты."
     },
     "unset": {
       "en": "2022",
       "zh-Hans": "2022",
       "zh-Hant": "2022",
-      "ja": "2022"
+      "ja": "2022",
+      "ru": "2022"
     },
     "platform": {
       "en": "A Linux routing setting; it does nothing here.",
       "zh-Hans": "Linux 路由的设置，这里不起作用。",
       "zh-Hant": "Linux 路由的設定，這裡不起作用。",
-      "ja": "Linuxのルーティング設定です。ここでは何も行いません。"
+      "ja": "Linuxのルーティング設定です。ここでは何も行いません。",
+      "ru": "Параметр маршрутизации Linux; здесь ничего не делает."
     }
   },
   "tun.iproute2-rule-index": {
@@ -451,25 +512,29 @@
       "en": "First Rule Number",
       "zh-Hans": "路由规则起始编号",
       "zh-Hant": "路由規則起始編號",
-      "ja": "最初のルール番号"
+      "ja": "最初のルール番号",
+      "ru": "Номер первого правила"
     },
     "summary": {
       "en": "Linux only: the number automatic routing rules start from.",
       "zh-Hans": "仅 Linux：自动路由生成的规则从这个编号开始。",
       "zh-Hant": "僅 Linux：自動路由產生的規則從這個編號開始。",
-      "ja": "Linux専用。自動で設定するルーティングルールの開始番号です。"
+      "ja": "Linux専用。自動で設定するルーティングルールの開始番号です。",
+      "ru": "Только Linux: номер, с которого начинаются автоматические правила маршрутизации."
     },
     "unset": {
       "en": "9000",
       "zh-Hans": "9000",
       "zh-Hant": "9000",
-      "ja": "9000"
+      "ja": "9000",
+      "ru": "9000"
     },
     "platform": {
       "en": "A Linux routing setting; it does nothing here.",
       "zh-Hans": "Linux 路由的设置，这里不起作用。",
       "zh-Hant": "Linux 路由的設定，這裡不起作用。",
-      "ja": "Linuxのルーティング設定です。ここでは何も行いません。"
+      "ja": "Linuxのルーティング設定です。ここでは何も行いません。",
+      "ru": "Параметр маршрутизации Linux; здесь ничего не делает."
     }
   },
   "tun.auto-redirect": {
@@ -477,19 +542,22 @@
       "en": "Auto Redirect",
       "zh-Hans": "自动重定向",
       "zh-Hant": "自動重新導向",
-      "ja": "自動リダイレクト"
+      "ja": "自動リダイレクト",
+      "ru": "Автоперенаправление"
     },
     "summary": {
       "en": "Linux only: sets up the firewall to redirect TCP connections; needs automatic routes.",
       "zh-Hans": "仅 Linux：自动配置防火墙重定向 TCP 连接，需开启自动路由。",
       "zh-Hant": "僅 Linux：自動設定防火牆重新導向 TCP 連線，需開啟自動路由。",
-      "ja": "Linux専用。TCP接続をリダイレクトするようファイアウォールを設定します。経路の自動設定が必要です。"
+      "ja": "Linux専用。TCP接続をリダイレクトするようファイアウォールを設定します。経路の自動設定が必要です。",
+      "ru": "Только Linux: настраивает брандмауэр на перенаправление соединений TCP; нужны автоматические маршруты."
     },
     "platform": {
       "en": "Auto-redirect is Linux-only; it does nothing here.",
       "zh-Hans": "自动重定向只在 Linux 上有用，这里不起作用。",
       "zh-Hant": "自動重新導向只在 Linux 上有用，這裡不起作用。",
-      "ja": "自動リダイレクトはLinux専用です。ここでは何も行いません。"
+      "ja": "自動リダイレクトはLinux専用です。ここでは何も行いません。",
+      "ru": "Автоперенаправление есть только в Linux; здесь ничего не делает."
     }
   },
   "tun.auto-redirect-input-mark": {
@@ -497,25 +565,29 @@
       "en": "Redirect Input Mark",
       "zh-Hans": "重定向入站标记",
       "zh-Hant": "重新導向入站標記",
-      "ja": "リダイレクトの受信マーク"
+      "ja": "リダイレクトの受信マーク",
+      "ru": "Метка входящего при перенаправлении"
     },
     "summary": {
       "en": "Linux only: the mark auto redirect puts on incoming traffic.",
       "zh-Hans": "仅 Linux：自动重定向给入站流量打的标记。",
       "zh-Hant": "僅 Linux：自動重新導向給入站流量加的標記。",
-      "ja": "Linux専用。自動リダイレクトが受信した通信に付けるマークです。"
+      "ja": "Linux専用。自動リダイレクトが受信した通信に付けるマークです。",
+      "ru": "Только Linux: метка, которую автоперенаправление ставит на входящий трафик."
     },
     "unset": {
       "en": "8227",
       "zh-Hans": "8227",
       "zh-Hant": "8227",
-      "ja": "8227"
+      "ja": "8227",
+      "ru": "8227"
     },
     "platform": {
       "en": "Used only by auto-redirect on Linux; it does nothing here.",
       "zh-Hans": "只给 Linux 上的自动重定向用，这里不起作用。",
       "zh-Hant": "只給 Linux 上的自動重新導向用，這裡不起作用。",
-      "ja": "Linuxの自動リダイレクトだけが使います。ここでは何も行いません。"
+      "ja": "Linuxの自動リダイレクトだけが使います。ここでは何も行いません。",
+      "ru": "Используется только автоперенаправлением в Linux; здесь ничего не делает."
     }
   },
   "tun.auto-redirect-output-mark": {
@@ -523,25 +595,29 @@
       "en": "Redirect Output Mark",
       "zh-Hans": "重定向出站标记",
       "zh-Hant": "重新導向出站標記",
-      "ja": "リダイレクトの送信マーク"
+      "ja": "リダイレクトの送信マーク",
+      "ru": "Метка исходящего при перенаправлении"
     },
     "summary": {
       "en": "Linux only: the mark auto redirect puts on outgoing traffic.",
       "zh-Hans": "仅 Linux：自动重定向给出站流量打的标记。",
       "zh-Hant": "僅 Linux：自動重新導向給出站流量加的標記。",
-      "ja": "Linux専用。自動リダイレクトが送信する通信に付けるマークです。"
+      "ja": "Linux専用。自動リダイレクトが送信する通信に付けるマークです。",
+      "ru": "Только Linux: метка, которую автоперенаправление ставит на исходящий трафик."
     },
     "unset": {
       "en": "8228",
       "zh-Hans": "8228",
       "zh-Hant": "8228",
-      "ja": "8228"
+      "ja": "8228",
+      "ru": "8228"
     },
     "platform": {
       "en": "Used only by auto-redirect on Linux; it does nothing here.",
       "zh-Hans": "只给 Linux 上的自动重定向用，这里不起作用。",
       "zh-Hant": "只給 Linux 上的自動重新導向用，這裡不起作用。",
-      "ja": "Linuxの自動リダイレクトだけが使います。ここでは何も行いません。"
+      "ja": "Linuxの自動リダイレクトだけが使います。ここでは何も行いません。",
+      "ru": "Используется только автоперенаправлением в Linux; здесь ничего не делает."
     }
   },
   "tun.auto-redirect-iproute2-fallback-rule-index": {
@@ -549,25 +625,29 @@
       "en": "Redirect Fallback Rule No.",
       "zh-Hans": "重定向兜底规则编号",
       "zh-Hant": "重新導向備援規則編號",
-      "ja": "リダイレクトのフォールバックルール番号"
+      "ja": "リダイレクトのフォールバックルール番号",
+      "ru": "Номер резервного правила перенаправления"
     },
     "summary": {
       "en": "Linux only: the number of auto redirect's fallback routing rule.",
       "zh-Hans": "仅 Linux：自动重定向兜底路由规则的编号。",
       "zh-Hant": "僅 Linux：自動重新導向備援路由規則的編號。",
-      "ja": "Linux専用。自動リダイレクトのフォールバックルーティングルールの番号です。"
+      "ja": "Linux専用。自動リダイレクトのフォールバックルーティングルールの番号です。",
+      "ru": "Только Linux: номер резервного правила маршрутизации автоперенаправления."
     },
     "unset": {
       "en": "32768",
       "zh-Hans": "32768",
       "zh-Hant": "32768",
-      "ja": "32768"
+      "ja": "32768",
+      "ru": "32768"
     },
     "platform": {
       "en": "Used only by auto-redirect on Linux; it does nothing here.",
       "zh-Hans": "只给 Linux 上的自动重定向用，这里不起作用。",
       "zh-Hant": "只給 Linux 上的自動重新導向用，這裡不起作用。",
-      "ja": "Linuxの自動リダイレクトだけが使います。ここでは何も行いません。"
+      "ja": "Linuxの自動リダイレクトだけが使います。ここでは何も行いません。",
+      "ru": "Используется только автоперенаправлением в Linux; здесь ничего не делает."
     }
   },
   "tun.loopback-address": {
@@ -575,19 +655,22 @@
       "en": "Loopback Addresses",
       "zh-Hans": "回环地址",
       "zh-Hant": "迴路位址",
-      "ja": "ループバックアドレス"
+      "ja": "ループバックアドレス",
+      "ru": "Адреса loopback"
     },
     "summary": {
       "en": "Connections and packets to these addresses come back to this device.",
       "zh-Hans": "发往这些地址的连接和数据包都会接回本机。",
       "zh-Hant": "發往這些位址的連線和封包都會接回本機。",
-      "ja": "これらのアドレスへの接続とパケットは、このデバイスに戻ります。"
+      "ja": "これらのアドレスへの接続とパケットは、このデバイスに戻ります。",
+      "ru": "Соединения и пакеты на эти адреса возвращаются на это устройство."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "example": "10.7.0.1"
   },
@@ -596,13 +679,15 @@
       "en": "Strict Route",
       "zh-Hans": "严格路由",
       "zh-Hant": "嚴格路由",
-      "ja": "厳密な経路"
+      "ja": "厳密な経路",
+      "ru": "Строгий маршрут"
     },
     "summary": {
       "en": "Stops traffic from slipping past the TUN interface, so addresses don't leak.",
       "zh-Hans": "阻止流量绕过 TUN，防止地址泄漏。",
       "zh-Hant": "阻止流量繞過 TUN，防止位址外洩。",
-      "ja": "通信がTUNインターフェースをすり抜けないようにし、アドレスの漏れを防ぎます。"
+      "ja": "通信がTUNインターフェースをすり抜けないようにし、アドレスの漏れを防ぎます。",
+      "ru": "Не дает трафику проскользнуть мимо интерфейса TUN, чтобы адреса не утекали."
     }
   },
   "tun.route-address": {
@@ -610,19 +695,22 @@
       "en": "Routed Ranges",
       "zh-Hans": "只接管的网段",
       "zh-Hant": "只接管的網段",
-      "ja": "経路に入れる範囲"
+      "ja": "経路に入れる範囲",
+      "ru": "Маршрутизируемые диапазоны"
     },
     "summary": {
       "en": "Only these ranges are routed into the TUN interface, instead of all traffic.",
       "zh-Hans": "只把这些网段路由进 TUN，而不是全部流量。",
       "zh-Hant": "只把這些網段路由進 TUN，而不是全部流量。",
-      "ja": "すべての通信ではなく、この範囲だけをTUNインターフェースに流します。"
+      "ja": "すべての通信ではなく、この範囲だけをTUNインターフェースに流します。",
+      "ru": "Только эти диапазоны направляются в интерфейс TUN, а не весь трафик."
     },
     "unset": {
       "en": "All traffic",
       "zh-Hans": "全部流量",
       "zh-Hant": "全部流量",
-      "ja": "すべての通信"
+      "ja": "すべての通信",
+      "ru": "Весь трафик"
     },
     "example": "0.0.0.0/1"
   },
@@ -631,19 +719,22 @@
       "en": "Routed Rule Sets",
       "zh-Hans": "只接管的规则集",
       "zh-Hant": "只接管的規則集",
-      "ja": "経路に入れるルールセット"
+      "ja": "経路に入れるルールセット",
+      "ru": "Маршрутизируемые наборы правил"
     },
     "summary": {
       "en": "The IP ranges in these rule sets are routed into the TUN interface.",
       "zh-Hans": "把这些规则集里的 IP 段路由进 TUN。",
       "zh-Hant": "把這些規則集裡的 IP 段路由進 TUN。",
-      "ja": "これらのルールセットのIP範囲をTUNインターフェースに流します。"
+      "ja": "これらのルールセットのIP範囲をTUNインターフェースに流します。",
+      "ru": "IP-диапазоны из этих наборов правил направляются в интерфейс TUN."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     }
   },
   "tun.route-exclude-address": {
@@ -651,19 +742,22 @@
       "en": "Excluded Ranges",
       "zh-Hans": "不接管的网段",
       "zh-Hant": "不接管的網段",
-      "ja": "除外する範囲"
+      "ja": "除外する範囲",
+      "ru": "Исключенные диапазоны"
     },
     "summary": {
       "en": "These ranges skip the TUN interface and use the network directly.",
       "zh-Hans": "这些网段不经过 TUN，直接走原来的网络。",
       "zh-Hant": "這些網段不經過 TUN，直接走原來的網路。",
-      "ja": "この範囲はTUNインターフェースを通らず、ネットワークを直接使います。"
+      "ja": "この範囲はTUNインターフェースを通らず、ネットワークを直接使います。",
+      "ru": "Эти диапазоны обходят интерфейс TUN и используют сеть напрямую."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "example": "192.168.0.0/16"
   },
@@ -672,19 +766,22 @@
       "en": "Excluded Rule Sets",
       "zh-Hans": "不接管的规则集",
       "zh-Hant": "不接管的規則集",
-      "ja": "除外するルールセット"
+      "ja": "除外するルールセット",
+      "ru": "Исключенные наборы правил"
     },
     "summary": {
       "en": "The IP ranges in these rule sets skip the TUN interface.",
       "zh-Hans": "这些规则集里的 IP 段不经过 TUN。",
       "zh-Hant": "這些規則集裡的 IP 段不經過 TUN。",
-      "ja": "これらのルールセットのIP範囲はTUNインターフェースを通りません。"
+      "ja": "これらのルールセットのIP範囲はTUNインターフェースを通りません。",
+      "ru": "IP-диапазоны из этих наборов правил обходят интерфейс TUN."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     }
   },
   "tun.include-interface": {
@@ -692,26 +789,30 @@
       "en": "Only These Interfaces",
       "zh-Hans": "只接管的网卡",
       "zh-Hant": "只接管的網卡",
-      "ja": "このインターフェースのみ"
+      "ja": "このインターフェースのみ",
+      "ru": "Только эти интерфейсы"
     },
     "summary": {
       "en": "Only traffic from these interfaces is routed; can't be used with excluded interfaces.",
       "zh-Hans": "只路由来自这些网卡的流量，不能和排除网卡同时用。",
       "zh-Hant": "只路由來自這些網卡的流量，不能和排除網卡同時用。",
-      "ja": "これらのインターフェースからの通信だけを流します。除外するインターフェースとは併用できません。"
+      "ja": "これらのインターフェースからの通信だけを流します。除外するインターフェースとは併用できません。",
+      "ru": "Направляется только трафик с этих интерфейсов; нельзя использовать вместе с исключенными интерфейсами."
     },
     "unset": {
       "en": "All",
       "zh-Hans": "全部",
       "zh-Hant": "全部",
-      "ja": "すべて"
+      "ja": "すべて",
+      "ru": "Все"
     },
     "example": "eth0",
     "platform": {
       "en": "Removed here: the tunnel doesn't filter traffic this way.",
       "zh-Hans": "这里会被去掉：隧道不按这一项筛选流量。",
       "zh-Hant": "這裡會被移除：通道不依這一項篩選流量。",
-      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。"
+      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。",
+      "ru": "Здесь недоступно: туннель не фильтрует трафик таким образом."
     }
   },
   "tun.exclude-interface": {
@@ -719,26 +820,30 @@
       "en": "Excluded Interfaces",
       "zh-Hans": "不接管的网卡",
       "zh-Hant": "不接管的網卡",
-      "ja": "除外するインターフェース"
+      "ja": "除外するインターフェース",
+      "ru": "Исключенные интерфейсы"
     },
     "summary": {
       "en": "Traffic from these interfaces skips the TUN interface.",
       "zh-Hans": "这些网卡的流量不经过 TUN。",
       "zh-Hant": "這些網卡的流量不經過 TUN。",
-      "ja": "これらのインターフェースからの通信はTUNインターフェースを通りません。"
+      "ja": "これらのインターフェースからの通信はTUNインターフェースを通りません。",
+      "ru": "Трафик с этих интерфейсов обходит интерфейс TUN."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "example": "eth1",
     "platform": {
       "en": "Removed here: the tunnel doesn't filter traffic this way.",
       "zh-Hans": "这里会被去掉：隧道不按这一项筛选流量。",
       "zh-Hant": "這裡會被移除：通道不依這一項篩選流量。",
-      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。"
+      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。",
+      "ru": "Здесь недоступно: туннель не фильтрует трафик таким образом."
     }
   },
   "tun.include-uid": {
@@ -746,26 +851,30 @@
       "en": "Only These Users",
       "zh-Hans": "只接管的用户",
       "zh-Hant": "只接管的使用者",
-      "ja": "このユーザーのみ"
+      "ja": "このユーザーのみ",
+      "ru": "Только эти пользователи"
     },
     "summary": {
       "en": "Linux only: only traffic from these user IDs is routed.",
       "zh-Hans": "仅 Linux：只路由这些用户 ID 的流量。",
       "zh-Hant": "僅 Linux：只路由這些使用者 ID 的流量。",
-      "ja": "Linux専用。これらのユーザーIDからの通信だけを流します。"
+      "ja": "Linux専用。これらのユーザーIDからの通信だけを流します。",
+      "ru": "Только Linux: направляется только трафик с этими ID пользователей."
     },
     "unset": {
       "en": "All",
       "zh-Hans": "全部",
       "zh-Hant": "全部",
-      "ja": "すべて"
+      "ja": "すべて",
+      "ru": "Все"
     },
     "example": "0",
     "platform": {
       "en": "Removed here: the tunnel doesn't filter traffic this way.",
       "zh-Hans": "这里会被去掉：隧道不按这一项筛选流量。",
       "zh-Hant": "這裡會被移除：通道不依這一項篩選流量。",
-      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。"
+      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。",
+      "ru": "Здесь недоступно: туннель не фильтрует трафик таким образом."
     }
   },
   "tun.include-uid-range": {
@@ -773,26 +882,30 @@
       "en": "Only These User Ranges",
       "zh-Hans": "只接管的用户范围",
       "zh-Hant": "只接管的使用者範圍",
-      "ja": "このユーザー範囲のみ"
+      "ja": "このユーザー範囲のみ",
+      "ru": "Только эти диапазоны пользователей"
     },
     "summary": {
       "en": "Linux only: only traffic from user IDs in this range is routed.",
       "zh-Hans": "仅 Linux：只路由这个范围内用户 ID 的流量。",
       "zh-Hant": "僅 Linux：只路由這個範圍內使用者 ID 的流量。",
-      "ja": "Linux専用。この範囲のユーザーIDからの通信だけを流します。"
+      "ja": "Linux専用。この範囲のユーザーIDからの通信だけを流します。",
+      "ru": "Только Linux: направляется только трафик с ID пользователей из этого диапазона."
     },
     "unset": {
       "en": "All",
       "zh-Hans": "全部",
       "zh-Hant": "全部",
-      "ja": "すべて"
+      "ja": "すべて",
+      "ru": "Все"
     },
     "example": "1000:9999",
     "platform": {
       "en": "Removed here: the tunnel doesn't filter traffic this way.",
       "zh-Hans": "这里会被去掉：隧道不按这一项筛选流量。",
       "zh-Hant": "這裡會被移除：通道不依這一項篩選流量。",
-      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。"
+      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。",
+      "ru": "Здесь недоступно: туннель не фильтрует трафик таким образом."
     }
   },
   "tun.exclude-uid": {
@@ -800,26 +913,30 @@
       "en": "Excluded Users",
       "zh-Hans": "不接管的用户",
       "zh-Hant": "不接管的使用者",
-      "ja": "除外するユーザー"
+      "ja": "除外するユーザー",
+      "ru": "Исключенные пользователи"
     },
     "summary": {
       "en": "Linux only: traffic from these user IDs skips the TUN interface.",
       "zh-Hans": "仅 Linux：这些用户 ID 的流量不经过 TUN。",
       "zh-Hant": "僅 Linux：這些使用者 ID 的流量不經過 TUN。",
-      "ja": "Linux専用。これらのユーザーIDからの通信はTUNインターフェースを通りません。"
+      "ja": "Linux専用。これらのユーザーIDからの通信はTUNインターフェースを通りません。",
+      "ru": "Только Linux: трафик с этими ID пользователей обходит интерфейс TUN."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "example": "1000",
     "platform": {
       "en": "Removed here: the tunnel doesn't filter traffic this way.",
       "zh-Hans": "这里会被去掉：隧道不按这一项筛选流量。",
       "zh-Hant": "這裡會被移除：通道不依這一項篩選流量。",
-      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。"
+      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。",
+      "ru": "Здесь недоступно: туннель не фильтрует трафик таким образом."
     }
   },
   "tun.exclude-uid-range": {
@@ -827,26 +944,30 @@
       "en": "Excluded User Ranges",
       "zh-Hans": "不接管的用户范围",
       "zh-Hant": "不接管的使用者範圍",
-      "ja": "除外するユーザー範囲"
+      "ja": "除外するユーザー範囲",
+      "ru": "Исключенные диапазоны пользователей"
     },
     "summary": {
       "en": "Linux only: traffic from user IDs in this range skips the TUN interface.",
       "zh-Hans": "仅 Linux：这个范围内用户 ID 的流量不经过 TUN。",
       "zh-Hant": "僅 Linux：這個範圍內使用者 ID 的流量不經過 TUN。",
-      "ja": "Linux専用。この範囲のユーザーIDからの通信はTUNインターフェースを通りません。"
+      "ja": "Linux専用。この範囲のユーザーIDからの通信はTUNインターフェースを通りません。",
+      "ru": "Только Linux: трафик с ID пользователей из этого диапазона обходит интерфейс TUN."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "example": "1000:9999",
     "platform": {
       "en": "Removed here: the tunnel doesn't filter traffic this way.",
       "zh-Hans": "这里会被去掉：隧道不按这一项筛选流量。",
       "zh-Hant": "這裡會被移除：通道不依這一項篩選流量。",
-      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。"
+      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。",
+      "ru": "Здесь недоступно: туннель не фильтрует трафик таким образом."
     }
   },
   "tun.exclude-src-port": {
@@ -854,26 +975,30 @@
       "en": "Excluded Source Ports",
       "zh-Hans": "排除的来源端口",
       "zh-Hant": "排除的來源埠",
-      "ja": "除外する送信元ポート"
+      "ja": "除外する送信元ポート",
+      "ru": "Исключенные порты источника"
     },
     "summary": {
       "en": "Traffic from these source ports skips the TUN interface.",
       "zh-Hans": "来自这些源端口的流量不经过 TUN。",
       "zh-Hant": "來自這些來源埠的流量不經過 TUN。",
-      "ja": "これらの送信元ポートからの通信はTUNインターフェースを通りません。"
+      "ja": "これらの送信元ポートからの通信はTUNインターフェースを通りません。",
+      "ru": "Трафик с этих портов источника обходит интерфейс TUN."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "example": "8080",
     "platform": {
       "en": "Removed here: the tunnel doesn't filter traffic this way.",
       "zh-Hans": "这里会被去掉：隧道不按这一项筛选流量。",
       "zh-Hant": "這裡會被移除：通道不依這一項篩選流量。",
-      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。"
+      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。",
+      "ru": "Здесь недоступно: туннель не фильтрует трафик таким образом."
     }
   },
   "tun.exclude-src-port-range": {
@@ -881,26 +1006,30 @@
       "en": "Excluded Source Port Ranges",
       "zh-Hans": "排除的来源端口范围",
       "zh-Hant": "排除的來源埠範圍",
-      "ja": "除外する送信元ポート範囲"
+      "ja": "除外する送信元ポート範囲",
+      "ru": "Исключенные диапазоны портов источника"
     },
     "summary": {
       "en": "Traffic from source ports in this range skips the TUN interface.",
       "zh-Hans": "源端口在这个范围内的流量不经过 TUN。",
       "zh-Hant": "來源埠在這個範圍內的流量不經過 TUN。",
-      "ja": "この範囲の送信元ポートからの通信はTUNインターフェースを通りません。"
+      "ja": "この範囲の送信元ポートからの通信はTUNインターフェースを通りません。",
+      "ru": "Трафик с портов источника из этого диапазона обходит интерфейс TUN."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "example": "1000:2000",
     "platform": {
       "en": "Removed here: the tunnel doesn't filter traffic this way.",
       "zh-Hans": "这里会被去掉：隧道不按这一项筛选流量。",
       "zh-Hant": "這裡會被移除：通道不依這一項篩選流量。",
-      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。"
+      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。",
+      "ru": "Здесь недоступно: туннель не фильтрует трафик таким образом."
     }
   },
   "tun.exclude-dst-port": {
@@ -908,26 +1037,30 @@
       "en": "Excluded Target Ports",
       "zh-Hans": "排除的目标端口",
       "zh-Hant": "排除的目標埠",
-      "ja": "除外する宛先ポート"
+      "ja": "除外する宛先ポート",
+      "ru": "Исключенные порты назначения"
     },
     "summary": {
       "en": "Traffic to these ports skips the TUN interface.",
       "zh-Hans": "发往这些端口的流量不经过 TUN。",
       "zh-Hant": "送往這些埠的流量不經過 TUN。",
-      "ja": "これらのポートへの通信はTUNインターフェースを通りません。"
+      "ja": "これらのポートへの通信はTUNインターフェースを通りません。",
+      "ru": "Трафик на эти порты обходит интерфейс TUN."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "example": "25",
     "platform": {
       "en": "Removed here: the tunnel doesn't filter traffic this way.",
       "zh-Hans": "这里会被去掉：隧道不按这一项筛选流量。",
       "zh-Hant": "這裡會被移除：通道不依這一項篩選流量。",
-      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。"
+      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。",
+      "ru": "Здесь недоступно: туннель не фильтрует трафик таким образом."
     }
   },
   "tun.exclude-dst-port-range": {
@@ -935,26 +1068,30 @@
       "en": "Excluded Target Port Ranges",
       "zh-Hans": "排除的目标端口范围",
       "zh-Hant": "排除的目標埠範圍",
-      "ja": "除外する宛先ポート範囲"
+      "ja": "除外する宛先ポート範囲",
+      "ru": "Исключенные диапазоны портов назначения"
     },
     "summary": {
       "en": "Traffic to ports in this range skips the TUN interface.",
       "zh-Hans": "发往这个端口范围的流量不经过 TUN。",
       "zh-Hant": "送往這個埠範圍的流量不經過 TUN。",
-      "ja": "この範囲のポートへの通信はTUNインターフェースを通りません。"
+      "ja": "この範囲のポートへの通信はTUNインターフェースを通りません。",
+      "ru": "Трафик на порты из этого диапазона обходит интерфейс TUN."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "example": "6881:6889",
     "platform": {
       "en": "Removed here: the tunnel doesn't filter traffic this way.",
       "zh-Hans": "这里会被去掉：隧道不按这一项筛选流量。",
       "zh-Hant": "這裡會被移除：通道不依這一項篩選流量。",
-      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。"
+      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。",
+      "ru": "Здесь недоступно: туннель не фильтрует трафик таким образом."
     }
   },
   "tun.include-android-user": {
@@ -962,26 +1099,30 @@
       "en": "Only These Android Users",
       "zh-Hans": "只接管的安卓用户",
       "zh-Hant": "只接管的安卓使用者",
-      "ja": "このAndroidユーザーのみ"
+      "ja": "このAndroidユーザーのみ",
+      "ru": "Только эти пользователи Android"
     },
     "summary": {
       "en": "Android only: only traffic from these Android users is routed.",
       "zh-Hans": "仅 Android：只路由这些安卓用户的流量。",
       "zh-Hant": "僅 Android：只路由這些 Android 使用者的流量。",
-      "ja": "Android専用。これらのAndroidユーザーからの通信だけを流します。"
+      "ja": "Android専用。これらのAndroidユーザーからの通信だけを流します。",
+      "ru": "Только Android: направляется только трафик этих пользователей Android."
     },
     "unset": {
       "en": "All",
       "zh-Hans": "全部",
       "zh-Hant": "全部",
-      "ja": "すべて"
+      "ja": "すべて",
+      "ru": "Все"
     },
     "example": "0",
     "platform": {
       "en": "Android only; it does nothing here.",
       "zh-Hans": "只在安卓上有用，这里不起作用。",
       "zh-Hant": "只在 Android 上有用，這裡不起作用。",
-      "ja": "Android専用です。ここでは何も行いません。"
+      "ja": "Android専用です。ここでは何も行いません。",
+      "ru": "Только Android; здесь ничего не делает."
     }
   },
   "tun.include-package": {
@@ -989,26 +1130,30 @@
       "en": "Only These Android Apps",
       "zh-Hans": "只接管的安卓应用",
       "zh-Hant": "只接管的 App",
-      "ja": "このAndroidアプリのみ"
+      "ja": "このAndroidアプリのみ",
+      "ru": "Только эти приложения Android"
     },
     "summary": {
       "en": "Android only: only traffic from these app package names is routed.",
       "zh-Hans": "仅 Android：只路由这些应用包名的流量。",
       "zh-Hant": "僅 Android：只路由這些 App 套件名稱的流量。",
-      "ja": "Android専用。これらのパッケージ名のアプリからの通信だけを流します。"
+      "ja": "Android専用。これらのパッケージ名のアプリからの通信だけを流します。",
+      "ru": "Только Android: направляется только трафик приложений с этими именами пакетов."
     },
     "unset": {
       "en": "All",
       "zh-Hans": "全部",
       "zh-Hant": "全部",
-      "ja": "すべて"
+      "ja": "すべて",
+      "ru": "Все"
     },
     "example": "com.android.chrome",
     "platform": {
       "en": "Android only; it does nothing here.",
       "zh-Hans": "只在安卓上有用，这里不起作用。",
       "zh-Hant": "只在 Android 上有用，這裡不起作用。",
-      "ja": "Android専用です。ここでは何も行いません。"
+      "ja": "Android専用です。ここでは何も行いません。",
+      "ru": "Только Android; здесь ничего не делает."
     }
   },
   "tun.exclude-package": {
@@ -1016,26 +1161,30 @@
       "en": "Excluded Android Apps",
       "zh-Hans": "不接管的安卓应用",
       "zh-Hant": "不接管的 App",
-      "ja": "除外するAndroidアプリ"
+      "ja": "除外するAndroidアプリ",
+      "ru": "Исключенные приложения Android"
     },
     "summary": {
       "en": "Android only: traffic from these apps skips the TUN interface.",
       "zh-Hans": "仅 Android：这些应用的流量不经过 TUN。",
       "zh-Hant": "僅 Android：這些 App 的流量不經過 TUN。",
-      "ja": "Android専用。これらのアプリからの通信はTUNインターフェースを通りません。"
+      "ja": "Android専用。これらのアプリからの通信はTUNインターフェースを通りません。",
+      "ru": "Только Android: трафик этих приложений обходит интерфейс TUN."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "example": "com.android.captiveportallogin",
     "platform": {
       "en": "Android only; it does nothing here.",
       "zh-Hans": "只在安卓上有用，这里不起作用。",
       "zh-Hant": "只在 Android 上有用，這裡不起作用。",
-      "ja": "Android専用です。ここでは何も行いません。"
+      "ja": "Android専用です。ここでは何も行いません。",
+      "ru": "Только Android; здесь ничего не делает."
     }
   },
   "tun.include-mac-address": {
@@ -1043,26 +1192,30 @@
       "en": "Only These Devices (MAC)",
       "zh-Hans": "只接管的设备 MAC",
       "zh-Hant": "只接管的裝置 MAC",
-      "ja": "このデバイスのみ（MAC）"
+      "ja": "このデバイスのみ（MAC）",
+      "ru": "Только эти устройства (MAC)"
     },
     "summary": {
       "en": "Linux only: only traffic from devices with these MAC addresses is routed.",
       "zh-Hans": "仅 Linux：只路由这些 MAC 地址设备的流量。",
       "zh-Hant": "僅 Linux：只路由這些 MAC 位址裝置的流量。",
-      "ja": "Linux専用。これらのMACアドレスの機器からの通信だけを流します。"
+      "ja": "Linux専用。これらのMACアドレスの機器からの通信だけを流します。",
+      "ru": "Только Linux: направляется только трафик устройств с этими MAC-адресами."
     },
     "unset": {
       "en": "All",
       "zh-Hans": "全部",
       "zh-Hant": "全部",
-      "ja": "すべて"
+      "ja": "すべて",
+      "ru": "Все"
     },
     "example": "00:11:22:33:44:55",
     "platform": {
       "en": "Removed here: the tunnel doesn't filter traffic this way.",
       "zh-Hans": "这里会被去掉：隧道不按这一项筛选流量。",
       "zh-Hant": "這裡會被移除：通道不依這一項篩選流量。",
-      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。"
+      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。",
+      "ru": "Здесь недоступно: туннель не фильтрует трафик таким образом."
     }
   },
   "tun.exclude-mac-address": {
@@ -1070,26 +1223,30 @@
       "en": "Excluded Devices (MAC)",
       "zh-Hans": "不接管的设备 MAC",
       "zh-Hant": "不接管的裝置 MAC",
-      "ja": "除外するデバイス（MAC）"
+      "ja": "除外するデバイス（MAC）",
+      "ru": "Исключенные устройства (MAC)"
     },
     "summary": {
       "en": "Linux only: traffic from devices with these MAC addresses skips the TUN interface.",
       "zh-Hans": "仅 Linux：这些 MAC 地址设备的流量不经过 TUN。",
       "zh-Hant": "僅 Linux：這些 MAC 位址裝置的流量不經過 TUN。",
-      "ja": "Linux専用。これらのMACアドレスの機器からの通信はTUNインターフェースを通りません。"
+      "ja": "Linux専用。これらのMACアドレスの機器からの通信はTUNインターフェースを通りません。",
+      "ru": "Только Linux: трафик устройств с этими MAC-адресами обходит интерфейс TUN."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "example": "00:11:22:33:44:66",
     "platform": {
       "en": "Removed here: the tunnel doesn't filter traffic this way.",
       "zh-Hans": "这里会被去掉：隧道不按这一项筛选流量。",
       "zh-Hant": "這裡會被移除：通道不依這一項篩選流量。",
-      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。"
+      "ja": "ここでは無効です。トンネルはこの方法で通信を絞り込みません。",
+      "ru": "Здесь недоступно: туннель не фильтрует трафик таким образом."
     }
   },
   "tun.endpoint-independent-nat": {
@@ -1097,13 +1254,15 @@
       "en": "Endpoint-Independent NAT",
       "zh-Hans": "端点无关 NAT",
       "zh-Hant": "端點無關 NAT",
-      "ja": "エンドポイント非依存のNAT"
+      "ja": "エンドポイント非依存のNAT",
+      "ru": "NAT, не зависящий от конечной точки"
     },
     "summary": {
       "en": "Turns on endpoint-independent NAT; only when you need it, since it costs a little speed.",
       "zh-Hans": "开启独立于端点的 NAT，需要时再开，性能会略降。",
       "zh-Hant": "開啟獨立於端點的 NAT，需要時再開，效能會略降。",
-      "ja": "エンドポイント非依存のNATを有効にします。速度が少し落ちるため、必要なときだけ使ってください。"
+      "ja": "エンドポイント非依存のNATを有効にします。速度が少し落ちるため、必要なときだけ使ってください。",
+      "ru": "Включает NAT, независимый от конечной точки; только при необходимости, так как он немного снижает скорость."
     }
   },
   "tun.udp-timeout": {
@@ -1111,19 +1270,22 @@
       "en": "UDP Timeout",
       "zh-Hans": "UDP 超时",
       "zh-Hant": "UDP 逾時",
-      "ja": "UDPのタイムアウト"
+      "ja": "UDPのタイムアウト",
+      "ru": "Тайм-аут UDP"
     },
     "summary": {
       "en": "How long a UDP session may go without data before it's closed.",
       "zh-Hans": "UDP 会话多久没有数据就断开。",
       "zh-Hant": "UDP 工作階段多久沒有資料就中斷。",
-      "ja": "UDPのセッションがデータなしでどれだけ続いたら閉じるか。"
+      "ja": "UDPのセッションがデータなしでどれだけ続いたら閉じるか。",
+      "ru": "Сколько сеанс UDP может обходиться без данных, прежде чем он закроется."
     },
     "unset": {
       "en": "5 minutes",
       "zh-Hans": "5 分钟",
       "zh-Hant": "5 分鐘",
-      "ja": "5分"
+      "ja": "5分",
+      "ru": "5 мин"
     }
   },
   "tun.icmp-timeout": {
@@ -1131,19 +1293,22 @@
       "en": "ICMP Timeout",
       "zh-Hans": "ICMP 超时",
       "zh-Hant": "ICMP 逾時",
-      "ja": "ICMPのタイムアウト"
+      "ja": "ICMPのタイムアウト",
+      "ru": "Тайм-аут ICMP"
     },
     "summary": {
       "en": "How long an ICMP session may go without a reply before it ends.",
       "zh-Hans": "ICMP 会话多久没有回应就结束。",
       "zh-Hant": "ICMP 工作階段多久沒有回應就結束。",
-      "ja": "ICMPのセッションが応答なしでどれだけ続いたら終えるか。"
+      "ja": "ICMPのセッションが応答なしでどれだけ続いたら終えるか。",
+      "ru": "Сколько сеанс ICMP может обходиться без ответа, прежде чем он завершится."
     },
     "unset": {
       "en": "10 seconds",
       "zh-Hans": "10 秒",
       "zh-Hant": "10 秒",
-      "ja": "10秒"
+      "ja": "10秒",
+      "ru": "10 с"
     }
   },
   "tun.disable-icmp-forwarding": {
@@ -1151,19 +1316,22 @@
       "en": "Don't Forward ICMP",
       "zh-Hans": "不转发 ICMP",
       "zh-Hant": "不轉發 ICMP",
-      "ja": "ICMPを転送しない"
+      "ja": "ICMPを転送しない",
+      "ru": "Не пересылать ICMP"
     },
     "summary": {
       "en": "The core answers pings itself instead of forwarding ICMP.",
       "zh-Hans": "由内核自己回应 ping，不把 ICMP 转发出去。",
       "zh-Hant": "由核心自己回應 ping，不把 ICMP 轉發出去。",
-      "ja": "コアはICMPを転送せず、自分でpingに答えます。"
+      "ja": "コアはICMPを転送せず、自分でpingに答えます。",
+      "ru": "Ядро само отвечает на пинги, а не пересылает ICMP."
     },
     "platform": {
       "en": "Always on here: Clash answers pings itself instead of forwarding them.",
       "zh-Hans": "这里固定开启：ping 由 Clash 直接回应，不转发出去。",
       "zh-Hant": "這裡固定開啟：ping 由 Clash 直接回應，不轉送出去。",
-      "ja": "ここでは常にオンです。Clashはpingを転送せず、自分で答えます。"
+      "ja": "ここでは常にオンです。Clashはpingを転送せず、自分で答えます。",
+      "ru": "Здесь всегда включено: Clash сам отвечает на пинги, а не пересылает их."
     }
   },
   "tun.file-descriptor": {
@@ -1171,19 +1339,22 @@
       "en": "TUN File Descriptor",
       "zh-Hans": "TUN 文件描述符",
       "zh-Hant": "TUN 檔案描述子",
-      "ja": "TUNのファイルディスクリプタ"
+      "ja": "TUNのファイルディスクリプタ",
+      "ru": "Файловый дескриптор TUN"
     },
     "summary": {
       "en": "Uses a TUN interface another program already opened; leave it empty.",
       "zh-Hans": "使用其他程序已打开的 TUN，不填即可。",
       "zh-Hant": "使用其他程式已開啟的 TUN，不填即可。",
-      "ja": "ほかのプログラムがすでに開いているTUNインターフェースを使います。空欄のままにしてください。"
+      "ja": "ほかのプログラムがすでに開いているTUNインターフェースを使います。空欄のままにしてください。",
+      "ru": "Использует интерфейс TUN, уже открытый другой программой; оставьте пустым."
     },
     "unset": {
       "en": "Not used",
       "zh-Hans": "不使用",
       "zh-Hant": "不使用",
-      "ja": "使用しない"
+      "ja": "使用しない",
+      "ru": "Не используется"
     }
   },
   "tun.inet4-route-address": {
@@ -1191,19 +1362,22 @@
       "en": "IPv4 Routed Ranges (Old)",
       "zh-Hans": "旧版 IPv4 接管网段",
       "zh-Hant": "舊版 IPv4 接管網段",
-      "ja": "IPv4の経路に入れる範囲（旧）"
+      "ja": "IPv4の経路に入れる範囲（旧）",
+      "ru": "Маршрутизируемые диапазоны IPv4 (устар.)"
     },
     "summary": {
       "en": "The old spelling; use Routed Ranges instead.",
       "zh-Hans": "旧写法，请改用「只接管的网段」。",
       "zh-Hant": "舊寫法，請改用「只接管的網段」。",
-      "ja": "古い書き方です。代わりに「経路に入れる範囲」を使ってください。"
+      "ja": "古い書き方です。代わりに「経路に入れる範囲」を使ってください。",
+      "ru": "Старое написание; используйте «Маршрутизируемые диапазоны»."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "example": "0.0.0.0/1"
   },
@@ -1212,19 +1386,22 @@
       "en": "IPv6 Routed Ranges (Old)",
       "zh-Hans": "旧版 IPv6 接管网段",
       "zh-Hant": "舊版 IPv6 接管網段",
-      "ja": "IPv6の経路に入れる範囲（旧）"
+      "ja": "IPv6の経路に入れる範囲（旧）",
+      "ru": "Маршрутизируемые диапазоны IPv6 (устар.)"
     },
     "summary": {
       "en": "The old spelling; use Routed Ranges instead.",
       "zh-Hans": "旧写法，请改用「只接管的网段」。",
       "zh-Hant": "舊寫法，請改用「只接管的網段」。",
-      "ja": "古い書き方です。代わりに「経路に入れる範囲」を使ってください。"
+      "ja": "古い書き方です。代わりに「経路に入れる範囲」を使ってください。",
+      "ru": "Старое написание; используйте «Маршрутизируемые диапазоны»."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "example": "::/1"
   },
@@ -1233,19 +1410,22 @@
       "en": "IPv4 Excluded Ranges (Old)",
       "zh-Hans": "旧版 IPv4 排除网段",
       "zh-Hant": "舊版 IPv4 排除網段",
-      "ja": "IPv4の除外する範囲（旧）"
+      "ja": "IPv4の除外する範囲（旧）",
+      "ru": "Исключенные диапазоны IPv4 (устар.)"
     },
     "summary": {
       "en": "The old spelling; use Excluded Ranges instead.",
       "zh-Hans": "旧写法，请改用「不接管的网段」。",
       "zh-Hant": "舊寫法，請改用「不接管的網段」。",
-      "ja": "古い書き方です。代わりに「除外する範囲」を使ってください。"
+      "ja": "古い書き方です。代わりに「除外する範囲」を使ってください。",
+      "ru": "Старое написание; используйте «Исключенные диапазоны»."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "example": "192.168.0.0/16"
   },
@@ -1254,19 +1434,22 @@
       "en": "IPv6 Excluded Ranges (Old)",
       "zh-Hans": "旧版 IPv6 排除网段",
       "zh-Hant": "舊版 IPv6 排除網段",
-      "ja": "IPv6の除外する範囲（旧）"
+      "ja": "IPv6の除外する範囲（旧）",
+      "ru": "Исключенные диапазоны IPv6 (устар.)"
     },
     "summary": {
       "en": "The old spelling; use Excluded Ranges instead.",
       "zh-Hans": "旧写法，请改用「不接管的网段」。",
       "zh-Hant": "舊寫法，請改用「不接管的網段」。",
-      "ja": "古い書き方です。代わりに「除外する範囲」を使ってください。"
+      "ja": "古い書き方です。代わりに「除外する範囲」を使ってください。",
+      "ru": "Старое написание; используйте «Исключенные диапазоны»."
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     },
     "example": "fc00::/7"
   },
@@ -1275,19 +1458,22 @@
       "en": "Batched Receive",
       "zh-Hans": "批量接收",
       "zh-Hant": "批次接收",
-      "ja": "まとめて受信"
+      "ja": "まとめて受信",
+      "ru": "Пакетное чтение"
     },
     "summary": {
       "en": "On macOS, reads TUN packets in batches.",
       "zh-Hans": "在 macOS 上批量读取 TUN 数据包。",
       "zh-Hant": "在 macOS 上批次讀取 TUN 封包。",
-      "ja": "macOSでTUNのパケットをまとめて読み取ります。"
+      "ja": "macOSでTUNのパケットをまとめて読み取ります。",
+      "ru": "В macOS читает пакеты TUN пакетами."
     },
     "platform": {
       "en": "Decided here when the tunnel starts: on where it reads its own network interface, off where it cannot find one.",
       "zh-Hans": "这里由隧道启动时自己决定：读到自己的虚拟网卡就开启，读不到才关。",
       "zh-Hant": "這裡由通道啟動時自己決定：讀到自己的虛擬網卡就開啟，讀不到才關。",
-      "ja": "トンネルの起動時に決まります。自分のネットワークインターフェースを読める場合はオン、見つからない場合はオフになります。"
+      "ja": "トンネルの起動時に決まります。自分のネットワークインターフェースを読める場合はオン、見つからない場合はオフになります。",
+      "ru": "Определяется здесь при запуске туннеля: включено там, где он находит свой сетевой интерфейс, и выключено там, где не находит."
     }
   },
   "tun.sendmsgx": {
@@ -1295,19 +1481,22 @@
       "en": "Batched Send",
       "zh-Hans": "批量发送",
       "zh-Hant": "批次傳送",
-      "ja": "まとめて送信"
+      "ja": "まとめて送信",
+      "ru": "Пакетная отправка"
     },
     "summary": {
       "en": "On macOS, writes TUN packets in batches.",
       "zh-Hans": "在 macOS 上批量写出 TUN 数据包。",
       "zh-Hant": "在 macOS 上批次寫出 TUN 封包。",
-      "ja": "macOSでTUNのパケットをまとめて書き込みます。"
+      "ja": "macOSでTUNのパケットをまとめて書き込みます。",
+      "ru": "В macOS записывает пакеты TUN группами."
     },
     "platform": {
       "en": "Off here: the tunnel sends packets the normal way.",
       "zh-Hans": "这里固定关闭，隧道用普通方式发包。",
       "zh-Hant": "這裡固定關閉，通道用一般方式送封包。",
-      "ja": "ここではオフです。トンネルは通常の方法でパケットを送ります。"
+      "ja": "ここではオフです。トンネルは通常の方法でパケットを送ります。",
+      "ru": "Здесь выключено: туннель отправляет пакеты обычным способом."
     }
   },
   "tun.processors-per-channel": {
@@ -1315,19 +1504,22 @@
       "en": "Workers per Channel",
       "zh-Hans": "每通道处理线程数",
       "zh-Hant": "每通道處理執行緒數",
-      "ja": "チャネルあたりのワーカー数"
+      "ja": "チャネルあたりのワーカー数",
+      "ru": "Обработчиков на канал"
     },
     "summary": {
       "en": "How many workers the gVisor stack runs per channel; keep the default.",
       "zh-Hans": "gVisor 栈每个通道用几个处理线程，保持默认即可。",
       "zh-Hant": "gVisor 堆疊每個通道用幾個處理執行緒，保持預設即可。",
-      "ja": "gVisorスタックがチャネルあたりに動かすワーカー数です。既定のままにしてください。"
+      "ja": "gVisorスタックがチャネルあたりに動かすワーカー数です。既定のままにしてください。",
+      "ru": "Сколько обработчиков стек gVisor запускает на канал; оставьте значение по умолчанию."
     },
     "unset": {
       "en": "1",
       "zh-Hans": "1",
       "zh-Hant": "1",
-      "ja": "1"
+      "ja": "1",
+      "ru": "1"
     }
   }
 }

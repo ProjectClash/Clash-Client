@@ -25,23 +25,23 @@ enum LegacyRelayMigrationBlocker: String, Codable, Equatable, Hashable {
     var explanation: String {
         switch self {
         case .implicitGlobalConsumer:
-            return "The implicit GLOBAL group can select an internal hop, so changing that proxy would affect routes outside this relay."
+            return "This one can’t be converted automatically."
         case .externalConsumer:
-            return "An internal hop is referenced outside this relay, so an in-place migration would change other routes."
+            return "This one can’t be converted automatically."
         case .dynamicConsumer:
-            return "An include-all group can select internal hops dynamically, so isolation cannot be proven."
+            return "This one can’t be converted automatically."
         case .dynamicRelay:
-            return "This relay uses a provider or dynamic membership and cannot be converted to a fixed proxy chain safely."
+            return "This one can’t be converted automatically."
         case .nonRawMember:
-            return "Every relay member must be a top-level raw proxy; groups, providers, and built-in targets require manual rebuilding."
+            return "This one can’t be converted automatically."
         case .missingMember:
-            return "At least one relay member is missing from the generated proxy inventory."
+            return "This one can’t be converted automatically."
         case .duplicateMember:
-            return "The relay repeats a member, so its hop order is ambiguous."
+            return "This one can’t be converted automatically."
         case .duplicateName:
-            return "The generated configuration has duplicate proxy or group names."
+            return "This one can’t be converted automatically."
         case .existingDialerProxy:
-            return "A relay member already has dialer-proxy, so overwriting it would discard an existing chain."
+            return "This one can’t be converted automatically."
         }
     }
 }
@@ -206,7 +206,7 @@ enum LegacyRelayMigrationEngine {
              
              
             throw ConfigTransformsError.invalidConfiguration(
-                "legacy relay runtime collections are invalid"
+                "This old-style relay can’t be converted. Set it up again in Proxy Chains."
             )
         }
          
@@ -335,7 +335,7 @@ enum LegacyRelayMigrationEngine {
             with: Data(json.utf8)
         ) as? [String: Any] else {
             throw ConfigTransformsError.invalidConfiguration(
-                "legacy relay runtime root is not an object"
+                "This old-style relay can’t be converted. Set it up again in Proxy Chains."
             )
         }
         return root

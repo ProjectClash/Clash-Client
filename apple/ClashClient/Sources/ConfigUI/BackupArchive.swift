@@ -39,7 +39,7 @@ struct BackupRestoreResult: Equatable {
 
 struct BackupRestorePreview: Equatable {
      
-    static let unreadableListNoticeKey = "The profile list on this device could not be read. Restoring replaces it with the backup; profiles on this device that are not in the backup will be removed."
+    static let unreadableListNoticeKey = "The profiles on this device can’t be opened. Restoring replaces them with the ones in the backup, and any others are removed."
 
     struct Change: Equatable, Identifiable {
         enum Kind: String, Equatable {
@@ -2312,32 +2312,32 @@ extension BackupArchive.BackupError: LocalizedError {
     var errorDescription: String? {
         switch self {
                 case .incompleteProfiles(let labels):
-            return "%@ could not be backed up completely: a saved credential is missing. Re-enter it, then back up again."
+            return "%@ wasn’t fully backed up because a saved password is missing. Enter it again, then back up."
                 .replacingOccurrences(of: "%@", with: labels.joined(separator: ", "))
 case .unsupportedSchema:
             return "This backup was made by a newer version of Clash. Update Clash before restoring it."
         case .unsupportedConfigurationModel:
-            return "This backup uses a newer configuration ownership model. Update Clash before restoring it."
+            return "This backup was made by a newer version of Clash. Update Clash before restoring it."
         case .incompatibleConfigurationModel:
-            return "This backup was created after settings moved into each profile. Open the new Clash interface before restoring it."
+            return "Not restored yet. Quit Clash, open it again, then restore this backup."
         case .conflictingConfigurationModel:
-            return "The backup contains both app-wide and profile-owned settings, so it was not restored."
+            return "This backup can’t be used. Nothing has been changed."
         case .configurationMigrationBlocked(let blocker):
             return blocker.userMessage
         case .unsupportedScriptConfigurationModel:
-            return "This backup uses a newer script ownership model. Update Clash before restoring it."
+            return "This backup was made by a newer version of Clash. Update Clash before restoring it."
         case .incompatibleScriptConfigurationModel:
-            return "This backup uses profile-owned scripts. Open the new Clash interface before restoring it."
+            return "Not restored yet. Quit Clash, open it again, then restore this backup."
         case .conflictingScriptConfigurationModel:
-            return "The backup and this device disagree about script ownership, so nothing was changed."
+            return "This backup can’t be used. Nothing has been changed."
         case .missingReferencedScript:
-            return "A profile references a script that is not available in this portable backup."
+            return "This backup can’t be used. Nothing has been changed."
         case .invalidScript:
-            return "The backup contains invalid or duplicate script metadata."
+            return "This backup can’t be used. Nothing has been changed."
         case .unsafeProfileID:
-            return "The backup contains an unsafe profile identifier."
+            return "This backup can’t be used. Nothing has been changed."
         case .rollbackFailed:
-            return "Restore failed and the previous local state could not be fully recovered."
+            return "The restore didn’t finish, and some data may be missing. Restore a backup again."
         }
     }
 }

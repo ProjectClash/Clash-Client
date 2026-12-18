@@ -16,7 +16,7 @@ struct ClashMacKeptRulesList: View {
 
      
     static let note: ClashDisplayText =
-        .copy("These rules are too many to edit one by one here. They run as written in the configuration's file.")
+        .copy("Too many rules to edit one by one here. They all still work.")
 
     private var header: ClashDisplayText {
         let query = pager.query.trimmingCharacters(in: .whitespaces)

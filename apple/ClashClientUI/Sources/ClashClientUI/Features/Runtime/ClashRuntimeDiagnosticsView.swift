@@ -452,7 +452,7 @@ public struct ClashActiveRulesView: View {
         isConnected ? "Couldn't read the rules in use. Click Refresh to try again."
             : "Not connected, so the rules in use can't be read. Connect, then click Refresh."
 #else
-        isConnected ? "No active rules were returned. Pull to refresh." : "Connect Clash, then pull to refresh."
+        isConnected ? "No rules came back. Pull down to refresh." : "Connect Clash, then pull to refresh."
 #endif
     }
 }
@@ -515,7 +515,7 @@ public struct ClashDNSQueryResult: Equatable, Sendable {
             errorMessage
             ?? (
                 rawResponse != nil && boundedRawResponse == nil
-                    ? "The DNS response exceeded the safe display limit."
+                    ? "The result is too long to show."
                     : nil
             )
         self.answers = Self.decodeAnswers(boundedRawResponse)
@@ -768,7 +768,7 @@ public struct ClashDNSQueryView: View {
                 )
             } footer: {
                 Text(
-                    "A and AAAA take the same path your traffic takes, so Local Mappings and Fake-IP appear here as they do in use. Other record types are asked of the core's resolvers, honoring nameserver-policy. Read-only."
+                    "The results are what your apps actually get."
                 )
             }
 
@@ -828,7 +828,7 @@ public struct ClashDNSQueryView: View {
                 Text("DNS Cache Maintenance")
             } footer: {
                 Text(
-                    "Clear these caches only after DNS changes or when a stale answer persists. The tunnel stays connected."
+                    "Clear this after changing DNS, or if a site won’t open. You stay connected."
                 )
             }
         }
@@ -870,7 +870,7 @@ public struct ClashDNSQueryView: View {
             )
         } message: {
             Text(
-                "This removes cached answers from the running core. It does not disconnect the tunnel or change the profile."
+                "Clears saved lookup results. You stay connected, and your profile doesn’t change."
             )
         }
         .accessibilityIdentifier("runtime.dns-query.form")
@@ -890,7 +890,7 @@ public struct ClashDNSQueryView: View {
 
             if !explain.candidates.isEmpty {
                 explainRow(
-                    "Resolvers",
+                    "DNS Servers",
                      
                      
                     .verbatim(explain.candidates.joined(separator: "\n")),
@@ -916,7 +916,7 @@ public struct ClashDNSQueryView: View {
             if answerSource == .systemResolver {
                 Text(
                     clash:
-                        "A and AAAA are answered by the system resolver, so no single upstream can be credited for the address below."
+                        "This result came from the system, so it’s not known which DNS server it’s from."
                 )
             }
         }
@@ -969,7 +969,7 @@ public struct ClashDNSQueryView: View {
             || lowered.contains("timed out")
         {
             return .copy(
-                "No resolver answered in time. The record type may not exist for this name, or the resolvers are unreachable right now."
+                "Nothing found. This domain may not have this kind of record, or your DNS servers can’t be reached right now."
             )
         }
         if lowered.contains("invalid query type") {
@@ -977,7 +977,7 @@ public struct ClashDNSQueryView: View {
         }
         if lowered.contains("dns is not running") {
             return .copy(
-                "DNS is switched off in this configuration, so there is nothing to ask."
+                "DNS is off in this profile, so nothing can be looked up."
             )
         }
         if lowered.contains("no address was returned") {

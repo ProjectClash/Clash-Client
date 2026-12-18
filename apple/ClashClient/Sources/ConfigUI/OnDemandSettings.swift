@@ -315,13 +315,13 @@ enum OnDemandValidationError: Error, Equatable, LocalizedError {
         case .missingRules:
             return "Add at least one on-demand rule."
         case .invalidDNSServer:
-            return "DNS server conditions must use an IPv4 or IPv6 address."
+            return "For DNS servers, enter IP addresses."
         case .invalidProbeURL:
-            return "Probe URLs must be credential-free http or https URLs with a host."
+            return "Links have to start with http:// or https:// and can’t contain a password."
         case .missingEvaluateRules:
-            return "Evaluate Connection needs at least one connection rule."
+            return "Add at least one connection rule."
         case .missingMatchDomains:
-            return "Every connection rule needs at least one match domain."
+            return "Enter at least one domain for each connection rule."
         }
     }
 }
@@ -850,5 +850,22 @@ enum OnDemandRuleSurgery {
 
     static func remove(_ rules: inout [OnDemandRuleSpec], id: UUID) {
         rules.removeAll { $0.id == id }
+    }
+}
+
+ 
+extension OnDemandConfiguration {
+     
+     
+     
+    func disconnects(onWiFi name: String) -> Bool {
+        guard enabled, !alwaysOn else { return false }
+        for rule in rules where rule.interface != .cellular && (rule.ssids.isEmpty || rule.ssids.contains(name)) {
+            let conditional = !rule.dnsSearchDomains.isEmpty || !rule.dnsServerAddresses.isEmpty
+                || !rule.probeURL.isEmpty
+            if conditional { return false }
+            return rule.action == .disconnect
+        }
+        return false
     }
 }

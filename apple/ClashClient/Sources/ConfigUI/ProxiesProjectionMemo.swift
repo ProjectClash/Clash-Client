@@ -100,6 +100,7 @@ final class ProxiesProjectionMemo {
                 isGroup: $0.isGroup,
                 chainedThrough: $0.chainedThrough,
                 placeholderType: $0.placeholderType,
+                loginURL: $0.isGroup ? nil : $0.loginURL,
                 latencyKey: $0.isGroup ? nil
                     : NodeInventory.latencyKey($0.name, readingURL: endpoint)
             )

@@ -712,6 +712,9 @@ final class ConfigurationEditorSession: ObservableObject {
             }
             if !run.isEmpty {
                  
+                 
+                stillToWrite(alone.map { [$0] } ?? [], from: next, of: batch)
+                 
                 let ended = await editOriginalReporting(steps: steps, readDigest: page.readDigest, retriedWhenChanged: true)
                  
                 if ended != .saved { for index in readOnRun { outcome[index] = false } }
@@ -726,8 +729,9 @@ final class ConfigurationEditorSession: ObservableObject {
                      
                      
                     refused.removeSubrange(refusedBeforeRun...)
-                    for index in readOnRun {
+                    for (position, index) in readOnRun.enumerated() {
                         if ended == .refused, run == [index] { continue }
+                        stillToWrite(Array(readOnRun.dropFirst(position + 1)) + (alone.map { [$0] } ?? []), from: next, of: batch)
                         let (written, endedAlone) = await writeAlone(batch[index].change, refused: &refused)
                         outcome[index] = written
                         if endedAlone == .failedOutright { break writing }
@@ -735,6 +739,7 @@ final class ConfigurationEditorSession: ObservableObject {
                 }
             }
             if let alone {
+                stillToWrite([], from: next, of: batch)
                 let (written, ended) = await writeAlone(batch[alone].change, refused: &refused)
                 outcome[alone] = written
                 if ended == .failedOutright { break writing }
@@ -748,6 +753,19 @@ final class ConfigurationEditorSession: ObservableObject {
             if let failedMeanwhile, let said = failure { failure = failedMeanwhile + "\n\n" + said }
         }
         zip(batch, outcome).forEach { $0.answer.resume(returning: $1) }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+    private func stillToWrite(_ indices: [Int], from next: Int,
+                              of batch: [(change: OriginalChange, answer: CheckedContinuation<Bool, Never>)]) {
+        writingChanges = (indices + Array(next..<batch.count)).map { batch[$0].change }
     }
 
      
@@ -1116,6 +1134,7 @@ struct ConfigurationSchemeNameSheet: View {
 struct ConfigurationCompileResultView: View {
     let answer: ConfigurationCompileAnswer
     @StateObject private var dismiss = ClashDismissHandle()
+    @Environment(\.locale) private var locale
 
     var body: some View {
         ClashFeatureNavigationContainer {
@@ -1131,7 +1150,7 @@ struct ConfigurationCompileResultView: View {
                         VStack(alignment: .leading, spacing: 4) {
                              
                             Text(verbatim: item.message).textSelection(.enabled)
-                            if let place = ConfigurationEditorCopy.place(of: item) {
+                            if let place = ConfigurationEditorCopy.place(of: item, locale: locale) {
                                 Text(verbatim: place).font(.footnote).foregroundStyle(.secondary)
                             }
                         }
@@ -1208,7 +1227,7 @@ struct ConfigurationInboundListenersSection: View {
              
              
             VStack(alignment: .leading, spacing: 4) {
-                Text(clash: .copy("Extra ports, each with its own protocol, account and route. The proxy ports this device and the LAN use by default are in LAN Proxy Share."))
+                Text(clash: .copy("Extra ports for other apps or devices. The usual port for this device and your local network is in LAN Proxy Share."))
                  
                  
                 if let note = session.modules?.settingNote(at: ["listeners"], in: session.settingsDocument),
@@ -2675,7 +2694,11 @@ struct ConfigurationKnownValuesPage: View {
     private var shown: [String] {
         let query = search.trimmingCharacters(in: .whitespaces).lowercased()
         let all = values + items.filter { item in !values.contains { $0.lowercased() == item.lowercased() } }
-        return query.isEmpty ? all : all.filter { $0.lowercased().contains(query) }
+        guard !query.isEmpty else { return all }
+        let found = all.filter { $0.lowercased().contains(query) }
+         
+         
+        return set == .geosite ? ClashGeoSiteAttributes.rows(found, query: query, catalogue: values) : found
     }
 
     private func contains(_ value: String) -> Bool { items.contains { $0.lowercased() == value.lowercased() } }
@@ -3582,8 +3605,10 @@ struct ConfigurationOriginalEntriesView: View {
              
              
              
+             
+             
+             
             .deleteDisabled(session.isSaving || session.hasOriginalChangesOwed)
-            .moveDisabled(session.isSaving || session.hasOriginalChangesOwed)
         }
         .searchable(text: $search)
         .clashBottomSearchClearance()
@@ -3663,8 +3688,90 @@ struct ConfigurationOriginalEntriesView: View {
     }
 
     private func move(_ offsets: IndexSet, _ destination: Int) {
-        guard let step = OriginalListEdits.moveSteps(offsets, to: destination, under: [.key(key)]).first else { return }
-        Task { await session.editOriginal(step.path, step.edit) }
+        let names = shown.map(\.name)
+        Task { await Self.move(offsets, to: destination, shown: names, key: key, session: session) }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+    @discardableResult
+    static func move(_ offsets: IndexSet, to destination: Int, shown: [String], key: String,
+                     session: ConfigurationEditorSession) async -> Bool {
+        guard let drop = GroupDrop(offsets, to: destination, shown: shown) else { return true }
+        let landed = await session.queueOriginal(drop.change(key: key))
+        if !landed, drop.place(in: OriginalEntry.all(in: session.page?.document.node(at: [key])).map(\.name)) == nil {
+            session.failure = OriginalEditingError.changedSinceRead.errorDescription
+        }
+        return landed
+    }
+
+     
+     
+    static func moveChange(_ offsets: IndexSet, to destination: Int, shown: [String],
+                           key: String) -> ConfigurationEditorSession.OriginalChange? {
+        GroupDrop(offsets, to: destination, shown: shown)?.change(key: key)
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    struct GroupDrop {
+        let name: String
+        let after: String?
+        let before: String?
+
+        init?(_ offsets: IndexSet, to destination: Int, shown: [String]) {
+            guard offsets.count == 1, let from = offsets.first, shown.indices.contains(from),
+                  (0...shown.count).contains(destination) else { return nil }
+             
+            let to = destination > from ? destination - 1 : destination
+            guard to != from else { return nil }
+            var order = shown
+            name = order.remove(at: from)
+            order.insert(name, at: to)
+            after = to > 0 ? order[to - 1] : nil
+            before = to + 1 < order.count ? order[to + 1] : nil
+        }
+
+         
+         
+         
+        func place(in names: [String]) -> (at: Int, lands: Int)? {
+            var count: [String: Int] = [:]
+            for each in names { count[each, default: 0] += 1 }
+            guard count[name] == 1, let at = names.firstIndex(of: name) else { return nil }
+            var rest = names
+            rest.remove(at: at)
+            func index(of neighbour: String?) -> Int? {
+                guard let neighbour, count[neighbour] == 1 else { return nil }
+                return rest.firstIndex(of: neighbour)
+            }
+            if after == nil { return (at, 0) }
+            if before == nil { return (at, rest.count) }
+            if let next = index(of: before) { return (at, next) }
+            if let previous = index(of: after) { return (at, previous + 1) }
+            return nil
+        }
+
+         
+         
+        func change(key: String) -> ConfigurationEditorSession.OriginalChange {
+            { document in
+                guard let spot = place(in: OriginalEntry.all(in: document.node(at: [key])).map(\.name)) else { return .cannot }
+                return .write(spot.lands == spot.at ? [] : [OriginalListEdits.moving(spot.at, to: spot.lands, under: [.key(key)])])
+            }
+        }
     }
 
      
@@ -4064,7 +4171,10 @@ struct ConfigurationEntryFieldRows: View {
             }
         }
         var known = Set(keys.map(\.key))
-        for item in written where known.insert(item.key).inserted { keys.append((item.key, nil)) }
+        for item in written where known.insert(item.key).inserted
+            && !ConfigurationSectionKeys.isHiddenOnThisPlatform(at: steps + [.key(item.key)]) {
+            keys.append((item.key, nil))
+        }
         return keys.filter { !skip.contains($0.key) }.map { key, field in
             var value = written.last { $0.key == key }?.value
              
@@ -5401,7 +5511,7 @@ struct ConfigurationRenameSheet: View {
                         .disableAutocorrection(true)
                         .accessibilityIdentifier("configuration-editor.rename.name")
                 } footer: {
-                    Text(clash: .copy("Every place that names it is renamed with it."))
+                    Text(clash: .copy("It’s renamed everywhere it’s used."))
                 }
             }
             .navigationTitle(Text(clash: .copy("Rename")))
@@ -5501,11 +5611,9 @@ extension ConfigurationEditorCopy {
     }
 
      
-    static func place(of item: ConfigurationCompileAnswer.Problem) -> String? {
-        var parts: [String] = []
-        if let section = item.section { parts.append(item.index.map { "\(section)[\($0)]" } ?? section) }
-        if let line = item.line { parts.append("line \(line)") }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+     
+    static func place(of item: ConfigurationCompileAnswer.Problem, locale: Locale) -> String? {
+        item.place(locale: locale)
     }
 }
 
@@ -5578,6 +5686,8 @@ struct ConfigurationPageLoadFailure: View {
  
  
  
+ 
+ 
 enum ConfigurationShownText {
     static func applying(_ steps: [ConfigurationTextStep], to document: OrderedJSON) -> OrderedJSON? {
         var shown = document
@@ -5592,8 +5702,8 @@ enum ConfigurationShownText {
         let value: OrderedJSON?
         switch step.edit {
         case .set(let json), .insert(let json): value = try? OrderedJSON.parse(json)
-        case .delete: value = nil
-        case .insertBefore, .move, .rename: return nil
+        case .delete, .move: value = nil
+        case .insertBefore, .rename: return nil
         }
         return document.edited(step.path[...]) { container, last in
             switch (container, last, step.edit) {
@@ -5619,6 +5729,9 @@ enum ConfigurationShownText {
                 return .array(items)
             case (.array(var items), .index(let at), .delete) where items.indices.contains(at):
                 items.remove(at: at)
+                return .array(items)
+            case (.array(var items), .index(let at), .move(let to)) where items.indices.contains(at) && items.indices.contains(to):
+                items.insert(items.remove(at: at), at: to)
                 return .array(items)
             default:
                 return nil

@@ -35,13 +35,9 @@ public struct ClashUngroupedHeaderRow<Icon: View>: View {
     public var body: some View {
         Button(action: toggle) {
             HStack(spacing: ClashTheme.Spacing.row) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Ungrouped")
-                        .font(.body.weight(.semibold))
-                    Text("Not referenced by any group")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
+                 
+                Text("Ungrouped")
+                    .font(.body.weight(.semibold))
                 Spacer(minLength: 8)
                 Text("\(count)")
                     .font(.caption)

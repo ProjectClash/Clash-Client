@@ -183,6 +183,10 @@ struct ClashMacApp: App {
     @State private var throughputUnit = ClashThroughputUnit.stored(in: GlobalConfig.appGroupDefaults)
     @Environment(\.openWindow) private var openWindow
     @Environment(\.scenePhase) private var scenePhase
+     
+     
+    @State private var nodeLinkQuestion: NodeLinkQuestion?
+    @State private var nodeLinkConfigurationID: String?
 
     init() {
          
@@ -445,6 +449,51 @@ struct ClashMacApp: App {
              
              
              
+            .alert(
+                Text(verbatim: nodeLinkQuestion?.title ?? ""),
+                isPresented: Binding(
+                    get: {
+                        model.profileImports.pendingNodeLinks != nil && nodeLinkQuestion != nil
+                            && scenePhase == .active
+                    },
+                    set: { _ in }
+                ),
+                presenting: nodeLinkQuestion
+            ) { question in
+                 
+                 
+                if let use = question.useButton {
+                    Button {
+                        model.profileImports.acceptPendingNodeLinks(useFor: nodeLinkConfigurationID)
+                        model.navigationRequest = .profiles
+                    } label: { Text(verbatim: use) }
+                    .keyboardShortcut(.defaultAction)
+                }
+                Button {
+                    model.profileImports.acceptPendingNodeLinks(useFor: nil)
+                    model.navigationRequest = .profiles
+                } label: { Text(verbatim: question.libraryButton) }
+                Button("Don't Add", role: .cancel) {
+                    model.profileImports.declinePendingNodeLinks()
+                }
+            } message: { question in
+                Text(verbatim: question.message)
+            }
+            .task(id: model.profileImports.pendingNodeSummary) {
+                guard let summary = model.profileImports.pendingNodeSummary else {
+                    nodeLinkQuestion = nil
+                    nodeLinkConfigurationID = nil
+                    return
+                }
+                let configuration = await model.profiles.configurationForNodeLinks()
+                nodeLinkConfigurationID = configuration?.id
+                nodeLinkQuestion = NodeLinkQuestion(summary: summary, configurationInUse: configuration?.name,
+                                                    locale: model.preferences.language.locale)
+            }
+             
+             
+             
+             
             .modifier(ProfileHandoffRefusalAlert(router: model.profileImports, host: nil, waits: false))
              
              
@@ -461,7 +510,7 @@ struct ClashMacApp: App {
          
          
          
-        WindowGroup("Runtime Configuration", id: "runtime-preview", for: ClashMacRuntimePreviewRequest.self) { $request in
+        WindowGroup("Profile in Use", id: "runtime-preview", for: ClashMacRuntimePreviewRequest.self) { $request in
             if let request, let profile = model.profiles.profiles.first(where: { $0.id == request.profileID }) {
                  
                  
@@ -775,10 +824,10 @@ enum ClashMacMenuBarSpeed {
      
      
      
-    static func menuBarImage(upLine: String, downLine: String, catAlpha: CGFloat) -> NSImage? {
-        guard !upLine.isEmpty, !downLine.isEmpty,
-              let cat = NSImage(named: ClashMacAsset.menuBarTemplate.rawValue)
-        else { return nil }
+     
+     
+    static func menuBarImage(cat: NSImage, upLine: String, downLine: String, catAlpha: CGFloat) -> NSImage? {
+        guard !upLine.isEmpty, !downLine.isEmpty else { return nil }
 
         let font = NSFont.monospacedDigitSystemFont(ofSize: 9, weight: .medium)
         let attributes: [NSAttributedString.Key: Any] = [
@@ -1032,6 +1081,10 @@ final class ClashMacMenuBarTrafficFeed: ObservableObject {
  
  
  
+ 
+ 
+ 
+ 
 @MainActor
 private struct ClashMacCentreAddButton: View {
     let model: ClashMacSceneModel
@@ -1055,16 +1108,12 @@ private struct ClashMacCentreAddButton: View {
         case .nodes:
              
              
+             
             Button {
                 model.configurationCenterImport = ClashMacImportRequest(purpose: .nodes, tab: .nodes, asksToUse: true)
             } label: {
-                Label {
-                    Text(clash: .copy("Add Node Source…"))
-                } icon: {
-                    Image(systemName: ClashSymbol.plus.name)
-                }
+                Text(clash: .copy("Add Node"))
             }
-            .help(Text(clash: .copy("Add Node Source…")))
             .accessibilityIdentifier("configuration-center.nodes.add")
         case .rules:
              
@@ -1073,13 +1122,8 @@ private struct ClashMacCentreAddButton: View {
             Button {
                 model.configurationCenterImport = ClashMacImportRequest(purpose: .rules, tab: .link)
             } label: {
-                Label {
-                    Text(clash: .copy("Add Rules"))
-                } icon: {
-                    Image(systemName: ClashSymbol.plus.name)
-                }
+                Text(clash: .copy("Add Rule Scheme"))
             }
-            .help(Text(clash: .copy("Add Rules")))
             .accessibilityIdentifier("configuration-center.rules.add")
         case .scripts:
              
@@ -1843,6 +1887,7 @@ extension AppleClientHomeSnapshot {
             trafficScope: trafficScope,
             proxies: proxies,
             rules: rules,
+            modules: modules,
             egress: egress,
             lanAddress: lanAddress,
             isProfileActionInFlight: isProfileActionInFlight,
@@ -3083,7 +3128,7 @@ private final class ClashMacSceneModel: ObservableObject {
             library.recipes.first { $0.id == issue.itemID }?.label
                 ?? library.sources.first { $0.id == issue.itemID }.map { $0.displayLabel(locale: locale) } ?? issue.itemID
         }
-        return ClashCopy.string("Some references are unavailable. Previous versions were kept:", locale: locale) + " " + names.joined(separator: ", ")
+        return ClashCopy.string("These weren’t updated and are still the old version:", locale: locale) + " " + names.joined(separator: ", ")
     }
 
      
@@ -3573,10 +3618,25 @@ private final class ClashMacSceneModel: ObservableObject {
             .clashPageSizedSheet()
     }
 
+     
+    private func customNodesJoining(sourceID: String) -> CustomNodesJoining? {
+        configurationLibrary.snapshot.sources.first { $0.id == sourceID }
+            .map { CustomNodesJoining(name: $0.displayLabel(locale: preferences.language.locale), count: $0.nodeCount) }
+    }
+
     fileprivate func importSheet(_ request: ClashMacImportRequest) -> some View {
-        ClashMacSourceImportSheet(
+        var actions = configurationImportActionsValue
+         
+         
+        if request.mergeIntoSourceID != nil {
+            actions.customNodesEditor = ClashMacNodesTabEditor.make(
+                candidates: { [weak self] in await self?.dialerCandidates(excluding: "") ?? .empty },
+                joining: request.mergeIntoSourceID.flatMap { self.customNodesJoining(sourceID: $0) }
+            )
+        }
+        return ClashMacSourceImportSheet(
             purpose: request.purpose,
-            actions: configurationImportActionsValue,
+            actions: actions,
             initialTab: request.tab,
             accept: { [weak self] payload in
                 guard let self else { return }
@@ -3888,7 +3948,7 @@ private final class ClashMacSceneModel: ObservableObject {
         guard !linked.isEmpty else {
             if ids == nil {
                 feedback.say(.information(
-                    title: .copy("None of these scripts has a link to update from. For one that came from a link, add it again from the link."),
+                    title: .copy("These scripts have no link, so they can’t be updated. Add them again from a link to update them later."),
                     isBatchSummary: true, accessibilityIdentifier: "feedback.scripts.update.no-links"), operation: operation)
             }
             return
@@ -4430,6 +4490,8 @@ private final class ClashMacSceneModel: ObservableObject {
     }
 
     private func sayProfilesFailure(_ failure: ConfigurationFailure) {
+         
+        guard !menuProfiles.says(profiles.refusedActivation?.profileID) else { return }
         let shaped = ProfileSwitchAlertFailure(failure, locale: preferences.language.locale)
         let retries: Bool = failure.recoveryActions.contains(ConfigurationRecoveryAction.retry)
         let action: ClashFeedbackPresentation.Action? = retries ? ClashFeedbackPresentation.Action.retry : nil
@@ -5322,7 +5384,7 @@ private final class ClashMacSceneModel: ObservableObject {
                     guard let self else { return }
                     do { try profiles.followConfigurationOutboundMode() } catch {
                         self.feedback.say(ClashFeedbackPresentation.error(
-                            title: .copy("The configuration's own mode did not come back."),
+                            title: .copy("Didn’t switch back to the profile’s own mode. Try again."),
                             message: ClashErrorCopy.text(error),
                             accessibilityIdentifier: "feedback.general.follow-configuration.failure"
                         ), operation: "general.follow-configuration")
@@ -6109,10 +6171,11 @@ private final class ClashMacSceneModel: ObservableObject {
                 return groups ?? []
             }
         }
-        actions.compile = {
+        actions.compile = { [locale = preferences.language.locale] in
             switch await ProfilesViewModel.compileConfiguration(id.rawValue) {
             case .accepted: return .accepted
-            case .refused(let problems): return .refused(problems.map { ClashMacCompileProblem(message: $0.message, place: $0.place) })
+            case .refused(let problems):
+                return .refused(problems.map { ClashMacCompileProblem(message: $0.message, place: $0.place(locale: locale)) })
             case .unavailable(let why): return .unavailable(why)
             }
         }
@@ -7123,7 +7186,7 @@ private final class ClashMacSceneModel: ObservableObject {
             let linked = ScriptLibrary.load().filter(ClashMacOverrideLibrary.isLinked)
             guard !linked.isEmpty else {
                 return (try state(), .information(
-                    title: .copy("None of these scripts has a link to update from. For one that came from a link, add it again from the link."),
+                    title: .copy("These scripts have no link, so they can’t be updated. Add them again from a link to update them later."),
                     isBatchSummary: true, accessibilityIdentifier: "feedback.scripts.update.no-links"))
             }
             let result = await update(linked)
@@ -7480,6 +7543,8 @@ private final class ClashMacSceneModel: ObservableObject {
      
      
     private var statusItemTunnelStatus = ""
+     
+    private var statusItemMode = ClashMacStatusItemMode()
 
      
      
@@ -8122,19 +8187,19 @@ private final class ClashMacSceneModel: ObservableObject {
      
      
     private func pickFromMenu(group: String, member: String) {
-        nodes.picks.pick(group, member) { [weak self] group, member in
-            await self?.performMenuPick(group: group, member: member)
+        nodes.picks.pick(group, member) { [weak self] group, member, madeFor in
+            await self?.performMenuPick(group: group, member: member, madeFor: madeFor)
         }
     }
 
      
      
      
-    private func performMenuPick(group: String, member: String) async {
+    private func performMenuPick(group: String, member: String, madeFor: SelectionOperationTarget?) async {
          
          
         let tried = !nodes.isSwitchingProxy && command.isConnected
-        await nodes.select(group: group, name: member)
+        await nodes.select(group: group, name: member, madeFor: madeFor)
         guard tried else { return }
          
          
@@ -8151,13 +8216,26 @@ private final class ClashMacSceneModel: ObservableObject {
         guard let profile = profiles.profiles.first(
             where: { $0.id == id.rawValue }
         ) else { return }
-        guard await profiles.selectAndWait(profile) else {
+        guard await menuProfiles.select(profile) else {
             refreshSnapshot()
             return
         }
         activeRuntimeDidChange()
         refreshSnapshot()
     }
+
+     
+     
+    private func switchProfileFromMenu(_ id: String) async {
+        guard let label = profiles.profiles.first(where: { $0.id == id })?.label,
+              let ending = await menuProfiles.pick(id) else { return }
+        if profiles.activeProfileID == id { activeRuntimeDidChange() }
+        refreshSnapshot()
+        guard case .failed(let failure) = ending else { return }
+        let locale = preferences.language.locale
+        ClashMacMenuBarFeedback.fail(failure.presentation(for: label, locale: locale), on: mainWindow, locale: locale)
+    }
+    private lazy var menuProfiles = ClashMacMenuProfileSwitch(profiles: profiles)
 
      
      
@@ -8358,12 +8436,14 @@ private final class ClashMacSceneModel: ObservableObject {
                     return
                 case .notKnown:
                      
-                    modeRefusalMessage = nodes.groups.isEmpty
+                     
+                     
+                    modeRefusalMessage = nodes.groups.isEmpty && !nodes.whatRunsWaitsForAReconnect
                         ? """
                         The core has not reported its proxy groups yet, so \
                         Global mode was not applied. Try again in a moment.
                         """
-                        : GlobalModeConfirmation.switchNotConfirmed
+                        : GlobalModeConfirmation.notConfirmedSentence(reconnect: nodes.whatRunsWaitsForAReconnect)
                     return
                 }
             }
@@ -8704,9 +8784,9 @@ private final class ClashMacSceneModel: ObservableObject {
                          
                          
                          
-                        ClashMacCentreAddButton(model: self, segment: .configurations)
                         ClashMacCentreUpdateAllButton(library: self.configurationLibrary, profiles: self.profiles, model: self,
                                                       segment: .configurations)
+                        ClashMacCentreAddButton(model: self, segment: .configurations)
                     }
                 }
             )
@@ -8900,7 +8980,12 @@ private final class ClashMacSceneModel: ObservableObject {
         return profiles.profiles.first { $0.id == id }?.label
     }
 
-    private var outboundMode: Profile.OutboundMode {
+    private var outboundMode: Profile.OutboundMode { knownOutboundMode ?? .direct }
+
+     
+     
+     
+    private var knownOutboundMode: Profile.OutboundMode? {
         ClashMacOutboundModeResolution.resolve(
             vpnStatus: vpn.status,
             liveMode: command.mode,
@@ -8918,11 +9003,15 @@ private final class ClashMacSceneModel: ObservableObject {
      
      
      
-    private func savedOutboundModeForDisplay() -> Profile.OutboundMode {
-        guard let profile = currentProfile else { return .rule }
+     
+     
+     
+     
+    private func savedOutboundModeForDisplay() -> Profile.OutboundMode? {
+        guard let profile = currentProfile else { return profiles.appWideOutboundMode() ?? .rule }
         guard let known = profiles.cachedOutboundMode(for: profile)
                 ?? profiles.lastKnownOutboundMode(for: profile)
-        else { return lastShownSavedOutboundMode ?? .direct }
+        else { return lastShownSavedOutboundMode }
         lastShownSavedOutboundMode = known
         return known
     }
@@ -9129,7 +9218,12 @@ private final class ClashMacSceneModel: ObservableObject {
                 label: profile?.label ?? ""
             )
         }
-        let mode = outboundMode
+        let knownMode = knownOutboundMode
+        let mode = knownMode ?? .direct
+         
+         
+         
+        if statusItemMode.hear(knownMode, locale: preferences.language.locale) { refreshStatusButton() }
         let route = selectedRoute
         let info = AppBuildInfo.current()
 
@@ -9241,6 +9335,7 @@ private final class ClashMacSceneModel: ObservableObject {
                  
                  
                  
+                modules: ModulePageModel.shared.entrySource.entry,
                 egress: egressSnapshot,
                 lanAddress: lanAddress,
                 isProfileActionInFlight:
@@ -9366,7 +9461,7 @@ private final class ClashMacSceneModel: ObservableObject {
         _ profile: Profile, canDelete: Bool, isCurrent: Bool
     ) -> ClashDisplayText {
         if profile.id == LocalDefaultProfileProvisioner.profileID {
-            return "Clash keeps Direct as a safe system fallback"
+            return "The built-in profile can’t be deleted"
         }
         if canDelete, isCurrent { return "Clash returns to its built-in profile" }
         return canDelete
@@ -9581,8 +9676,13 @@ private final class ClashMacSceneModel: ObservableObject {
             } else {
                 navigationRequest = .proxies
             }
+        case .chooseInGlobal:
+             
+            openGLOBALToChooseANode()
         case .openRules:
             navigationRequest = .rules
+        case .openModules:
+            openModulesPage()
         case .openRuntimeConfiguration:
             navigationRequest = .runtimeConfiguration
         case .openProviders:
@@ -10198,6 +10298,10 @@ private final class ClashMacSceneModel: ObservableObject {
              
              
             command.logCountPublisher.map { _ in () }.eraseToAnyPublisher(),
+             
+             
+            NotificationCenter.default.publisher(for: GlobalConfig.didChangeNotification)
+                .receive(on: DispatchQueue.main).map { _ in () }.eraseToAnyPublisher(),
         ] {
             publisher.sink { [weak self] in
                 self?.sceneRefresh.ask()
@@ -10438,6 +10542,9 @@ private final class ClashMacSceneModel: ObservableObject {
      
      
     func appCameToFront() async {
+         
+         
+        nodes.returnedFromSignIn()
         guard !Self.withholdsTunnelHousekeeping else { return }
          
          
@@ -10516,7 +10623,7 @@ private final class ClashMacSceneModel: ObservableObject {
  
  
 enum ClashMacOutboundModeResolution {
-    static func resolve(vpnStatus: String, liveMode: String, saved: Profile.OutboundMode) -> Profile.OutboundMode {
+    static func resolve(vpnStatus: String, liveMode: String, saved: Profile.OutboundMode?) -> Profile.OutboundMode? {
         let tunnelUp = ["connected", "reasserting"].contains(vpnStatus.lowercased())
         if tunnelUp, liveMode != "—", let live = Profile.OutboundMode(rawValue: liveMode.lowercased()) {
             return live
@@ -10590,7 +10697,7 @@ private struct ClashMacPreferencesEnvironment: ViewModifier {
                 Button("Later", role: .cancel) {}
             } message: {
                 Text(
-                    "The tunnel stays connected. The new language takes effect when Clash reopens."
+                    "You stay connected. The new language appears after Clash reopens."
                 )
             }
     }
@@ -10841,7 +10948,7 @@ private struct ClashMacRuntimeConfigurationPage: View, Equatable {
         Group {
             if let inputs {
                 ProfileFinalConfigurationView(
-                    title: "Runtime Configuration",
+                    title: "Profile in Use",
                     snapshot: inputs.snapshot,
                     sourceYAML: inputs.source,
                      
@@ -11055,12 +11162,15 @@ extension ClashMacSceneModel {
             showsSpeed: showsSpeed,
             upLine: lines.up,
             downLine: lines.down,
-            tunnelIsUp: ClashMacQuit.tunnelIsUp(status: statusItemTunnelStatus)
+            tunnelIsUp: ClashMacQuit.tunnelIsUp(status: statusItemTunnelStatus),
+            mode: statusItemMode.mode
         )
         button.setAccessibilityLabel(ClashMacStatusItemLabel.accessibilityLabel(
             showsSpeed: showsSpeed,
             upLine: lines.up,
-            downLine: lines.down
+            downLine: lines.down,
+            mode: statusItemMode.mode,
+            locale: statusItemMode.locale
         ))
     }
 
@@ -11085,7 +11195,8 @@ extension ClashMacSceneModel {
              
             prefersLoopbackShellCommand: false,
             runsPreviousRevision: runsPreviousRevision,
-            runningPreviousProfileName: runningPreviousProfileName
+            runningPreviousProfileName: runningPreviousProfileName,
+            profiles: ClashMacMenuProfile.list(profiles.profiles, activeID: profiles.activeProfileID)
         )
     }
 
@@ -11147,6 +11258,7 @@ extension ClashMacSceneModel {
         actions.setOutboundMode = { [weak self] mode in
             Task { await self?.changeOutboundMode(mode, from: .menu) }
         }
+        actions.selectProfile = { [weak self] id in Task { await self?.switchProfileFromMenu(id) } }
          
          
         actions.select = { [weak self] group, member in
@@ -12096,7 +12208,7 @@ enum ClashMacHomeTally {
          
          
         return appDataUnreadable
-            ? ClashCopy.string("Clash can't read its data yet. Wait a moment, or quit and reopen Clash.", locale: locale)
+            ? ClashCopy.string("Clash can’t open its data yet. Wait a moment, or reopen Clash.", locale: locale)
             : HomeProfilesUnavailableReason.text(of: profiles, locale: locale)
     }
 
@@ -12307,7 +12419,8 @@ enum ClashMacOwnedRows {
 enum ClashMacNodesTabEditor {
     static func make(
         candidates load: @escaping @MainActor () async -> DialerProxyCandidates,
-        editorState: CustomNodesEditorState? = nil
+        editorState: CustomNodesEditorState? = nil,
+        joining: CustomNodesJoining? = nil
     ) -> (_ accept: @escaping (ConfigurationSourcePayload) async throws -> Void, _ close: @escaping () -> Void, _ hostedSave: ClashHostedSave) -> AnyView {
         { accept, close, hostedSave in
             AnyView(
@@ -12315,6 +12428,7 @@ enum ClashMacNodesTabEditor {
                     ConfigurationNodeSourceAdapter(
                         editorState: editorState,
                         hostedSave: hostedSave,
+                        joining: joining,
                         accept: accept,
                         dialerCandidates: candidates
                     )

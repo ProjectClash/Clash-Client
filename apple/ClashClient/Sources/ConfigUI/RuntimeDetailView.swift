@@ -307,8 +307,10 @@ enum RuntimeModulesPresentation {
      
      
      
+     
+     
     static func memorySkippedSizes(_ item: MemorySkipped) -> [MemorySkippedSize] {
-        [MemorySkippedSize(title: "Response size", bytes: item.lastBytes)]
+        (item.lastBytes > 0 ? [MemorySkippedSize(title: "Response size", bytes: item.lastBytes)] : [])
             + (item.lastCompressedBytes.map { [MemorySkippedSize(title: "Compressed size", bytes: $0)] } ?? [])
     }
 

@@ -175,6 +175,9 @@ struct RuleBuilderAdapter: View {
     private let save: (String) -> Void
      
      
+    private let addSeveral: ((_ raws: [String], _ enabled: Bool, _ comment: String) -> Void)?
+     
+     
     private let draftKey: String?
 
     init(
@@ -191,8 +194,10 @@ struct RuleBuilderAdapter: View {
             (_ raw: String, _ enabled: Bool, _ comment: String) -> Void
         )? = nil,
         draftKey: String? = nil,
+        addSeveral: ((_ raws: [String], _ enabled: Bool, _ comment: String) -> Void)? = nil,
         save: @escaping (String) -> Void
     ) {
+        self.addSeveral = addSeveral
         self.draftKey = draftKey
         self.pageTitle = pageTitle
         self.delete = delete
@@ -235,6 +240,9 @@ struct RuleBuilderAdapter: View {
             },
             icon: { symbol in
                 ClashSymbolImage(symbol: symbol)
+            },
+            addSeveral: addSeveral.map { add in
+                { rules in add(rules.map(\.raw), rules.first?.isEnabled ?? true, rules.first?.comment ?? "") }
             }
         ) { updated in
             if let saveDetails {

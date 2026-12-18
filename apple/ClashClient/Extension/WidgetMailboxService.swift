@@ -48,7 +48,8 @@ final class WidgetMailboxService {
              
              
              
-            if let choice = self.store.readModeChoice() {
+             
+            if let choice = self.store.readModeChoice(), choice.byNetwork != true {
                 self.act(
                     #"{"cmd":"setMode","mode":"\#(choice.mode.rawValue)","closes":false}"#,
                     then: nil, reason: "start, card's mode \(choice.mode.rawValue)"
@@ -66,6 +67,14 @@ final class WidgetMailboxService {
             self.unregister()
             self.phase = .disconnected
             self.publish(group: nil, reason: "stop", reloads: true)
+        }
+    }
+
+     
+    func modeSwitched() {
+        queue.async {
+            guard self.phase == .connected else { return }
+            self.publish(group: nil, reason: "network's mode", reloads: true)
         }
     }
 
@@ -147,7 +156,10 @@ final class WidgetMailboxService {
                 publish(group: request.group, reason: #"setMode global refused"#, reloads: true, reloadDelay: Self.interactionGrace)
                 return
             }
-            act(#"{"cmd":"setMode","mode":"\#(mode.rawValue)"}"#, then: request.group, reason: "setMode \(mode.rawValue)")
+             
+             
+            act(#"{"cmd":"setMode","mode":"\#(mode.rawValue)"}"#, then: request.group, reason: "setMode \(mode.rawValue)",
+                keeps: mode == .global ? ClashWidgetModeChoice(mode: mode, at: request.at) : nil)
         case .select(let group, let name):
             let payload = try? JSONSerialization.data(withJSONObject: ["cmd": "select", "group": group, "name": name])
             act(payload.map { String(decoding: $0, as: UTF8.self) } ?? "{}", then: request.group, reason: "select")
@@ -157,13 +169,14 @@ final class WidgetMailboxService {
      
      
      
-    private func act(_ message: String, then group: String?, reason: String) {
+    private func act(_ message: String, then group: String?, reason: String, keeps: ClashWidgetModeChoice? = nil) {
         Task { [weak self] in
             guard let self else { return }
             let answer = await provider.handleMessage(Data(message.utf8))
             answer.afterReply?()
             let reply = String(decoding: answer.reply, as: UTF8.self)
             queue.async {
+                if let keeps, reply.contains(#""ok":true"#) { self.store.tunnelSwitched(to: keeps) }
                  
                  
                  

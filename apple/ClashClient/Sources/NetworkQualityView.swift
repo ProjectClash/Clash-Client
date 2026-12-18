@@ -53,8 +53,8 @@ struct NetworkQualityView: View {
                 Text("Configuration")
             } footer: {
                 Text(model.http3Available
-                    ? "HTTP/3 uses QUIC over UDP through the active VPN. Leave it off for the HTTP/1.1 and HTTP/2 path."
-                    : "HTTP/3 is unavailable in this SDK build. HTTP/1.1 and HTTP/2 remain available.")
+                    ? "Turn this on to test with HTTP/3. Your node has to support UDP."
+                    : "This version can’t test HTTP/3. HTTP/1.1 and HTTP/2 still work.")
             }
 
             Section("Action") {

@@ -24,6 +24,10 @@ protocol ModuleTableSession: AnyObject {
      
      
     func closeIfIdle(idleFor: TimeInterval) -> ModuleIdleClose?
+     
+    var speaksHTTP2: Bool { get }
+     
+    var askedOn: Bool { get }
 }
 
 extension ModuleTableSession {
@@ -150,6 +154,9 @@ final class ModuleH2Session: ModuleTableSession {
      
      
      
+    var speaksHTTP2: Bool { true }
+    var askedOn: Bool { connection.askedOn }
+
     func closeIfIdle(idleFor: TimeInterval) -> ModuleIdleClose? {
         dispatchPrecondition(condition: .onQueue(services.queue))
         guard isIdle, !windingDown else { return nil }

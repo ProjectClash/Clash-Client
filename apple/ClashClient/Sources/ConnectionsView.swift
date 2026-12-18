@@ -166,7 +166,7 @@ enum ClashActivityIOSAdapter {
                 errorDescription:
                     model?.error.isEmpty == false
                         || (channelFailed && !isConnected && (tunnelIsUp || Self.tunnelIsUp))
-                        ? "The connections stream is unavailable."
+                        ? "Can’t read connections right now."
                         : nil,
                 connections: connections,
                 requests: requests,

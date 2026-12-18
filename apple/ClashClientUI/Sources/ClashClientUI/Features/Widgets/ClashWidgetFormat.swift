@@ -28,7 +28,7 @@ public enum ClashWidgetFormat {
      
     public static func modeKey(_ mode: ClashWidgetMode) -> String {
         switch mode {
-        case .rule: return "Rule"
+        case .rule: return "Rule (Mode)"
         case .global: return "Global"
         case .direct: return "Direct"
         }

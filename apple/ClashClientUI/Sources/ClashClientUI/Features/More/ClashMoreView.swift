@@ -5,29 +5,33 @@ import SwiftUI
  
  
  
+ 
 public struct ClashMoreView<Icon: View, DestinationContent: View>: View {
     private let snapshot: AppleClientSnapshot
-    @Binding private var destination: ClashMoreDestination
+     
+     
+    @Binding private var destination: AppleClientDestination
     private let presentationClass: ClashPresentationClass
     private let palette: ClashProductPalette
     private let icon: (ClashSymbol) -> Icon
     private let destinationContent:
-        (ClashMoreDestination) -> DestinationContent
-    private let omitting: Set<ClashMoreDestination>
+        (AppleClientDestination) -> DestinationContent
+    private let omitting: Set<AppleClientDestination>
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
      
      
     private let attentionAction: (String) -> Void
 
     public init(
         snapshot: AppleClientSnapshot,
-        destination: Binding<ClashMoreDestination>,
+        destination: Binding<AppleClientDestination>,
         presentationClass: ClashPresentationClass,
         palette: ClashProductPalette,
-        omitting: Set<ClashMoreDestination> = [],
+        omitting: Set<AppleClientDestination> = [],
         attentionAction: @escaping (String) -> Void = { _ in },
         @ViewBuilder icon: @escaping (ClashSymbol) -> Icon,
         @ViewBuilder destinationContent: @escaping (
-            ClashMoreDestination
+            AppleClientDestination
         ) -> DestinationContent
     ) {
         self.snapshot = snapshot
@@ -40,186 +44,209 @@ public struct ClashMoreView<Icon: View, DestinationContent: View>: View {
         self.destinationContent = destinationContent
     }
 
-     
-     
-    private var visibleSections: [ClashMoreSectionDescriptor] {
-        ClashMoreCatalog.sections.compactMap { section in
-            let remaining = section.destinations.filter {
-                !omitting.contains($0)
-            }
-            guard !remaining.isEmpty else {
-                return nil
-            }
-            return ClashMoreSectionDescriptor(
-                id: section.id,
-                destinations: remaining
-            )
-        }
+    var sections: [ClashMoreSection] {
+        ClashMoreCatalog.page(
+            omitting: omitting,
+            showsDeveloper: snapshot.more.showsDeveloperDestination,
+            showsNetworkMode: snapshot.more.networkModeEnabled != nil
+        )
     }
 
     public var body: some View {
         ClashProductRootPage(
             palette: palette,
-            accessibilityIdentifier: "more.root"
+            accessibilityIdentifier: "more.root",
+            hostsSelfDrawnCards: true,
+            maximumContentWidth: ClashProductCardMetrics.pageMaximumWidth
         ) {
             if let attention = snapshot.more.attention {
                 attentionSection(attention)
             }
-            ForEach(visibleSections, id: \.id) { section in
-                productSection(
-                    title: section.id.title,
-                    identifier: "more.section.\(section.id.title)",
-                    destinations: section.destinations
-                )
+            ForEach(sections) { section in
+                ClashProductPageSection(heading: section.heading) {
+                    if !section.rows.isEmpty {
+                        rowsCard(section.rows)
+                    }
+                    if !section.cards.isEmpty {
+                        ClashCardGrid(items: section.cards, card: toolCard)
+                    }
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("more.section.\(section.title)")
             }
+        }
+        .background(deepLink)
+    }
 
-            if snapshot.more.showsDeveloperDestination {
-                productSection(
-                    title: "Development",
-                    identifier: "more.section.Development",
-                    destinations: [.developer]
-                )
+     
+
+    private func rowsCard(_ rows: [AppleClientDestination]) -> some View {
+        ClashProductCard(palette: palette, presentationClass: presentationClass) {
+            VStack(spacing: 0) {
+                ForEach(rows, id: \.self) { row in
+                    if row != rows.first {
+                        Divider()
+                            .padding(.leading, ClashProductCardMetrics.dividerInset(for: dynamicTypeSize))
+                            .padding(.trailing, ClashProductCardMetrics.rowInset)
+                    }
+                    if let item = ClashMoreItem(row) {
+                        link(to: row, item) {
+                            ClashProductDestinationRow(
+                                title: .copy(item.title),
+                                 
+                                value: row == .utilities(.activity) ? snapshot.utilities.activityValue : nil,
+                                symbol: item.symbol,
+                                tint: item.accent.color,
+                                presentationClass: presentationClass,
+                                icon: icon
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 
+     
+     
+     
+    @ViewBuilder
+    private func toolCard(_ tool: AppleClientDestination) -> some View {
+        if let item = ClashMoreItem(tool) {
+            if ClashProductCard<EmptyView>.wearsSystemMaterial(for: presentationClass) {
+                link(to: tool, item) {
+                    ClashProductCard(palette: palette, presentationClass: presentationClass, isInteractive: true) {
+                        toolFace(item)
+                    }
+                }
+            } else {
+                ClashProductCard(palette: palette, presentationClass: presentationClass, isInteractive: true) {
+                    link(to: tool, item) { toolFace(item) }
+                }
+            }
+        }
+    }
+
+    private func toolFace(_ item: ClashMoreItem) -> some View {
+        ClashProductDestinationCard(
+            title: .copy(item.title),
+            symbol: item.symbol,
+            tint: item.accent.color,
+            icon: icon
+        )
+    }
+
+    @ViewBuilder
+    private func link<Label: View>(
+        to page: AppleClientDestination,
+        _ item: ClashMoreItem,
+        @ViewBuilder label: () -> Label
+    ) -> some View {
+        Group {
+            if ClashHubNavigationPolicy.usesSelection(for: presentationClass) {
+                Button { destination = page } label: { label() }
+            } else {
+                 
+                 
+                 
+                 
+                 
+                 
+                NavigationLink {
+                    ClashLazyView {
+                        destinationContent(page)
+                    }
+                     
+                     
+                     
+                     
+                     
+                    .clashNativePushBoundary()
+                } label: {
+                    label()
+                }
+            }
+        }
+         
+         
+        .buttonStyle(ClashPushRowButtonStyle(labelFillsTheRow: true))
+        .accessibilityIdentifier(item.identifier)
+    }
+
+     
+
+     
+     
+     
+     
+     
+     
+     
+    @ViewBuilder
+    private var deepLink: some View {
+        if presentationClass == .compactTouch {
+            ClashRoutedViewDestination(isPresented: deepLinkBinding) {
+                if let page = ClashMoreDeepLink.presented(for: destination) {
+                    destinationContent(page)
+                }
+            }
+            .opacity(0)
+        }
+    }
+
+     
+     
+     
+     
+     
+     
+     
+     
+    private var deepLinkBinding: Binding<Bool> {
+        Binding(
+            get: { ClashMoreDeepLink.presented(for: destination) != nil },
+            set: { presented in
+                guard !presented,
+                      ClashMoreDeepLink.presented(for: destination) != nil
+                else { return }
+                destination = ClashMoreDeepLink.dismissed
+            }
+        )
+    }
+
+     
 
      
      
      
      
     private func attentionSection(_ attention: ClashMoreAttention) -> some View {
-        ClashProductPageSection(
-            title: "Needs Attention",
-            palette: palette,
-            presentationClass: presentationClass
-        ) {
-            VStack(alignment: .leading, spacing: ClashTheme.Spacing.compact) {
-                HStack(alignment: .top, spacing: ClashTheme.Spacing.compact) {
-                    icon(attention.emphasised ? .exclamationmarkTriangle : .infoCircle)
-                    Text(clash: attention.message)
-                        .font(.subheadline)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                HStack(spacing: ClashTheme.Spacing.row) {
-                    ForEach(attention.actions) { action in
-                        Button(role: action.destructive ? .destructive : nil) {
-                            attentionAction(action.id)
-                        } label: {
-                            Text(clash: action.title)
+        ClashProductPageSection(heading: "Needs Attention") {
+            ClashProductCard(palette: palette, presentationClass: presentationClass) {
+                VStack(alignment: .leading, spacing: ClashTheme.Spacing.compact) {
+                    HStack(alignment: .top, spacing: ClashTheme.Spacing.compact) {
+                        icon(attention.emphasised ? .exclamationmarkTriangle : .infoCircle)
+                        Text(clash: attention.message)
+                            .font(.subheadline)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    HStack(spacing: ClashTheme.Spacing.row) {
+                        ForEach(attention.actions) { action in
+                            Button(role: action.destructive ? .destructive : nil) {
+                                attentionAction(action.id)
+                            } label: {
+                                Text(clash: action.title)
+                            }
+                            .buttonStyle(.bordered)
+                            .accessibilityIdentifier("more.legacy-settings-action.\(action.id)")
                         }
-                        .buttonStyle(.bordered)
-                        .accessibilityIdentifier("more.legacy-settings-action.\(action.id)")
                     }
                 }
-            }
-            .padding(.vertical, ClashTheme.Spacing.tight)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("more.legacy-settings")
-        }
-    }
-
-    private func productSection(
-        title: String,
-        identifier: String,
-        destinations: [ClashMoreDestination]
-    ) -> some View {
-        ClashProductPageSection(
-            title: title,
-            palette: palette,
-            presentationClass: presentationClass
-        ) {
-            ForEach(destinations, id: \.self) { item in
-                destinationLink(item)
-
-                 
-                 
-                 
-                if item != destinations.last,
-                   !ClashPlatformLayout.pageUsesSystemSettingsIdiom {
-                    Divider()
-                        .padding(
-                            .leading,
-                            ClashTheme.Layout
-                                .destinationRowDividerInset
-                        )
-                }
+                .padding(ClashTheme.Spacing.standard)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("more.legacy-settings")
             }
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier(identifier)
-    }
-
-    @ViewBuilder
-    private func destinationLink(
-        _ item: ClashMoreDestination
-    ) -> some View {
-        if ClashHubNavigationPolicy.usesSelection(for: presentationClass) {
-            Button {
-                destination = item
-            } label: {
-                destinationRow(item)
-            }
-             
-             
-             
-             
-             
-             
-             
-             
-            .buttonStyle(ClashPushRowButtonStyle())
-            .accessibilityIdentifier("more.\(item.rawValue)")
-        } else {
-             
-             
-             
-             
-             
-             
-            NavigationLink {
-                ClashLazyView {
-                    destinationContent(item)
-                }
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                .clashNativePushBoundary()
-            } label: {
-                destinationRow(item)
-            }
-             
-             
-             
-             
-             
-             
-             
-             
-            .buttonStyle(ClashPushRowButtonStyle())
-            .accessibilityIdentifier("more.\(item.rawValue)")
-        }
-    }
-
-    private func destinationRow(
-        _ item: ClashMoreDestination
-    ) -> some View {
-        ClashProductDestinationRow(
-            presentation: snapshot.more.presentation(for: item),
-            symbol: item.symbol,
-            tint: item.accent.color,
-            presentationClass: presentationClass,
-            palette: palette,
-            icon: icon
-        )
     }
 }

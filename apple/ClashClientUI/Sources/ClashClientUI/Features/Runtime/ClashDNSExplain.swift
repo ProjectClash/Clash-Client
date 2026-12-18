@@ -224,15 +224,15 @@ public extension ClashDNSExplain {
     var reason: ClashDisplayText {
         switch source {
         case .cache:
-            return .copy("Answered from the cache; no resolver was asked")
+            return .copy("Used the last result")
         case .hosts:
-            return .copy("Answered by a hosts entry; no resolver was asked")
+            return .copy("Used your local mapping")
         case .fakeIP:
-            return .copy("Answered by Fake-IP; no resolver was asked")
+            return .copy("Used a Fake-IP address")
         case .ipStack:
             return .copy("Restricted by IP Stack settings")
         case .ipv6Disabled:
-            return .copy("IPv6 is off in this profile, so AAAA is answered empty without asking")
+            return .copy("IPv6 is off in this profile, so there’s no IPv6 address")
         case .policy:
             guard let matchedRule, !matchedRule.isEmpty else {
                 return .copy("Matched a nameserver-policy entry")
@@ -242,12 +242,12 @@ public extension ClashDNSExplain {
                 [matchedRule]
             )
         case .fallback:
-            return .copy("This domain is routed to the fallback resolvers")
+            return .copy("Looked up with Fallback")
         case .main:
-            return .copy("No policy matched, so the main resolvers answer")
+            return .copy("Looked up with your usual DNS servers")
         case .rcode:
             return .copy(
-                "An rcode rule answers this name without asking any resolver"
+                "Answered by one of your DNS rules"
             )
         }
     }
@@ -265,7 +265,7 @@ public extension ClashDNSExplain {
         }
         if remaining < 0 {
             return .format(
-                "Expired %@ ago, still in use while it refreshes",
+                "Expired %@ ago. Updating now",
                 [durationText(-remaining)]
             )
         }
@@ -284,7 +284,7 @@ public extension ClashDNSExplain {
             return .format("Answered by %@", [answeredBy])
         }
         return .format(
-            "%@ resolvers raced; %@ answered first",
+            "DNS servers asked: %@. First to answer: %@",
             ["\(candidates.count)", answeredBy]
         )
     }

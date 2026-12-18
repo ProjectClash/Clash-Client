@@ -568,7 +568,7 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
                 snapshot.home.traffic.coreStartedAtUnixSeconds,
             isConnected: connection.phase == .connected,
             isAccessibilitySize: dynamicTypeSize.isAccessibilitySize
-                && connection.title != "VPN Authorization"
+                && connection.title != "Allow VPN"
         )
     }
 
@@ -754,7 +754,7 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
                             .font(.headline)
                         Text(
                             ClashCopy.key(
-                                "Choose the controls you want to keep close at hand."
+                                "Choose a few to put on Home."
                             )
                         )
                         .font(.subheadline)
@@ -787,9 +787,12 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
         case .routing:
             ClashHomeRoutingCard(
                 mode: snapshot.home.routing.mode,
+                note: snapshot.home.routing.note,
+                noteOpens: snapshot.home.routing.noteOpens,
                 style: outboundModeStyle,
                 palette: palette,
-                icon: icon
+                icon: icon,
+                open: send
             ) { mode in
                 Task {
                     try? await actions.perform(
@@ -821,6 +824,16 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
                 icon: icon
             ) {
                 send(.openRules)
+            }
+            .equatable()
+        case .modules:
+            ClashHomeModulesCard(
+                value: snapshot.home.modules?.value,
+                identifier: "home.context.tile.modules",
+                palette: palette,
+                icon: icon
+            ) {
+                send(.openModules)
             }
             .equatable()
         case .traffic:
@@ -906,7 +919,7 @@ public struct ClashHomeView<Icon: View>: View, Equatable {
                     } else {
                         Text(
                             ClashCopy.key(
-                                "Clash could not prepare its local Direct profile. Open Profiles to retry without replacing your data."
+                                "Open Profiles and try again. Your profiles are all still there."
                             )
                         )
                     }
@@ -950,8 +963,8 @@ extension ClashHomeCommand {
      
     var opensAPresentation: Bool {
         switch self {
-        case .openProfiles, .showConnectionIssue, .openOnDemand, .openProxies,
-             .openRules, .openRuntimeConfiguration, .openExternalIPRoutes, .openProviders, .openGeoResources:
+        case .openProfiles, .showConnectionIssue, .openOnDemand, .openProxies, .chooseInGlobal,
+             .openRules, .openModules, .openRuntimeConfiguration, .openExternalIPRoutes, .openProviders, .openGeoResources:
             true
         case .performPrimaryAction(let action):
              
@@ -1893,6 +1906,85 @@ private struct ClashHomeOneRowAddress: View {
  
  
  
+ 
+ 
+private struct ClashHomeModulesCard<Icon: View>: View {
+    let value: ClashDisplayText?
+    let identifier: String
+    let palette: ClashProductPalette
+    let icon: (ClashSymbol) -> Icon
+    let action: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        ClashHomePrimaryPageCard(
+            palette: palette,
+            isInteractive: true
+        ) {
+            Button(action: action) {
+                Group {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        rows
+                    } else {
+                        ClashHomeOneRowOrRows(oneRow: oneRow, rows: rows)
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier(identifier)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var oneRow: some View {
+        HStack(spacing: ClashTheme.Spacing.row) {
+            title
+            Spacer(minLength: ClashTheme.Spacing.compact)
+            valueLabel.lineLimit(1)
+            chevron
+        }
+    }
+
+    private var rows: some View {
+        VStack(alignment: .leading, spacing: ClashTheme.Spacing.compact) {
+            HStack(spacing: 0) {
+                title
+                Spacer(minLength: ClashTheme.Spacing.compact)
+                chevron
+            }
+            valueLabel
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    private var title: some View {
+        ClashHomeCardTitle(
+            cardTitle: ClashHomeCard.modules.title,
+            symbol: ClashHomeCard.modules.symbol,
+            icon: icon
+        )
+    }
+
+    @ViewBuilder
+    private var valueLabel: some View {
+        if let value {
+            Text(clash: value)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var chevron: some View {
+        icon(.chevronForward)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.tertiary)
+    }
+}
+
 private struct ClashHomeOneRowOrRows<OneRow: View, Rows: View>: View {
     let oneRow: OneRow
     let rows: Rows
@@ -2022,9 +2114,14 @@ private struct ClashHomeLANIPCard<Icon: View>: View {
 
 private struct ClashHomeRoutingCard<Icon: View>: View {
     let mode: AppleClientOutboundMode
+     
+    let note: ClashDisplayText?
+     
+    let noteOpens: ClashHomeCommand?
     let style: ClashHomeOutboundModeStyle
     let palette: ClashProductPalette
     let icon: (ClashSymbol) -> Icon
+    let open: (ClashHomeCommand) -> Void
     let setMode: (AppleClientOutboundMode) -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -2066,6 +2163,13 @@ private struct ClashHomeRoutingCard<Icon: View>: View {
     }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: ClashTheme.Spacing.tight) {
+            card
+            noteLine
+        }
+    }
+
+    private var card: some View {
         Group {
             if isCompact {
                  
@@ -2127,23 +2231,70 @@ private struct ClashHomeRoutingCard<Icon: View>: View {
         .accessibilityIdentifier("home.card.routing")
     }
 
+     
+     
+    @ViewBuilder
+    private var noteLine: some View {
+        if let note {
+            if let noteOpens {
+                Button { open(noteOpens) } label: {
+                    Group {
+                         
+                        if dynamicTypeSize.isAccessibilitySize {
+                            VStack(alignment: .leading, spacing: ClashTheme.Spacing.tight) {
+                                noteText(note)
+                                ClashHomeLineAction(title: "Choose Node")
+                            }
+                        } else {
+                            HStack(spacing: ClashTheme.Spacing.compact) {
+                                noteText(note)
+                                Spacer(minLength: 0)
+                                ClashHomeLineAction(title: "Choose Node")
+                                    .fixedSize()
+                            }
+                        }
+                    }
+                    .font(.footnote)
+                    .padding(.horizontal, ClashTheme.Spacing.standard)
+                    .frame(maxWidth: .infinity, minHeight: ClashTheme.Control.minimumHitTarget, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("home.routing.note")
+                .accessibilityHint(Text(clash: .copy("Choose Node")))
+            } else {
+                noteText(note)
+                    .padding(.horizontal, ClashTheme.Spacing.standard)
+                    .accessibilityIdentifier("home.routing.note")
+            }
+        }
+    }
+
+    private func noteText(_ note: ClashDisplayText) -> some View {
+        Text(clash: note)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     @ViewBuilder
     private var modeRows: some View {
         modeRow(
             .global,
             title: "Global",
             subtitle:
-                "Send all traffic through the selected proxy"
+                "Everything uses the node you choose"
         )
         modeRow(
             .rule,
-            title: "Rule",
-            subtitle: "Route traffic by the profile rules"
+            title: "Rule (Mode)",
+            subtitle: "Uses a proxy only when needed"
         )
         modeRow(
             .direct,
             title: "Direct",
-            subtitle: "Connect directly, without a proxy"
+            subtitle: "Doesn’t use a proxy"
         )
     }
 
@@ -2597,7 +2748,7 @@ private struct ClashHomeCardCustomizationView<Icon: View>: View {
             } footer: {
                 Text(
                     ClashCopy.key(
-                        "Outbound Mode, Proxies, and Rules always stay on Home. Drag any card to change the order."
+                        "Drag a card to change the order."
                     )
                 )
             }
@@ -2785,7 +2936,101 @@ extension ClashHomeLANIPCard: @MainActor Equatable {
 
 extension ClashHomeRoutingCard: @MainActor Equatable {
     static func == (a: Self, b: Self) -> Bool {
-        a.mode == b.mode && a.style == b.style && a.palette == b.palette
+        a.mode == b.mode && a.note == b.note && a.noteOpens == b.noteOpens && a.style == b.style && a.palette == b.palette
+    }
+}
+
+ 
+ 
+ 
+ 
+public struct ClashHomeNewcomerHeader<Icon: View>: View {
+    private let title: ClashDisplayText
+    private let hint: ClashDisplayText
+    private let icon: (ClashSymbol) -> Icon
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    public init(title: ClashDisplayText, hint: ClashDisplayText, @ViewBuilder icon: @escaping (ClashSymbol) -> Icon) {
+        self.title = title
+        self.hint = hint
+        self.icon = icon
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: ClashTheme.Spacing.row) {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: ClashTheme.Spacing.standard) {
+                    name
+                    start
+                }
+            } else {
+                HStack(alignment: .center, spacing: ClashTheme.Spacing.row) {
+                    name
+                    Spacer(minLength: ClashTheme.Spacing.compact)
+                    start
+                }
+            }
+            Text(clash: hint)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("home.newcomer.hint")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .clashFeedbackBarBelow()
+        .padding(.horizontal, ClashTheme.Spacing.standard)
+        .padding(.top, ClashTheme.Spacing.section)
+        .padding(.bottom, ClashTheme.Spacing.compact)
+    }
+
+    private var font: Font {
+        dynamicTypeSize.isAccessibilitySize ? .headline.weight(.bold) : .title2.weight(.bold)
+    }
+
+    private var name: some View {
+        HStack(spacing: ClashTheme.Spacing.compact) {
+            icon(.sparklesRectangleStackFill)
+                .font(font)
+                .foregroundStyle(.tint)
+                .accessibilityHidden(true)
+            Text(clash: title)
+                .font(font)
+                .foregroundStyle(.primary)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+                .minimumScaleFactor(0.85)
+                .allowsTightening(true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("home.newcomer.title")
+        }
+    }
+
+     
+    private var start: some View {
+        Button {} label: {
+            ClashHomePrimaryActionLabel(
+                content: .title("START"),
+                isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
+        }
+        .clashPrimaryActionButtonStyle()
+        .modifier(ClashHomeCapsuleButtonShape())
+        .controlSize(.regular)
+        .disabled(true)
+        .frame(
+            minWidth: 104,
+            idealWidth: dynamicTypeSize.isAccessibilitySize ? nil : 104,
+            maxWidth: dynamicTypeSize.isAccessibilitySize ? nil : 104,
+            minHeight: ClashTheme.Control.minimumHitTarget,
+            idealHeight: ClashTheme.Control.minimumHitTarget,
+            maxHeight: dynamicTypeSize.isAccessibilitySize ? nil : ClashTheme.Control.minimumHitTarget
+        )
+        .accessibilityIdentifier("overview.connection.action")
+    }
+}
+
+extension ClashHomeModulesCard: @MainActor Equatable {
+    static func == (a: Self, b: Self) -> Bool {
+        a.value == b.value && a.identifier == b.identifier && a.palette == b.palette
     }
 }
 

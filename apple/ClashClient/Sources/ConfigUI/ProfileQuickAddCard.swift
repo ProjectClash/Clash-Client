@@ -150,6 +150,17 @@ struct ProfileQuickAddState: Equatable {
 #endif
     }
 
+     
+     
+    mutating func settle() {
+        phase = .idle
+        nodesOnly = nil
+        failure = nil
+#if os(iOS)
+        addedALink = false
+#endif
+    }
+
 #if os(iOS)
      
      
@@ -186,6 +197,9 @@ final class ProfileQuickAddController: ObservableObject {
         }
     }
     @Published var showsQRPhotoPicker = false
+     
+     
+    @Published var showsLinkEntry = false
      
      
     var onFirstProfileCreated: (() -> Void)?
@@ -360,6 +374,13 @@ final class ProfileQuickAddController: ObservableObject {
     }
 
      
+     
+     
+    func settle() {
+        if !state.isBusy { state.settle() }
+    }
+
+     
     private func runPending(nodesOnly: Bool = false) {
         guard let input = state.pending else { return }
         state.begin(input)
@@ -372,6 +393,7 @@ final class ProfileQuickAddController: ObservableObject {
                      
                     let outcome = try await model.quickCreate(input, nodesOnly: nodesOnly)
                     state.succeed()
+                    showsLinkEntry = false
                      
                     if outcome.isFirstUserProfile { onFirstProfileCreated?() }
                 case .source:
@@ -438,7 +460,6 @@ struct ProfileQuickAddIdentifiers {
 struct ProfileQuickAddCard: View {
     @ObservedObject var controller: ProfileQuickAddController
     let identifiers: ProfileQuickAddIdentifiers
-    @Environment(\.locale) private var locale
      
     var onFirstProfileCreated: (() -> Void)? = nil
      
@@ -498,16 +519,8 @@ struct ProfileQuickAddCard: View {
 
     @ViewBuilder
     private var fields: some View {
-         
-         
-        HStack(spacing: ClashTheme.Spacing.standard) {
-            linkField
-            ClashPasteControl(style: .square) { pasted in
-                controller.acceptPasted(pasted)
-            }
-            .disabled(controller.state.isBusy)
-        }
-        statusRow
+        ProfileQuickAddLinkRow(controller: controller, identifier: identifiers.linkIdentifier)
+        ProfileQuickAddStatusRows(controller: controller, identifier: identifiers.statusIdentifier)
         actionRows
         if let moreRows { moreRows }
     }
@@ -558,11 +571,29 @@ struct ProfileQuickAddCard: View {
             .accessibilityIdentifier(identifiers.manualIdentifier)
         }
     }
+}
+
+ 
+struct ProfileQuickAddLinkRow: View {
+    @ObservedObject var controller: ProfileQuickAddController
+    let identifier: String
+
+    var body: some View {
+         
+         
+        HStack(spacing: ClashTheme.Spacing.standard) {
+            field
+            ClashPasteControl(style: .square) { pasted in
+                controller.acceptPasted(pasted)
+            }
+            .disabled(controller.state.isBusy)
+        }
+    }
 
      
      
      
-    private var linkField: some View {
+    private var field: some View {
         TextField("", text: $controller.state.text, prompt: Text(verbatim: "https://example.com/config.yaml"))
             .keyboardType(.URL)
             .textInputAutocapitalization(.never)
@@ -570,8 +601,16 @@ struct ProfileQuickAddCard: View {
             .submitLabel(.done)
             .onSubmit { controller.submitTyped() }
             .disabled(controller.state.isBusy)
-            .accessibilityIdentifier(identifiers.linkIdentifier)
+            .accessibilityIdentifier(identifier)
     }
+}
+
+ 
+ 
+struct ProfileQuickAddStatusRows: View {
+    @ObservedObject var controller: ProfileQuickAddController
+    let identifier: String
+    @Environment(\.locale) private var locale
 
     private func busyRow(_ host: String) -> some View {
         HStack(spacing: ClashTheme.Spacing.compact) {
@@ -580,11 +619,10 @@ struct ProfileQuickAddCard: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
-        .accessibilityIdentifier(identifiers.statusIdentifier)
+        .accessibilityIdentifier(identifier)
     }
 
-    @ViewBuilder
-    private var statusRow: some View {
+    var body: some View {
         switch controller.state.phase {
         case .idle:
             EmptyView()
@@ -597,7 +635,7 @@ struct ProfileQuickAddCard: View {
                 text: .verbatim(controller.state.failureText(locale: locale) ?? message),
                 kind: .error
             )
-                .accessibilityIdentifier(identifiers.statusIdentifier)
+                .accessibilityIdentifier(identifier)
             if let offer = controller.state.nodesOnly {
                 Button(AddProfileView.nodesOnlyOfferTitle(nodes: offer.nodes, locale: locale)) {
                     controller.importNodesOnly()
@@ -606,13 +644,95 @@ struct ProfileQuickAddCard: View {
             }
         case .notice(.nodeBelongsInCustomNodes):
             ClashStatusMessage(
-                text: .copy("That is a node, not a profile URL. Add it under a profile's Custom Nodes."),
+                text: .copy("That’s a node link. Add it in Custom Nodes."),
                 kind: .warning
             )
-            .accessibilityIdentifier(identifiers.statusIdentifier)
+            .accessibilityIdentifier(identifier)
         }
     }
 }
+
+#if os(iOS)
+ 
+ 
+ 
+ 
+ 
+ 
+struct ProfileAddMenu: View {
+    @ObservedObject var controller: ProfileQuickAddController
+     
+    let isHeld: Bool
+    let buildFromNodes: () -> Void
+
+    var body: some View {
+        Menu {
+            Button { controller.showsLinkEntry = true } label: {
+                Label(ClashCopy.key("Paste Link"), systemImage: ClashSymbol.link.name)
+            }
+            .accessibilityIdentifier("profile-center.add.link")
+            Button { controller.showsQRCapture = true } label: {
+                Label(ClashCopy.key("Scan QR Code"), systemImage: ClashSymbol.qrcodeViewfinder.name)
+            }
+            .accessibilityIdentifier("profile-center.add.scan")
+            Button { controller.showsImporter = true } label: {
+                Label(ClashCopy.key("Import File"), systemImage: ClashSymbol.arrowUpDocument.name)
+            }
+            .accessibilityIdentifier("profile-center.add.file")
+            Button(action: buildFromNodes) {
+                Label(ClashCopy.key("Use Custom Nodes"), systemImage: ClashSymbol.docBadgePlus.name)
+            }
+            .accessibilityIdentifier("profile-center.add.nodes")
+        } label: {
+            ClashSymbolImage(symbol: .plus).clashToolbarGlyph()
+        }
+        .disabled(controller.state.isBusy || isHeld)
+        .accessibilityLabel(ClashCopy.key("Add Profile"))
+        .accessibilityIdentifier("profile-center.add.toolbar")
+    }
+}
+
+ 
+ 
+struct ProfileAddStatusSection: View {
+    @ObservedObject var controller: ProfileQuickAddController
+
+    var body: some View {
+        if controller.state.phase != .idle, !controller.showsLinkEntry {
+            Section {
+                ProfileQuickAddStatusRows(controller: controller, identifier: "profile-center.add.status")
+            }
+        }
+    }
+}
+
+ 
+private struct ProfileAddLinkPresenter: ViewModifier {
+    @ObservedObject var controller: ProfileQuickAddController
+
+    func body(content: Content) -> some View {
+        content.clashProductModal(isPresented: $controller.showsLinkEntry, role: .page,
+                                  onDismiss: { controller.settle() }) {
+            ClashFeatureNavigationContainer {
+                Form {
+                    Section {
+                        ProfileQuickAddLinkRow(controller: controller, identifier: "profile-center.add.link.field")
+                        ProfileQuickAddStatusRows(controller: controller, identifier: "profile-center.add.link.status")
+                    }
+                }
+                .clashPageTitle("Paste Link")
+                .clashToolbarUnlessInPanel {
+                    ToolbarItem(placement: .cancellationAction) {
+                        ClashSheetCloseButton { controller.showsLinkEntry = false }
+                    }
+                }
+                .clashProductModalRoot(title: "Paste Link")
+            }
+            .clashModalPresentation(.page)
+        }
+    }
+}
+#endif
 
 extension View {
      
@@ -620,6 +740,13 @@ extension View {
     func profileQuickAddPresenters(_ controller: ProfileQuickAddController) -> some View {
         modifier(ProfileQuickAddPresenters(controller: controller))
     }
+
+#if os(iOS)
+     
+    func profileAddLinkPresenter(_ controller: ProfileQuickAddController) -> some View {
+        modifier(ProfileAddLinkPresenter(controller: controller))
+    }
+#endif
 }
 
 private struct ProfileQuickAddPresenters: ViewModifier {

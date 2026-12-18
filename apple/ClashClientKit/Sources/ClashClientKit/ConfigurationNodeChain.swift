@@ -106,9 +106,9 @@ public enum ConfigurationNodeChainError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .sameNode: return "Choose different entry and exit nodes."
-        case .nestedChain: return "Choose individual nodes, not another proxy chain."
-        case .missingNode: return "A node in this chain is missing or ambiguous. Edit the chain before updating this source."
-        case .alreadyChained: return "This node already uses a dialer proxy. Choose a node without an existing chain."
+        case .nestedChain: return "Pick a single node."
+        case .missingNode: return "A node in this chain is gone. Fix the proxy chain first, then update."
+        case .alreadyChained: return "This node already has a Dialer Proxy. Pick another node, or remove its Dialer Proxy first."
         case .resourceConflict: return "The nodes have different resource files with the same name."
         case .referencedBy: return "This source is used by a proxy chain. Edit or delete the chain first."
         }

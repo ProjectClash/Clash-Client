@@ -89,10 +89,7 @@ struct ClashWidgetSetModeIntent: AppIntent {
                  
                  
                  
-                 
-                if await ClashWidgetMailboxClient.requestAndWait(.setMode(mode), group: nil)?.mode == .global {
-                    Self.keep(mode, in: store)
-                } else if store.readNotice() == nil {
+                if await ClashWidgetMailboxClient.requestAndWait(.setMode(mode), group: nil)?.mode != .global, store.readNotice() == nil {
                      
                      
                      

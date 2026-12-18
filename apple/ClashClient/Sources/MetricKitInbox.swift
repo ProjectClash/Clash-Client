@@ -38,12 +38,41 @@ struct MetricKitReport: Equatable, Identifiable {
     var byteCount: Int64
     var fileName: String
 
+     
     var categorySummary: String {
+        categorySummary(locale: Locale(identifier: "en"))
+    }
+
+     
+     
+     
+     
+    func categorySummary(locale: Locale) -> String {
         let values = categoryCounts
             .filter { $0.value > 0 }
             .sorted { $0.key.localizedCaseInsensitiveCompare($1.key) == .orderedAscending }
-            .map { "\($0.key) \($0.value)" }
-        return values.isEmpty ? "System summary" : values.joined(separator: " · ")
+            .map { entry -> String in
+                let number = ClashCopy.count(entry.value, locale: locale)
+                guard let row = Self.categoryRow(entry.key) else { return entry.key + " " + number }
+                return ClashCopy.format(row, locale: locale, number)
+            }
+        return values.isEmpty ? ClashCopy.string("System summary", locale: locale) : values.joined(separator: " · ")
+    }
+
+     
+    private static func categoryRow(_ category: String) -> String? {
+        switch category {
+        case "Crash": return "Crash %@"
+        case "Hang": return "Hang %@"
+        case "CPU": return "CPU %@"
+        case "Disk": return "Disk %@"
+        case "Memory": return "Memory %@"
+        case "Exits": return "Exits %@"
+        case "Tunnel": return "Tunnel %@"
+        case "Responsiveness": return "Responsiveness %@"
+        case "Energy": return "Energy %@"
+        default: return nil
+        }
     }
 }
 
@@ -54,8 +83,8 @@ struct MetricKitInboxStore {
 
         var errorDescription: String? {
             switch self {
-            case .unavailable: return "The local diagnostics container is unavailable."
-            case .invalidReport: return "The selected diagnostics report is no longer valid."
+            case .unavailable: return "Can’t read the reports right now."
+            case .invalidReport: return "This report is gone."
             }
         }
     }
@@ -137,7 +166,7 @@ struct MetricKitInboxStore {
         if depth > Self.maximumPayloadDepth {
             stored = try JSONSerialization.data(
                 withJSONObject: [
-                    "omitted": "Payload exceeded Clash's local nesting-depth cap.",
+                    "omitted": "This report is too large, so it wasn’t kept.",
                     "nestingDepth": depth,
                     "payloadByteCount": incoming.payload.count,
                 ],
@@ -149,7 +178,7 @@ struct MetricKitInboxStore {
         if stored.count > Self.maximumPayloadBytes {
             stored = try JSONSerialization.data(
                 withJSONObject: [
-                    "omitted": "Payload exceeded Clash's local two-megabyte size cap.",
+                    "omitted": "This report is too large, so it wasn’t kept.",
                     "payloadByteCount": stored.count,
                 ],
                 options: [.prettyPrinted, .sortedKeys]
@@ -452,6 +481,7 @@ final class MetricKitCollector: NSObject, MXMetricManagerSubscriber {
 }
 
 struct MetricKitInboxView: View {
+    @Environment(\.locale) private var locale
     @State private var reports: [MetricKitReport] = []
     @State private var selected: MetricKitReport?
     @State private var shared: MetricKitSharedReport?
@@ -468,7 +498,7 @@ struct MetricKitInboxView: View {
         ClashMacSettingsContainer {
             Section {
                 ClashStatusMessage(
-                    text: "The system prepares these reports on device. Clash keeps a copy locally — the payload complete and unfiltered, under a small header of its own — and never uploads it automatically. A report past the size or nesting cap is stored as a note saying so.",
+                    text: "Your system makes these reports. They stay on this device, and Clash never uploads them automatically.",
                     kind: .information
                 )
                 .accessibilityIdentifier("diagnostics.privacy")
@@ -480,7 +510,7 @@ struct MetricKitInboxView: View {
                 if reports.isEmpty {
                     ClashEmptyState(
                         title: "No Reports Yet",
-                        message: "MetricKit reports arrive when the system has enough app usage data; delivery is not guaranteed for every event.",
+                        message: "Reports appear after you’ve used Clash for a while. Not every problem creates one.",
                         symbol: .waveformPathEcg
                     )
                     .accessibilityIdentifier("diagnostics.empty")
@@ -559,18 +589,21 @@ struct MetricKitInboxView: View {
             Button("Cancel", role: .cancel) {}
             Button("Clear", role: .destructive, action: deleteAll)
         } message: {
-            Text("This removes Clash's local copies. It does not change diagnostics managed by the system.")
+            Text("Deletes only the copies in Clash. The ones your system keeps aren’t affected.")
         }
     }
 
+     
     private var reportCountLabel: String {
-        reports.count == 1 ? "1 report" : "\(reports.count) reports"
+        reports.count == 1
+            ? ClashCopy.string("1 report", locale: locale)
+            : ClashCopy.format("%@ reports", locale: locale, ClashCopy.count(reports.count, locale: locale))
     }
 
     private func refresh() {
         do {
             reports = try store?.list() ?? []
-            status = store == nil ? "The local diagnostics container is unavailable." : ""
+            status = store == nil ? "Can’t read the reports right now." : ""
         } catch {
             status = error.localizedDescription
         }
@@ -609,6 +642,7 @@ struct MetricKitInboxView: View {
 }
 
 private struct MetricKitReportRow: View {
+    @Environment(\.locale) private var locale
     let report: MetricKitReport
 
     var body: some View {
@@ -618,10 +652,10 @@ private struct MetricKitReportRow: View {
                 tint: report.kind == .diagnostic ? .orange : .indigo
             )
             VStack(alignment: .leading, spacing: ClashTheme.Spacing.tight) {
-                Text(report.kind.title)
+                Text(ClashCopy.key(report.kind.title))
                     .font(.body)
                     .foregroundStyle(.primary)
-                Text(clash: .copy(report.categorySummary))
+                Text(verbatim: report.categorySummary(locale: locale))
                     .font(ClashPlatformLayout.pageUsesSystemSettingsIdiom ? ClashMacSettingsType.value : .subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -646,6 +680,7 @@ private struct MetricKitReportDetailView: View {
      
      
     @StateObject private var dismiss = ClashDismissHandle()
+    @Environment(\.locale) private var locale
     let report: MetricKitReport
      
      
@@ -661,8 +696,8 @@ private struct MetricKitReportDetailView: View {
         ClashFeatureNavigationContainer {
             Form {
                 Section("Summary") {
-                    OverviewValueRow(title: "Kind", value: .verbatim(report.kind.title))
-                    OverviewValueRow(title: "Categories", value: .verbatim(report.categorySummary))
+                    OverviewValueRow(title: "Kind", value: .copy(report.kind.title))
+                    OverviewValueRow(title: "Categories", value: .verbatim(report.categorySummary(locale: locale)))
                     OverviewValueRow(
                         title: "Size",
                         value: .verbatim(ByteCountFormatter.string(report.byteCount))
@@ -697,7 +732,7 @@ private struct MetricKitReportDetailView: View {
                     }
                     .accessibilityIdentifier("diagnostics.delete")
                 } footer: {
-                    Text("The shared JSON is what this inbox holds: the system's payload complete and unfiltered, under a small Clash header. Nothing is taken out of it, so it can name your servers and addresses. Clash has no automatic diagnostics uploader.")
+                    Text("The report may contain your servers and addresses. Share it only with people you trust. Clash never uploads it automatically.")
                 }
             }
             .clashPageTitle("Report")

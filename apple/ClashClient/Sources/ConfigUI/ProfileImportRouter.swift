@@ -22,7 +22,7 @@ enum ProfileInstallLinkError: LocalizedError, Equatable {
             return "That file is not a configuration Clash can read."
         case .fileTooLarge:
              
-            return "The configuration file is larger than 128 MB, the most Clash can import."
+            return "This file is too large. The limit is 128 MB."
         case .unreadableFile:
             return "That file is not a text configuration. Choose a different one."
         }
@@ -50,6 +50,10 @@ extension ImportedFileBytes {
 enum ProfileImportRequest: Equatable {
     case subscription(String, rules: InstallLinkRuleScheme? = nil)
     case configuration(fileName: String, yaml: String, rules: InstallLinkRuleScheme? = nil)
+     
+     
+     
+    case nodes(String, useFor: String? = nil)
 }
 
  
@@ -110,7 +114,7 @@ enum FlClashInstallLink {
      
      
      
-    private static let schemes: Set<String> = ["clash", "clashmeta", "flclash"]
+    private static let schemes: Set<String> = ["clash", "clashmeta", "flclash", "clash"]
 
      
      
@@ -174,6 +178,87 @@ enum FlClashInstallLink {
     }
 }
 
+ 
+ 
+ 
+ 
+ 
+enum NodeShareLink {
+     
+     
+     
+    static let leftToOtherApps: Set<String> = ["ssh", "tt"]
+
+     
+     
+     
+    static var registeredSchemes: Set<String> {
+        ProxyImportBridge.buildableNodeSchemes.subtracting(leftToOtherApps).union(["sub"])
+    }
+}
+
+ 
+struct NodeLinkOffer: Equatable, Sendable {
+     
+    let links: String
+}
+
+ 
+ 
+struct NodeLinkSummary: Equatable, Sendable {
+    struct Kind: Equatable, Sendable {
+         
+        let name: String
+        let count: Int
+    }
+
+    let kinds: [Kind]
+    let unreadable: Int
+
+    var nodes: Int { kinds.reduce(0) { $0 + $1.count } }
+}
+
+ 
+ 
+ 
+ 
+ 
+struct NodeLinkQuestion: Equatable {
+    let summary: NodeLinkSummary
+    let configurationInUse: String?
+    let locale: Locale
+
+     
+    var title: String {
+        summary.nodes == 1
+            ? ClashCopy.string("Add 1 node?", locale: locale)
+            : ClashCopy.format("Add %lld nodes?", locale: locale, Int64(summary.nodes))
+    }
+
+     
+    var message: String {
+        let kinds = summary.kinds.map { ClashCopy.format("%1$@: %2$lld", locale: locale, $0.name, Int64($0.count)) }
+        let line = kinds.dropFirst().reduce(kinds.first ?? "") {
+            ClashCopy.format("%1$@, %2$@", locale: locale, $0, $1)
+        }
+        guard summary.unreadable > 0 else { return line }
+        let unread = summary.unreadable == 1
+            ? ClashCopy.string("1 link isn't recognized and will be skipped.", locale: locale)
+            : ClashCopy.format("%lld links aren't recognized and will be skipped.", locale: locale, Int64(summary.unreadable))
+        return line + "\n" + unread
+    }
+
+     
+    var useButton: String? {
+        configurationInUse.map { ClashCopy.format("Add to “%@”", locale: locale, $0) }
+    }
+
+     
+    var libraryButton: String {
+        ClashCopy.string(configurationInUse == nil ? "Add to Node Library" : "Add to Node Library Only", locale: locale)
+    }
+}
+
 @MainActor
 final class ProfileImportRouter: ObservableObject {
      
@@ -217,11 +302,130 @@ final class ProfileImportRouter: ObservableObject {
      
      
      
-    var aQuestionIsAskedOrDue: Bool { pendingConfirmation != nil || !waitingLinks.isEmpty }
+    var aQuestionIsAskedOrDue: Bool {
+        pendingConfirmation != nil || !waitingLinks.isEmpty || pendingNodeLinks != nil || !waitingNodeLinks.isEmpty
+    }
+     
+    private var aQuestionIsUp: Bool { pendingConfirmation != nil || pendingNodeLinks != nil }
+     
+     
+     
+    private var waitingNodeLinks: [NodeLinkOffer] = []
      
      
     private var theAnsweredQuestionIsLeaving = false
     @Published private(set) var pendingImport: ProfileImportRequest?
+     
+     
+    @Published private(set) var pendingNodeLinks: NodeLinkOffer?
+     
+     
+     
+    @Published private(set) var pendingNodeSummary: NodeLinkSummary?
+
+     
+     
+     
+    func acceptPendingNodeLinks(useFor configurationID: String?) {
+        guard let offer = pendingNodeLinks else { return }
+        ClashLogStore.shared.append("node links accepted  useFor=\(configurationID ?? "-")", stream: .app, level: .warning)
+        pendingNodeLinks = nil
+        pendingNodeSummary = nil
+        defer { askTheNextLinkOnceTheAnsweredOneHasGone() }
+        publishInOrder(.nodes(offer.links, useFor: configurationID))
+    }
+
+    func declinePendingNodeLinks() {
+        ClashLogStore.shared.append("node links declined  hadPending=\(pendingNodeLinks != nil)", stream: .app, level: .warning)
+        let answered = pendingNodeLinks != nil
+        pendingNodeLinks = nil
+        pendingNodeSummary = nil
+        if answered { askTheNextLinkOnceTheAnsweredOneHasGone() }
+    }
+
+     
+     
+     
+    nonisolated static func summary(of offer: NodeLinkOffer) async -> NodeLinkSummary {
+        await Task.detached(priority: .userInitiated) { () -> NodeLinkSummary in
+            guard let derived = try? ProxyImportBridge.derivedSubscription(from: Data(offer.links.utf8)) else {
+                let lines = offer.links.split(whereSeparator: \.isNewline).filter { !$0.allSatisfy(\.isWhitespace) }
+                return NodeLinkSummary(kinds: [], unreadable: lines.count)
+            }
+            let root = (try? ConfigTransforms.foundationRoot(ofYAML: derived.yaml)) ?? nil
+            let proxies = (root?["proxies"] as? [[String: Any]]) ?? []
+            var kinds: [NodeLinkSummary.Kind] = []
+            for type in proxies.compactMap({ $0["type"] as? String }) {
+                let name = ProxyProtocolCatalog.specification(for: type)?.displayName ?? type
+                if let index = kinds.firstIndex(where: { $0.name == name }) {
+                    kinds[index] = .init(name: name, count: kinds[index].count + 1)
+                } else {
+                    kinds.append(.init(name: name, count: 1))
+                }
+            }
+            return NodeLinkSummary(kinds: kinds, unreadable: derived.skipped.count)
+        }.value
+    }
+
+     
+     
+     
+     
+    private enum TappedNodeLink {
+        case nodes(NodeLinkOffer)
+        case address(FlClashInstallLink.Target)
+    }
+
+    private static func tappedNodeLink(_ link: URL) throws -> TappedNodeLink? {
+        guard let scheme = link.scheme?.lowercased(), NodeShareLink.registeredSchemes.contains(scheme) else { return nil }
+        switch PastedContentClassifier.classify(link.absoluteString) {
+        case .nodeShareLinks(let links):
+            return .nodes(NodeLinkOffer(links: links.joined(separator: "\n")))
+        case .configText(let text):
+            return .nodes(NodeLinkOffer(links: text))
+        case .link(let url, .subScheme?, _):
+            guard let address = URLComponents(string: url), ["http", "https"].contains(address.scheme?.lowercased()),
+                  address.host?.isEmpty == false else {
+                throw ProfileInstallLinkError.unusableSubscription
+            }
+            return .address(FlClashInstallLink.Target(url: url, rules: nil))
+        default:
+            throw ProfileInstallLinkError.unsupportedLink
+        }
+    }
+
+     
+     
+     
+    private func ask(_ offer: NodeLinkOffer) {
+        pendingNodeSummary = nil
+        pendingNodeLinks = offer
+        Task { @MainActor [weak self] in
+            let summary = await Self.summary(of: offer)
+            guard let self, self.pendingNodeLinks == offer else { return }
+            guard summary.nodes > 0 else {
+                ClashLogStore.shared.append("node links: none the core builds  unreadable=\(summary.unreadable)",
+                                            stream: .app, level: .warning)
+                self.pendingNodeLinks = nil
+                _ = self.reportInOrder(Refusal(sentence: "This link has no usable nodes.",
+                                               text: .copy("This link has no usable nodes.")))
+                self.askTheNextLinkOnceTheAnsweredOneHasGone()
+                return
+            }
+            self.pendingNodeSummary = summary
+        }
+    }
+
+    private func wait(_ offer: NodeLinkOffer) {
+        if offer == pendingNodeLinks || waitingNodeLinks.contains(offer) {
+            ClashLogStore.shared.append(#"node links already asked about or waiting, once"#, stream: .app, level: .warning)
+        } else if waitingLinks.count + waitingNodeLinks.count >= Self.waitingLinksAtMost {
+            ClashLogStore.shared.append("node links dropped, \(waitingLinks.count + waitingNodeLinks.count) already wait",
+                                        stream: .app, level: .warning)
+        } else {
+            waitingNodeLinks.append(offer)
+        }
+    }
     @Published private(set) var errorMessage = ""
      
      
@@ -320,12 +524,25 @@ final class ProfileImportRouter: ObservableObject {
                  
                 return try importFile(link)
             }
-            let target = try FlClashInstallLink.target(of: link)
+            let target: FlClashInstallLink.Target
+            switch try Self.tappedNodeLink(link) {
+            case .nodes(let offer)?:
+                if !aQuestionIsUp, waitingLinks.isEmpty, waitingNodeLinks.isEmpty, !theAnsweredQuestionIsLeaving {
+                    ask(offer)
+                } else {
+                    wait(offer)
+                }
+                return nil
+            case .address(let address)?:
+                target = address
+            case nil:
+                target = try FlClashInstallLink.target(of: link)
+            }
             guard let asking = pendingConfirmation else {
                  
                  
                  
-                if waitingLinks.isEmpty, !theAnsweredQuestionIsLeaving {
+                if pendingNodeLinks == nil, waitingLinks.isEmpty, waitingNodeLinks.isEmpty, !theAnsweredQuestionIsLeaving {
                     ask(target)
                 } else {
                     wait(target, behind: nil)
@@ -357,7 +574,7 @@ final class ProfileImportRouter: ObservableObject {
         if target == asking || waitingLinks.contains(target) {
             ClashLogStore.shared.append("install link already asked about or waiting, once  \(target.url)",
                                         stream: .app, level: .warning)
-        } else if waitingLinks.count >= Self.waitingLinksAtMost {
+        } else if waitingLinks.count + waitingNodeLinks.count >= Self.waitingLinksAtMost {
             ClashLogStore.shared.append("install link dropped, \(waitingLinks.count) already wait  \(target.url)",
                                         stream: .app, level: .warning)
         } else {
@@ -378,11 +595,17 @@ final class ProfileImportRouter: ObservableObject {
             DispatchQueue.main.asyncAfter(deadline: .now() + pause) {
                 guard let self else { return }
                 self.theAnsweredQuestionIsLeaving = false
-                guard self.pendingConfirmation == nil, let next = self.waitingLinks.first else { return }
+                guard !self.aQuestionIsUp else { return }
                  
                  
-                self.ask(next)
-                self.waitingLinks.removeFirst()
+                 
+                if let next = self.waitingLinks.first {
+                    self.ask(next)
+                    self.waitingLinks.removeFirst()
+                } else if let next = self.waitingNodeLinks.first {
+                    self.ask(next)
+                    self.waitingNodeLinks.removeFirst()
+                }
             }
         }
     }

@@ -107,7 +107,7 @@ final class ICloudAutoBackup: ObservableObject {
             dependencies: Dependencies(
                 collect: {
                     guard let container = ClashAppIdentifiers.appGroupContainer else {
-                        throw BackupRecordSinkError.unavailable("The shared container is unavailable.")
+                        throw BackupRecordSinkError.unavailable("Clash can’t open its saved data. Quit Clash and open it again.")
                     }
                     let archive = try BackupArchive.collect(
                         workingDir: container.appendingPathComponent("working"),
@@ -244,20 +244,24 @@ final class ICloudAutoBackup: ObservableObject {
         } catch {
             deps.log("icloud auto backup: record not removed: \(error)")
              
-            if !isEnabled { outcome = .failed(Self.sentence(for: error)) }
+            if !isEnabled { outcome = Self.failure(for: error) }
         }
     }
 
-    private static func sentence(for error: Error) -> String {
+     
+     
+     
+    private static func failure(for error: Error) -> Outcome {
         if let sink = error as? BackupRecordSinkError {
             switch sink {
-            case .noAccount: return "Not signed in to iCloud."
-            case .offline(let text), .unavailable(let text): return text
-            case .quotaExceeded: return "iCloud storage is full."
-            case .rateLimited(let seconds): return "iCloud asked to wait \(Int(seconds.rounded())) s."
+            case .noAccount: return .failed("Not signed in to iCloud.")
+            case .offline(let text), .unavailable(let text): return .failed(text)
+            case .quotaExceeded: return .failed("iCloud storage is full.")
+            case .rateLimited(let seconds):
+                return .failedText(.format("iCloud asked to wait %@ s.", [String(Int(seconds.rounded()))]))
             }
         }
-        return error.localizedDescription
+        return .failed(error.localizedDescription)
     }
 
      

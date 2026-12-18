@@ -29,6 +29,11 @@ enum IPStackSettingsApplication {
                 let publicationError = error
                 do { try await restoreProtocol() }
                 catch {
+                     
+                     
+                    ClashLogStore.shared.append(
+                        #"ip stack settings not saved: \#(publicationError.localizedDescription); previous VPN settings not restored: \#(error.localizedDescription)"#,
+                        stream: .app, level: .error)
                     throw IPStackSettingsApplicationError.compensationFailed(
                         publication: publicationError.localizedDescription,
                         restoration: error.localizedDescription)
@@ -49,9 +54,10 @@ enum IPStackSettingsApplicationError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .operationInProgress:
-            return String(localized: "A VPN operation is already in progress. Wait for it to finish before changing IP Stack settings.")
+            return String(localized: "Clash is connecting or disconnecting. Wait a moment, then change this.")
         case let .compensationFailed(publication, restoration):
-            return String(format: String(localized: "IP Stack preferences could not be saved (%@), and the previous VPN settings could not be restored (%@). The VPN was not restarted."), publication, restoration)
+            _ = (publication, restoration)
+            return String(localized: "Not saved. Quit Clash, open it again, and try once more.")
         }
     }
 }

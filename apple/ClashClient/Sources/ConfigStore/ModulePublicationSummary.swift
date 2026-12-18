@@ -150,6 +150,7 @@ extension ModuleDegradeReason {
         case .engineNameTaken: return "engineNameTaken"
         case .snifferWrittenOff(let keys): return "snifferWrittenOff:" + keys
         case .snifferNotCompleted: return "snifferNotCompleted"
+        case .dnsNotFakeIP: return "dnsNotFakeIP"
          
          
         case .notApplied: return "notApplied"
@@ -180,6 +181,7 @@ extension ModuleDegradeReason {
         case ("engineNameTaken", nil): self = .engineNameTaken
         case ("snifferWrittenOff", let keys?): self = .snifferWrittenOff(keys)
         case ("snifferNotCompleted", nil): self = .snifferNotCompleted
+        case ("dnsNotFakeIP", nil): self = .dnsNotFakeIP
         default: return nil
         }
     }

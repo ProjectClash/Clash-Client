@@ -239,7 +239,7 @@ struct ConfigurationProxiesHost: View {
                     }
                 }
         } else {
-            ClashEmptyState(title: "No Profile", message: "Add a profile before browsing its proxies.",
+            ClashEmptyState(title: "No Profile", message: "Add a profile first.",
                             symbol: .exclamationmarkTriangle)
         }
     }

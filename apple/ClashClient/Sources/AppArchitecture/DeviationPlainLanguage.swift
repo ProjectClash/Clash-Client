@@ -124,7 +124,7 @@ enum DeviationPlainLanguage {
          
         if deviation.isThisAppsDoing, !deviation.overriddenAsUnrecoverable,
            Self.appOffersAControl(for: deviation.configKey) {
-            return .copy("This one is an app setting; change it in the app rather than in this file.")
+            return .copy("This one is set in the app. Change it in Settings there; the profile’s value isn’t used.")
         }
         if deviation.recoverable, !deviation.overriddenAsUnrecoverable {
              

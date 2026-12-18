@@ -164,6 +164,15 @@ enum ConfigTransformsError: LocalizedError {
     case bridgeReturnedNil(String)
     case invalidConfiguration(String)
 
+     
+     
+     
+    static func nilResult(_ operation: String) -> ConfigTransformsError {
+        ClashLogStore.shared.append(
+            #"configuration operation returned no result: \#(operation)"#, stream: .app, level: .warning)
+        return .bridgeReturnedNil(operation)
+    }
+
     var errorDescription: String? {
         switch self {
         case .bridgeReturnedNil(let operation):
@@ -612,7 +621,7 @@ enum ConfigTransforms {
 
         var error: NSError?
         guard let box = AppCore.mergeOverride(raw, overrideJSON, &error) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("MergeOverrideForIOS")
+            throw error ?? ConfigTransformsError.nilResult("MergeOverrideForIOS")
         }
         return nativeText(box.value)
     }
@@ -814,7 +823,7 @@ enum ConfigTransforms {
         ))
         var error: NSError?
         guard let box = AppCore.configDeviationsJSON(configContent, targetProfile, &error) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("ConfigDeviationsJSON")
+            throw error ?? ConfigTransformsError.nilResult("ConfigDeviationsJSON")
         }
         return box.value
     }
@@ -838,7 +847,7 @@ enum ConfigTransforms {
         }
         var error: NSError?
         guard let box = AppCore.planResources(mergedYAML, targetProfile, &error) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("PlanResourcesForProfile")
+            throw error ?? ConfigTransformsError.nilResult("PlanResourcesForProfile")
         }
         return try JSONDecoder().decode(RemoteResourcePlan.self, from: Data(box.value.utf8))
     }
@@ -848,7 +857,7 @@ enum ConfigTransforms {
                               targetProfile: String = clashAppleRuntimeProfileName) throws -> RemoteResourcePlan {
         var error: NSError?
         guard let box = AppCore.planResourcesAtPath(path.path, targetProfile, &error) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("PlanResourcesForProfileAtPath")
+            throw error ?? ConfigTransformsError.nilResult("PlanResourcesForProfileAtPath")
         }
         return try JSONDecoder().decode(RemoteResourcePlan.self, from: Data(box.value.utf8))
     }
@@ -870,7 +879,7 @@ enum ConfigTransforms {
         let json = AppCore.providerAgeSecretKeysJSON(mergedYAML, &error)
         if let error { throw error }
         guard let keys = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: String] else {
-            throw ConfigTransformsError.bridgeReturnedNil("ProviderAgeSecretKeysJSON")
+            throw ConfigTransformsError.nilResult("ProviderAgeSecretKeysJSON")
         }
         return keys
     }
@@ -881,7 +890,7 @@ enum ConfigTransforms {
         let json = AppCore.providerAgeSecretKeysJSONAtPath(path.path, &error)
         if let error { throw error }
         guard let keys = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: String] else {
-            throw ConfigTransformsError.bridgeReturnedNil("ProviderAgeSecretKeysJSONAtPath")
+            throw ConfigTransformsError.nilResult("ProviderAgeSecretKeysJSONAtPath")
         }
         return keys
     }
@@ -940,7 +949,7 @@ enum ConfigTransforms {
     ) throws -> String {
         var error: NSError?
         guard let box = AppCore.proxyCatalog(configContent, resourceMapJSON, selectionsJSON, &error) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("ProxyCatalogForIOS")
+            throw error ?? ConfigTransformsError.nilResult("ProxyCatalogForIOS")
         }
         return box.value
     }
@@ -950,7 +959,7 @@ enum ConfigTransforms {
     static func syntaxCatalog(targetProfile: String) throws -> String {
         var error: NSError?
         guard let box = AppCore.syntaxCatalog(targetProfile, &error) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("SyntaxCatalogForIOS")
+            throw error ?? ConfigTransformsError.nilResult("SyntaxCatalogForIOS")
         }
         return box.value
     }
@@ -960,7 +969,7 @@ enum ConfigTransforms {
     static func yamlOutline(original: String) throws -> String {
         var error: NSError?
         guard let box = AppCore.yamlOutline(original, &error) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("YAMLOutlineForIOS")
+            throw error ?? ConfigTransformsError.nilResult("YAMLOutlineForIOS")
         }
         return nativeText(box.value)
     }
@@ -976,7 +985,7 @@ enum ConfigTransforms {
     ) throws -> String {
         var error: NSError?
         guard let box = AppCore.ruleProviderCatalog(configContent, resourceMapJSON, compileRuleSets, &error) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("RuleProviderCatalogForIOS")
+            throw error ?? ConfigTransformsError.nilResult("RuleProviderCatalogForIOS")
         }
         return box.value
     }
@@ -1032,7 +1041,7 @@ enum ConfigTransforms {
             return try finalizedText(box, error)
         }
         guard let box = AppCore.finalize(mergedYAML, mapJSON, &error) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("FinalizeForIOS")
+            throw error ?? ConfigTransformsError.nilResult("FinalizeForIOS")
         }
         return nativeText(box.value)
     }
@@ -1059,7 +1068,7 @@ enum ConfigTransforms {
             return try finalizedText(box, error)
         }
         guard let box = AppCore.finalizeAtPath(path.path, mapJSON, &error) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("FinalizeForIOSAtPath")
+            throw error ?? ConfigTransformsError.nilResult("FinalizeForIOSAtPath")
         }
         return nativeText(box.value)
     }
@@ -1076,9 +1085,9 @@ enum ConfigTransforms {
 
      
     private static func finalizedText(_ box: ClashStringBox?, _ error: NSError?) throws -> String {
-        guard let box else { throw error ?? ConfigTransformsError.bridgeReturnedNil("FinalizeForIOSWithOptions") }
+        guard let box else { throw error ?? ConfigTransformsError.nilResult("FinalizeForIOSWithOptions") }
         guard let text = JSONMembers.string(JSONMembers.rawValues(["text"], in: box.value)["text"]) else {
-            throw ConfigTransformsError.bridgeReturnedNil("FinalizeForIOSWithOptions")
+            throw ConfigTransformsError.nilResult("FinalizeForIOSWithOptions")
         }
         return nativeText(text)
     }
@@ -1177,7 +1186,7 @@ enum ConfigTransforms {
                 box = AppCore.finalizeWithOptions(mergedYAML, mapJSON, optionsJSON, &error)
             }
             guard let box else {
-                throw error ?? ConfigTransformsError.bridgeReturnedNil("FinalizeForIOSWithOptions")
+                throw error ?? ConfigTransformsError.nilResult("FinalizeForIOSWithOptions")
             }
             return try decodePublication(box.value)
         }
@@ -1246,7 +1255,7 @@ enum ConfigTransforms {
     static func pruneNodeLibraries(in directory: URL, keeping path: String) throws {
         var error: NSError?
         guard ClashPruneNodeLibraries(directory.path, path, &error) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("PruneNodeLibraries")
+            throw error ?? ConfigTransformsError.nilResult("PruneNodeLibraries")
         }
     }
 
@@ -1257,7 +1266,7 @@ enum ConfigTransforms {
         var error: NSError?
         let keep = String(decoding: try JSONSerialization.data(withJSONObject: paths.sorted()), as: UTF8.self)
         guard ClashPruneNodeLibrariesKeeping(directory.path, keep, &error) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("PruneNodeLibrariesKeeping")
+            throw error ?? ConfigTransformsError.nilResult("PruneNodeLibrariesKeeping")
         }
     }
 
@@ -1270,7 +1279,7 @@ enum ConfigTransforms {
         var error: NSError?
         let keep = String(decoding: try JSONSerialization.data(withJSONObject: paths.sorted()), as: UTF8.self)
         guard ClashPruneRuleIndexesKeeping(directory.path, keep, &error) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("PruneRuleIndexesKeeping")
+            throw error ?? ConfigTransformsError.nilResult("PruneRuleIndexesKeeping")
         }
     }
 
@@ -1400,7 +1409,7 @@ enum ConfigTransforms {
                                              "geositeCategories"],
                                             in: answer)
         guard let text = JSONMembers.string(members["text"]) else {
-            throw ConfigTransformsError.bridgeReturnedNil("FinalizeForIOSWithOptions")
+            throw ConfigTransformsError.nilResult("FinalizeForIOSWithOptions")
         }
         let preflight: PreflightOutcome
         if let intent = members["intent"] {
@@ -1516,7 +1525,7 @@ enum ConfigTransforms {
         let keysJSON = String(decoding: try JSONSerialization.data(withJSONObject: keys), as: UTF8.self)
         var error: NSError?
         guard let box = PerfLedger.measure("yamlToJSONOmitting", { ClashYamlToJSONOmitting(yaml, keysJSON, &error) }) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("YamlToJSONOmitting")
+            throw error ?? ConfigTransformsError.nilResult("YamlToJSONOmitting")
         }
         let json = nativeText(box.value)
         try checkNesting(json)
@@ -1547,7 +1556,7 @@ enum ConfigTransforms {
             try autoreleasepool {
                 let json = try bridgeJSON("proxies:\n" + piece.joined(separator: "\n") + "\n", caller: #fileID, line: #line)
                 guard let value = JSONMembers.rawValues(["proxies"], in: json)["proxies"], value.utf8.count >= 2 else {
-                    throw ConfigTransformsError.bridgeReturnedNil("YamlToJSON (proxies)")
+                    throw ConfigTransformsError.nilResult("YamlToJSON (proxies)")
                 }
                 let inner = value.utf8.dropFirst().dropLast()
                 guard !inner.isEmpty else { return }
@@ -1683,7 +1692,7 @@ enum ConfigTransforms {
         guard let box = PerfLedger.measure("yamlToJSONOmittingAtPath", {
             ClashYamlToJSONOmittingAtPath(path.path, keysJSON, &error)
         }) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("YamlToJSONOmittingAtPath")
+            throw error ?? ConfigTransformsError.nilResult("YamlToJSONOmittingAtPath")
         }
         let json = nativeText(box.value)
         try checkNesting(json)
@@ -1742,7 +1751,7 @@ enum ConfigTransforms {
 
         var error: NSError?
         guard let box = PerfLedger.measure("yamlToJSON \(caller):\(line)", { ClashYamlToJSON(yaml, &error) }) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("YamlToJSON")
+            throw error ?? ConfigTransformsError.nilResult("YamlToJSON")
         }
          
          
@@ -1953,7 +1962,7 @@ enum ConfigTransforms {
         var error: NSError?
         guard let box = AppCore.yamlToJSONWithOptions(yaml, #"{"validateShape":true}"#, &error) else {
             if let error, (error as Error) is CancellationError { throw CancellationError() }
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("YamlToJSONWithOptions")
+            throw error ?? ConfigTransformsError.nilResult("YamlToJSONWithOptions")
         }
         let members = JSONMembers.rawValues(["document", "documentError", "shapeError"], in: box.value)
         if let shapeError = JSONMembers.string(members["shapeError"]) {
@@ -2114,7 +2123,7 @@ enum ConfigTransforms {
 
         var error: NSError?
         guard let box = PerfLedger.measure("jsonToYAML \(caller):\(line)", { ClashJSONToYaml(json, &error) }) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("JSONToYaml")
+            throw error ?? ConfigTransformsError.nilResult("JSONToYaml")
         }
         let yaml = nativeText(box.value)
         KnownYAML.shared.remember(yaml, for: json)
@@ -2332,7 +2341,7 @@ enum ConfigTransforms {
             appendAPNsFakeIPFilter(to: &root)
         }
         #if os(iOS)
-        dropIPv6FakePoolBesideALoopbackAddress(&root)
+        root = droppingFieldsIOSDoesNotRun(root)
         #endif
         return root
     }
@@ -2342,29 +2351,45 @@ enum ConfigTransforms {
      
      
      
+    static func droppingFieldsIOSDoesNotRun(_ root: OrderedJSON) -> OrderedJSON {
+        var root = root
+        if case let .object(tun)? = root.topLevelValue("tun"), tun.contains(where: { $0.key == "loopback-address" }) {
+            root = root.settingTopLevel("tun", to: .object(tun.filter { $0.key != "loopback-address" }))
+        }
+        if case let .array(listeners)? = root.topLevelValue("listeners") {
+            var changed = false
+            let kept = listeners.map { listener -> OrderedJSON in
+                guard case let .object(fields) = listener, fields.contains(where: { $0.key == "loopback-address" }) else {
+                    return listener
+                }
+                changed = true
+                return .object(fields.filter { $0.key != "loopback-address" })
+            }
+            if changed { root = root.settingTopLevel("listeners", to: .array(kept)) }
+        }
+        if case let .array(rows)? = root.topLevelValue("x-clash-ip-rewrite") {
+            let kept = rows.filter { !isReflectRewrite($0) }
+            if kept.count != rows.count {
+                root = kept.isEmpty ? root.removingTopLevel("x-clash-ip-rewrite")
+                    : root.settingTopLevel("x-clash-ip-rewrite", to: .array(kept))
+            }
+        }
+        return root
+    }
+
      
      
      
-     
-     
-     
-     
-    private static func dropIPv6FakePoolBesideALoopbackAddress(_ root: inout OrderedJSON) {
-        guard case let .array(addresses)? = root.topLevelValue("tun")?.topLevelValue("loopback-address"),
-              addresses.contains(where: { address in
-                  guard case let .string(text) = address else { return false }
-                  var parsed = in_addr()
-                  return inet_pton(AF_INET, String(text.split(separator: "/").first ?? ""), &parsed) == 1
-              }),
-              root.topLevelValue("dns")?.topLevelValue("fake-ip-range6") != nil else { return }
-        root = root.setting(path: ["dns", "fake-ip-range6"], to: nil)
+    static func isReflectRewrite(_ row: OrderedJSON) -> Bool {
+        guard case let .string(text) = row, let equals = text.firstIndex(of: "=") else { return false }
+        return text[text.index(after: equals)...].trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "reflect"
     }
 
      
      
      
     static let kernelDefaultFakeIPFilter = [
-        "dns.msftnsci.com", "www.msftnsci.com", "www.msftconnecttest.com",
+        "dns.msftncsi.com", "www.msftncsi.com", "www.msftconnecttest.com",
     ]
 
      

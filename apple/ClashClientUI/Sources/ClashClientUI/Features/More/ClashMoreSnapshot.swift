@@ -57,6 +57,8 @@ public struct ClashMoreSnapshot: Codable, Equatable, Sendable {
      
      
     public let attention: ClashMoreAttention?
+     
+    public let networkModeEnabled: Bool?
 
     public init(
         onDemandEnabled: Bool = false,
@@ -65,7 +67,8 @@ public struct ClashMoreSnapshot: Codable, Equatable, Sendable {
         showsDeveloperDestination: Bool = false,
         about: ClashAboutSnapshot = ClashAboutSnapshot(),
         overrideCounts: [ClashMoreDestination: Int] = [:],
-        attention: ClashMoreAttention? = nil
+        attention: ClashMoreAttention? = nil,
+        networkModeEnabled: Bool? = nil
     ) {
         self.onDemandEnabled = onDemandEnabled
         self.onDemandRuleCount = max(0, onDemandRuleCount)
@@ -74,6 +77,7 @@ public struct ClashMoreSnapshot: Codable, Equatable, Sendable {
         self.about = about
         self.overrideCounts = overrideCounts.filter { $0.value > 0 }
         self.attention = attention
+        self.networkModeEnabled = networkModeEnabled
     }
 
      
@@ -114,6 +118,12 @@ public struct ClashMoreSnapshot: Codable, Equatable, Sendable {
                     )
                     : "Wi-Fi and cellular rules",
                 badge: onDemandEnabled ? "On" : nil
+            )
+        case .networkMode:
+            return ClashProductDestinationPresentation(
+                title: .copy(destination.title),
+                subtitle: "For example, Direct at home and Rule on the go",
+                badge: networkModeEnabled == true ? "On" : nil
             )
         case .tunnel:
             return ClashProductDestinationPresentation(

@@ -143,7 +143,7 @@ final class ConnectionRuntimeFeed {
          
          
         guard frame.runtimeIdentity == context.route.generationKey else {
-            source.reportDiagnosticGap(reason: "Frame crossed a runtime confirmation boundary")
+            source.reportDiagnosticGap(reason: "Can’t read connections right now")
             return
         }
          
@@ -208,7 +208,7 @@ final class ConnectionRuntimeFeed {
         let receive: (ConnectionTransportEvent) -> Void
         init(receive: @escaping (ConnectionTransportEvent) -> Void) { self.receive = receive }
         func connected() { receive(.connected) }
-        func disconnected(_ message: String?) { receive(.disconnected(message ?? "Connections stream disconnected")) }
+        func disconnected(_ message: String?) { receive(.disconnected(message ?? "Can’t read connections right now")) }
         func writeConnections(_ message: String?) { receive(.snapshot(message ?? "")) }
         func writeConnectionEvents(_ message: String?) { receive(.snapshot(message ?? "")) }
         func writeTraffic(_: String?) {}

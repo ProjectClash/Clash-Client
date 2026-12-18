@@ -427,7 +427,7 @@ struct ConfigurationPageSections: View {
      
      
     static let originalRulesNote: ClashDisplayText =
-        .copy("An original configuration runs its own rules, so rule library changes do not reach it; pick a rule scheme above to use them.")
+        .copy("This profile uses only its own rules. To use your Rule Library, choose a rule scheme above.")
 
     static func detailsTitle(label: String?) -> ClashDisplayText {
         guard let label, !label.trimmingCharacters(in: .whitespaces).isEmpty else { return .copy("Configuration Details") }
@@ -482,12 +482,14 @@ struct ConfigurationPageSections: View {
             running = .verbatim(scheme.displayLabel)
         }
         return ClashNativeNavigationLink {
+             
+             
+             
             ConfigurationSchemePickerPage(state: state, session: session, setUsesOriginal: setUsesOriginal,
                                           libraryChanged: libraryChanged)
+                .equatable()
                  
                 .environment(\.clashProductModalDismiss, nil)
-                 
-                .configurationPushedAlertHost(session)
         } label: {
              
              
@@ -534,7 +536,7 @@ struct ConfigurationPageSections: View {
                  
                 .environment(\.clashProductModalDismiss, nil)
         } label: {
-            valueRow(ConfigurationEditorCopy.title(of: row.section),
+            valueRow(ConfigurationEditorCopy.title(of: row.section, composed: form != .original),
                      value: row.section == .overrideScript ? overrideScriptName
                         : ConfigurationEditorCopy.value(of: row, snifferEnabled: row.section == .sniffer
                         ? ConfigurationEditorCopy.snifferEnabled(in: session) : nil))
@@ -875,7 +877,7 @@ struct ConfigurationPageActions: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Label { Text(clash: .copy("Edit Source")) } icon: { Image(systemName: ClashSymbol.docText.name) }
                         if keepsRules {
-                            Text(clash: .copy("These rules are too many to edit one by one here. They run as written in the configuration's file."))
+                            Text(clash: .copy("Too many rules to edit one by one here. They all still work."))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
@@ -933,7 +935,7 @@ struct ConfigurationPageSearchResults: View {
             Section {
                 ForEach(part.hits) { hit in row(hit, value: nil) }
             } header: {
-                Text(clash: .copy(ConfigurationEditorCopy.title(of: part.section)))
+                Text(clash: .copy(ConfigurationEditorCopy.title(of: part.section, composed: session.isComposed)))
             }
         }
         if !settings.isEmpty {
@@ -941,7 +943,7 @@ struct ConfigurationPageSearchResults: View {
                 ForEach(settings) { hit in
                     row(hit, value: hit.place.map { ClashDisplayText.verbatim($0) }
                         ?? ClashDisplayText.copy(hit.object == .lanShare ? "LAN Proxy Share"
-                                                    : ConfigurationEditorCopy.title(of: hit.section)))
+                                                    : ConfigurationEditorCopy.title(of: hit.section, composed: session.isComposed)))
                 }
             } header: {
                 Text(clash: .copy("Settings"))

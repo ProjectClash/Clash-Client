@@ -131,9 +131,16 @@ final class ExtensionProvider: NSObject {
             remove: { ClashPressureWatch.remove(in: container) },
             after: { delay, work in DispatchQueue.global(qos: .utility).asyncAfter(wallDeadline: .now() + delay, execute: work) })
     }
+     
+     
+     
+    private static let pressureLine = ClashCriticalPressureLine(now: { ProcessInfo.processInfo.systemUptime })
     private static let pressureSource: DispatchSourceMemoryPressure? = pressureWatcher.map { watcher in
         let source = DispatchSource.makeMemoryPressureSource(eventMask: .critical, queue: .global(qos: .utility))
-        source.setEventHandler { watcher.pressured() }
+        source.setEventHandler {
+            watcher.pressured()
+            pressureLine.pressured()
+        }
         source.resume()
         return source
     }
@@ -143,6 +150,41 @@ final class ExtensionProvider: NSObject {
      
      
     var modulesHooks: ModuleTunnelHooks?
+
+     
+     
+     
+     
+     
+     
+    private func sayWhatHoldsMemory() {
+        var zones = malloc_statistics_t()
+        malloc_zone_statistics(nil, &zones)
+        var breakdown = ClashCriticalPressureLine.Breakdown(
+            footprintBytes: ClashMemoryFootprint(), goResidentBytes: nil, goHeapInuseBytes: nil, goStackInuseBytes: nil,
+            mallocInUseBytes: Int64(clamping: zones.size_in_use), modules: nil)
+        if let service = currentService, let data = service.runtimeDiagnosticsJSON().data(using: .utf8),
+           let diagnostics = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            let bytes = { (key: String) in (diagnostics[key] as? NSNumber)?.uint64Value }
+            breakdown.goResidentBytes = bytes("goRuntimeResidentBytes")
+            breakdown.goHeapInuseBytes = bytes("goHeapInuseBytes")
+            breakdown.goStackInuseBytes = bytes("goStackInuseBytes")
+        }
+        let say = { (breakdown: ClashCriticalPressureLine.Breakdown) in
+            ClashLogStore.shared.append(ClashCriticalPressureLine.line(breakdown), stream: .app, level: .warning)
+        }
+        guard let host = modulesHooks as? ModuleEngineHost else { return say(breakdown) }
+        let process = breakdown
+        host.memoryCensus { census in
+            var breakdown = process
+            breakdown.modules = census.map {
+                ClashCriticalPressureLine.Modules(
+                    http1Sessions: $0.sessions.http1, http2Sessions: $0.sessions.http2, neverAskedOn: $0.sessions.neverAskedOn,
+                    bodiesHeld: $0.bodiesHeld, bodyBytesReserved: $0.bodyBytesReserved, scriptEngineUp: $0.scriptEngineUp)
+            }
+            say(breakdown)
+        }
+    }
 #endif
 #if os(iOS) || os(macOS)
      
@@ -163,6 +205,9 @@ final class ExtensionProvider: NSObject {
     private var startRecorded = false
      
     private let reloadRecordLock = NSLock()
+     
+     
+    private let selectionQueue = DispatchQueue(label: "clash.extension.checked-selection")
      
      
      
@@ -322,6 +367,97 @@ final class ExtensionProvider: NSObject {
             return false
         }
     }
+#if os(iOS)
+     
+
+     
+     
+     
+    private var networkModeTunnel: NetworkModeTunnel {
+        networkModeLock.lock()
+        defer { networkModeLock.unlock() }
+        if let madeNetworkModeTunnel { return madeNetworkModeTunnel }
+        let made = makeNetworkModeTunnel()
+        madeNetworkModeTunnel = made
+        return made
+    }
+    private let networkModeLock = NSLock()
+    private var madeNetworkModeTunnel: NetworkModeTunnel?
+
+    private func makeNetworkModeTunnel() -> NetworkModeTunnel {
+        let container = ClashAppIdentifiers.appGroupContainer
+        let state = container?.appendingPathComponent(NetworkModeState.file)
+        return NetworkModeTunnel(.init(
+            rules: { NetworkModeHome.rules() },
+            chosen: { ClashTunnelOutboundMode.chosen(in: UserDefaults(suiteName: appGroupID), cardsAt: container) },
+            chosenByNetwork: {
+                container.map { ClashWidgetMailboxStore(root: $0).readModeChoice()?.byNetwork == true } ?? false
+            },
+            keep: { mode in
+                guard let container, let mode = ClashWidgetMode(rawValue: mode) else { return }
+                try? ClashWidgetMailboxStore(root: container)
+                    .writeModeChoice(ClashWidgetModeChoice(mode: mode, at: Date(), byNetwork: true))
+            },
+            wifiName: { await Self.currentWiFiName(within: 1) },
+            wait: { seconds in try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)) },
+            runningMode: { [weak self] in self?.currentService?.mode() },
+            setMode: { [weak self] mode in
+                guard let self, let service = self.currentService else { return false }
+                let before = service.mode()
+                do { try service.setMode(mode) } catch { return false }
+                if let defaults = UserDefaults(suiteName: appGroupID),
+                   ClashConnectionsOnSwitch.closesAfterModeSwitch(
+                       from: before, to: mode, settingIsOn: ClashConnectionsOnSwitch.isOn(in: defaults)) {
+                    ClashCloseAllConnections()
+                }
+                self.widgetMailbox.modeSwitched()
+                return true
+            },
+            globalHasANode: { TunnelGlobalReading.exit().map { $0 == .proxy } },
+            readState: { NetworkModeHome.state(in: container) },
+            writeState: { new in
+                guard let state else { return }
+                guard let new, let data = try? JSONEncoder().encode(new) else {
+                    try? FileManager.default.removeItem(at: state)
+                    return
+                }
+                try? FileManager.default.createDirectory(at: state.deletingLastPathComponent(),
+                                                         withIntermediateDirectories: true)
+                try? data.write(to: state, options: .atomic)
+            },
+            log: { ClashLogStore.shared.append($0, stream: .app, level: .info) }
+        ))
+    }
+
+     
+    private func networkModePathKind() -> NetworkModePathKind {
+        pathLock.lock()
+        defer { pathLock.unlock() }
+        return NetworkModePathKind(ready: defaultPathIsSatisfied, interfaceType: defaultInterfaceType)
+    }
+
+     
+     
+    private static func currentWiFiName(within seconds: Double) async -> String? {
+        final class Once: @unchecked Sendable {
+            private let lock = NSLock()
+            private var continuation: CheckedContinuation<String?, Never>?
+            init(_ continuation: CheckedContinuation<String?, Never>) { self.continuation = continuation }
+            func finish(_ name: String?) {
+                lock.lock()
+                let waiting = continuation
+                continuation = nil
+                lock.unlock()
+                waiting?.resume(returning: name)
+            }
+        }
+        return await withCheckedContinuation { continuation in
+            let once = Once(continuation)
+            NEHotspotNetwork.fetchCurrent { once.finish($0?.ssid) }
+            DispatchQueue.global().asyncAfter(deadline: .now() + seconds) { once.finish(nil) }
+        }
+    }
+#endif
     private var currentPacketFlowBridge: PacketFlowBridge? { withStateLock { packetFlowBridge } }
     private var defaultInterfaceIndex: UInt32 = 0
     private var defaultInterfaceName = ""
@@ -434,6 +570,10 @@ final class ExtensionProvider: NSObject {
              
              
             if identityChanged { ClashSetNetworkIdentity(identity.kind, identity.routers, "", "", "") }
+#if os(iOS)
+             
+            networkModeTunnel.pathChanged(to: NetworkModePathKind(ready: snapshot.isReady, interfaceType: snapshot.interfaceType))
+#endif
             followPhysicalPath(correction, flap: flap, followsPath: followsPath, interfaceName: snapshot.interfaceName,
                                generation: settingsGeneration)
 #if os(iOS) || os(macOS)
@@ -1361,6 +1501,10 @@ final class ExtensionProvider: NSObject {
         )
         startupMemorySampler.mark("config-read", token: samplingToken)
         try await waitForPhysicalPath(pathGeneration)
+#if os(iOS)
+         
+        await networkModeTunnel.starting(on: networkModePathKind())
+#endif
         let gateElapsedMilliseconds =
             (DispatchTime.now().uptimeNanoseconds - gateStartedAt) / 1_000_000
         log.info("physical path gate ready after \(gateElapsedMilliseconds, privacy: .public) ms; Core start permitted")
@@ -1381,6 +1525,9 @@ final class ExtensionProvider: NSObject {
             service, container: container, stored: storedConfiguration, yaml: yaml,
             userInitiated: userInitiated
         )
+#if os(iOS)
+        networkModeTunnel.coreStarted(on: networkModePathKind())
+#endif
         startupMemorySampler.mark("core-started", token: samplingToken)
          
          
@@ -1504,6 +1651,12 @@ final class ExtensionProvider: NSObject {
 #endif
                 return .init(profileID: loaded.profileID, revision: loaded.revision, yaml: text, recovered: true)
             },
+             
+             
+             
+             
+             
+            willStart: { candidate in service.setSelectionProfile(candidate?.profileID ?? "") },
             start: { yaml in
                 enteredTheCore = true
                  
@@ -1775,6 +1928,7 @@ final class ExtensionProvider: NSObject {
                                         stream: .app, level: .warning)
         }
         Self.pressureWatcher?.started()
+        Self.pressureLine.speak { [weak self] in self?.sayWhatHoldsMemory() }
         _ = Self.pressureSource
 #endif
     }
@@ -1785,6 +1939,7 @@ final class ExtensionProvider: NSObject {
     private func disarmPressureWatch(cleanStop: Bool) {
 #if os(iOS) || os(macOS)
         Self.pressureWatcher?.stopped()
+        Self.pressureLine.speak(with: nil)
         if cleanStop, let container = ClashAppIdentifiers.appGroupContainer {
             ClashPreviousRunEnd.remove(in: container)
              
@@ -1834,6 +1989,9 @@ final class ExtensionProvider: NSObject {
          
          
         stopPathMonitor()
+#if os(iOS)
+        networkModeTunnel.stopped()
+#endif
 #if os(macOS)
         stopRouteTableWatch()
 #endif
@@ -1965,7 +2123,7 @@ final class ExtensionProvider: NSObject {
                 "schemaVersion": ClashCommandSchemaVersion,
                 "minSchemaVersion": ClashCommandSchemaMinVersion,
                 "coreVersion": ClashVersion(),
-                "capabilities": ["stun-v1", ProviderReloadEnvelope.capability]
+                "capabilities": ["stun-v1", ProviderReloadEnvelope.capability, ExpectedConfigurationGate.capability]
             ])
         case "remoteControl":
              
@@ -2127,6 +2285,16 @@ final class ExtensionProvider: NSObject {
             guard currentService != nil else { return appError("Not connected", english: "service not running") }
             return Data(ClashRuleProvidersJSON().utf8)
         case "logs": return Data(ClashRecentLogsJSON().utf8)
+#if os(iOS)
+         
+        case "networkModeSettingsChanged":
+            networkModeTunnel.pathChanged(to: networkModePathKind())
+            return okJSON()
+         
+        case "networkModeNodePicked":
+            networkModeTunnel.nodePicked()
+            return okJSON()
+#endif
         case "setMode":
             guard let mode = req["mode"] as? String else { return refusedRequest("missing mode") }
             do {
@@ -2150,6 +2318,11 @@ final class ExtensionProvider: NSObject {
         case "select":
             guard let group = req["group"] as? String, let name = req["name"] as? String
             else { return refusedRequest("missing group/name") }
+             
+             
+            if let expect = ExpectedConfigurationGate.expect(in: req) {
+                return await madeWhileItRuns(expect) { error in _ = ClashSelectProxy(group, name, &error) }
+            }
             var selectErr: NSError?
             ClashSelectProxy(group, name, &selectErr)
             if let selectErr { return jsonError(selectErr.localizedDescription) }
@@ -2159,10 +2332,19 @@ final class ExtensionProvider: NSObject {
          
         case "unfix":
             guard let group = req["group"] as? String else { return refusedRequest("missing group") }
+            if let expect = ExpectedConfigurationGate.expect(in: req) {
+                return await madeWhileItRuns(expect) { error in _ = ClashUnfixProxy(group, &error) }
+            }
             var unfixErr: NSError?
             ClashUnfixProxy(group, &unfixErr)
             if let unfixErr { return jsonError(unfixErr.localizedDescription) }
             return okJSON()
+         
+         
+        case "whatRuns":
+            reloadRecordLock.lock()
+            defer { reloadRecordLock.unlock() }
+            return ExpectedConfigurationGate.whatRuns(stopped: withStateLock { tunnelStopped }, settling: startSettling, running: withStateLock { runningConfiguration })
         case "urltest":
             guard let name = req["name"] as? String else { return refusedRequest("missing name") }
             let delay = ClashURLTest(name, req["url"] as? String ?? "")
@@ -2247,6 +2429,41 @@ final class ExtensionProvider: NSObject {
 #endif
 
     private func okJSON() -> Data { Data("{\"ok\":true}".utf8) }
+
+     
+     
+     
+     
+     
+    private func madeWhileItRuns(_ expect: ExpectedConfigurationGate.Revision,
+                                 _ call: @escaping (inout NSError?) -> Void) async -> Data {
+        await withCheckedContinuation { continuation in
+            selectionQueue.async { [self] in
+                continuation.resume(returning: madeUnderTheReloadLock(expect, call))
+            }
+        }
+    }
+
+     
+     
+     
+     
+    private func madeUnderTheReloadLock(_ expect: ExpectedConfigurationGate.Revision,
+                                        _ call: (inout NSError?) -> Void) -> Data {
+        reloadRecordLock.lock()
+        defer { reloadRecordLock.unlock() }
+        let running = startSettling ? nil : withStateLock { runningConfiguration }
+        guard ExpectedConfigurationGate.admits(running: running, expect: expect) else {
+            ClashLogStore.shared.append(
+                #"selection not made: made for \#(expect.profileID)/\#(expect.revision), running \#(running.map { "\($0.profileID)/\($0.revision)" } ?? "none")"#,
+                stream: .app, level: .warning)
+            return ExpectedConfigurationGate.anotherRuns(running)
+        }
+        var error: NSError?
+        call(&error)
+        if let error { return jsonError(error.localizedDescription) }
+        return ExpectedConfigurationGate.made
+    }
     private func jsonObject(_ object: [String: Any]) -> Data {
         (try? JSONSerialization.data(withJSONObject: object)) ?? refusedRequest("encode response")
     }
@@ -2284,6 +2501,8 @@ final class ExtensionProvider: NSObject {
      
      
 #if os(tvOS)
+     
+     
      
      
      
@@ -2381,54 +2600,24 @@ final class ExtensionProvider: NSObject {
         let report = ClashTVPickRecord.run(
             entries, summaryJSON: ClashProxiesSummaryJSON(), everything: everything,
             send: { action in
-                var error: NSError?
-                switch action.kind {
-                case .select, .unfix:
-                    self.reloadRecordLock.lock()
-                    defer { self.reloadRecordLock.unlock() }
-                    guard runs() else { return .notRunning }
-                    guard stillRecorded(action) else { return .changed }
-                    if action.kind == .unfix {
-                        _ = ClashUnfixProxy(action.group, &error)
-                    } else {
-                        _ = ClashSelectProxy(action.group, action.member, &error)
-                    }
-                case .selectOutsideLock:
-                    self.reloadRecordLock.lock()
-                    let ready = runs(), unchanged = stillRecorded(action)
-                    self.reloadRecordLock.unlock()
-                    guard ready else { return .notRunning }
-                    guard unchanged else { return .changed }
-                    _ = ClashSelectProxy(action.group, action.member, &error)
-                    self.reloadRecordLock.lock()
-                    let after = runs()
-                     
-                     
-                    let correction = after
-                        ? ClashTVPickRecord.correction(
-                            for: action, in: ClashTVPickRecord.read(from: UserDefaults(suiteName: appGroupID)), profile: profileID)
-                        : nil
-                    self.reloadRecordLock.unlock()
-                    guard after else {
-                        ClashLogStore.shared.append("tv pick may have landed on the next configuration group=\(action.group)",
-                                                    stream: .app, level: .warning)
-                        return .notRunning
-                    }
-                    if let correction {
-                        var again: NSError?
-                        if correction.kind == .unfix {
-                            _ = ClashUnfixProxy(correction.group, &again)
-                        } else {
-                            _ = ClashSelectProxy(correction.group, correction.member, &again)
-                        }
-                        ClashLogStore.shared.append(
-                            "tv pick gave way to a newer one group=\(correction.group) member=\(correction.member ?? "(release)")"
-                                + (again.map { " error=\($0.localizedDescription)" } ?? ""),
-                            stream: .app)
-                        return .changed
-                    }
-                }
-                return error.map { .refused($0.localizedDescription) } ?? .taken
+                ClashTVPickRecord.send(
+                    action, under: self.reloadRecordLock, runs: runs, stillRecorded: stillRecorded,
+                    recordNow: { ClashTVPickRecord.read(from: UserDefaults(suiteName: appGroupID)) }, profile: profileID,
+                    core: ClashTVPickRecord.Core(
+                        notRunning: ClashProfileChangedPrefix,
+                        select: { group, member in
+                            var error: NSError?
+                            _ = ClashSelectProxyInProfile(profileID, group, member, &error)
+                            return error
+                        },
+                        unfix: { group in
+                            var error: NSError?
+                            _ = ClashUnfixProxyInProfile(profileID, group, &error)
+                            return error
+                        }),
+                    log: { line, warning in
+                        ClashLogStore.shared.append(line, stream: .app, level: warning ? .warning : .info)
+                    })
             })
         for skip in report.skipped {
             ClashLogStore.shared.append("tv pick not restored  group=\(skip.group) member=\(skip.member ?? "(release)") why=\(skip.why)",
@@ -2497,6 +2686,10 @@ final class ExtensionProvider: NSObject {
              
              
             let defaults = UserDefaults(suiteName: appGroupID)
+            service.setSelectionProfile(stored.profileID)  
+#if os(iOS)
+            networkModeTunnel.reloadStarting()
+#endif
              
              
             ClashSetAllowLanPermitted(LocalNetworkPermission.isPermitted(UserDefaults(suiteName: appGroupID)))
@@ -2508,6 +2701,9 @@ final class ExtensionProvider: NSObject {
                 message: outcome?.message ?? "clash: ReloadClassified returned nothing"
             )
             self.recordReload(verdict, requested: requested)
+#if os(iOS)
+            networkModeTunnel.reloadEnded()
+#endif
 #if os(tvOS)
              
             if verdict.errorClass.isEmpty || verdict.errorClass == ClashCoreOutcomeCommitted {
@@ -2909,15 +3105,14 @@ extension ExtensionProvider: ClashPlatformInterfaceProtocol {
          
          
          
-         
-         
+        #if os(iOS)
+        let loopback4: [NEIPv4Route] = []
+        let loopback6: [NEIPv6Route] = []
+        #else
         let loopback4 = options.getInet4LoopbackAddress().map(collectV4Routes) ?? []
         let loopback6 = options.getInet6LoopbackAddress().map(collectV6Routes) ?? []
-        #if os(iOS)
-        let loopbackConfigured = !v4Addr.isEmpty && !loopback4.isEmpty
-        #else
-        let loopbackConfigured = false
         #endif
+        let loopbackConfigured = false
         let splitTable = ClashTunnelRouteShaping.usesSplitTable(
             strictRoute: options.getStrictRoute(), enforceRoutes: enforceRoutes,
             loopbackConfigured: loopbackConfigured, switches: routeShapeSwitches

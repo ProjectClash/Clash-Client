@@ -89,6 +89,10 @@ public enum ClashProxiesCommand: Codable, Equatable, Sendable {
     case inspectMember(name: String)
      
      
+     
+    case signIn(node: String)
+     
+     
     case runNodeScript(id: String, node: String)
     case setDisplayPreferences(ClashProxiesDisplayPreferences)
      
@@ -300,14 +304,14 @@ extension AppleClientActionError: LocalizedError {
             case .requiresConnection:
                 "Connect Clash before using this action."
             case .permissionDenied:
-                "This action needs system permission."
+                "Allow this in the system settings first."
             case .busy:
                 "Another operation is already in progress."
             }
         case .failed(let failure):
             failure.message
         case .adapterFailure(_, let sentence):
-            sentence.isEmpty ? "The system action could not be completed." : sentence
+            sentence.isEmpty ? "That didn’t work. Try again." : sentence
         }
     }
 }

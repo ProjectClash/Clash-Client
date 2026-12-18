@@ -135,7 +135,7 @@ struct BackupRestoreView: View {
                         }
                     }
                 } else if icloudChecked {
-                    Text("iCloud unavailable — sign in to iCloud and enable iCloud Drive for Clash.")
+                    Text("Sign in to iCloud, then turn on iCloud Drive for Clash.")
                         .font(ClashPlatformLayout.pageUsesSystemSettingsIdiom ? ClashMacSettingsType.value : .caption)
                         .foregroundStyle(.secondary)
                 } else {
@@ -181,10 +181,10 @@ struct BackupRestoreView: View {
                 Text("Local")
             } footer: {
                 VStack(alignment: .leading, spacing: ClashTheme.Spacing.tight) {
-                    Text("This file carries your credentials so a restore works straight away. Treat it as private.")
+                    Text("This file contains your passwords. Don’t share it.")
                      
                      
-                    Text("Restoring this backup with an earlier version of Clash brings back nodes removed from configurations.")
+                    Text("If you restore this backup with an older version of Clash, nodes you removed come back.")
                 }
             }
 
@@ -273,7 +273,7 @@ struct BackupRestoreView: View {
          
          
          
-        Text("When on, this device uploads its own copy for Apple TV to restore; devices do not sync with each other.")
+        Text("When this is on, your profiles on this device are available on Apple TV. Your devices don’t sync with each other.")
         autoBackupOutcomeLine
         if !autoBackup.leftOutProfiles.isEmpty {
             Text(clash: .format(
@@ -293,7 +293,7 @@ struct BackupRestoreView: View {
         case .waitingForNetwork?:
             Text("Waiting for the network")
         case .waitingForServer?:
-            Text("iCloud asked to wait; trying again shortly")
+            Text("iCloud is busy. Trying again soon")
         case .noAccount?:
             Text("Sign in to iCloud to sync to Apple TV.")
         case .storageFull?:
@@ -535,7 +535,7 @@ struct BackupRestoreView: View {
         Task {
             do {
                 try await Task.detached { try store.resolveConflict(entry) }.value
-                status = .init(.copy("Kept selected iCloud conflict copy"), .warning)
+                status = .init(.copy("Kept the copy you chose"), .warning)
             } catch {
                 status = .failure("iCloud failed: %@", error, locale: locale)
             }
@@ -624,7 +624,7 @@ struct BackupRestoreView: View {
                     object: nil
                 )
             } catch {
-                status = .failure("Restore failed; local data was rolled back: %@", error, locale: locale)
+                status = .failure("Not restored. The data on this device hasn’t changed: %@", error, locale: locale)
             }
         }
     }
@@ -751,12 +751,12 @@ private struct BackupRestorePreviewSheet: View {
 
         Section("Security") {
             ClashStatusMessage(
-                text: .copy("This file carries your credentials so a restore works straight away. Treat it as private."),
+                text: .copy("This file contains your passwords. Don’t share it."),
                 kind: .information
             )
             if preview.omittedRemoteSourceCount > 0 {
                 ClashStatusMessage(
-                    text: .format("%@ profile URL(s) were excluded. Their cached sources restore as local profiles.", [String(preview.omittedRemoteSourceCount)]),
+                    text: .format("Profile links not included: %@. After a restore, these profiles still work but no longer update.", [String(preview.omittedRemoteSourceCount)]),
                     kind: .information
                 )
                 .accessibilityIdentifier("backup.preview.omitted-remote")
@@ -764,7 +764,7 @@ private struct BackupRestorePreviewSheet: View {
             if preview.rebindRequiredProviderCount > 0 {
                 ClashStatusMessage(
                     text: .format(
-                        "%@ provider source(s) were excluded. Those groups and rules stay empty until you point them at a source again.",
+                        "Other links not included: %@. After a restore, add them again to use those nodes and rules.",
                         [String(preview.rebindRequiredProviderCount)]
                     ),
                     kind: .warning
@@ -805,11 +805,11 @@ private struct BackupRestorePreviewSheet: View {
             }
             if preview.removedCount > 0 {
                 ClashStatusMessage(
-                    text: .format("Restoring will remove %@ local profile(s); if it cannot finish, Clash keeps your current data.", [String(preview.removedCount)]),
+                    text: .format("Profiles that will be removed from this device: %@. If the restore doesn’t finish, nothing changes.", [String(preview.removedCount)]),
                     kind: .warning
                 )
             } else {
-                Text("Clash replaces your data only after everything is ready; if the restore fails, your current data stays in place.")
+                Text("Your data is replaced only if the restore succeeds.")
                     .font(ClashPlatformLayout.pageUsesSystemSettingsIdiom ? ClashMacSettingsType.value : .caption)
                     .foregroundStyle(.secondary)
             }
@@ -943,7 +943,7 @@ extension BackupArchive.BackupError: ClashAuthoredError {
         switch self {
         case .incompleteProfiles(let labels):
             return .format(
-                "%@ could not be backed up completely: a saved credential is missing. Re-enter it, then back up again.",
+                "%@ wasn’t fully backed up because a saved password is missing. Enter it again, then back up.",
                 [labels.joined(separator: ", ")]
             )
         default:

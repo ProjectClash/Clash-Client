@@ -152,7 +152,7 @@ struct ClashMacTunnelSettingsView: View {
     @ViewBuilder
     private func moduleNote(_ key: ModuleDeviceSettingKey) -> some View {
         if let set = moduleSets[key] {
-            Text(clash: .format("Module “%@” sets “%@”, which runs over this.",
+            Text(clash: .format("The module “%@” sets this to “%@”, so that’s what is used.",
                                [set.module, ClashCopy.string(for: .copy(set.isOn ? "On" : "Off"), locale: locale)]))
                 .accessibilityIdentifier("tunnel.module-note.\(key.rawValue)")
         }

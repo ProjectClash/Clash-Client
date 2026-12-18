@@ -845,6 +845,9 @@ struct ClashActivityMacFilterBar: View {
     let total: Int
     @Binding var keywords: Set<String>
      
+     
+    @Binding var chosen: Set<String>
+     
     var nodeSourceLabels: [String: String] = [:]
     @Environment(\.locale) private var locale
 
@@ -882,9 +885,11 @@ struct ClashActivityMacFilterBar: View {
                         word(
                             Text("All"), count: total,
                             traffic: (outbounds.reduce(0) { $0 &+ $1.download }, outbounds.reduce(0) { $0 &+ $1.upload }),
-                            on: keywords.isDisjoint(with: names)
+                            on: Self.allIsOn(keywords: keywords, chosen: chosen, listed: names)
                         ) {
-                            keywords.subtract(names)
+                            let next = Self.choosing(nil, keywords: keywords, chosen: chosen, listed: names)
+                            keywords = next.keywords
+                            chosen = next.chosen
                         }
                         ForEach(outbounds) { outbound in
                             word(
@@ -894,8 +899,9 @@ struct ClashActivityMacFilterBar: View {
                                 on: keywords.contains(outbound.id)
                             ) {
                                 let wasOn = keywords.contains(outbound.id)
-                                keywords.subtract(names)
-                                if !wasOn { keywords.insert(outbound.id) }
+                                let next = Self.choosing(wasOn ? nil : outbound.id, keywords: keywords, chosen: chosen, listed: names)
+                                keywords = next.keywords
+                                chosen = next.chosen
                             }
                             .help(Text(verbatim: outbound.chains.sorted().joined(separator: "\n")))
                         }
@@ -934,6 +940,31 @@ struct ClashActivityMacFilterBar: View {
             }
         }
         .buttonStyle(ClashActivityFilterWordStyle(isOn: on))
+    }
+}
+
+extension ClashActivityMacFilterBar {
+     
+    static func outbounds(_ summaries: [ClashActivityChainSummary]) -> Set<String> {
+        Set(summaries.compactMap(\.chains.first))
+    }
+
+     
+     
+     
+     
+    static func allIsOn(keywords: Set<String>, chosen: Set<String>, listed: Set<String>) -> Bool {
+        keywords.isDisjoint(with: chosen.union(listed))
+    }
+
+     
+     
+     
+    static func choosing(
+        _ outbound: String?, keywords: Set<String>, chosen: Set<String>, listed: Set<String>
+    ) -> (keywords: Set<String>, chosen: Set<String>) {
+        (ClashActivityProjection.choosing(outbound, in: keywords, among: chosen.union(listed)),
+         outbound.map { [$0] } ?? [])
     }
 }
 

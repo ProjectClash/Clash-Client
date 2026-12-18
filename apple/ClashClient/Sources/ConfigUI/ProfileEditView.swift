@@ -268,6 +268,7 @@ struct ProfileEditView: View {
     @StateObject private var dismiss = ClashDismissHandle()
     @Environment(\.clashInsideProductModalPresentation)
     private var insideProductModal
+    @Environment(\.locale) private var locale
 
     private let savesIndependentSource: Bool
     private let editorTitle: String
@@ -298,10 +299,9 @@ struct ProfileEditView: View {
     @State private var showsRestoredDraft: Bool
     @State private var importedResourceFiles: [ExternalResourceImportFile] = []
     @State private var showsFileImporter = false
-    @State private var errorMessage = ""
-    @State private var diagnostic: CodeEditorDiagnostic?
      
-    @State private var errorWords: String?
+    @State private var errorText: ClashDisplayText?
+    @State private var diagnostic: CodeEditorDiagnostic?
     @State private var asksAboutAutoUpdate = false
     @State private var asksAboutUnsaved = false
      
@@ -491,7 +491,7 @@ struct ProfileEditView: View {
                 } else if hadRawSource || !rawText.isEmpty {
                     VStack(spacing: 0) {
                         if savesIndependentSource {
-                            Text("Changing nodes, groups or rules here makes this profile independent of source updates.")
+                            Text("If you change nodes, groups, or rules here, this profile stops updating with its link.")
                                 .font(.caption).foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.horizontal, ClashTheme.Spacing.standard)
@@ -592,6 +592,8 @@ struct ProfileEditView: View {
                             rawText = originalRawText
                             SourceEditDrafts.shared.clear(key: draftKey)
                             showsRestoredDraft = false
+                            errorText = nil
+                            diagnostic = nil
                         }
                         .font(.subheadline)
                         .accessibilityIdentifier("profile.edit.restored.discard")
@@ -605,9 +607,8 @@ struct ProfileEditView: View {
                     key: draftKey, fingerprint: originalFingerprint, original: originalRawText, text: text)
             }
             .safeAreaInset(edge: .bottom) {
-                if !errorMessage.isEmpty {
-                    ClashStatusMessage(text: errorWords.map { .format(errorMessage, [$0]) } ?? .copy(errorMessage),
-                                       kind: .error)
+                if let errorText {
+                    ClashStatusMessage(text: errorText, kind: .error)
                         .padding(.horizontal, ClashTheme.Spacing.standard)
                         .padding(.bottom, ClashTheme.Spacing.compact)
                 }
@@ -760,8 +761,7 @@ struct ProfileEditView: View {
                 ConfigTransforms.invalidDomainSites(in: text, runtimeProfile: runtimeProfile)
             }).value, !sites.isEmpty
         {
-            errorMessage = Self.invalidDomainMessage(sites)
-            errorWords = nil
+            errorText = .verbatim(Self.invalidDomainMessage(sites, locale: locale))
             diagnostic = nil
             return false
         }
@@ -805,7 +805,11 @@ struct ProfileEditView: View {
      
      
      
-    private static func invalidDomainMessage(_ sites: [InvalidDomainSite]) -> String {
+     
+     
+     
+     
+    private static func invalidDomainMessage(_ sites: [InvalidDomainSite], locale: Locale) -> String {
         let lines = sites.prefix(8).map { site -> String in
             let place: String
             switch site.locator {
@@ -823,14 +827,16 @@ struct ProfileEditView: View {
             case .emptySegment: why = "an empty label"
             case .other: why = "the core refuses this pattern"
             }
-            return "\(place) “\(site.entry)” — \(why)"
+            return ClashCopy.format("%@ “%@” — %@", locale: locale, place, site.entry, ClashCopy.string(why, locale: locale))
         }
-        let more = sites.count > 8 ? "\n… and \(sites.count - 8) more" : ""
+        let more = sites.count > 8
+            ? "\n" + ClashCopy.format("… and %@ more", locale: locale, ClashCopy.count(sites.count - 8, locale: locale))
+            : ""
          
          
          
          
-        let heading = "The core will refuse this configuration:"
+        let heading = ClashCopy.string("The core will refuse this configuration:", locale: locale)
         return ([heading] + lines).joined(separator: "\n") + more
     }
 
@@ -901,8 +907,7 @@ struct ProfileEditView: View {
                         $0.fileName != yamlURL.lastPathComponent
                     }
                     diagnostic = nil
-                    errorMessage = ""
-                    errorWords = nil
+                    errorText = nil
                 } catch {
                     guard generation == importGeneration else { return }
                      
@@ -916,8 +921,7 @@ struct ProfileEditView: View {
 
     private func show(_ failure: EditFailure) {
         diagnostic = failure.diagnostic
-        errorMessage = failure.message
-        errorWords = failure.words
+        errorText = failure.words.map { .format(failure.message, [$0]) } ?? .copy(failure.message)
     }
 
      
@@ -934,10 +938,10 @@ struct ProfileEditView: View {
      
      
     static let markedYAMLMessage =
-        "This is not valid YAML. Check the line the editor marked and the lines below it, then save again."
+        "Something is written wrong. Check the marked line and the few below it, then save again."
      
      
-    static let unmarkedYAMLMessage = "This is not valid YAML: %@"
+    static let unmarkedYAMLMessage = "Something is written wrong: %@"
 
      
      

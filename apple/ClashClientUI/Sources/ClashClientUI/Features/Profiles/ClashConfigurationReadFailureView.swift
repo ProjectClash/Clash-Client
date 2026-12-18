@@ -10,7 +10,7 @@ import SwiftUI
  
 public struct ClashConfigurationReadFailureView: View {
      
-    public static let title: ClashDisplayText = .copy("Couldn’t Read Your Configurations")
+    public static let title: ClashDisplayText = .copy("Can’t Open Your Profiles")
 
     private let reason: ClashDisplayText
     private let retry: () -> Void

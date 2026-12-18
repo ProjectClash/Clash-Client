@@ -19,22 +19,22 @@ enum NETimeoutError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .nePreferencesTimeout, .extensionMessageTimeout:
-            return "The system VPN service isn’t responding. Please try again in a moment, or restart your device."
+            return "Your device’s VPN isn’t responding. Wait a moment and try again, or restart your device."
         }
     }
 }
 
 enum VPNDisconnectErrorPresentation {
     static let noNetworkMessage =
-        "No network is available. Restore Wi-Fi or cellular data and try again."
+        "You’re not connected to a network. Connect to one, then try again."
     static let genericStartFailureMessage =
-        "The VPN could not start. Check the configuration and try again."
+        "Couldn’t connect. Try again."
     static let genericDisconnectMessage =
-        "The VPN disconnected because the system reported an error."
+        "Clash ran into a problem and disconnected. Connect again."
     static let providerDisconnectMessage =
-        "The VPN disconnected because the tunnel provider reported an error."
+        "Clash ran into a problem and disconnected. Connect again."
     static let genericReportMessage =
-        "The VPN operation failed. Review the app and system status for details."
+        "That didn’t work. Try again."
      
      
      
@@ -60,34 +60,34 @@ enum VPNDisconnectErrorPresentation {
     }
 
     private static let connectionMessages: [Int: String] = [
-        1: "The VPN disconnected after the device slept for an extended period.",
+        1: "Disconnected because the device was asleep for a long time. Connect again.",
         2: noNetworkMessage,
-        3: "The VPN disconnected after an unrecoverable network change.",
-        4: "The VPN could not connect because its configuration is invalid.",
-        5: "The VPN server address could not be resolved.",
-        6: "The VPN server did not respond.",
-        7: "The VPN server is unavailable.",
-        8: "VPN authentication failed.",
-        9: "The VPN client certificate is invalid.",
-        10: "The VPN client certificate is not valid yet.",
-        11: "The VPN client certificate has expired.",
-        12: "The VPN tunnel provider stopped unexpectedly.",
-        13: "The VPN configuration could not be found.",
-        14: "The VPN tunnel provider is unavailable or needs an update.",
-        15: "VPN protocol negotiation failed.",
-        16: "The VPN server disconnected.",
-        17: "The VPN server certificate is invalid.",
-        18: "The VPN server certificate is not valid yet.",
-        19: "The VPN server certificate has expired.",
+        3: "Disconnected because your network changed. Connect again.",
+        4: "The VPN profile can’t be used. Reset it, then connect again.",
+        5: "The VPN server isn’t responding. Try again later.",
+        6: "The VPN server isn’t responding. Try again later.",
+        7: "The VPN server isn’t responding. Try again later.",
+        8: "The VPN user name or password is wrong.",
+        9: "The VPN certificate can’t be used.",
+        10: "The VPN certificate can’t be used.",
+        11: "The VPN certificate can’t be used.",
+        12: "Clash ran into a problem and disconnected. Connect again.",
+        13: "The VPN profile can’t be used. Reset it, then connect again.",
+        14: "Update or reinstall Clash, then try again.",
+        15: "Couldn’t connect. Try again.",
+        16: "The VPN server isn’t responding. Try again later.",
+        17: "The VPN certificate can’t be used.",
+        18: "The VPN certificate can’t be used.",
+        19: "The VPN certificate can’t be used.",
     ]
 
     private static let configurationMessages: [Int: String] = [
-        1: "The VPN configuration is invalid.",
-        2: "The VPN configuration is disabled.",
-        3: "The VPN connection failed.",
-        4: "The VPN configuration is stale. Reload it and try again.",
-        5: "The VPN configuration could not be read or saved.",
-        6: "The VPN configuration failed for an unknown reason.",
+        1: "The VPN profile can’t be used. Reset it, then connect again.",
+        2: "Clash’s VPN is turned off. Turn it on in your system settings.",
+        3: "Couldn’t connect. Try again.",
+        4: "Couldn’t connect. Try again.",
+        5: "That didn’t work. Try again.",
+        6: "That didn’t work. Try again.",
     ]
 
     private static let safeReportMessages: Set<String> = Set(
@@ -416,13 +416,13 @@ enum AppConfigurationPreflight {
     ) throws -> PlatformConfigIntent {
         guard let container = container ?? AppCoreSetup.applicationContainer else {
             throw NSError(domain: "ClashClient.Configuration", code: 1,
-                          userInfo: [NSLocalizedDescriptionKey: "App Group container unavailable"])
+                          userInfo: [NSLocalizedDescriptionKey: "Clash can’t open its saved data. Quit Clash and open it again"])
         }
         return try AppCoreSetup.withConfiguration(container: container, settings: settings) {
             var error: NSError?
             guard let box = AppCore.platformConfigIntentJSON(configContent, &error) else {
                 throw error ?? NSError(domain: "ClashClient.Configuration", code: 3,
-                    userInfo: [NSLocalizedDescriptionKey: "Unable to inspect configuration routing intent"])
+                    userInfo: [NSLocalizedDescriptionKey: "That didn’t work. Try again."])
             }
             return try JSONDecoder().decode(PlatformConfigIntent.self, from: Data(box.value.utf8))
         }
@@ -1382,7 +1382,7 @@ final class VPNController: ObservableObject {
             throw NSError(
                 domain: "ClashClient.Configuration",
                 code: 1,
-                userInfo: [NSLocalizedDescriptionKey: "App Group container unavailable"]
+                userInfo: [NSLocalizedDescriptionKey: "Clash can’t open its saved data. Quit Clash and open it again"]
             )
         }
         let working = container.appendingPathComponent("working")
@@ -1440,7 +1440,7 @@ final class VPNController: ObservableObject {
                     domain: "ClashClient.Configuration",
                     code: 2,
                     userInfo: [NSLocalizedDescriptionKey:
-                        "No local profile is available to start Clash"]
+                        "Add a profile first."]
                 )
             }
             let sidecar = working
@@ -1462,7 +1462,7 @@ final class VPNController: ObservableObject {
                     domain: "ClashClient.Configuration",
                     code: 3,
                     userInfo: [NSLocalizedDescriptionKey:
-                        "The local profile source is unavailable"]
+                        "This profile’s content is missing. Import it again."]
                 )
             }
             try await activationCoordinator(store: store, container: container, settings: settings)
@@ -1478,7 +1478,7 @@ final class VPNController: ObservableObject {
             rebuild: { [weak self] pointer in
                 guard let self else {
                     throw PipelineError.sourceUnavailable(
-                        "The client runtime compiler is unavailable."
+                        "That didn’t work. Try again."
                     )
                 }
                 return try await self.regenerateRuntime(
@@ -1531,7 +1531,7 @@ final class VPNController: ObservableObject {
             }()
         guard let profile else {
             throw PipelineError.sourceUnavailable(
-                "The saved runtime has no matching source profile."
+                "This profile can’t be found. Choose another one."
             )
         }
 
@@ -1558,7 +1558,7 @@ final class VPNController: ObservableObject {
             ).fetch(profile: profile, useConditionalValidators: false)
             guard let fetched else {
                 throw PipelineError.sourceUnavailable(
-                    "The profile URL did not provide a profile."
+                    "There’s no profile at this link."
                 )
             }
             return try await coordinator.regenerateRuntime(
@@ -1583,7 +1583,7 @@ final class VPNController: ObservableObject {
         }
 
         throw PipelineError.sourceUnavailable(
-            "The local source file for this profile is unavailable."
+            "This profile’s content is missing. Import it again."
         )
     }
 
@@ -2515,7 +2515,7 @@ final class VPNController: ObservableObject {
                               ticket: StartTicket? = nil) async -> Bool {
          
         if let ticket, abandonsStale(ticket, at: .atItsTurn) != nil { return false }
-        let waitingMessage = String(localized: "Waiting for VPN authorization. Complete the system confirmation in Settings to continue.")
+        let waitingMessage = String(localized: "Allow the VPN in your system settings to continue.")
         let began = Date()
         var phase = "prepare"
         func mark(_ name: String) {
@@ -3268,7 +3268,7 @@ final class VPNController: ObservableObject {
                 throw NSError(
                     domain: "ClashClient.VPNRoutingPolicy",
                     code: 2,
-                    userInfo: [NSLocalizedDescriptionKey: "VPN profile became invalid while applying routing policy"]
+                    userInfo: [NSLocalizedDescriptionKey: "The VPN profile can’t be used. Reset it, then connect again."]
                 )
             }
             try await Task.sleep(nanoseconds: 100_000_000)

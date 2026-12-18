@@ -52,7 +52,7 @@ public enum UpstreamListDefault {
          
         "dns.nameserver": PinnedDefault(["https://doh.pub/dns-query", "tls://223.5.5.5:853"]),
         "dns.default-nameserver": PinnedDefault(["114.114.114.114", "223.5.5.5", "8.8.8.8", "1.0.0.1"]),
-        "dns.fake-ip-filter": PinnedDefault(["dns.msftnsci.com", "www.msftnsci.com", "www.msftconnecttest.com"]),
+        "dns.fake-ip-filter": PinnedDefault(["dns.msftncsi.com", "www.msftncsi.com", "www.msftconnecttest.com"]),
         "dns.fallback": PinnedDefault([]),
         "dns.proxy-server-nameserver": PinnedDefault([]),
         "dns.direct-nameserver": PinnedDefault([]),

@@ -394,6 +394,13 @@ final class ModuleEngineHost: ModuleTunnelHooks {
 
      
     var engine: ModuleEngine? { lock.lock(); defer { lock.unlock() }; return (running ?? pending)?.engine }
+
+     
+     
+    func memoryCensus(_ done: @escaping (ModuleMemoryCensus?) -> Void) {
+        guard let engine else { return done(nil) }
+        engine.queue.async { done(engine.interceptor?.memoryCensus) }
+    }
      
     var runningRevision: ModuleRunningRevision? { lock.lock(); defer { lock.unlock() }; return running?.entry.revision }
     var reporter: ModuleEngineReporter? { lock.lock(); defer { lock.unlock() }; return madeReporter }

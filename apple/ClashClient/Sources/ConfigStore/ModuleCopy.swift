@@ -42,7 +42,7 @@ extension ModuleIgnoredReason {
         case .catchAllRule:
             return .app("This rule would apply to all traffic, so it was skipped.")
         case .urlRuleNeedsReject:
-            return .app("Rules that match a web address can only block, so this one was skipped.")
+            return .app("A rule for a web address can’t choose where traffic goes, so this one was skipped.")
         case .ruleRefused(let message):
             return .app("This rule could not be used: %@", arguments: [message])
         case .unsupportedScriptType(let type) where type.isEmpty || type == "?":
@@ -86,7 +86,7 @@ extension ModuleIgnoredReason {
              
              
              
-            switch why {
+            switch ModuleStoredSentence.saidNow(why) {
             case .app(let key, let arguments)
                 where key == ModuleStoredSentence.scriptStatus || ModuleStoredSentence.isServerAnswer(key):
                 return ModuleStoredSentence.scriptDownloadFailure(key: key, arguments: arguments)
@@ -94,7 +94,7 @@ extension ModuleIgnoredReason {
             case .verbatim: return ModuleStoredSentence.scriptNotReached
             }
         case .fileDownloadFailed(let why):
-            switch why {
+            switch ModuleStoredSentence.saidNow(why) {
              
             case .app(let key, _) where ModuleStoredSentence.isServerAnswer(key): return ModuleStoredSentence.fileNotDownloaded
             case .app: return ModuleStoredSentence.current(why)
@@ -115,7 +115,7 @@ extension ModuleIgnoredReason {
              
              
             case .systemProxy:
-                return .app("Clash doesn't use a system proxy, so this compatibility mode was skipped.")
+                return .app("Clash doesn’t need this setting, so it was skipped.")
             case .pingForwarding:
                 return .app("Clash always answers pings itself, so this line was skipped.")
             case .snellVersion:
@@ -297,7 +297,7 @@ enum ModuleStoredSentence {
          
          
          
-        return .app("This script couldn't be downloaded: the server returned HTTP %@.", arguments: [String(status)])
+        return .app("This script couldn’t be downloaded because the link didn’t open (HTTP %@).", arguments: [String(status)])
     }
 
      
@@ -318,7 +318,7 @@ enum ModuleStoredSentence {
 
      
      
-    static let scriptNotReached: AuthoredText = .app("This script couldn't be downloaded: the server couldn't be reached.")
+    static let scriptNotReached: AuthoredText = .app("This script couldn’t be downloaded. Check your network and try again.")
 
      
      
@@ -328,7 +328,15 @@ enum ModuleStoredSentence {
         return key == verified
     }
 
-    static func current(_ sentence: ModuleSentence) -> AuthoredText {
+     
+     
+    static func saidNow(_ sentence: ModuleSentence) -> ModuleSentence {
+        guard case .app(let key, let arguments) = sentence else { return sentence }
+        return .app(AuthoredText.keySaidNow(key), arguments: arguments)
+    }
+
+    static func current(_ kept: ModuleSentence) -> AuthoredText {
+        let sentence = saidNow(kept)
         switch sentence {
         case .app(let key, let arguments): return current(AuthoredText.app(key, arguments: arguments))
         case .verbatim(let words): return .verbatim(words)
@@ -349,7 +357,7 @@ extension ModuleSentence {
     static let writtenForAnotherApp = ModuleSentence.app("This line is written for another app, so it was skipped.", arguments: [])
      
      
-    static let catchAllBelongsToTheConfiguration = ModuleSentence.app("The catch-all rule comes from your configuration, so this line was skipped.",
+    static let catchAllBelongsToTheConfiguration = ModuleSentence.app("The last rule always comes from your profile, so this line was skipped.",
                                                                        arguments: [])
      
      
@@ -357,7 +365,7 @@ extension ModuleSentence {
      
      
      
-    static let noEffectThereEither = ModuleSentence.app("This line doesn't work in the app it was written for either, so it was skipped.",
+    static let noEffectThereEither = ModuleSentence.app("This line has no effect, so it was skipped.",
                                                          arguments: [])
      
     static let modulesCannotChangeCertificate = ModuleSentence.app("A module can't change the certificate, so this line was skipped.",

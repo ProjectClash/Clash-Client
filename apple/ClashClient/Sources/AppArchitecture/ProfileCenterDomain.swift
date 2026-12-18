@@ -63,8 +63,6 @@ enum ProfileCenterPolicy {
      
      
      
-     
-     
     static func catalog(_ profiles: [Profile]) -> [Profile] {
         profiles.filter { $0.id != LocalDefaultProfileProvisioner.profileID }
     }
@@ -417,8 +415,8 @@ enum DirectProfileTemplate {
         - "*.lan"
         - "*.local"
         - captive.apple.com
-        - dns.msftnsci.com
-        - www.msftnsci.com
+        - dns.msftncsi.com
+        - www.msftncsi.com
         - www.msftconnecttest.com
       nameserver:
         - 223.5.5.5

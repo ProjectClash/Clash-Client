@@ -1,5 +1,6 @@
 import Foundation
 import ClashClientKit
+import ClashClientUI
 
  
  
@@ -12,10 +13,11 @@ enum ConfigurationCompileAnswer: Equatable, Sendable {
 
          
          
-        var place: String? {
+         
+        func place(locale: Locale) -> String? {
             var parts: [String] = []
             if let section { parts.append(index.map { "\(section)[\($0)]" } ?? section) }
-            if let line { parts.append("line \(line)") }
+            if let line { parts.append(ClashCopy.format("line %@", locale: locale, String(line))) }
             return parts.isEmpty ? nil : parts.joined(separator: " · ")
         }
     }

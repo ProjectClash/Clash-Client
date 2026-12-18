@@ -221,7 +221,7 @@ public struct ClashConfigurationCreationView: View {
         .interactiveDismissDisabled(dirty || isBusy)
         .clashUnsavedChangesAlert(
             isPresented: $confirmsDiscard,
-            message: .copy("This profile has changes that have not been saved."),
+            message: .copy("Changes you don’t save are lost."),
             isBusy: isBusy,
             saveTitle: primaryTitle,
             saveDisabled: !canAdvance,
@@ -699,7 +699,7 @@ public struct ClashConfigurationSourceDetailView: View {
                 ClashConfigurationSubscriptionFields(draft: $subscriptionDraft).disabled(isBusy)
             }
             if source.isRetainedSnapshot == true {
-                Section { Text("This saved copy no longer receives source updates.").foregroundStyle(.secondary) }
+                Section { Text("This is a saved copy. It no longer updates.").foregroundStyle(.secondary) }
             }
             if let editSource, source.isRetainedSnapshot != true {
                 Section {
@@ -707,7 +707,7 @@ public struct ClashConfigurationSourceDetailView: View {
                         .accessibilityIdentifier("configuration.source.editSource")
                 } footer: {
                     if case .subscription = source.origin {
-                        Text("Profile URL updates replace local node edits.")
+                        Text("After an update, nodes you changed go back to how they were.")
                     }
                 }
             }
@@ -769,8 +769,8 @@ public struct ClashConfigurationSourceDetailView: View {
              
              
             message: source.suppliesNodes
-                ? .copy("Configurations that use this source lose its nodes.")
-                : .copy("Saved profiles keep their current content and stop following this source."),
+                ? .copy("These nodes are removed from your profiles too.")
+                : .copy("Your profiles keep working but no longer update from it."),
             identifier: "configuration.source.delete.confirm") { deleteSource?() }
         .confirmationDialog("Discard Changes?", isPresented: $confirmsDiscard, titleVisibility: .visible) {
             Button("Discard Changes", role: .destructive) { restoreDraft(); close() }
@@ -880,6 +880,9 @@ public struct ClashConfigurationSourceLibraryView: View {
      
      
     public let usage: ((String) -> ClashDisplayText?)?
+     
+     
+    public let lead: AnyView?
     public init(library: ConfigurationLibrarySnapshot, palette: ClashProductPalette, isReady: Bool, isBusy: Bool, isUpdating: Bool = false, error: String?,
                 add: @escaping (ClashConfigurationSourceKind) -> Void, open: @escaping (String) -> Void,
                 reload: @escaping () -> Void, close: @escaping () -> Void, updateAll: (() -> Void)? = nil, refreshAll: (() async -> Void)? = nil, status: String? = nil, updateProgress: String? = nil, isCenterSection: Bool = false, showsClose: Bool = true,
@@ -887,8 +890,8 @@ public struct ClashConfigurationSourceLibraryView: View {
                 quickAdd: (() -> AnyView)? = nil, addMenu: (() -> AnyView)? = nil,
                 refusals: [String: String] = [:], updateSource: ((String) -> Void)? = nil,
                 copySourceLink: ((String) -> Void)? = nil, deleteSource: ((String) -> Void)? = nil,
-                pageTitle: ClashDisplayText? = nil, usage: ((String) -> ClashDisplayText?)? = nil) {
-        self.pageTitle = pageTitle; self.usage = usage
+                pageTitle: ClashDisplayText? = nil, lead: AnyView? = nil, usage: ((String) -> ClashDisplayText?)? = nil) {
+        self.pageTitle = pageTitle; self.usage = usage; self.lead = lead
         self.collections = collections; self.openCollection = openCollection; self.quickAdd = quickAdd
         self.addMenu = addMenu
         self.refusals = refusals
@@ -913,6 +916,7 @@ public struct ClashConfigurationSourceLibraryView: View {
                     }
                 }
             }
+            if isReady, let lead { lead }
             let sources = library.availableSources.filter { $0.suppliesNodes }
              
              
@@ -970,7 +974,7 @@ public struct ClashConfigurationSourceLibraryView: View {
                         .accessibilityIdentifier("configuration.library.sources.add-card")
                 }
                 Section {} footer: {
-                    Text(clash: .copy("These nodes are a source of their own. A configuration uses them once it turns this source on, under Node Sources."))
+                    Text(clash: .copy("To use these nodes, turn them on under Node Sources in your profile."))
                         .accessibilityIdentifier("configuration.library.sources.what-this-is")
                 }
             }
@@ -1274,7 +1278,7 @@ public struct ClashConfigurationRuleSchemeDetailView: View {
                 if let update, scheme.isRetainedSnapshot != true {
                     Button("Update", action: update).accessibilityIdentifier("configuration.rule.update")
                 }
-            } footer: { if edit == nil { Text("Copy this rule scheme to make changes.") } }
+            } footer: { if edit == nil { Text("To make changes, copy it first.") } }
             if !readOnly {
                 Section {
                     Button("Delete Rule Scheme", role: .destructive) { if deletionUndoable { delete() } else { confirmsDeletion = true } }
@@ -1295,7 +1299,7 @@ public struct ClashConfigurationRuleSchemeDetailView: View {
         .interactiveDismissDisabled(isBusy)
         .clashDeleteConfirmation(name, isPresented: $confirmsDeletion,
             actionTitle: .copy("Delete Rule Scheme"),
-            message: .copy("Saved profiles keep their current rules and stop following this scheme."),
+            message: .copy("Your profiles keep working, but their rules no longer update."),
             identifier: "configuration.rule.delete.confirm", action: delete)
     }
 }
@@ -1405,7 +1409,7 @@ public struct ClashConfigurationRuleEditingView: View {
         }, save: submit, discard: { draft = baseline })
         .interactiveDismissDisabled(dirty || isBusy)
         .clashUnsavedChangesAlert(isPresented: $confirmsDiscard,
-            message: .copy("This profile has changes that have not been saved."),
+            message: .copy("Changes you don’t save are lost."),
             isBusy: isBusy, saveTitle: "Save", saveDisabled: !canSave,
             save: { submit { _ in } }, discard: { draft = baseline; close() })
         .clashProductModal(item: $editing, role: .page) { target in
@@ -1478,7 +1482,7 @@ public struct ClashConfigurationNewRuleView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Blank")
-                            Text("One MATCH rule routes all traffic through the selected nodes.").font(.footnote).foregroundStyle(.secondary)
+                            Text("Everything uses the node you choose").font(.footnote).foregroundStyle(.secondary)
                         }
                         Spacer()
                         if draft.templateID == nil { Image(systemName: "checkmark").foregroundStyle(.tint) }
@@ -1523,7 +1527,7 @@ public struct ClashConfigurationNewRuleView: View {
         }, save: submit, discard: { draft = baseline })
         .interactiveDismissDisabled(dirty || isBusy)
         .clashUnsavedChangesAlert(isPresented: $confirmsDiscard,
-            message: .copy("This profile has changes that have not been saved."),
+            message: .copy("Changes you don’t save are lost."),
             isBusy: isBusy, saveTitle: "Create", saveDisabled: !canCreate,
             save: { submit { _ in } }, discard: { draft = baseline; close() })
     }
@@ -1675,7 +1679,7 @@ public enum ClashConfigurationSubRuleCopy {
 public enum ClashConfigurationUpdateCopy {
     public static func message(_ error: Error, locale: Locale) -> String {
         if error is ConfigurationRuleReplay.Conflict {
-            return ClashCopy.string("The profile URL conflicts with your rule edits. Your current profile was kept.", locale: locale)
+            return ClashCopy.string("Not updated. Your rule changes are all still there.", locale: locale)
         }
         return ClashErrorCopy.message(error, locale: locale)
     }
@@ -1896,7 +1900,7 @@ public struct ClashConfigurationSourceSettingsView: View {
         }, save: submit, discard: { draft = baseline })
         .interactiveDismissDisabled(dirty || isBusy)
         .clashUnsavedChangesAlert(isPresented: $confirmsDiscard,
-            message: .copy("This profile has changes that have not been saved."),
+            message: .copy("Changes you don’t save are lost."),
             isBusy: isBusy, saveDisabled: !valid || !dirty,
             save: { submit { _ in } }, discard: { draft = baseline; close() })
     }
@@ -1935,7 +1939,7 @@ public struct ClashConfigurationSubscriptionImportView: View {
             Section {
                 TextField("Profile URL or Share Link", text: $request.url).accessibilityIdentifier("configuration.subscription.import.url").clashConfigurationResolverInput()
             } header: { Text("URL") } footer: {
-                Text("HTTP is not encrypted. Credentials in the address travel in the clear.")
+                Text("Links that start with http can expose your password. Use https if you can.")
             }
             if loading { Section { ProgressView() } }
             if let preview, previewRequest == request {
@@ -1944,7 +1948,7 @@ public struct ClashConfigurationSubscriptionImportView: View {
                     HStack { Text("Proxy Provider Count"); Spacer(); Text(verbatim: String(preview.record.providerCount)) }
                     HStack { Text("Policy Groups"); Spacer(); Text(verbatim: String(preview.record.groupCount)) }
                     HStack { Text("Rules"); Spacer(); Text(verbatim: String(preview.record.ruleCount)) }
-                    if preview.record.hasRules { Toggle("Register Its Rules", isOn: $registerRules).accessibilityIdentifier("configuration.subscription.import.rules") }
+                    if preview.record.hasRules { Toggle("Add Its Rules Too", isOn: $registerRules).accessibilityIdentifier("configuration.subscription.import.rules") }
                 }
             }
             Section("Name (Optional)") { TextField("Name", text: $name).accessibilityIdentifier("configuration.subscription.import.name") }
@@ -1977,7 +1981,7 @@ public struct ClashConfigurationSubscriptionImportView: View {
         })
         .interactiveDismissDisabled(dirty || saving)
         .clashUnsavedChangesAlert(isPresented: $confirmsDiscard,
-            message: .copy("This profile has changes that have not been saved."),
+            message: .copy("Changes you don’t save are lost."),
             isBusy: saving, saveTitle: "Add", saveDisabled: !canSave,
             save: { submit { _ in } }, discard: close)
     }
@@ -2151,32 +2155,20 @@ struct ClashConfigurationLibraryCard<Content: View>: View {
      
      
     var systemRowInsets = false
-     
-    var footer: ClashDisplayText?
     private var rows: some View {
         content
             .listRowInsets(ClashPlatformLayout.pageUsesSystemSettingsIdiom || systemRowInsets ? nil :
                 EdgeInsets(top: 0, leading: ClashTheme.Spacing.standard, bottom: 0, trailing: ClashTheme.Spacing.standard))
     }
     init(title: ClashDisplayText? = nil, count: Int? = nil, palette: ClashProductPalette,
-         nativeList: Bool = false, systemRowInsets: Bool = false, footer: ClashDisplayText? = nil,
+         nativeList: Bool = false, systemRowInsets: Bool = false,
          @ViewBuilder content: () -> Content) {
         self.title = title; self.count = count; self.palette = palette; self.nativeList = nativeList
-        self.systemRowInsets = systemRowInsets; self.footer = footer; self.content = content()
+        self.systemRowInsets = systemRowInsets; self.content = content()
     }
     @ViewBuilder var body: some View {
         let _ = ClashPerf.count("library.card")
-        if nativeList || ClashPlatformLayout.pageUsesSystemSettingsIdiom, let footer {
-             
-             
-            Section {
-                rows
-            } header: {
-                if let title { ClashConfigurationLibraryHeader(title: title, count: count) }
-            } footer: {
-                Text(clash: footer)
-            }
-        } else if nativeList || ClashPlatformLayout.pageUsesSystemSettingsIdiom {
+        if nativeList || ClashPlatformLayout.pageUsesSystemSettingsIdiom {
             Section {
                 rows
             } header: {
@@ -2213,11 +2205,11 @@ public enum ClashConfigurationAddition {
     public var entryTitle: String { title }
     var creationHint: String {
         switch self {
-        case .configuration: "Import from a Profile URL or YAML file, or use custom nodes"
-        case .nodes: "Import from a Profile URL or YAML file, or create nodes manually"
-        case .rules: "Import from a Profile URL or YAML file, or edit rules manually"
-        case .scripts: "Import from a URL or file, or write one by hand"
-        case .certificates: "Import from a URL or file, or paste the PEM"
+        case .configuration: "Use a link, a file, or custom nodes"
+        case .nodes: "Use a link or file, or add them by hand"
+        case .rules: "Use a link or file, or add them by hand"
+        case .scripts: "Use a link or file, or write your own"
+        case .certificates: "Use a link or file, or paste it in"
         }
     }
 }
@@ -2506,7 +2498,7 @@ public struct ClashConfigurationNodeScopeView: View {
                     primaryHint: dirty ? nil : "Change something to save it.", onPrimary: { save(selection) })
             }
         }
-        .clashUnsavedChangesAlert(isPresented: $confirmsDiscard, message: .copy("This selection has not been saved."),
+        .clashUnsavedChangesAlert(isPresented: $confirmsDiscard, message: .copy("Changes you don’t save are lost."),
             isBusy: false, save: { save(selection) }, discard: close)
     }
      

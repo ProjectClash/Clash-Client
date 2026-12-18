@@ -8,9 +8,9 @@ enum ProfileResourceSummaryError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .sourceUnavailable:
-            return "This profile’s saved configuration is unavailable. Sync or import it again before reviewing resources."
+            return "This profile’s content is missing. Update or import it again first."
         case .invalidConfiguration:
-            return "Resources could not be read from this profile. The previous configuration remains unchanged."
+            return "Couldn’t read the resources in this profile."
         }
     }
 }
@@ -49,39 +49,39 @@ enum ProfileProviderDefinitionError: LocalizedError, Equatable {
         case let .buildRefused(reason):
             return reason
         case .invalidConfiguration:
-            return "Provider definitions could not be read from this profile."
+            return "Couldn’t read the resources in this profile."
         case .missingName:
             return "Enter a name for this provider."
         case .duplicateName:
             return "A provider with this name already exists."
         case .missingDefinition:
-            return "This provider no longer exists. Reopen the editor and try again."
+            return "It’s no longer there. Close this page and open it again."
         case .invalidDefinition:
-            return "The provider definition is not a valid object."
+            return "Something here is written wrong. Fix it and save again."
         case .invalidTransport:
-            return "Choose HTTP, File, or Inline as the provider source."
+            return "Choose where it comes from."
         case .missingURL:
             return "Enter a URL for this provider."
         case .invalidURL:
-            return "Enter a URL that starts with http:// or https:// and includes a host."
+            return "The link has to start with http:// or https://."
         case .missingManagedFile:
-            return "Choose a managed local file for this provider."
+            return "Choose a file."
         case .invalidPayload:
-            return "The inline provider content does not match its provider type."
+            return "The content doesn’t fit this type. Choose another type."
         case .invalidInterval:
-            return "The update interval must be zero or a positive number of seconds."
+            return "For the update interval, enter seconds, 0 or more."
         case .invalidSizeLimit:
-            return "The download limit must be zero or a positive number of bytes."
+            return "For the download limit, enter bytes, 0 or more."
         case .invalidHeader:
-            return "HTTP headers must use non-empty names and string values."
+            return "Fill in both the name and the value of each header."
         case .credentialStorageUnavailable:
-            return "Provider credentials could not be saved securely. The previous configuration remains unchanged."
+            return "The password wasn’t saved. Try again."
         case .invalidBehavior:
-            return "Choose Classical, Domain, or IP CIDR for this rule set."
+            return "Choose what kind of rule set this is."
         case .invalidFormat:
-            return "The selected rule-set format is not valid for this behavior."
+            return "This format can’t be used with this kind of rule set. Choose another one."
         case .profileChanged:
-            return "This profile changed while the provider editor was open. Reopen it before saving."
+            return "This profile just changed. Close this page, open it again, and redo your change."
         }
     }
 }
@@ -382,7 +382,7 @@ struct ProfileProviderDefinitionsDraft {
                 as? [String: Any] else {
             throw ProfileProviderDefinitionError.buildRefused(
                 ClashCopy.string(
-                    "The configuration's top level is not a set of settings.",
+                    "This isn’t a profile.",
                     locale: .current
                 )
             )
@@ -419,7 +419,7 @@ struct ProfileProviderDefinitionsDraft {
              
             throw ProfileProviderDefinitionError.buildRefused(
                 String(
-                    format: ClashCopy.string("%@ is not a list of named definitions", locale: .current),
+                    format: ClashCopy.string("%@ is written wrong", locale: .current),
                     kind.configurationKey
                 )
             )

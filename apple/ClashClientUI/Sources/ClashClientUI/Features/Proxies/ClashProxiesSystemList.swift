@@ -161,14 +161,15 @@ struct ClashProxiesSystemList<Icon: View>: View {
             case .disconnected:
                 stateRow(
                     title: "Connect to View Proxies",
-                    message: "The active connection supplies the current groups, nodes, and selections.",
+                     
+                    message: "",
                     symbol: .serverRack,
                     identifier: "proxies.state.empty"
                 )
             case .loading:
                 stateRow(
                     title: "Loading Proxies",
-                    message: "Reading the current proxy catalog.",
+                    message: "",
                     symbol: .serverRack,
                     identifier: "proxies.state.loading",
                     isLoading: true
@@ -181,6 +182,16 @@ struct ClashProxiesSystemList<Icon: View>: View {
                     identifier: "proxies.state.empty"
                 )
             case .ready:
+                 
+                 
+                if snapshot.proxies.showsOfflineReadings {
+                    Section {
+                        Text(clash: .copy("Connect for more accurate latency"))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("proxies.offlineReadings")
+                    }
+                }
                 readySections
             }
 
@@ -229,7 +240,7 @@ struct ClashProxiesSystemList<Icon: View>: View {
                     ClashEmptyState(
                         title: "Direct Mode",
                         message:
-                            "This mode sends all traffic without a proxy, so proxy groups and nodes are not listed.",
+                            "No proxy in use. To choose a node, switch to Rule or Global.",
                         isLoading: false
                     ) {
                         icon(.arrowRight)
@@ -252,7 +263,7 @@ struct ClashProxiesSystemList<Icon: View>: View {
                     VStack(spacing: ClashTheme.Spacing.row) {
                         ClashEmptyState(
                             title: "No Proxies",
-                            message: "This profile has no proxy groups or nodes.",
+                            message: "This profile has no nodes yet.",
                             isLoading: false
                         ) {
                             icon(.serverRack)
@@ -304,7 +315,7 @@ struct ClashProxiesSystemList<Icon: View>: View {
                 group: group,
                 isOpen: isOpen,
                 initialLatency: snapshot.proxies.displayedLatency(forGroup: group),
-                canTest: snapshot.proxies.isConnected,
+                canTest: snapshot.proxies.measuresNow,
                 showsIconImages: showsIconImages,
                 drawsDisclosure: drawsDisclosure,
                 icon: { AnyView(icon($0)) },
@@ -421,10 +432,13 @@ struct ClashProxiesSystemList<Icon: View>: View {
                 initialLatency: snapshot.proxies
                     .displayedLatency(for: member).normalized,
                 initialRoute: ClashProxyFrozenRow.route(of: member, in: snapshot.proxies),
-                failureCategory:
-                    snapshot.proxies.failureCategories[member.name] ?? "",
+                 
+                failureCategory: snapshot.proxies.failureCategories[member.name]
+                    ?? ClashProxyFrozenRow.route(of: member, in: snapshot.proxies)
+                        .flatMap { snapshot.proxies.failureCategories[$0] } ?? "",
                 isCurrent: member.name == current,
-                canTest: snapshot.proxies.isConnected,
+                canTest: snapshot.proxies.measuresNodeNow,
+                offlineReadingsOf: snapshot.proxies.offlineReadingsOf,
                 density: density,
                 latencyPulse: latencyPulse,
                 latencyPulseSnapshot: latencyPulseSnapshot,
@@ -460,7 +474,11 @@ struct ClashProxiesSystemList<Icon: View>: View {
                 nodeScripts: snapshot.proxies.scriptsForNodes,
                 runScript: { send(.runNodeScript(id: $0.id, node: member.name)) },
                 onTop: snapshot.proxies.isOnTop(member, in: group),
-                setOnTop: { send(.setMemberOnTop(group: group.name, member: member.name, isOnTop: $0)) }
+                setOnTop: { send(.setMemberOnTop(group: group.name, member: member.name, isOnTop: $0)) },
+                 
+                signIn: member.loginURL != nil
+                    ? { send(.signIn(node: member.name)) }
+                    : nil
             )
             .equatable()
         }
@@ -502,9 +520,10 @@ struct ClashProxiesSystemList<Icon: View>: View {
                             nodeSourceLabels: snapshot.proxies.nodeSourceLabels
                         ),
                         initialLatency: .untested,
-                        failureCategory: "",
+                        failureCategory: snapshot.proxies.failureCategories[node.name] ?? "",
                         isCurrent: false,
-                        canTest: snapshot.proxies.isConnected,
+                        canTest: snapshot.proxies.measuresNodeNow,
+                        offlineReadingsOf: snapshot.proxies.offlineReadingsOf,
                         density: density,
                         latencyPulse: latencyPulse,
                         latencyPulseSnapshot: latencyPulseSnapshot,
@@ -685,6 +704,10 @@ struct ClashProxyFrozenRow: Equatable, Identifiable {
      
      
     var nodeSourceLabels: [String: String] = [:]
+     
+     
+     
+    var loginURL: URL? = nil
 }
 
 extension ClashProxyFrozenRow {
@@ -735,7 +758,8 @@ extension ClashProxyFrozenRow {
             placeholderType: member.placeholderType,
             readingKey: member.isGroup ? nil : member.latencyKey,
             emptyNote: proxies.isEmptyGroup(member) ? proxies.group(named: member.name)?.emptyNote : nil,
-            nodeSourceLabels: proxies.nodeSourceLabels
+            nodeSourceLabels: proxies.nodeSourceLabels,
+            loginURL: member.isGroup ? nil : member.loginURL
         )
     }
 }
@@ -755,6 +779,7 @@ struct ClashProxyMemberListRow: View, Equatable {
             && a.failureCategory == b.failureCategory
             && a.isCurrent == b.isCurrent
             && a.canTest == b.canTest
+            && a.offlineReadingsOf == b.offlineReadingsOf
             && a.showsLatency == b.showsLatency
             && a.density == b.density
              
@@ -763,6 +788,8 @@ struct ClashProxyMemberListRow: View, Equatable {
              
             && a.nodeScripts == b.nodeScripts
             && a.onTop == b.onTop
+             
+            && (a.signIn == nil) == (b.signIn == nil)
     }
 
     let row: ClashProxyFrozenRow
@@ -782,6 +809,9 @@ struct ClashProxyMemberListRow: View, Equatable {
 
     let isCurrent: Bool
     let canTest: Bool
+     
+     
+    var offlineReadingsOf: String? = nil
     let density: ClashProxiesRowDensity
     let latencyPulse: AnyPublisher<ClashLatencyPulse, Never>?
     let latencyPulseSnapshot: (() -> ClashLatencyPulse)?
@@ -806,6 +836,14 @@ struct ClashProxyMemberListRow: View, Equatable {
 
      
     var offersScripts: Bool { !nodeScripts.isEmpty && runScript != nil }
+
+     
+     
+    var signIn: (() -> Void)? = nil
+
+     
+     
+    var offersSignIn: Bool { row.loginURL != nil && signIn != nil }
 
     @State private var liveLatency: ClashProxyLatencyState?
      
@@ -958,12 +996,42 @@ struct ClashProxyMemberListRow: View, Equatable {
              
              
              
+             
+             
+            .onChange(of: offlineReadingsOf) { _ in
+                setLive(nil)
+                settledLatency = nil
+                latencyTap = nil
+                Task { @MainActor in
+                    if liveLatency == nil, let latest = latencyPulseSnapshot?() { apply(latest) }
+                }
+            }
+             
+             
+             
             .task(id: latencyTap?.at) {
                 guard let tap = latencyTap else { return }
                 try? await Task.sleep(nanoseconds: UInt64(ClashLatencyTap.expiry * 1_000_000_000))
                 guard latencyTap == tap, liveLatency == .testing else { return }
                 setLive(tap.before)
                 latencyTap = nil
+            }
+            if offersSignIn, let signIn {
+                 
+                 
+                 
+                 
+                Button(action: signIn) {
+                    Text(ClashCopy.key("Sign In"))
+                        .font(.subheadline)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.horizontal, 4)
+                        .frame(maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("proxies.member.signIn.\(row.name)")
             }
             if let inspectNode {
                 Button(action: inspectNode) {
@@ -986,7 +1054,8 @@ struct ClashProxyMemberListRow: View, Equatable {
     private func latencyControl(stacked: Bool) -> some View {
          
          
-        if showsLatency {
+         
+        if showsLatency && !offersSignIn {
             if let testNode {
                  
                  
@@ -1101,7 +1170,13 @@ struct ClashProxyMemberListRow: View, Equatable {
 
     @ViewBuilder
     private var subtitle: some View {
-        if let placeholder = row.placeholderType {
+        if offersSignIn {
+             
+            Text(clash: .copy("Sign in to Tailscale to use this node."))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+        } else if let placeholder = row.placeholderType {
              
              
             HStack(spacing: 4) {
@@ -1224,16 +1299,28 @@ struct ClashProxyMemberListRow: View, Equatable {
              
              
              
-            Circle()
-                .fill(Color.red)
-                .frame(width: 8, height: 8)
-                .accessibilityLabel(
-                    Text(clash: .copy(ClashProbeFailureCopy.badge(
-                        for: face == .timedOut
-                            ? "timeout"
-                            : failureCategory
-                    )))
-                )
+            if face == .failed, ClashProxyOfflineReading.isUntestable(failureCategory) {
+                 
+                 
+                 
+                Text(clash: .copy("Connect First"))
+                    .font(.caption2.weight(.semibold))
+                    .fixedSize()
+                     
+                    .foregroundStyle(Color.secondary)
+                    .accessibilityHint("Connect before testing latency")
+            } else {
+                Circle()
+                    .fill(Color.red)
+                    .frame(width: 8, height: 8)
+                    .accessibilityLabel(
+                        Text(clash: .copy(ClashProbeFailureCopy.badge(
+                            for: face == .timedOut
+                                ? "timeout"
+                                : failureCategory
+                        )))
+                    )
+            }
         }
     }
 }
@@ -1710,7 +1797,7 @@ struct ClashProxyGroupHeaderRow: View, Equatable {
                     .groupHeaderSlot()
             }
             .buttonStyle(.borderless)
-            .accessibilityLabel(Text("Unfix"))
+            .accessibilityLabel(Text("Choose Automatically"))
             .accessibilityIdentifier("proxies.unfix.\(group.name)")
         }
     }

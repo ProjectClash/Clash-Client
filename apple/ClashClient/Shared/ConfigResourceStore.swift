@@ -75,32 +75,32 @@ enum ConfigResourceStoreError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidLimit:
-            return "Configuration store limits are invalid"
+            return "That didn’t work. Try again."
         case .invalidProfileID:
-            return "Configuration profile ID is invalid"
+            return "That didn’t work. Try again."
         case .emptyConfiguration:
-            return "Configuration is empty"
+            return "This profile is empty"
         case let .configurationTooLarge(limit):
             return "Configuration exceeds the \(limit)-byte limit"
          
          
          
         case .configurationIsNotUTF8, .configurationContainsNUL:
-            return "That configuration is not a text file. Choose a different one."
+            return "This file isn’t a profile. Choose another one."
         case let .unsafeFilesystemEntry(name):
             return "Configuration store entry is unsafe: \(name)"
         case .lockTimedOut:
-            return "The configuration is in use. Try again in a moment."
+            return "Clash is still working on this profile. Wait a moment and try again."
         case .noValidConfiguration:
-            return "No valid active or last-known-good configuration is available"
+            return "Add a profile first."
         case .invalidRevision:
-            return "Configuration revision is invalid"
+            return "That didn’t work. Try again."
         case .corruptRevision:
-            return "The saved configuration is damaged. Import it again."
+            return "This profile is damaged. Import it again."
         case .invalidActivation:
-            return "The configuration could not be activated. Try again."
+            return "That didn’t work. Try again."
         case .activeConfigurationChanged:
-            return "The active configuration changed while a replacement was being prepared"
+            return "Your profile just changed. Try again."
         case let .posix(operation, code):
             return "Configuration store \(operation) failed (errno \(code))"
         case let .simulatedCrash(point):
@@ -787,6 +787,14 @@ final class ConfigResourceStore {
      
     func activeIdentityOrNil() -> ActiveConfigurationPointer? {
         (try? activeIdentity()) ?? nil
+    }
+
+     
+     
+     
+     
+    func activePointerWrittenAt() -> Date? {
+        Self.pointerStamp(of: storeURL.appendingPathComponent(Name.activePointer))?.modified
     }
 
     func activeIdentity() throws -> ActiveConfigurationPointer? {

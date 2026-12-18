@@ -130,7 +130,7 @@ final class ConfigurationSchemeDraftSession: ObservableObject {
     var feedback: ClashFeedbackCenter?
      
      
-    static let withdrawnKey = "The last change to “%@” wasn't saved because the library stayed busy, so it's back as it was. Open it and make the change again."
+    static let withdrawnKey = "Your last change to “%@” wasn’t saved. Make it once more."
 
      
      

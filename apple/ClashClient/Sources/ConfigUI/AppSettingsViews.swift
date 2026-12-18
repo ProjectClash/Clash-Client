@@ -121,11 +121,11 @@ struct AppearanceSettingsView: View {
             } footer: {
                 if ClashPlatformLayout.pageUsesSystemSettingsIdiom {
                     Text(
-                        "System Dynamic uses the app's native adaptive tint."
+                        "System Dynamic uses Clash’s own colors."
                     )
                 } else {
                     Text(
-                        "System Dynamic uses the app's native adaptive tint. Pure black affects dark backgrounds while preserving semantic surfaces and contrast."
+                        "System Dynamic uses Clash’s own colors. Pure black changes only the background in dark mode."
                     )
                 }
             }
@@ -133,13 +133,13 @@ struct AppearanceSettingsView: View {
             Section {
                 if ClashPlatformLayout.pageUsesSystemSettingsIdiom {
                     Label(
-                        "Text size follows the system text size and accessibility settings.",
+                        "Text size follows your system settings.",
                         systemImage: ClashSymbol.infoCircle.name
                     )
                     .foregroundStyle(.secondary)
                 } else {
                     Label(
-                        "Text size follows iOS Dynamic Type and accessibility settings.",
+                        "Text size follows your system settings.",
                         systemImage: ClashSymbol.infoCircle.name
                     )
                     .foregroundStyle(.secondary)

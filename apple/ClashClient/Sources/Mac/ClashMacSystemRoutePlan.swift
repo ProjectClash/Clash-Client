@@ -41,8 +41,8 @@ struct ClashMacSystemRoutePlan: Equatable {
             case .profiles: secondary = .profiles
             case .nodes, .proxies: secondary = .proxies
             case .logs: secondary = .utility(.logs)
-            case .tools, .utilities: secondary = .utility(.root)
-            case .more: secondary = .more(.root)
+             
+            case .tools, .utilities, .more: secondary = .more(.root)
             }
             return ClashMacSystemRoutePlan(destination: secondary, command: nil, mode: nil)
         }

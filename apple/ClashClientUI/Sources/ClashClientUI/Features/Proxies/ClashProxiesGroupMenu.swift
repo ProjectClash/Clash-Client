@@ -46,7 +46,7 @@ public enum ClashProxiesGroupMenu {
         switch item {
         case .testLatency: .copy("Test Latency")
         case .jumpToCurrentNode: .copy("Jump to Current Node")
-        case .unfix: .copy("Unfix")
+        case .unfix: .copy("Choose Automatically")
         case .viewDetails: .copy("View Details")
         case .collapseAllGroups: .copy("Collapse All Groups")
         case .reorderGroups: .copy("Reorder Policy Groups")

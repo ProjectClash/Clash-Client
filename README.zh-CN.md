@@ -15,6 +15,19 @@
 
 安装官方应用请使用 App Store 链接。以下说明面向需要从源码构建的开发者。
 
+> [!NOTE]
+> 本仓库是 ProjectClash 维护的 Clash 原生客户端，支持 iOS、iPadOS、macOS 与 tvOS。
+> 正式版仅通过 [App Store](https://apps.apple.com/app/id6794257189) 分发。
+
+## 项目关系
+
+- **内核**：[ProjectClash/Clash](https://github.com/ProjectClash/Clash)，基于
+  [mihomo](https://github.com/MetaCubeX/mihomo) 与 [sing-tun](https://github.com/SagerNet/sing-tun)。
+- **配置**：读取标准的 Clash / mihomo YAML 配置与规则集，差异见
+  [兼容性说明](https://clash.md/zh/guide/compatibility)。
+- **无隶属关系**：本项目与 `Dreamacro/clash`、`Fndroid/clash_for_windows_pkg` 的作者无隶属关系，
+  也未获其背书。这两个仓库均已于 2023 年 11 月从 GitHub 删除。
+
 ## 关于本仓库
 
 本仓库包含 Apple 各平台应用、扩展、共享库及构建所需资源。[Clash 内核](https://github.com/ProjectClash/Clash)和 [Adapter 组件](https://github.com/ProjectClash/Clash-Adapter)位于独立仓库，依赖源码提交固定在 [`Dependencies.lock.json`](Dependencies.lock.json) 中。
@@ -26,29 +39,23 @@
 | `apple/ClashClientUI` | 共享界面组件 |
 | `apple/ClashMacClient` | macOS 组件 |
 | `cli` | Mac 应用内置终端工具及编译所需的使用说明 |
+| `third_party` | 仓库自带、有改动的第三方源码 |
 
 ## 版本与依赖
 
-客户端源码目前按提交发布，尚无独立发行标签。各平台的 App Store 版本分别管理，内核的 `1.19.34` 不是客户端应用版本。复现构建时请固定 Client 提交，并保持该提交的依赖锁不变。
+客户端源码目前按提交发布，尚无独立发行标签。各平台的 App Store 版本分别管理，内核的 `1.19.35` 不是客户端应用版本。复现构建时请固定 Client 提交，并保持该提交的依赖锁不变。
 
-本次源码对应的最近验收产品构建：
-
-| 平台 | 版本 | 构建号 |
-| --- | --- | --- |
-| iOS / iPadOS | 1.0.13 | 133 |
-| macOS | 1.0.15 | 100 |
-| tvOS | 1.0.16 | 49 |
-
-这些是产品构建版本，App Store 与 TestFlight 的可用版本可能不同。自行构建时，请在 Xcode 中为目标平台设置应用版本和构建号。
+自行构建时，请在 Xcode 中为目标平台设置应用版本和构建号。
 
 | 依赖 | 固定源码或工具版本 |
 | --- | --- |
-| [Clash 内核](https://github.com/ProjectClash/Clash) | [`c00c82073`](https://github.com/ProjectClash/Clash/commit/c00c820731bd5b39a1db77e064e0398fd0ff15fe)，从源码构建 |
+| [Clash 内核](https://github.com/ProjectClash/Clash) | [`95105b805`](https://github.com/ProjectClash/Clash/commit/95105b805082717d14361b788312619a35249d20)，从源码构建 |
 | [Clash Adapter](https://github.com/ProjectClash/Clash-Adapter) | [`9ba5c2724`](https://github.com/ProjectClash/Clash-Adapter/commit/9ba5c2724b68c753d57496c1036f4dfb1587e482) |
-| Swift Certificates / Crypto / ASN.1 | **1.9.0 / 3.15.1 / 1.7.3**，固定在 XcodeGen 工程中 |
+| Swift Certificates | 仓库自带，基于 **1.9.0**，[有改动](third_party/swift-certificates/PATCH.md) |
+| Swift Crypto / ASN.1 | **3.15.1 / 1.7.3**，固定在 XcodeGen 工程中 |
 | gomobile / gobind | `github.com/sagernet/gomobile` **v0.1.13** |
 
-上述固定值以 [`Dependencies.lock.json`](Dependencies.lock.json) 为准。依赖准备脚本使用锁定的公开源码，不会自动选择最新发行版。
+内核、Adapter 和 gomobile 的固定值以 [`Dependencies.lock.json`](Dependencies.lock.json) 为准。依赖准备脚本使用锁定的公开源码，不会自动选择最新发行版。
 
 iOS 和 macOS 工程通过共享框架封装静态 Core；工程生成时会保留所需的头文件复制步骤。客户端使用的能力以所固定的 Kernel 和 Adapter 提交为准；iOS/tvOS 的 SDK 不包含 EasyTier。
 
@@ -58,7 +65,7 @@ iOS 和 macOS 工程通过共享框架封装静态 Core；工程生成时会保�
 
 - macOS、Xcode 27.0 或更新版本，以及 iOS、macOS、tvOS SDK。
 - 可在命令行使用的 XcodeGen 和 Git。
-- 启用自动工具链选择的 Go，或安装固定内核绑定模块所选择的 Go 1.26.11 工具链。
+- 启用自动工具链选择的 Go，或安装固定内核绑定模块所选择的 Go 1.26.12 工具链。
 - Python 3 和 PyYAML。
 - 部署目标为 iOS/iPadOS 15+、macOS 13+ 和 tvOS 17+，以 [`project.yml`](apple/ClashClient/project.yml) 为准。
 

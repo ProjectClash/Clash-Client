@@ -139,7 +139,7 @@ struct EgressRoutesPage: View {
             Text(ClashCopy.key("Couldn’t Check the External IP"))
                 .foregroundStyle(.secondary)
         case .loadBalance:
-            Text(ClashCopy.key("Each connection may use a different route"))
+            Text(ClashCopy.key("Each connection may use a different node"))
                 .foregroundStyle(.secondary)
         case .reject:
             EmptyView()
@@ -200,7 +200,7 @@ struct EgressRoutesPage: View {
             said = region.isEmpty ? result.address : "\(result.address), \(region)"
         case .checking: said = ClashCopy.string("Checking…", locale: locale)
         case .failed: said = ClashCopy.string("Couldn’t Check the External IP", locale: locale)
-        case .loadBalance: said = ClashCopy.string("Each connection may use a different route", locale: locale)
+        case .loadBalance: said = ClashCopy.string("Each connection may use a different node", locale: locale)
         case .reject: said = ClashCopy.string("Reject", locale: locale)
         }
         return "\(said), \(card.routes.count)"

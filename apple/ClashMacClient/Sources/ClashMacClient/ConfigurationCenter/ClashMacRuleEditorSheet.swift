@@ -608,7 +608,7 @@ public struct ClashMacRuleEditorSheet: View {
             Button(role: .destructive) { dismiss() } label: { Text(clash: .copy("Discard Changes")) }
             Button(role: .cancel) {} label: { Text(clash: .copy("Cancel")) }
         } message: {
-            Text(clash: .copy("This profile has changes that have not been saved."))
+            Text(clash: .copy("Changes you don’t save are lost."))
         }
         .alert(Text(clash: .copy("Reset")), isPresented: $confirmsReset) {
             Button(role: .destructive) { reset() } label: {
@@ -1095,12 +1095,15 @@ public struct ClashMacRuleEditorSheet: View {
                 sourceMark = nil
             } catch ClashMacRuleSourceError.foreignKeys {
                 error = ClashCopy.string("Only rules and policy groups belong here. Add nodes in Node Library.", locale: locale)
+                sourceMark = nil
             } catch let refused as ClashMacRuleSourceRefusal {
                 error = refused.message
                  
                 sourceMark = sourceText == text ? refused.line.map(ClashMacSourceMark.init(line:)) : nil
             } catch {
                 self.error = ClashErrorCopy.message(error, locale: locale)
+                 
+                sourceMark = nil
             }
         }
     }
@@ -1566,7 +1569,7 @@ public struct ClashMacRuleEditorSheet: View {
             }
             if draft.subRules.isEmpty {
                 Section {
-                    Text(clash: .copy("No sub-rules yet. A sub-rule is a named list of rules a rule can hand traffic to."))
+                    Text(clash: .copy("No sub-rules yet. Put a few rules together under one name, and other rules can use them."))
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("configuration-center.rule-editor.sub-rules.empty")
                 }
@@ -2075,7 +2078,7 @@ public struct ClashMacRuleEditorSheet: View {
             installedRuleSets = Self.installedRuleSets(in: rebased.draft)
             if !rebased.droppedRuleSets.isEmpty {
                 let names = Self.leftOutNames(rebased.droppedRuleSets, before: before, after: next.localSets)
-                error = ClashCopy.format("Rules on removed rule sets were left out: %@", locale: locale, names.joined(separator: ", "))
+                error = ClashCopy.format("Left out because their rule sets were deleted: %@", locale: locale, names.joined(separator: ", "))
             }
         } else {
             state = next
@@ -3319,7 +3322,7 @@ struct ClashMacRuleGroupEditor: View {
                      
                     ForEach(arranged.first { $0.section.id == "basic" }?.fields ?? [], id: \.path) { field in catalogRow(field) }
                 } footer: {
-                    Text(clash: .copy("Changing the group type changes how routes are chosen."))
+                    Text(clash: .copy("A different type chooses nodes in a different way."))
                 }
                 Section {
                     let shown = shownMembers
@@ -3814,8 +3817,8 @@ struct ClashMacLocalRuleSetEditor: View {
                 }
             } footer: {
                 Text(clash: .copy(kind == .link
-                    ? "A text, YAML or MRS rule set the app downloads and keeps updated."
-                    : "Add the rules this set matches. The policy is chosen below, not written on each rule."))
+                    ? "Paste a rule set link. Clash downloads it and keeps it up to date"
+                    : "Add rules one by one. Choose where they all go below."))
             }
             Section {
                 ClashMacTargetRow(
@@ -3824,7 +3827,7 @@ struct ClashMacLocalRuleSetEditor: View {
                 ) { pickingPolicy = true }
                 .disabled(busy)
             } footer: {
-                Text(clash: .copy("Traffic matching these rules goes to this policy. Saving adds the rule set to the current rules."))
+                Text(clash: .copy("Whatever matches these rules goes here. Takes effect as soon as you save."))
             }
             if let error {
                 Section {

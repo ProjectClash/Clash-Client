@@ -1204,18 +1204,20 @@ extension ModuleDetailBuilder {
      
      
      
+     
     static func day(_ date: Date, locale: Locale, thisYear: Int) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.timeZone = .autoupdatingCurrent
          
-        let english = isEnglish(notUpdatedResult, locale: locale)
-        if year(of: date) == thisYear {
-            formatter.dateFormat = english ? #"MMM d"# : #"MM-dd"#
-        } else {
-            formatter.dateFormat = english ? #"MMM d, yyyy"# : #"yyyy-MM-dd"#
+        let patterns: (String, String)
+        switch ConfigurationFieldCopy.Language.shown(in: locale) {
+        case .en: patterns = (#"MMM d"#, #"MMM d, yyyy"#)
+        case .zhHans, .zhHant, .ja: patterns = (#"MM-dd"#, #"yyyy-MM-dd"#)
+        case .ru: patterns = (#"dd.MM"#, #"dd.MM.yyyy"#)
         }
+        formatter.dateFormat = year(of: date) == thisYear ? patterns.0 : patterns.1
         return formatter.string(from: date)
     }
 
@@ -1228,17 +1230,15 @@ extension ModuleDetailBuilder {
 
      
      
-    static func isEnglish(_ key: String, locale: Locale) -> Bool {
-        ClashCopy.string(key, locale: locale) == key
-    }
-
-     
-     
      
     static func batchLine(module: String, names: [String], locale: Locale) -> String? {
         guard let first = names.first else { return nil }
         guard names.count > 1 else { return ClashCopy.string(for: .format(notUpdatedOne, [module, first]), locale: locale) }
-        let count = isEnglish(notUpdatedSeveral, locale: locale) ? names.count - 1 : names.count
+        let count: Int
+        switch ConfigurationFieldCopy.Language.shown(in: locale) {
+        case .zhHans, .zhHant: count = names.count
+        case .en, .ja, .ru: count = names.count - 1
+        }
         return ClashCopy.string(for: .format(notUpdatedSeveral, [module, first, ClashCopy.count(count, locale: locale)]), locale: locale)
     }
 

@@ -243,11 +243,10 @@ struct AcknowledgementsView: View {
      
      
     private var summary: ClashDisplayText {
-        let chinese = ConfigurationFieldCopy.Language.shown(in: locale) != .en
         let families = inventory.licenseSummary
             .prefix(4)
             .map { #"\#($0.license) \#(ClashCopy.count($0.count, locale: locale))"# }
-            .joined(separator: chinese ? "\u{3001}" : #", "#)
+            .joined(separator: ConfigurationFieldCopy.Language.shown(in: locale).listSeparator)
         return .format("%@ modules · %@", [ClashCopy.count(inventory.modules.count, locale: locale), families])
     }
 

@@ -357,10 +357,10 @@ enum ConfigurationEmptyList {
         case "proxy-providers": .copy("No node sets yet. A node set brings nodes from a link or a file.")
         case "proxy-groups": .copy("No policy groups yet. A group chooses which node traffic goes through.")
         case "rule-providers": .copy("No rule sets yet. A rule set is a list of rules kept at a link or in a file.")
-        case "listeners": .copy("No listeners yet. A listener opens a port that other apps or devices connect through.")
-        case "tunnels": .copy("No tunnels yet. A tunnel forwards a port on this device to an address, through a proxy.")
+        case "listeners": .copy("No listeners yet. Add one so other apps or devices can connect through Clash.")
+        case "tunnels": .copy("No tunnels yet. Add one to reach an address through a proxy from a port on this device.")
         case "rules": .copy("No rules yet. Rules decide, top to bottom, where each connection goes.")
-        case "sub-rules": .copy("No sub-rules yet. A sub-rule is a named list of rules a rule can hand traffic to.")
+        case "sub-rules": .copy("No sub-rules yet. Put a few rules together under one name, and other rules can use them.")
         default: .copy("Nothing added yet.")
         }
     }
@@ -546,7 +546,7 @@ struct ConfigurationLibraryNodePicker: View {
                             } footer: {
                                  
                                 if isLink, !inNodeSets.contains(source.id) {
-                                    Text(clash: .copy("Nodes copied from a link don’t update with it. To keep them updated, add the whole link in Proxy Providers."))
+                                    Text(clash: .copy("Copied nodes don’t update. To keep them up to date, add the whole link in Proxy Providers."))
                                 }
                             }
                         }

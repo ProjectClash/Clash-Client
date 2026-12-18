@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import ClashClientUI
+import ClashMacClient
 
  
  
@@ -40,6 +41,25 @@ struct ClashMacStatusMenuSnapshot: Equatable {
     var runsPreviousRevision = false
      
     var runningPreviousProfileName: String?
+     
+     
+    var profiles: [ClashMacMenuProfile] = []
+}
+
+ 
+ 
+struct ClashMacMenuProfile: Equatable {
+    let id: String
+    let label: String
+    let isCurrent: Bool
+
+     
+     
+    static func list(_ profiles: [Profile], activeID: String?) -> [ClashMacMenuProfile] {
+        ProfileCenterPolicy.catalog(profiles).map {
+            ClashMacMenuProfile(id: $0.id, label: $0.label, isCurrent: $0.id == activeID)
+        }
+    }
 }
 
  
@@ -48,6 +68,8 @@ struct ClashMacStatusMenuActions {
     var primary: () -> Void = {}
     var cancelStart: () -> Void = {}
     var setOutboundMode: (AppleClientOutboundMode) -> Void = { _ in }
+     
+    var selectProfile: (_ id: String) -> Void = { _ in }
     var select: (_ group: String, _ member: String) -> Void = { _, _ in }
      
      
@@ -164,6 +186,32 @@ enum ClashMacStatusMenuBuilder {
         }
         mode.submenu = modes
         menu.addItem(mode)
+
+         
+         
+        if !snapshot.profiles.isEmpty {
+            let profile = ClashMacTrailingMenuItem(title: copy("Profile"))
+            profile.setAccessibilityIdentifier("menu-bar.profile")
+            if let current = snapshot.profiles.first(where: \.isCurrent) {
+                 
+                 
+                setTrailing(
+                    ClashMacMenuRowMetrics.middleTruncated(
+                        current.label, width: ClashMacMenuRowMetrics.groupNameCap, font: ClashMacMenuRowMetrics.trailingFont),
+                    on: profile, spoken: current.label)
+            }
+            let choices = plainMenu()
+            for candidate in snapshot.profiles {
+                let choice = row(
+                    ClashMacMenuRowMetrics.middleTruncated(candidate.label, width: ClashMacMenuRowMetrics.memberCap),
+                    state: candidate.isCurrent ? .on : .off
+                ) { actions.selectProfile(candidate.id) }
+                choice.setAccessibilityTitle(candidate.label)
+                choices.addItem(choice)
+            }
+            profile.submenu = choices
+            menu.addItem(profile)
+        }
 
         if let route = snapshot.selectedRouteName {
              
@@ -331,9 +379,11 @@ enum ClashMacStatusMenuBuilder {
     }
 
      
-    static func setTrailing(_ text: String, on item: NSMenuItem) {
+     
+    static func setTrailing(_ text: String, on item: NSMenuItem, spoken: String? = nil) {
         guard let row = item as? ClashMacTrailingMenuItem else { return }
         row.plain = text
+        row.spokenPlain = spoken
         row.reserved = trailingWidth(text)
         row.compose()
     }
@@ -595,8 +645,159 @@ extension AppleClientOutboundMode {
     var menuTitle: String {
         switch self {
         case .global: "Global"
-        case .rule: "Rule"
+        case .rule: "Rule (Mode)"
         case .direct: "Direct"
+        }
+    }
+}
+
+ 
+ 
+@MainActor
+final class ClashMacMenuProfileSwitch {
+    enum Failure: Equatable {
+         
+        case refused(ConfigurationFailure)
+         
+        case kept(String)
+         
+        case notStarted(String)
+    }
+
+    enum Ending: Equatable {
+        case switched
+         
+        case superseded
+        case failed(Failure)
+    }
+
+    private let profiles: ProfilesViewModel
+     
+    private var last = 0
+    private var lastID: String?
+     
+     
+    private var lostSaid: UInt64?
+
+    init(profiles: ProfilesViewModel) {
+        self.profiles = profiles
+    }
+
+     
+     
+     
+    func says(_ profileID: String?) -> Bool {
+        profileID != nil && profileID == lastID
+    }
+
+     
+     
+     
+    func pick(_ id: String) async -> Ending? {
+        guard let profile = profiles.profiles.first(where: { $0.id == id }) else { return nil }
+        let before = profiles.activeProfileID
+        let back = goesBack(to: id)
+        guard id != before || back else { return nil }
+        last &+= 1
+        let mine = last
+        lastID = id
+        defer { if mine == last { lastID = nil } }
+         
+         
+        var heard: Failure?
+        let refusals = profiles.failureSerial
+        let applies = profiles.lastTunnelApply.sequence
+        func hear() {
+            if case .notStarted? = heard { return }
+            let applied = profiles.lastTunnelApply
+            if profiles.failureSerial != refusals, let refused = profiles.refusedActivation, refused.profileID == id {
+                heard = .refused(refused.failure)
+            } else if applied.sequence != applies, applied.sequence != lostSaid, applied.profileID == id {
+                heard = Self.failure(of: applied.outcome)
+                if case .notStarted? = heard { lostSaid = applied.sequence }
+            }
+        }
+        let hearing = profiles.$busyProfileID.sink { busy in if busy == nil { hear() } }
+        defer { hearing.cancel() }
+        _ = await ask(for: profile, goingBack: back)
+         
+         
+        while profiles.isAwaitedActivationInFlight, !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            await profiles.waitForPendingActivation()
+        }
+        hear()
+         
+        let inUse = profiles.activeProfileID
+        return Self.ending(heard: heard, isLast: mine == last && (inUse == id || inUse == before), isInUse: inUse == id)
+    }
+
+     
+     
+     
+    private func goesBack(to id: String) -> Bool {
+        id == profiles.activeProfileID && profiles.isAwaitedActivationInFlight
+            && (profiles.busyProfileID != id || (lastID ?? id) != id)
+    }
+
+     
+     
+     
+     
+    func select(_ profile: Profile) async -> Bool {
+        await ask(for: profile, goingBack: goesBack(to: profile.id))
+    }
+
+    private func ask(for profile: Profile, goingBack: Bool) async -> Bool {
+        guard goingBack else { return await profiles.selectAndWait(profile) }
+        guard !profiles.isActivating else { return await profiles.selectAndWait(profile, force: true) }
+         
+         
+        profiles.startActivation(profile, applyToTunnel: false, preferCachedSource: true, runtimeCarriesChange: true)
+        return true
+    }
+
+     
+     
+     
+    static func ending(heard: Failure?, isLast: Bool, isInUse: Bool) -> Ending {
+        switch heard {
+        case .notStarted(let words)?: return .failed(.notStarted(words))
+        case .refused(let failure)? where isLast: return .failed(.refused(failure))
+        case .kept(let words)? where isLast && isInUse: return .failed(.kept(words))
+        default: return isLast && isInUse ? .switched : .superseded
+        }
+    }
+
+     
+     
+    static func failure(of outcome: TunnelApplyOutcome?) -> Failure? {
+        switch outcome {
+        case .keptRunning(let reason)?: return .kept(reason)
+        case .failed(let reason)?: return .notStarted(reason)
+        case .applied?, .restarted?, .savedForNext?, .pending?, nil: return nil
+        }
+    }
+}
+
+extension ClashMacMenuProfileSwitch.Failure {
+     
+    func presentation(for label: String, locale: Locale) -> ClashFeedbackPresentation {
+        switch self {
+        case .refused(let failure):
+            return ClashMacFeedbackSentences.couldNotSwitch(
+                to: label, reason: ProfileSwitchAlertFailure(failure, locale: locale).messageText, id: "menu.profile")
+        case .kept(let words):
+             
+             
+            let reason = ConfigurationRefusalReason.reading(words)
+            return ClashMacFeedbackSentences.couldNotSwitch(
+                to: label, reason: reason.isRecognized ? reason.alertMessage(locale: locale) : words, id: "menu.profile")
+        case .notStarted(let words):
+             
+            return .error(title: .copy("Connection failed"),
+                          message: ProfilesViewModel.statusLine(label: label, outcome: .failed(words)),
+                          accessibilityIdentifier: "feedback.menu.profile.failed")
         }
     }
 }
@@ -785,22 +986,28 @@ final class ClashMacStatusMenuController: NSObject, NSMenuDelegate {
  
  
  
+ 
+ 
+ 
+ 
 @MainActor
 enum ClashMacStatusItemLabel {
      
      
     static let dimmedCatAlpha: CGFloat = 0.5
 
-    static func image(showsSpeed: Bool, upLine: String, downLine: String, tunnelIsUp: Bool) -> NSImage? {
+    static func image(
+        showsSpeed: Bool, upLine: String, downLine: String, tunnelIsUp: Bool, mode: AppleClientOutboundMode
+    ) -> NSImage? {
         let catAlpha: CGFloat = tunnelIsUp ? 1 : dimmedCatAlpha
+        guard let cat = NSImage(named: asset(of: mode).rawValue) else { return nil }
         if showsSpeed,
-           let drawn = ClashMacMenuBarSpeed.menuBarImage(upLine: upLine, downLine: downLine, catAlpha: catAlpha) {
+           let drawn = ClashMacMenuBarSpeed.menuBarImage(cat: cat, upLine: upLine, downLine: downLine, catAlpha: catAlpha) {
             drawn.isTemplate = true
             return drawn
         }
          
          
-        guard let cat = NSImage(named: ClashMacAsset.menuBarTemplate.rawValue) else { return nil }
         cat.isTemplate = true
         if catAlpha == 1 { return cat }
         let dimmed = NSImage(size: cat.size, flipped: false) { rect in
@@ -811,8 +1018,42 @@ enum ClashMacStatusItemLabel {
         return dimmed
     }
 
-    static func accessibilityLabel(showsSpeed: Bool, upLine: String, downLine: String) -> String {
-        showsSpeed ? "Clash — \(upLine), \(downLine)" : "Clash"
+     
+     
+    private static func asset(of mode: AppleClientOutboundMode) -> ClashMacAsset {
+        switch mode {
+        case .rule: ClashMacAsset.menuBarTemplate
+        case .global: ClashMacAsset.menuBarGlobal
+        case .direct: ClashMacAsset.menuBarDirect
+        }
+    }
+
+     
+    static func accessibilityLabel(
+        showsSpeed: Bool, upLine: String, downLine: String, mode: AppleClientOutboundMode, locale: Locale
+    ) -> String {
+        let name = ["Clash", ClashCopy.string("Mode", locale: locale), ClashCopy.string(mode.menuTitle, locale: locale)]
+            .joined(separator: ", ")
+        return showsSpeed ? "\(name) — \(upLine), \(downLine)" : name
+    }
+}
+
+ 
+ 
+ 
+ 
+struct ClashMacStatusItemMode: Equatable {
+    private(set) var mode = AppleClientOutboundMode.rule
+    private(set) var locale = Locale.current
+
+     
+     
+     
+    mutating func hear(_ known: Profile.OutboundMode?, locale: Locale) -> Bool {
+        let before = self
+        mode = known.flatMap { AppleClientOutboundMode(rawValue: $0.rawValue) } ?? mode
+        self.locale = locale
+        return self != before
     }
 }
 
@@ -857,6 +1098,7 @@ final class ClashMacTrailingMenuItem: NSMenuItem {
     let spokenName: String
     var name: NSAttributedString
     var plain: String?
+    var spokenPlain: String?
      
      
     var member: String?
@@ -904,7 +1146,7 @@ final class ClashMacTrailingMenuItem: NSMenuItem {
         }
         let text = trailingText
          
-        let spokenTrailing = plain ?? ((memberTitle ?? "") + ClashMacStatusMenuBuilder.readingSuffix(reading))
+        let spokenTrailing = spokenPlain ?? plain ?? ((memberTitle ?? "") + ClashMacStatusMenuBuilder.readingSuffix(reading))
         setAccessibilityTitle(spokenTrailing.isEmpty ? spokenName : "\(spokenName), \(spokenTrailing)")
          
         if !rewriting, attributedTitle?.string == name.string + (text.isEmpty ? "" : "\t" + text) { return }

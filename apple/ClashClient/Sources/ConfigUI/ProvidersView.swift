@@ -710,7 +710,7 @@ final class ProvidersModel: ObservableObject {
         )
         busy = true
         clearFailure()
-        status = "Refreshing providers…"
+        status = "Updating providers…"
         statusTone = .information
         let names = refreshable.map(\.name)
         let profileID = profile.id
@@ -811,9 +811,9 @@ final class ProvidersModel: ObservableObject {
             return (.format("%@: %@", [name, ClashCopy.string(for: line.displayText, locale: locale)]), .information)
         case .awaitingConnection: return (.format("%@ updates when you connect", [name]), .information)
         case .notConfirmed(let text): return (text.displayText, .information)
-        case .notUpdatable(.unusableAddress): return (.format("Clash cannot use the address of %@.", [name]), .error)
+        case .notUpdatable(.unusableAddress): return (.format("The link for %@ can’t be used.", [name]), .error)
         case .notUpdatable(.local), .skipped:
-            return (.format("The configuration changed meanwhile; %@ was not updated.", [name]), .information)
+            return (.format("%@ wasn’t updated because the profile just changed. Try again.", [name]), .information)
         }
     }
 
@@ -831,7 +831,7 @@ final class ProvidersModel: ObservableObject {
         case .notConfirmed(let text)?: return BatchUpdateItem(id: name, label: name, state: .pending, text: text.displayText)
         case .notUpdatable(.unusableAddress)?:
             return BatchUpdateItem(id: name, label: name, state: .failed,
-                                   text: .format("Clash cannot use the address of %@.", [name]))
+                                   text: .format("The link for %@ can’t be used.", [name]))
         case .notUpdatable(.local)?, .skipped?, nil: return nil
         }
     }
@@ -932,13 +932,13 @@ final class ProvidersModel: ObservableObject {
                 self.statusText = Self.sideLoadedLine(name, wait: wait)
                 self.clearFailure()
             } catch PipelineError.sourceUnavailable {
-                self.status = "No cached source; activate the profile once first"
+                self.status = "Use this profile once, then come back"
             } catch where ProfileActivationCoordinator.lostToASwitch(error) {
                  
                  
                  
                 self.status = name
-                self.statusText = .format("The configuration changed meanwhile; %@ was not updated.", [name])
+                self.statusText = .format("%@ wasn’t updated because the profile just changed. Try again.", [name])
                 self.statusIsNotice = true
                 self.clearFailure()
             } catch {
@@ -1022,7 +1022,7 @@ final class ProvidersModel: ObservableObject {
         busy = true
         clearFailure()
         batchReport = nil
-        status = "Re-materializing providers…"
+        status = "Updating providers…"
         Task { [weak self] in
             guard let self else { return }
             defer {
@@ -1041,7 +1041,7 @@ final class ProvidersModel: ObservableObject {
                 )
                 let wait = await self.applyToTunnel(store: store)
                  
-                self.status = wait == .timedOut ? "The tunnel did not confirm this update." : "Providers refreshed"
+                self.status = wait == .timedOut ? "The tunnel did not confirm this update." : "Providers updated"
                 self.clearFailure()
             } catch where ProfileActivationCoordinator.superseded(error)
                             || ProfileActivationCoordinator.lostToASwitch(error) {
@@ -1126,9 +1126,9 @@ enum ProviderDisplayScope: Equatable {
 
     var emptyMessage: String {
         switch self {
-        case .all: return "No materialized providers are available in the active revision."
-        case .proxy: return "No materialized proxy sources are available in the active revision."
-        case .rule: return "No materialized rule sets are available in the active revision."
+        case .all: return "This profile has no providers."
+        case .proxy: return "This profile has no proxy providers."
+        case .rule: return "This profile has no rule sets."
         }
     }
 

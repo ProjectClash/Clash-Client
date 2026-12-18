@@ -306,11 +306,11 @@ struct ProxyShareView: View {
             readCorePorts()
         }
         .confirmationDialog(
-            "Reset LAN proxy credentials?",
+            "Reset the user name and password?",
             isPresented: $confirmsReset,
             titleVisibility: .visible
         ) {
-            Button("Reset Credentials", role: .destructive) {
+            Button("Reset User Name and Password", role: .destructive) {
                 Task {
                     if await model.reset() {
                         password = ""
@@ -320,7 +320,7 @@ struct ProxyShareView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Sharing stops first. The saved username and password are then removed from this device.")
+            Text("Sharing stops, and the saved user name and password are deleted.")
         }
     }
 
@@ -404,7 +404,7 @@ struct ProxyShareView: View {
         } header: {
             Text("Connect From Another Device")
         } footer: {
-            Text("Point the other device at one address above, over HTTP or SOCKS5, with this username and its saved password.")
+            Text("On the other device, set up an HTTP or SOCKS5 proxy with an address above, this user name, and its password.")
         }
     }
 
@@ -461,7 +461,7 @@ struct ProxyShareView: View {
                  
                 if !model.status.enabled, model.nativeSharePortSuggestion != nil {
                     Text(clash: .format(
-                        "Port %@ is the profile's listener, so the next free port is suggested.",
+                        "Port %@ is already in use, so the next free one was chosen.",
                         [String(model.rememberedPort)]
                     ))
                     .accessibilityIdentifier("proxyShare.port.taken")
@@ -481,7 +481,7 @@ struct ProxyShareView: View {
             Button(role: .destructive) {
                 confirmsReset = true
             } label: {
-                Text("Reset Saved Credentials")
+                Text("Reset User Name and Password")
             }
              
              
@@ -493,7 +493,7 @@ struct ProxyShareView: View {
         } footer: {
              
              
-            Text("Only private, unique-local, and link-local source addresses are accepted. Sharing closes when the VPN stops, and credentials never enter profiles, backups, logs, or diagnostics.")
+            Text("Only devices on your local network can use it. Sharing stops when Clash disconnects.")
         }
     }
 
@@ -651,7 +651,7 @@ struct ProxyShareView: View {
             let rows = reachRows(access: access)
             let allowsLAN = model.kernelShareReach(running: isRunningConfiguration).allowsLAN
             if rows.contains(where: { $0.network != .thisDevice }) {
-                Text("Point the other device at one address above, over HTTP or SOCKS5.")
+                Text("On the other device, set up an HTTP or SOCKS5 proxy with an address above.")
             } else if allowsLAN, !rows.isEmpty || !model.kernelShareReach(running: isRunningConfiguration).ports.isEmpty,
                       ProxyShareAddressList.waitsForOtherDevices(bindAddress: bindAddress(access)) {
                 Text("Once a device joins your Personal Hotspot or you join Wi-Fi, the address other devices use appears here.")
@@ -721,8 +721,8 @@ struct ProxyShareView: View {
     private func portStatus(_ port: KernelLANSharePort, key: String, typed: String) -> ClashDisplayText? {
         switch model.kernelSharePortStatus(port, typed: typed, running: isRunningConfiguration) {
         case .closed?: .verbatim(unsetWords(key))
-        case .notListening?: .copy("Not listening")
-        case .numberTakenByAnother?: .copy("Not listening: another port has this number")
+        case .notListening?: .copy("Not on")
+        case .numberTakenByAnother?: .copy("Not on: another port has this number")
         case nil: nil
         }
     }
@@ -742,7 +742,7 @@ struct ProxyShareView: View {
                 Text("Access Control")
             } footer: {
                 if sharing, let listener, listener.credentials == nil {
-                    Text("No proxy account is set: anyone on this network can use this proxy.")
+                    Text("No password is set, so anyone on this network can use this proxy.")
                 }
             }
         }
@@ -817,7 +817,7 @@ struct ProxyShareView: View {
                     .accessibilityIdentifier("proxyShare.error")
             }
         } footer: {
-            Text("Follows the configuration until you change it here. A change here applies to this configuration only. Leave a port empty or enter 0 to turn it off; enter the configuration's own port to follow it again. Takes effect the next time the tunnel starts.")
+            Text("Follows the profile until you change it here, and applies only to this profile. Leave a port empty or enter 0 to turn it off. Takes effect the next time you connect.")
         }
     }
 
@@ -835,7 +835,7 @@ struct ProxyShareView: View {
         if !lanExposureNotices.isEmpty {
             Section {
                 Label {
-                    Text("At the last start, other devices on this network could use this proxy without an account.")
+                    Text("Last time you connected, other devices on this network could use this proxy without a password.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } icon: {
@@ -846,7 +846,7 @@ struct ProxyShareView: View {
             } header: {
                 Text("Last Start")
             } footer: {
-                Text("Set a proxy account or allowed devices to limit who can use it.")
+                Text("Set a user name and password, or choose which devices can use it.")
             }
         }
     }
@@ -882,7 +882,7 @@ struct ProxyShareView: View {
             let reach = model.kernelShareReach(running: isRunningConfiguration)
             if !reach.ports.isEmpty {
                 if reach.allowsLAN, !reachableAddresses.isEmpty {
-                    Text("Point the other device at one address above, over HTTP or SOCKS5.")
+                    Text("On the other device, set up an HTTP or SOCKS5 proxy with an address above.")
                 } else {
                     Text("Apps on this device use the address above, over HTTP or SOCKS5.")
                 }
@@ -926,8 +926,8 @@ struct ProxyShareView: View {
     private func portStatus(_ port: KernelLANSharePort, key: String, typed: String) -> ClashDisplayText? {
         switch model.kernelSharePortStatus(port, typed: typed, running: isRunningConfiguration) {
         case .closed?: .verbatim(unsetWords(key))
-        case .notListening?: .copy("Not listening")
-        case .numberTakenByAnother?: .copy("Not listening: another port has this number")
+        case .notListening?: .copy("Not on")
+        case .numberTakenByAnother?: .copy("Not on: another port has this number")
         case nil: nil
         }
     }
@@ -947,7 +947,7 @@ struct ProxyShareView: View {
                 Text("Access Control")
             } footer: {
                 if sharing, let listener, listener.credentials == nil {
-                    Text("No proxy account is set: anyone on this network can use this proxy.")
+                    Text("No password is set, so anyone on this network can use this proxy.")
                 }
             }
         }
@@ -1111,24 +1111,24 @@ struct ProxyShareView: View {
     private var actionExplanation: String {
         switch model.phase {
         case .unavailable:
-            return "Connect Clash to make the authenticated local proxy available."
+            return "Connect Clash first to use the local proxy."
         case .failed:
-            return "The last change was not confirmed. The Core status will be checked again when this page refreshes."
+            return "Your last change may not have worked. Refresh this page to check."
         case .running:
-            return "The VPN stays connected while sharing runs."
+            return "Clash stays connected while you’re sharing."
         default:
-            return "Starting may ask for Local Network access; Clash cannot accept nearby devices without it."
+            return "If you’re asked about the local network, choose Allow. Otherwise other devices can’t connect."
         }
     }
 
     private var serverExplanation: String {
         if model.status.enabled {
-            return "Stop sharing to change the port or credentials."
+            return "Stop sharing first, then change the port or password."
         }
          
          
          
-        return "Both HTTP and SOCKS5 always require the same username and password. Enter the password each time you start sharing — you need to know it to type it into the other device."
+        return "Enter a password each time you start sharing, and use the same one on the other device."
     }
 
      
@@ -1578,7 +1578,7 @@ struct OverviewMoreSettingsCard: View {
                             Text("LAN Proxy Share")
                                 .font(.body)
                                 .foregroundStyle(.primary)
-                            Text("Authenticated HTTP and SOCKS5 for nearby devices")
+                            Text("Let nearby devices use Clash with a password")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)

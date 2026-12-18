@@ -30,12 +30,7 @@ public enum AppleClientDestination: Hashable, Sendable {
         .rules,
         .configuration,
     ]
-        + ClashUtilitiesCatalog.sections
-            .flatMap(\.destinations)
-            .map(Self.utilities)
-        + ClashMoreCatalog.sections
-            .flatMap(\.destinations)
-            .map(Self.more)
+        + ClashMoreCatalog.page.flatMap(\.destinations)
 
      
      
@@ -71,10 +66,11 @@ public enum AppleClientDestination: Hashable, Sendable {
             case .connections, .requests, .logs: .activity
              
              
+             
             case .root, .networkQuality,
-                 .stun, .dnsQuery, .proxyShare, .runtime, .diagnosticsInbox:
-                .utilities
-            case .providers: .utilities
+                 .stun, .dnsQuery, .proxyShare, .runtime, .providers,
+                 .diagnosticsInbox:
+                .more
             }
         case .more(let destination):
             switch destination {
@@ -83,7 +79,7 @@ public enum AppleClientDestination: Hashable, Sendable {
              
              
             case .root, .geoResources, .storage,
-                 .onDemand, .tunnel,
+                 .onDemand, .networkMode, .tunnel,
                  .tunnelAndRoutes, .clientSettings,
                  .appearance, .developer:
                 .more
@@ -97,8 +93,11 @@ public enum AppleClientDestination: Hashable, Sendable {
      
      
      
+     
+     
+     
     public var isRoot: Bool {
-        self == root.productDestination
+        self == root.productDestination || self == .utilities(.root)
     }
 
     public var title: String {
@@ -145,7 +144,6 @@ public extension ClashRootDestination {
         case .rules: .rules
         case .activity: .utilities(.activity)
         case .profiles: .profiles
-        case .utilities: .utilities(.root)
         case .more: .more(.root)
         case .about: .more(.about)
         }

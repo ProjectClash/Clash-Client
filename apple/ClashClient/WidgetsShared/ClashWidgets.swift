@@ -105,7 +105,17 @@ struct ClashWidgetView: View {
                 )
             }
         }
-        .containerBackground(.fill.tertiary, for: .widget)
+        .containerBackground(for: .widget) {
+             
+             
+            if ClashWidgetSlotFactory.drawnStyle(entry.style, in: family) == .status {
+                ClashWidgetCardBackground(tone: ClashWidgetMainModel(
+                    snapshot: entry.snapshot, facts: entry.facts, now: entry.date, locale: locale
+                ).cardTone)
+            } else {
+                Rectangle().fill(.fill.tertiary)
+            }
+        }
         .widgetURL(ClashSystemRoute.open(entry.style == .group ? .proxies : .home).url)
     }
 }

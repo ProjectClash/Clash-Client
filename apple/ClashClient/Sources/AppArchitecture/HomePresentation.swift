@@ -45,7 +45,6 @@ struct ConfigurationCapabilityPlacement: Equatable, Sendable {
     let title: String
     let sourceKeys: [String]
     let surface: ConfigurationProductSurface
-    let rationale: String
 }
 
 enum ConfigurationSurfaceCatalog {
@@ -59,44 +58,38 @@ enum ConfigurationSurfaceCatalog {
             id: .mode,
             title: "Mode & Route",
             sourceKeys: ["mode"],
-            surface: .homeGeneral,
-            rationale: "A frequent app-wide runtime decision."
+            surface: .homeGeneral
         ),
         .init(
             id: .dnsAndHosts,
             title: "DNS & Local Mapping",
             sourceKeys: ["dns", "hosts"],
              
-            surface: .homeOverride,
-            rationale: "A configuration's own DNS and hosts, edited in its editor."
+            surface: .homeOverride
         ),
         .init(
             id: .routingRules,
             title: "Rules",
             sourceKeys: ["rules", "sub-rules"],
-            surface: .homeOverride,
-            rationale: "These fields change how the current profile routes traffic."
+            surface: .homeOverride
         ),
         .init(
             id: .proxiesAndGroups,
             title: "Proxies",
             sourceKeys: ["proxies", "proxy-groups"],
-            surface: .proxies,
-            rationale: "Configured policy groups and nodes are always browsable; connection adds live runtime state."
+            surface: .proxies
         ),
         .init(
             id: .proxySources,
             title: "Proxy Sources",
             sourceKeys: ["proxy-providers"],
-            surface: .homeOverride,
-            rationale: "The source belongs to this profile; its live health remains read-only in Utilities."
+            surface: .homeOverride
         ),
         .init(
             id: .ruleSets,
             title: "Rule Sets",
             sourceKeys: ["rule-providers"],
-            surface: .homeOverride,
-            rationale: "Rule-set materialization and update policy are profile configuration."
+            surface: .homeOverride
         ),
         .init(
             id: .tunnelAndAddressing,
@@ -104,22 +97,19 @@ enum ConfigurationSurfaceCatalog {
             sourceKeys: ["tun"],
              
              
-            surface: .homeOverride,
-            rationale: "A configuration's own TUN settings, edited in its editor."
+            surface: .homeOverride
         ),
         .init(
             id: .trafficRecognition,
             title: "Traffic Recognition",
             sourceKeys: ["sniffer"],
-            surface: .homeOverride,
-            rationale: "Sniffing changes rule matching and therefore belongs beside profile networking."
+            surface: .homeOverride
         ),
         .init(
             id: .timeSynchronization,
             title: "Time Synchronization",
             sourceKeys: ["ntp"],
-            surface: .homeOverride,
-            rationale: "Core network-time offsets are profile networking; changing the Apple system clock remains unavailable."
+            surface: .homeOverride
         ),
         .init(
             id: .advancedRuntime,
@@ -132,17 +122,15 @@ enum ConfigurationSurfaceCatalog {
             ],
              
              
-            surface: .homeOverride,
-            rationale: "A configuration's own core behavior, edited in its editor."
+            surface: .homeOverride
         ),
         .init(
             id: .advancedTrust,
             title: "Trust & Experimental",
             sourceKeys: ["tls", "experimental"],
-            surface: .homeOverride,
+            surface: .homeOverride
              
              
-            rationale: "A configuration's own TLS and experimental settings, edited in its editor."
         ),
         .init(
             id: .geoData,
@@ -150,8 +138,7 @@ enum ConfigurationSurfaceCatalog {
             sourceKeys: [
                 "geox-url", "geo-auto-update", "geo-update-interval",
             ],
-            surface: .more,
-            rationale: "GeoIP, GeoSite, ASN, and MMDB assets are shared across profiles."
+            surface: .more
         ),
         .init(
             id: .automaticRuntimeAdaptations,
@@ -160,8 +147,7 @@ enum ConfigurationSurfaceCatalog {
                 "geodata-loader", "geodata-mode", "etag-support",
                 "profile",
             ],
-            surface: .homeFinalConfiguration,
-            rationale: "iOS fixes the memory-safe Geo loader, pins the GeoIP data mode, and performs conditional HTTP updates in the Client instead of exposing ineffective Core toggles."
+            surface: .homeFinalConfiguration
         ),
         .init(
             id: .localProxyListeners,
@@ -176,8 +162,7 @@ enum ConfigurationSurfaceCatalog {
                  
                 "ss-config", "vmess-config", "tuic-server", "listeners", "tunnels",
             ],
-            surface: .utilities,
-            rationale: "The core opens the listener the profile asks for. Only allow-lan needs a decision from the reader, because only it moves the listener off 127.0.0.1, so LAN Proxy Share carries the switch and the other ten arrive unconditionally."
+            surface: .utilities
         ),
         .init(
             id: .externalController,
@@ -190,15 +175,13 @@ enum ConfigurationSurfaceCatalog {
                  
                 "external-ui", "external-ui-name", "external-ui-url",
             ],
-            surface: .homeFinalConfiguration,
-            rationale: "Runs as written. This entry called the family inert while that was true, and it stopped being true the night the core wired the address to route.ReCreateServer — a sentence describing behaviour a build no longer has is the defect this surface exists to prevent."
+            surface: .homeFinalConfiguration
         ),
         .init(
             id: .unsupportedInboundServers,
             title: "Redirection Ports",
             sourceKeys: ["redir-port", "tproxy-port"],
-            surface: .homeFinalConfiguration,
-            rationale: "The two upstream itself refuses here: redirection reads /dev/pf, which the sandbox does not have, and transparent proxying returns \"not supported\" off Linux. The inbound servers that used to sit beside them — ss-config, vmess-config, tuic-server, listeners, tunnels — are the reader\'s to configure: upstream runs them and the platform allows them, and this app deciding otherwise was answering a question about somebody else\'s device."
+            surface: .homeFinalConfiguration
         ),
         .init(
             id: .unsupportedPlatformServices,
@@ -209,8 +192,7 @@ enum ConfigurationSurfaceCatalog {
                 "interface-name", "routing-mark",
                 "global-client-fingerprint", "iptables", "clash-for-android",
             ],
-            surface: .homeFinalConfiguration,
-            rationale: "Desktop/router services are disclosed in iOS Changes and never presented as working controls."
+            surface: .homeFinalConfiguration
         ),
     ]
 
@@ -323,7 +305,7 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
             adapted.append(.init(
                 id: "omitted-personal-rules",
                 title: "Custom Rules Not in Effect",
-                detail: "Each of these rules uses a policy, rule set or sub-rule this configuration does not have, so it is left out and its traffic follows the rules below it. Change the rule to use one this configuration has.",
+                detail: "These rules use a policy, rule set, or sub-rule that isn’t in this profile, so they have no effect. Change them to ones that are.",
                 lines: omittedPersonalRules
             ))
         }
@@ -344,8 +326,8 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
     private static let fixedDisclosures: [ProfileFinalConfigurationDisclosure] = [
         .init(
             id: "network-extension",
-            title: "Packet Tunnel",
-            detail: "The connection is started and stopped by the macOS Network Extension."
+            title: "VPN",
+            detail: "The system turns it on and off."
         ),
          
          
@@ -359,8 +341,8 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
          
         .init(
             id: "dns-interception",
-            title: "DNS Interception",
-            detail: "DNS interception runs inside the packet tunnel. A profile that sets dns.listen gets that listener too, opened exactly as written; only its Linux routing mark is zeroed."
+            title: "DNS",
+            detail: "While you’re connected, Clash handles all DNS lookups."
         ),
          
          
@@ -368,18 +350,18 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
          
         .init(
             id: "tunnel-stack",
-            title: "Tunnel Stack",
-            detail: "The tunnel runs the sing-box (Go) packet stack, whatever stack a profile writes: on the Mac the tunnel reads its own network interface, and that stack is the one built to drive it."
+            title: "How Traffic Is Handled",
+            detail: "Clash takes care of this. Nothing to set."
         ),
         .init(
             id: "geodata-loader",
-            title: "Geo Data Loader",
-            detail: "Clash reads Geo data with the standard filesystem loader on macOS; the memory-conservative mode is an iOS memory-budget measure."
+            title: "Reading Location Data",
+            detail: "Clash takes care of this. Nothing to set."
         ),
         .init(
             id: "client-resource-updates",
-            title: "Resource Updates",
-            detail: "Clash downloads profile URLs, providers and Geo data in the Client with conditional HTTP and last-known-good recovery; the packet-tunnel Core does not perform background downloads."
+            title: "Updates",
+            detail: "Clash updates your profiles and rules automatically. If an update fails, the earlier version stays in use."
         ),
          
          
@@ -394,29 +376,29 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
         .init(
             id: "external-controller",
             title: "External Controller",
-            detail: "The API listens at the configured address, TLS included, with the profile's secret and CORS rules applied. A profile that sets external-ui gets its web dashboard, as upstream serves it. Configuration writes stay with the app: the API serves reads, proxy selection and connection close."
+            detail: "Uses the address and password in your profile. Other apps can see connections, close them, and switch nodes, but can’t change your profile."
         ),
     ]
 #else
     private static let fixedDisclosures: [ProfileFinalConfigurationDisclosure] = [
         .init(
             id: "network-extension",
-            title: "Packet Tunnel",
-            detail: "The connection is started and stopped by iOS Network Extension."
+            title: "VPN",
+            detail: "The system turns it on and off."
         ),
         .init(
             id: "dns-interception",
-            title: "DNS Interception",
+            title: "DNS",
              
              
              
              
              
-            detail: "DNS interception runs inside the packet tunnel. A profile that sets dns.listen gets that listener too, opened exactly as written; only its Linux routing mark is zeroed."
+            detail: "While you’re connected, Clash handles all DNS lookups."
         ),
         .init(
             id: "tunnel-stack",
-            title: "Tunnel Stack",
+            title: "How Traffic Is Handled",
              
              
              
@@ -424,17 +406,17 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
              
              
              
-            detail: "The tunnel runs the sing-box (Go) packet stack, whatever stack a profile writes: on iPhone and iPad the tunnel reads its own network interface, and that stack is the one built to drive it."
+            detail: "Clash takes care of this. Nothing to set."
         ),
         .init(
             id: "geodata-loader",
-            title: "Geo Data Loader",
-            detail: "Clash always uses the memory-conservative, memory-mapped loader on iOS so large GeoIP and GeoSite databases stay off the app heap."
+            title: "Reading Location Data",
+            detail: "Clash takes care of this. Nothing to set."
         ),
         .init(
             id: "client-resource-updates",
-            title: "Resource Updates",
-            detail: "Clash downloads profile URLs, providers and Geo data in the Client with conditional HTTP and last-known-good recovery; the packet-tunnel Core does not perform background downloads."
+            title: "Updates",
+            detail: "Clash updates your profiles and rules automatically. If an update fails, the earlier version stays in use."
         ),
         .init(
             id: "external-controller",
@@ -450,7 +432,7 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
              
              
              
-            detail: "The API listens at the configured address, TLS included, with the profile's secret and CORS rules applied. A profile that sets external-ui gets its web dashboard, as upstream serves it. Configuration writes stay with the app: the API serves reads, proxy selection and connection close."
+            detail: "Uses the address and password in your profile. Other apps can see connections, close them, and switch nodes, but can’t change your profile."
         ),
     ]
 #endif
@@ -509,7 +491,7 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
             result.append(.init(
                 id: "inbound-servers",
                 title: "Redirection Ports",
-                detail: "Redirection ports are removed from the runtime config, because Clash itself refuses them here too: the redirect listener needs a system facility an app on Apple is not allowed to open. Every other inbound field runs — listeners, tunnels and the protocol servers included — and LAN Proxy Share carries the allow-lan switch.",
+                detail: "These ports can’t be used on Apple devices, so they’re skipped. Everything else works.",
                 strippedKeys: keys.intersection(inboundKeys).sorted()
             ))
         }
@@ -521,16 +503,16 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
         if keys.contains("find-process-mode") {
             result.append(.init(
                 id: "process-lookup",
-                title: "Process Lookup",
-                detail: "A packet tunnel cannot attribute traffic to ordinary app processes. Process matching is disabled."
+                title: "Rules for Apps",
+                detail: "This device can’t tell which app traffic comes from, so these rules have no effect."
             ))
         }
 #endif
         if !keys.isDisjoint(with: deadControllerSpellings) {
             result.append(.init(
                 id: "external-control",
-                title: "External Controller Spellings",
-                detail: "Two spellings do not apply on this platform: the Windows named pipe is removed, and the routing mark is a Linux-only socket option that stays in the file and does nothing.",
+                title: "External Controller",
+                detail: "Some of these settings work only on Windows or Linux. They have no effect here.",
                  
                  
                 strippedKeys: keys.intersection(deadControllerSpellings)
@@ -540,15 +522,15 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
         if !keys.isDisjoint(with: platformRoutingKeys) {
             result.append(.init(
                 id: "platform-routing",
-                title: "Platform Routing Fields",
-                detail: "Top-level interface names and Linux routing marks are not applied. Apple selects physical egress through Network Extension and its current network path.",
+                title: "Network Interface",
+                detail: "The system chooses which network to use, so these settings have no effect.",
                 strippedKeys: keys.intersection(platformRoutingKeys).sorted()
             ))
         }
         if keys.contains("global-client-fingerprint") {
             result.append(.init(
                 id: "obsolete-global-fingerprint",
-                title: "Global Client Fingerprint Is Obsolete",
+                title: "global-client-fingerprint",
                  
                  
                  
@@ -556,14 +538,14 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
                  
                  
                  
-                detail: "Clash dropped this field upstream: the core logs an error and ignores it, on every platform, and your file is left as written. Set client-fingerprint on an individual proxy when that protocol supports it."
+                detail: "This setting no longer has any effect. If you need it, set it on each node."
             ))
         }
         if !keys.isDisjoint(with: platformServiceKeys) {
             result.append(.init(
                 id: "platform-services",
-                title: "Router & Android Services",
-                detail: "Fields meant for a Linux firewall or for Clash on Android stay in your file and do nothing here.",
+                title: "For Routers and Android",
+                detail: "These settings have no effect here.",
                 strippedKeys: keys.intersection(platformServiceKeys).sorted()
             ))
         }
@@ -579,8 +561,8 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
         if differs(path: ["dns", "enable"], source: source, effective: effective) {
             result.append(.init(
                 id: "dns-service",
-                title: "DNS Service Enabled",
-                detail: "Clash enables the DNS engine required by the packet tunnel."
+                title: "DNS Turned On",
+                detail: "Clash needs DNS to connect, so it was turned on for you."
             ))
         }
         if value(path: ["dns", "listen-routing-mark"], in: source) != nil {
@@ -591,33 +573,33 @@ struct ProfileFinalConfigurationSnapshot: Equatable, Sendable {
              
             result.append(.init(
                 id: "dns-listener",
-                title: "DNS Listener Mark Removed",
-                detail: "The DNS listener opens as written; only its Linux socket mark is dropped, because socket marks are a Linux facility that Apple does not have."
+                title: "One DNS Setting Skipped",
+                detail: "It works only on Linux. DNS itself works as usual."
             ))
         }
         if differs(path: ["tun", "enable"], source: source, effective: effective)
             || differs(path: ["tun", "stack"], source: source, effective: effective) {
             result.append(.init(
                 id: "packet-tunnel",
-                title: "Packet Tunnel Normalized",
+                title: "VPN Settings Adjusted",
                  
                  
                  
-                detail: "Tunnel ownership is normalized for Apple's packet-flow contract."
+                detail: "Changed to what works on this device."
             ))
         }
         if differs(path: ["profile", "store-fake-ip"], source: source, effective: effective) {
             result.append(.init(
                 id: "fake-ip-persistence",
-                title: "Fake-IP Storage Enabled",
-                detail: "Clash keeps Fake-IP mappings stable across reloads and restarts."
+                title: "Fake-IP Addresses Saved",
+                detail: "Sites keep the same Fake-IP address after you reconnect."
             ))
         }
         if containsHTTPProvider(source) && !containsHTTPProvider(effective) {
             result.append(.init(
                 id: "provider-materialization",
-                title: "Remote Providers Materialized",
-                detail: "The client downloaded remote provider data into the immutable profile revision before Core started."
+                title: "Providers Downloaded",
+                detail: "Clash downloads them in advance and uses them when you connect."
             ))
         }
         return result
@@ -685,6 +667,9 @@ struct HomeFavoriteCardPreferences {
     static let legacyKey = "home.favorite.cards.v1"
      
      
+    static let modulesOfferedKey = "home.favorite.cards.modules-offered"
+     
+     
     static let defaultCards = ClashClientUI.ClashHomeCatalog.defaultCards
      
      
@@ -699,7 +684,7 @@ struct HomeFavoriteCardPreferences {
 
     func load() -> [HomeFavoriteCard] {
         if let raw = defaults.array(forKey: Self.key) as? [String] {
-            let cards = Self.normalized(Self.decode(raw))
+            let cards = offeringModulesOnce(Self.normalized(Self.decode(raw)))
             if cards.map(\.rawValue) != raw {
                 save(cards)
             }
@@ -710,7 +695,7 @@ struct HomeFavoriteCardPreferences {
              
             var cards = Self.decode(raw)
             if !cards.contains(.traffic) { cards.append(.traffic) }
-            cards = Self.normalized(cards)
+            cards = offeringModulesOnce(Self.normalized(cards))
             save(cards)
             return cards
         }
@@ -723,11 +708,20 @@ struct HomeFavoriteCardPreferences {
                 cards.insert(contentsOf: [.proxies, .rules], at: anchor + 1)
                 if !cards.contains(.traffic) { cards.append(.traffic) }
             }
-            cards = Self.normalized(cards)
+            cards = offeringModulesOnce(Self.normalized(cards))
             save(cards)
             return cards
         }
         return Self.defaultCards
+    }
+
+     
+     
+    private func offeringModulesOnce(_ cards: [HomeFavoriteCard]) -> [HomeFavoriteCard] {
+        guard !cards.contains(.modules), !defaults.bool(forKey: Self.modulesOfferedKey) else { return cards }
+        var offered = cards
+        offered.insert(.modules, at: (cards.firstIndex(of: .rules) ?? cards.count - 1) + 1)
+        return offered
     }
 
     private static func decode(_ raw: [String]) -> [HomeFavoriteCard] {
@@ -746,6 +740,7 @@ struct HomeFavoriteCardPreferences {
     func save(_ cards: [HomeFavoriteCard]) {
         let values = Self.normalized(cards).map(\.rawValue)
         defaults.set(values, forKey: Self.key)
+        defaults.set(true, forKey: Self.modulesOfferedKey)
     }
 }
 

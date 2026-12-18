@@ -197,6 +197,9 @@ enum ModuleDegradeReason: Equatable, Sendable {
      
      
     case snifferNotCompleted
+     
+     
+    case dnsNotFakeIP
 
      
      
@@ -213,7 +216,7 @@ enum ModuleDegradeReason: Equatable, Sendable {
         case .certificateNotTrusted:
              
              
-            return .app("Once the certificate is installed and trusted, the rewrites and scripts in your modules work on HTTPS sites.")
+            return .app("Install and trust the certificate, and your modules work on HTTPS sites too.")
         case .certificateMissing:
             return .app("Create and install the certificate so your modules work fully.")
         case .certificateUnusable:
@@ -239,9 +242,9 @@ enum ModuleDegradeReason: Equatable, Sendable {
          
          
         case .groupsNotAdjustable, .sectionNotAdjustable:
-            return .app("Rewrites and scripts can't work with how this configuration is written, so only the rules in your modules work; Clash can't change this.")
+            return .app("With this profile, only the rules in your modules work. Rewrites and scripts don’t.")
         case .alreadyPublished:
-            return .app("This configuration was exported from Clash, so only the rules in your modules work; import the original configuration to use rewrites and scripts too.")
+            return .app("This profile was exported from Clash, so only the rules in your modules work. Import the original one to use everything.")
         case .moduleRulesLeftOut:
              
              
@@ -255,7 +258,7 @@ enum ModuleDegradeReason: Equatable, Sendable {
         case .engineNameTaken:
              
              
-            return .app("A proxy in the current configuration is named “%@”, so HTTPS Decryption is off; rename that proxy to turn HTTPS Decryption back on.", arguments: [ModuleActivationStep.engineProxyName])
+            return .app("HTTPS Decryption is off because a proxy in this profile is named “%@”. Rename that proxy to fix this.", arguments: [ModuleActivationStep.engineProxyName])
         case .snifferWrittenOff(let keys):
              
              
@@ -280,8 +283,16 @@ enum ModuleDegradeReason: Equatable, Sendable {
              
              
              
-            return .app("Clash couldn't add what modules need to your configuration's “%@”, so they may not work in some apps; choose On in its menu, not Follow profile, and save.",
+            return .app("Modules may not work in some apps. In the menu for “%@”, choose On, not Follow profile, and save.",
                         arguments: [Self.snifferSwitchName])
+        case .dnsNotFakeIP:
+             
+             
+             
+             
+             
+             
+            return .app("Modules may not work on some sites. To fix this, set DNS Mode to “Fake IP (fake-ip)” in the profile.")
         case .notApplied(let text):
              
             return ModuleStoredSentence.current(text)
@@ -293,7 +304,7 @@ enum ModuleDegradeReason: Equatable, Sendable {
      
      
     static let refusedWithModules = ModuleDegradeReason.notApplied(
-        .app("Modules cannot be used with this configuration, so it runs without them."))
+        .app("Modules don’t work with this profile. Everything else works as usual."))
 
      
      
@@ -331,34 +342,34 @@ enum ModuleDegradeReason: Equatable, Sendable {
     static func macSnifferWrittenOffSentence(count: Int) -> String {
         switch count {
         case ...1:
-            return "Your configuration turns off “%@”, so modules may not work in some apps; turn it on to fix this."
+            return "Modules may not work in some apps. Turn on “%@” to fix this."
         case 2:
-            return "Your configuration turns off “%@” and “%@”, so modules may not work in some apps; turn them on to fix this."
+            return "Modules may not work in some apps. Turn on “%@” and “%@” to fix this."
         default:
-            return "Your configuration turns off “%@”, “%@” and “%@”, so modules may not work in some apps; turn them on to fix this."
+            return "Modules may not work in some apps. Turn on “%@”, “%@”, and “%@” to fix this."
         }
     }
     static let macSnifferWrittenOffInSectionSentence =
-        "Your configuration turns off a setting modules need in “%@”, so they may not work in some apps; turn it on there to fix this."
+        "Modules may not work in some apps. Open “%@” and turn on whatever is off there."
     static let macSnifferNotCompletedSentence =
-        "Clash couldn't add what modules need to your configuration, so they may not work in some apps; turn on “%@”, or if it's already on, turn it off and back on."
+        "Modules may not work in some apps. Turn on “%@”. If it’s already on, turn it off and on again."
 
      
      
      
     static let snifferWrittenOffInSectionSentence =
-        "Your configuration turns off a setting modules need in “%@”, so they may not work in some apps; set it to On there to fix this."
+        "Modules may not work in some apps. Open “%@” and turn on whatever is off there."
 
      
      
     static func snifferWrittenOffSentence(count: Int) -> String {
         switch count {
         case ...1:
-            return "Your configuration turns off “%@”, so modules may not work in some apps; set it to On to fix this."
+            return "Modules may not work in some apps. Turn on “%@” to fix this."
         case 2:
-            return "Your configuration turns off “%@” and “%@”, so modules may not work in some apps; set them to On to fix this."
+            return "Modules may not work in some apps. Turn on “%@” and “%@” to fix this."
         default:
-            return "Your configuration turns off “%@”, “%@” and “%@”, so modules may not work in some apps; set them to On to fix this."
+            return "Modules may not work in some apps. Turn on “%@”, “%@”, and “%@” to fix this."
         }
     }
 }
@@ -401,7 +412,7 @@ extension ModuleDegradeReason {
      
      
     static let exportedWithoutIndex = ModuleDegradeReason.notApplied(
-        .app("This configuration was exported from Clash, so modules cannot take effect."))
+        .app("This profile was exported from Clash, so modules don’t work with it. Import the original one instead."))
 }
 
  
@@ -764,6 +775,9 @@ enum ModuleActivationStep {
         var namesANodeLibrary = false
          
         var namesARuleIndex = false
+         
+         
+        var dnsFakeIP = false
     }
 
     static func ipv4(_ text: String) -> UInt32? {
@@ -854,6 +868,7 @@ enum ModuleActivationStep {
         declare((root["tuic-server"] as? [String: Any])?["listen"])
         let dns = root["dns"] as? [String: Any] ?? [:]
         declare(dns["listen"])
+        facts.dnsFakeIP = (dns["enhanced-mode"] as? String)?.lowercased() == "fake-ip"
 
          
          
@@ -1149,8 +1164,15 @@ enum ModuleActivationStep {
      
      
      
-    static func readBack(_ finalized: String, outcome: ModuleActivationOutcome) -> String? {
-        let expected = outcome.injectedRules
+     
+     
+     
+     
+     
+    static func readBack(_ finalized: String, outcome: ModuleActivationOutcome, rulesBefore: [String] = []) -> String? {
+         
+         
+        let expected = outcome.injectedRules.isEmpty ? [] : rulesBefore + outcome.injectedRules
         guard !expected.isEmpty || outcome.record != nil else { return nil }
         var text = finalized
         let sections: (rules: String?, listeners: String?, sniffer: String?) = text.withUTF8 { bytes in
@@ -1666,6 +1688,12 @@ enum ModuleActivationStep {
            ModuleYAMLText.isIPv4Literal(alias) {
             deletions.append(([.key("hosts"), .key(ModuleInjection.certEntryHostName)], "hosts"))
         }
+         
+         
+        if let named = (root["dns"] as? [String: Any])?[ModuleInjection.alwaysFakeIPKey] as? [Any], !named.isEmpty,
+           named.allSatisfy({ ($0 as? String)?.hasPrefix(ModuleRuleSetSyntax.engineProviderPrefix) == true }) {
+            deletions.append(([.key("dns"), .key(ModuleInjection.alwaysFakeIPKey)], "dns"))
+        }
         var text = yaml
         var removed: [String] = []
         var removedProxies: Set<Int> = []
@@ -1936,6 +1964,14 @@ enum ModuleActivationStep {
                         skippedLines.append(ModuleIgnoredEntry(text: edit.path[0], reason: .setInClashSettings(edit.path[0]), origin: edit.origin,
                                                                 moduleID: module.moduleID))
                         continue
+                    }
+                     
+                     
+                    if edit.path == ["x-clash-ip-rewrite"], input.platform == .ios,
+                       case let .array(rows)? = try? OrderedJSON.parse(edit.valueJSON) {
+                        let kept = rows.filter { !ConfigTransforms.isReflectRewrite($0) }
+                        if kept.isEmpty { continue }
+                        edit.valueJSON = OrderedJSON.array(kept).serialized()
                     }
                      
                      
@@ -2333,7 +2369,8 @@ enum ModuleActivationStep {
                                  fakeIPRanges: cachedFacts?.fakeIPRanges ?? [],
                                  reinjectCredentials: credentials ?? .random(),
                                  engineProxyCredentials: engineCredentials ?? .random(),
-                                 moduleRulePolicies: policiesGiven, platform: input.platform, moduleRuleSets: ruleSets.names)
+                                 moduleRulePolicies: policiesGiven, platform: input.platform, moduleRuleSets: ruleSets.names,
+                                 dnsFakeIP: decrypts && facts().dnsFakeIP)
         }
          
          
@@ -2389,6 +2426,18 @@ enum ModuleActivationStep {
             if injected.snifferNotCompleted {
                 notes.append(#"the configuration's own sniffer needs what modules need and is left as written: it holds an anchor, an alias or a merge key, or does not read alone"#)
                 degraded.append(.snifferNotCompleted)
+            }
+             
+            if decrypts, ModuleHostListEncoding.clause(for: manifest.mitmHosts) != nil {
+                if !facts().dnsFakeIP {
+                    notes.append(#"DNS Mode is not fake-ip: a name the engine decrypts has its real address, which a connection that goes DIRECT can share"#)
+                    degraded.append(.dnsNotFakeIP)
+                } else if !injected.alwaysFakeIP.isEmpty {
+                    notes.append(#"names the engine decrypts get a fake address whatever fake-ip-filter says: dns.x-clash-always-fake-ip "#
+                                 + injected.alwaysFakeIP.joined(separator: ", "))
+                } else {
+                    notes.append(#"dns.x-clash-always-fake-ip not written: the dns section is not a block this step adds a line to, or names it already"#)
+                }
             }
             let record = ModuleActivationRecord(engineProxyName: engineName, listenerName: listener,
                                                  listen: "127.0.0.1", port: ports.reinject,

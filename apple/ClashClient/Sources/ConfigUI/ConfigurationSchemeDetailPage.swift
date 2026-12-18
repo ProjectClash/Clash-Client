@@ -225,7 +225,7 @@ struct ConfigurationSchemeDetailSnapshot: Equatable {
      
      
     static func names(_ names: [String], locale: Locale) -> String {
-        let (open, close) = quotes(locale)
+        let (open, close) = ConfigurationFieldCopy.Language(locale: locale).nameQuotes
         return names.map { "\(open)\($0)\(close)" }.formatted(.list(type: .and).locale(locale))
     }
 
@@ -234,14 +234,9 @@ struct ConfigurationSchemeDetailSnapshot: Equatable {
      
     static func namesInsideQuotes(_ names: [String], locale: Locale) -> String {
         let joined = Self.names(names, locale: locale)
-        let (open, close) = quotes(locale)
+        let (open, close) = ConfigurationFieldCopy.Language(locale: locale).nameQuotes
         guard joined.first == open, joined.last == close else { return joined }
         return String(joined.dropFirst().dropLast())
-    }
-
-    private static func quotes(_ locale: Locale) -> (Character, Character) {
-         
-        locale.identifier.hasPrefix("zh") ? ("「", "」") : ("“", "”")
     }
 }
 

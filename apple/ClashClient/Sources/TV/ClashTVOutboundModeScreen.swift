@@ -151,3 +151,26 @@ enum ClashTVGlobalModeQuestion {
      
     static let groupName = "GLOBAL"
 }
+
+ 
+ 
+struct ClashTVGlobalModePrompt: ViewModifier {
+    @Binding var isPresented: Bool
+    let exit: ClashTunnelOutboundMode.GlobalExit?
+    let onChooseNode: () -> Void
+    let onSwitchAnyway: () -> Void
+    let onCancel: () -> Void
+
+    func body(content: Content) -> some View {
+        content.alert(ClashTVGlobalModeQuestion.title.localizedForTelevision,
+                      isPresented: $isPresented, presenting: exit) { _ in
+            Button("Choose Node", action: onChooseNode)
+             
+             
+            Button("Switch Anyway", action: onSwitchAnyway)
+            Button("Cancel", role: .cancel, action: onCancel)
+        } message: { exit in
+            Text(ClashTVGlobalModeQuestion.message(exit).localizedForTelevision)
+        }
+    }
+}

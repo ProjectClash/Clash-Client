@@ -571,6 +571,10 @@ final class ClashCommandClient: ObservableObject, ProxyShareCommanding {
      
      
      
+    private(set) var proxiesRunning: ExpectedConfigurationGate.Running = .notSaid
+     
+     
+     
      
     @Published private(set) var rules: [ClashRule] = []
 
@@ -978,6 +982,7 @@ return
              
              
             proxiesData = nil
+            proxiesRunning = .notSaid
             nodeSummary = nil
             announcedSelection = [:]
              
@@ -1603,6 +1608,9 @@ return
         let modeWritesAtRequest = localModeWrites
         configsRequests &+= 1
         let request = configsRequests
+         
+         
+        let ranBefore = await whatRuns()
         do {
             async let configs = Task.detached { try Self.getConfigs(client) }.value
             let proxies: Data?
@@ -1623,7 +1631,10 @@ return
             )
              
             if listNotNow { return false }
+            let ranAfter = await whatRuns()
+            guard token == generation, self.client === client, isConnected else { return false }
             proxiesData = proxies
+            proxiesRunning = .read(before: ranBefore, after: ranAfter)
             clearLastError()
             return true
         } catch {
@@ -1905,6 +1916,17 @@ return
     func readStartupExplanation() -> ClashStartupExplanation? {
         Self.startupExplanationOnDisk()
     }
+
+     
+     
+     
+     
+    func logStartupExplanation(_ account: ClashStartupExplanation?) {
+        guard let account, account != loggedStartupExplanation else { return }
+        loggedStartupExplanation = account
+        ClashLogStore.shared.append(account.logLine, stream: .app, level: .info)
+    }
+    private var loggedStartupExplanation: ClashStartupExplanation?
 
      
      
@@ -2214,11 +2236,11 @@ return
     func requestGarbageCollection() async {
         guard !isCollectingMemory else { return }
         guard let providerSession else {
-            lastError = "VPN Provider API is not connected."
+            lastError = "Connect Clash first."
             return
         }
         guard peerCapabilities.contains(ClashCommandCapability.forceGCV1) else {
-            lastError = "The installed VPN Extension does not support memory release. Reinstall or update Clash."
+            lastError = "Update or reinstall Clash, then try again."
             return
         }
         isCollectingMemory = true
@@ -2435,7 +2457,7 @@ return
 
     func unfix(group: String) async -> Bool {
         guard let client, isConnected else {
-            lastError = "Proxy control is not connected."
+            lastError = "Connect Clash first."
             return false
         }
         do {
@@ -2458,7 +2480,7 @@ return
             requestedMember: name
         )
         guard let client, isConnected else {
-            lastError = "Proxy control is not connected."
+            lastError = "Connect Clash first."
             lastSelectionFailure = .notAnswered
             recordRouteControl(
                 kind: .selectionRejected,
@@ -2471,43 +2493,7 @@ return
         let token = generation
         do {
             try await Task.detached { try client.selectProxy(group, name: name) }.value
-            let readFresh = await refreshMetadataReadingProxies()
-            let sameSession = token == generation && self.client === client && isConnected
-             
-            let confirmedGroup = readFresh
-                ? NodeInventory.parse(proxiesData).0.first(where: { $0.name == group })
-                : nil
-             
-             
-             
-             
-             
-             
-            if let failure = Self.failureOfAnAnsweredPick(
-                inTheSameSession: sameSession, readFresh: readFresh, readBack: confirmedGroup, name: name
-            ) {
-                lastError =
-                    "The running proxy group did not confirm the selected route."
-                lastSelectionFailure = failure
-                recordRouteControl(
-                    kind: .selectionRejected,
-                    selectionGroup: group,
-                    requestedMember: name,
-                    confirmedMember: confirmedGroup?.now,
-                    resolvedMember: confirmedGroup?.resolvedNow,
-                    failureCategory: "catalog-unconfirmed"
-                )
-                return false
-            }
-            clearLastError()
-            recordRouteControl(
-                kind: .selectionConfirmed,
-                selectionGroup: group,
-                requestedMember: name,
-                confirmedMember: confirmedGroup?.now,
-                resolvedMember: confirmedGroup?.resolvedNow
-            )
-            return true
+            return await readBack(pick: group, name: name, token: token, client: client)
         } catch {
             guard token == generation,
                   self.client === client else {
@@ -2524,6 +2510,153 @@ return
             )
             return false
         }
+    }
+
+     
+     
+    private func readBack(pick group: String, name: String, token: UInt64, client: ClashAPIClient) async -> Bool {
+        let readFresh = await refreshMetadataReadingProxies()
+        let sameSession = token == generation && self.client === client && isConnected
+         
+        let confirmedGroup = readFresh
+            ? NodeInventory.parse(proxiesData).0.first(where: { $0.name == group })
+            : nil
+         
+         
+         
+         
+         
+         
+        if let failure = Self.failureOfAnAnsweredPick(
+            inTheSameSession: sameSession, readFresh: readFresh, readBack: confirmedGroup, name: name
+        ) {
+            lastError =
+                "That didn’t go through. Try again."
+            lastSelectionFailure = failure
+            recordRouteControl(
+                kind: .selectionRejected,
+                selectionGroup: group,
+                requestedMember: name,
+                confirmedMember: confirmedGroup?.now,
+                resolvedMember: confirmedGroup?.resolvedNow,
+                failureCategory: "catalog-unconfirmed"
+            )
+            return false
+        }
+        clearLastError()
+        recordRouteControl(
+            kind: .selectionConfirmed,
+            selectionGroup: group,
+            requestedMember: name,
+            confirmedMember: confirmedGroup?.now,
+            resolvedMember: confirmedGroup?.resolvedNow
+        )
+        return true
+    }
+
+     
+
+     
+     
+     
+    var checksSelections: Bool {
+        isConnected && peerCapabilities.contains(ExpectedConfigurationGate.capability)
+    }
+
+     
+     
+     
+     
+    func whatRuns() async -> ExpectedConfigurationGate.Running {
+        guard checksSelections, let providerSession else { return .notSaid }
+        return ExpectedConfigurationGate.running(of: await ClashClient(session: providerSession).send(
+            ["cmd": "whatRuns"], timeoutNanoseconds: Self.whatRunsTimeoutNanoseconds))
+    }
+
+     
+    nonisolated static let whatRunsTimeoutNanoseconds: UInt64 = 3_000_000_000
+
+     
+     
+    func select(group: String, name: String, expect: ExpectedConfigurationGate.Revision) async -> Bool {
+         
+         
+         
+        guard checksSelections, let providerSession, let client else {
+            lastError = "Connect Clash first."
+            lastSelectionFailure = .notAnswered
+            return false
+        }
+        recordRouteControl(kind: .selectionRequested, selectionGroup: group, requestedMember: name)
+        let token = generation
+        var request: [String: Any] = ["cmd": "select", "group": group, "name": name]
+        request.merge(ExpectedConfigurationGate.fields(expect)) { $1 }
+        let answer = ExpectedConfigurationGate.answer(of: await ClashClient(session: providerSession).send(request))
+        switch answer {
+        case .made, .madeUnchecked:
+            return await readBack(pick: group, name: name, token: token, client: client)
+        case .anotherRuns(let running):
+            lastError = Self.anotherRunsSentence(expect: expect, running: running)
+            lastSelectionFailure = .anotherRuns
+            recordRouteControl(kind: .selectionRejected, selectionGroup: group, requestedMember: name,
+                               failureCategory: "another-configuration-runs")
+        case .refused(let message):
+            lastError = message
+            lastSelectionFailure = Self.selectionFailure(fromExtension: message)
+            recordRouteControl(kind: .selectionRejected, selectionGroup: group, requestedMember: name,
+                               failureCategory: lastSelectionFailure == .notListed ? "core-refused-member" : "core-rejected")
+        case .none:
+            lastError = "Connect Clash first."
+            lastSelectionFailure = .notAnswered
+            recordRouteControl(kind: .selectionRejected, selectionGroup: group, requestedMember: name,
+                               failureCategory: "control-unavailable")
+        }
+        return false
+    }
+
+     
+     
+     
+    func unfix(group: String, expect: ExpectedConfigurationGate.Revision) async -> Bool {
+         
+        guard checksSelections, let providerSession else {
+            lastError = "Connect Clash first."
+            lastSelectionFailure = .notAnswered
+            return false
+        }
+        var request: [String: Any] = ["cmd": "unfix", "group": group]
+        request.merge(ExpectedConfigurationGate.fields(expect)) { $1 }
+        switch ExpectedConfigurationGate.answer(of: await ClashClient(session: providerSession).send(request)) {
+        case .made, .madeUnchecked:
+            await refreshMetadata()
+            clearLastError()
+            return true
+        case .anotherRuns(let running):
+            lastError = Self.anotherRunsSentence(expect: expect, running: running)
+            lastSelectionFailure = .anotherRuns
+        case .refused(let message):
+            lastError = message
+            lastSelectionFailure = .notAnswered
+        case .none:
+            lastError = "Connect Clash first."
+            lastSelectionFailure = .notAnswered
+        }
+        return false
+    }
+
+     
+    nonisolated static func anotherRunsSentence(expect: ExpectedConfigurationGate.Revision,
+                                                running: ExpectedConfigurationGate.Revision?) -> String {
+        let runs = running.map { $0.profileID + "/" + $0.revision } ?? #"nothing it has said"#
+        return #"not made: made for \#(expect.profileID)/\#(expect.revision), the extension runs \#(runs)"#
+    }
+
+     
+     
+     
+     
+    nonisolated static func selectionFailure(fromExtension message: String) -> SelectionFailure {
+        message.hasPrefix(#"clash: select "#) || message.hasSuffix(#"is not a selectable group"#) ? .notListed : .notAnswered
     }
 
      
@@ -2567,9 +2700,41 @@ return
 
      
      
+     
+    func closeConnectionsMoved(by picks: [ProxyGroupPick], whileRuns expect: ExpectedConfigurationGate.Revision) async -> Bool {
+        guard let client, isConnected else {
+            lastError = "Connect Clash first."
+            return true
+        }
+         
+        let moved: [String]? = await Task.detached {
+            var error: NSError?
+            let table = client.getConnections(&error)
+            guard error == nil else { return nil }
+            return ProxySelectionConnections.ids(in: Data(table.utf8), movedBy: picks)
+        }.value
+        guard await whatRuns() == .runs(expect) else { return false }
+        guard let ids = moved else {
+            ClashLogStore.shared.append(
+                #"connections not closed  groups=\#(picks.map(\.group).joined(separator: ","))  the table of connections could not be read"#,
+                stream: .app, level: .warning)
+            return true
+        }
+        await closeOnTheCoreChannel { client in
+            let refusals = ProxySelectionConnections.Refusals()
+            DispatchQueue.concurrentPerform(iterations: ids.count) { index in
+                do { try client.closeConnection(ids[index]) } catch { refusals.note(error) }
+            }
+            if !ids.isEmpty, let last = refusals.all(of: ids.count) { throw last }
+        }
+        return true
+    }
+
+     
+     
     private func closeOnTheCoreChannel(_ work: @escaping @Sendable (ClashAPIClient) throws -> Void) async {
         guard let client, isConnected else {
-            lastError = "Proxy control is not connected."
+            lastError = "Connect Clash first."
             return
         }
         let token = generation
@@ -2616,14 +2781,14 @@ return
             throw NSError(
                 domain: "ClashClient.STUN",
                 code: 1,
-                userInfo: [NSLocalizedDescriptionKey: "VPN Provider API is not connected."]
+                userInfo: [NSLocalizedDescriptionKey: "Connect Clash first."]
             )
         }
         guard peerCapabilities.contains(ClashCommandCapability.stunV1) else {
             throw NSError(
                 domain: "ClashClient.STUN",
                 code: 2,
-                userInfo: [NSLocalizedDescriptionKey: "The installed VPN Extension does not support STUN diagnostics. Reinstall or update Clash."]
+                userInfo: [NSLocalizedDescriptionKey: "Update or reinstall Clash, then try again."]
             )
         }
         return try await Task.detached {
@@ -2985,20 +3150,20 @@ return
 
     static func urlTestFailureMessage(category: String) -> String {
         switch category {
-        case "timeout": return "URL test timed out after 5 seconds."
-        case "dns": return "URL test failed because the node hostname could not be resolved."
-        case "tls": return "URL test failed during TLS or certificate verification."
-        case "authentication": return "URL test failed authentication. Check the node credentials."
-        case "proxy-service-unavailable": return "The HTTP proxy returned 503 Service Unavailable for the test target."
-        case "proxy-bad-gateway": return "The HTTP proxy returned 502 Bad Gateway for the test target."
-        case "proxy-connect-unsupported": return "The configured HTTP proxy does not allow CONNECT requests."
-        case "proxy-connect-rejected": return "The HTTP proxy rejected the CONNECT target."
-        case "connection-refused": return "The node server refused the connection."
-        case "unexpected-status": return "The URL test target returned an unexpected HTTP status through this node."
-        case "network-unreachable": return "The node server is unreachable on the current network."
-        case "connection-closed": return "The node connection closed during the URL test."
-        case "api-unavailable": return "VPN Provider API is not connected."
-        default: return "URL test failed for the selected node. Check reachability, TLS/authentication, and protocol settings."
+        case "timeout": return "No response within 5 seconds."
+        case "dns": return "Can’t find this node’s server. Check its address."
+        case "tls": return "Can’t connect to this node. Check its TLS settings."
+        case "authentication": return "This node’s user name or password is wrong. Check them."
+        case "proxy-service-unavailable": return "The test site doesn’t open through this node. Try another node."
+        case "proxy-bad-gateway": return "The test site doesn’t open through this node. Try another node."
+        case "proxy-connect-unsupported": return "The test site doesn’t open through this node. Try another node."
+        case "proxy-connect-rejected": return "The test site doesn’t open through this node. Try another node."
+        case "connection-refused": return "This node refused the connection. Check its address and port."
+        case "unexpected-status": return "The test site doesn’t open through this node. Try another node."
+        case "network-unreachable": return "This node can’t be reached on this network. Try another network or node."
+        case "connection-closed": return "The connection was cut off. Try again."
+        case "api-unavailable": return "Connect Clash first."
+        default: return "This node isn’t working. Check its settings."
         }
     }
 
@@ -3023,7 +3188,7 @@ return
         }
         guard let container = ClashAppIdentifiers.appGroupContainer
         else {
-            lastError = "App Group container unavailable"
+            lastError = "Clash can’t open its saved data. Quit Clash and open it again"
             return
         }
 
@@ -3094,7 +3259,7 @@ return
                 error ?? NSError(
                     domain: "ClashClient.CommandClient",
                     code: 1,
-                    userInfo: [NSLocalizedDescriptionKey: "Unable to create Clash API client"]
+                    userInfo: [NSLocalizedDescriptionKey: "That didn’t work. Try again."]
                 ),
                 token: token
             )
@@ -3466,6 +3631,7 @@ return
         peerSchemaVersion = 0
         peerCoreVersion = "—"
         peerCapabilities = []
+        proxiesRunning = .notSaid
         publishRuntimeDiagnostics(nil)
         if !message.isEmpty { lastError = message }
         noteConnectFailure("stream-disconnected:" + (message.isEmpty ? "(no-reason-given)" : message))

@@ -250,24 +250,6 @@ public struct ClashMacRootView: View {
                 ClashMacPlatformPresentation.palette.canvas
                     .ignoresSafeArea()
             }
-        case .utilities:
-            ClashClientUI.ClashUtilitiesView(
-                snapshot: snapshot,
-                destination: utilitiesDestinationBinding,
-                presentationClass: .regularTouch,
-                palette: productPalette,
-                     
-                 
-                 
-                 
-                omitting: ClashUtilitiesCatalog.regularHubExcludes,
-                icon: { symbol in
-                    ClashSymbolImage(symbol: symbol)
-                },
-                destinationContent: { destination in
-                    sharedDestinationContent(.utilities(destination))
-                }
-            )
         case .more:
             ClashClientUI.ClashMoreView(
                 snapshot: snapshot,
@@ -276,14 +258,14 @@ public struct ClashMacRootView: View {
                 palette: productPalette,
                  
                  
+                 
+                 
                 omitting: ClashMoreCatalog.regularHubExcludes,
                 attentionAction: moreAttentionAction,
                 icon: { symbol in
                     ClashSymbolImage(symbol: symbol)
                 },
-                destinationContent: { destination in
-                    sharedDestinationContent(.more(destination))
-                }
+                destinationContent: sharedDestinationContent
             )
         case .profiles, .proxies, .rules, .activity, .about:
             sharedDestinationContent(destination.productDestination)
@@ -326,40 +308,21 @@ public struct ClashMacRootView: View {
             ?? .unavailable
     }
 
-    private var utilitiesDestinationBinding:
-        Binding<ClashUtilitiesDestination>
-    {
-        Binding(
-            get: {
-                guard navigationState.selectedRoot == .utilities,
-                      case .utilities(let destination) =
-                        navigationState.destination
-                else {
-                    return .root
-                }
-                return destination
-            },
-            set: { destination in
-                openUtility(destination)
-            }
-        )
-    }
-
     private var moreDestinationBinding:
-        Binding<ClashMoreDestination>
+        Binding<ClashClientUI.AppleClientDestination>
     {
         Binding(
             get: {
-                guard navigationState.selectedRoot == .more,
-                      case .more(let destination) =
-                        navigationState.destination
-                else {
-                    return .root
-                }
-                return destination
+                navigationState.selectedRoot == .more
+                    ? navigationState.destination
+                    : .more(.root)
             },
             set: { destination in
-                openMore(destination)
+                switch destination {
+                case .utilities(let tool): openUtility(tool)
+                case .more(let page): openMore(page)
+                default: navigationState.navigate(to: destination)
+                }
             }
         )
     }
@@ -438,10 +401,15 @@ public struct ClashMacRootView: View {
                     destination = .rules
                 case .performPrimaryAction, .showConnectionIssue,
                      .resetVPNProfile, .setCards, .setTrafficScope,
-                     .refreshExternalIP, .refreshLANIP:
+                     .refreshExternalIP, .refreshLANIP, .openModules:
+                     
+                     
                     destination = nil
                 case .openOnDemand:
                      
+                     
+                    destination = nil
+                case .chooseInGlobal:
                      
                     destination = nil
                 case .openRuntimeConfiguration:
@@ -487,7 +455,7 @@ public struct ClashMacRootView: View {
 
     private func openUtility(_ destination: ClashUtilityDestination) {
         if destination == .root {
-            navigationState.selectRoot(.utilities)
+            navigationState.selectRoot(.more)
             return
         }
         navigationState.navigate(to: .utilities(destination))

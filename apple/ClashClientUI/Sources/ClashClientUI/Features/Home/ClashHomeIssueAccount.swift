@@ -84,9 +84,17 @@ struct ClashHomeIssueLineLabel: View {
         }
     }
 
-    private var reason: some View {
+    private var reason: some View { ClashHomeLineAction(title: choosesNode ? "Choose Node" : "View Reason") }
+}
+
+ 
+ 
+struct ClashHomeLineAction: View {
+    let title: String
+
+    var body: some View {
         HStack(spacing: 2) {
-            Text(clash: .copy(choosesNode ? "Choose Node" : "View Reason"))
+            Text(clash: .copy(title))
             Image(systemName: ClashSymbol.chevronForward.rawValue)
                 .font(.footnote.weight(.semibold))
                 .imageScale(.small)
@@ -153,8 +161,8 @@ public struct ClashCoreRefusalAccount: View {
      
     nonisolated public static func lead(refusesConfiguration: Bool) -> ClashDisplayText {
         refusesConfiguration
-            ? "This configuration can’t be used. Fix the problem below and connect again, or switch to another configuration."
-            : "Clash didn’t connect because the core couldn’t start. You can try again."
+            ? "This profile can’t be used. Switch to another one, or fix the problem below and connect again."
+            : "Couldn’t connect. Try again."
     }
 
      

@@ -44,14 +44,14 @@ enum ClashTunnelIntentError: LocalizedError {
     case configurationUnreachable
 
     var errorDescription: String? {
-        String(localized: "Clash could not reach its VPN configuration. Open Clash once, then run the shortcut again.")
+        String(localized: "Open Clash once, then run this shortcut again.")
     }
 }
 
 @available(iOS 16.0, *)
 struct ConnectClashIntent: AppIntent {
     static let title: LocalizedStringResource = "Start Clash"
-    static let description = IntentDescription("Start the installed Clash VPN profile.")
+    static let description = IntentDescription("Connects Clash.")
     static var openAppWhenRun: Bool { false }
     static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
     @available(iOS 26.0, macOS 26.0, *)
@@ -68,7 +68,7 @@ struct ConnectClashIntent: AppIntent {
 @available(iOS 16.0, *)
 struct DisconnectClashIntent: AppIntent {
     static let title: LocalizedStringResource = "Stop Clash"
-    static let description = IntentDescription("Stop the active Clash VPN profile.")
+    static let description = IntentDescription("Disconnects Clash.")
     static var openAppWhenRun: Bool { false }
     static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
     @available(iOS 26.0, macOS 26.0, *)
@@ -85,7 +85,7 @@ struct DisconnectClashIntent: AppIntent {
 @available(iOS 16.0, *)
 struct ToggleClashIntent: AppIntent {
     static let title: LocalizedStringResource = "Toggle Clash VPN"
-    static let description = IntentDescription("Start or stop Clash based on its current state.")
+    static let description = IntentDescription("Connects Clash if it’s off, or disconnects it if it’s on.")
     static var openAppWhenRun: Bool { false }
     static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
     @available(iOS 26.0, macOS 26.0, *)
@@ -107,7 +107,7 @@ struct ToggleClashIntent: AppIntent {
 @available(iOS 16.0, *)
 struct GetClashVPNStatusIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Clash VPN Status"
-    static let description = IntentDescription("Reports whether the installed Clash VPN profile is connected.")
+    static let description = IntentDescription("Tells you whether Clash is connected.")
     static var openAppWhenRun: Bool { false }
     static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
     @available(iOS 26.0, macOS 26.0, *)
@@ -131,7 +131,7 @@ enum ClashRoutingModeIntentValue: String, AppEnum {
 
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Routing Mode"
     static let caseDisplayRepresentations: [Self: DisplayRepresentation] = [
-        .rule: "Rule",
+        .rule: "Rule (Mode)",
         .global: "Global",
         .direct: "Direct",
     ]
@@ -157,7 +157,7 @@ enum ClashRoutingModeIntentValue: String, AppEnum {
 @available(iOS 16.0, *)
 struct SetClashRoutingModeIntent: AppIntent {
     static let title: LocalizedStringResource = "Set Clash Routing Mode"
-    static let description = IntentDescription("Switch Clash between Rule, Global, and Direct routing.")
+    static let description = IntentDescription("Switches between Rule, Global, and Direct.")
     static var openAppWhenRun: Bool { false }
     static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
     @available(iOS 26.0, macOS 26.0, *)
@@ -346,9 +346,9 @@ enum ClashModeShortcutError: Error, LocalizedError, CustomLocalizedStringResourc
     var localizedStringResource: LocalizedStringResource {
         switch self {
         case .notSaved:
-            return "Clash could not save the routing mode. Open Clash, then run the shortcut again."
+            return "Didn’t switch. Open Clash, then run this shortcut again."
         case .runningTunnelNotSwitched:
-            return "Clash could not switch the running VPN. Open Clash to switch it."
+            return "Didn’t switch. Open Clash and switch there."
          
          
          
@@ -362,9 +362,9 @@ enum ClashModeShortcutError: Error, LocalizedError, CustomLocalizedStringResourc
     var errorDescription: String? {
         switch self {
         case .notSaved:
-            return String(localized: "Clash could not save the routing mode. Open Clash, then run the shortcut again.")
+            return String(localized: "Didn’t switch. Open Clash, then run this shortcut again.")
         case .runningTunnelNotSwitched:
-            return String(localized: "Clash could not switch the running VPN. Open Clash to switch it.")
+            return String(localized: "Didn’t switch. Open Clash and switch there.")
         case .globalWithoutProxy(let exit):
             return String(localized: String.LocalizationValue(stringLiteral: ClashTunnelOutboundMode.notTurnedOnKey(exit)))
         case .globalNotConfirmed:
@@ -381,7 +381,7 @@ extension Notification.Name {
 @available(iOS 16.0, *)
 struct ImportClashConfigurationIntent: AppIntent {
     static let title: LocalizedStringResource = "Import Clash Configuration"
-    static let description = IntentDescription("Import one or more YAML configurations into Clash.")
+    static let description = IntentDescription("Adds one or more profiles to Clash.")
     static var openAppWhenRun: Bool { true }
     @available(iOS 26.0, macOS 26.0, *)
     static var supportedModes: IntentModes { .foreground(.immediate) }
@@ -406,7 +406,7 @@ struct ImportClashConfigurationIntent: AppIntent {
             try inbox.enqueue(file.data)
         }
         ClashSystemActionDispatch.enqueue(.open(.profiles))
-        return .result(dialog: "Opening Clash to validate and import the configuration.")
+        return .result(dialog: "Opening Clash to add your profile.")
     }
 }
 

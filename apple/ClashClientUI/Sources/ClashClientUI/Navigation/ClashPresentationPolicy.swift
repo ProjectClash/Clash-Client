@@ -72,10 +72,6 @@ public enum ClashRootDestination: String, CaseIterable, Hashable, Identifiable, 
      
      
      
-     
-     
-     
-    case utilities
     case more
 
     case about
@@ -87,7 +83,7 @@ public enum ClashRootDestination: String, CaseIterable, Hashable, Identifiable, 
         case .home: .primary
         case .proxies, .rules, .activity: .session
         case .profiles: .configuration
-        case .utilities, .more: .hub
+        case .more: .hub
         case .about: .footer
         }
     }
@@ -131,21 +127,8 @@ public enum ClashRootDestination: String, CaseIterable, Hashable, Identifiable, 
          
          
          
-         
-        case .utilities: "Utilities"
         case .more: "More"
         case .about: "About"
-        }
-    }
-
-     
-     
-     
-     
-    public var pageTitle: String {
-        switch self {
-        case .profiles: "Profile Center"
-        default: title
         }
     }
 
@@ -161,9 +144,6 @@ public enum ClashRootDestination: String, CaseIterable, Hashable, Identifiable, 
          
          
         case .profiles: .trayFullFill
-         
-         
-        case .utilities: .briefcaseCircleFill
         case .more: .ellipsisCircleFill
         case .about: .infoCircle
         }
@@ -248,7 +228,7 @@ extension ClashRootDestination {
      
     var regularRootLeavesTheBarEmpty: Bool {
         switch self {
-        case .home, .utilities, .more, .about: true
+        case .home, .more, .about: true
         default: false
         }
     }

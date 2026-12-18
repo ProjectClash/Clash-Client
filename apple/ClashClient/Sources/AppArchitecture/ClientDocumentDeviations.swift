@@ -65,7 +65,7 @@ enum ClientDocumentDeviations {
                     effective: display(addedRaw, locale: locale),
                     category: .forced,
                     reason: ClashCopy.string(
-                        "This is an app-wide setting rather than one this configuration carries, so what the app holds is what runs.",
+                        "This one is set in the app. Change it in Settings there; the profile’s value isn’t used.",
                         locale: locale
                     ),
                     source: "apple/ClashClient/Sources/ConfigStore/OverridePatch.swift",

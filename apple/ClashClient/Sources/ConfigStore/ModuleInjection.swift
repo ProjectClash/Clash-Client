@@ -58,6 +58,11 @@ struct ModuleInjectionPlan {
      
      
     var moduleRuleSets: Set<String> = []
+     
+     
+     
+     
+    var dnsFakeIP = false
 }
 
  
@@ -93,7 +98,7 @@ enum ModuleInjectionError: Error, Equatable, Sendable {
             return .app(ModuleStoredSentence.sectionLayout, arguments: [key])
         case .unreadableLayout:
              
-            return .app("This configuration is written in an unusual way, so modules cannot take effect.")
+            return .app("Modules don’t work with this profile. Everything else works as usual.")
         case .unusableCredentials, .unusableOwnValue:
              
              
@@ -435,6 +440,9 @@ enum ModuleEngineRoute {
     struct Built: Equatable {
         var rules: [String] = []
         var sets: [ModuleEngineHostSet] = []
+         
+         
+        var decrypting: [String] = []
     }
 
      
@@ -465,6 +473,7 @@ enum ModuleEngineRoute {
             let part = setPart(of: mitm, port: port)
             for one in part.rules { out.rules.append(rule([.atom("DST-PORT,\(port)")] + one)) }
             out.sets += part.sets
+            out.decrypting += part.decrypting
              
              
              
@@ -505,7 +514,8 @@ enum ModuleEngineRoute {
     }
 
      
-    private static func setPart(of list: ModuleHostList, port: UInt16) -> (rules: [[ModuleClause]], sets: [ModuleEngineHostSet]) {
+    private static func setPart(of list: ModuleHostList, port: UInt16)
+        -> (rules: [[ModuleClause]], sets: [ModuleEngineHostSet], decrypting: [String]) {
          
         let entries = list.items.map(\.entry).filter { applies($0, to: port, standardPort: list.standardPort) }
             .map { (entry: $0, shape: shape($0.pattern)) }
@@ -534,6 +544,7 @@ enum ModuleEngineRoute {
         }
         var rules: [[ModuleClause]] = []
         var sets: [ModuleEngineHostSet] = []
+        var decrypting: [String] = []
         var guards: [ModuleClause] = []
         var index = 0
         while index < ordered.count {
@@ -553,6 +564,7 @@ enum ModuleEngineRoute {
             if !lines.isEmpty {
                 let set = ModuleEngineHostSet(lines)
                 sets.append(set)
+                decrypting.append(set.name)
                  
                  
                 rules.append([.atom("RULE-SET," + set.name)] + guards)
@@ -560,7 +572,7 @@ enum ModuleEngineRoute {
             let others = run.filter { setLine($0.pattern) == nil }.map { ModuleHostListEncoding.hostClause($0.pattern) }
             if !others.isEmpty { rules.append([.or(others)] + guards) }
         }
-        return (rules, sets)
+        return (rules, sets, decrypting)
     }
 
      
@@ -709,11 +721,18 @@ enum ModuleInjection {
          
          
         var hostSets: [ModuleEngineHostSet] = []
+         
+         
+        var alwaysFakeIP: [String] = []
     }
 
      
      
     static let certEntryHostName = "cert.clash"
+
+     
+     
+    static let alwaysFakeIPKey = "x-clash-always-fake-ip"
 
      
      
@@ -809,7 +828,7 @@ enum ModuleInjection {
     }
 
      
-    static func rulesAndSets(_ plan: ModuleInjectionPlan) -> (rules: [String], sets: [ModuleEngineHostSet]) {
+    static func rulesAndSets(_ plan: ModuleInjectionPlan) -> (rules: [String], sets: [ModuleEngineHostSet], decrypting: [String]) {
         func rule(_ conjuncts: [ModuleClause], _ target: String) -> String {
             "AND,(" + ModuleClause.and(conjuncts).conjuncts.map(\.rendered).joined(separator: ",") + ")," + target
         }
@@ -821,7 +840,7 @@ enum ModuleInjection {
          
         let quic = ModuleEngineRoute.quic(mitm: plan.mitmHosts)
         out.append(contentsOf: quic.rules)
-        guard plan.engineReady else { return (out + plan.moduleRules, quic.sets) }
+        guard plan.engineReady else { return (out + plan.moduleRules, quic.sets, []) }
          
          
          
@@ -839,7 +858,7 @@ enum ModuleInjection {
          
         var named = Set<String>()
         return (out + route.rules + plan.moduleRules.dropFirst(refusals.count),
-                (quic.sets + route.sets).filter { named.insert($0.name).inserted })
+                (quic.sets + route.sets).filter { named.insert($0.name).inserted }, route.decrypting)
     }
 
      
@@ -897,7 +916,7 @@ enum ModuleInjection {
                 forceHTTPEngineHosts: forceHTTPEngineHosts, moduleRules: moduleRules, engineReady: false,
                 decryptsTLS: plan.decryptsTLS, fakeIPRanges: plan.fakeIPRanges, reinjectCredentials: plan.reinjectCredentials,
                 engineProxyCredentials: plan.engineProxyCredentials, moduleRulePolicies: plan.moduleRulePolicies,
-                moduleRuleSets: plan.moduleRuleSets)
+                moduleRuleSets: plan.moduleRuleSets, dnsFakeIP: plan.dnsFakeIP)
             let block = rulesAndSets(checked)
             return Result(text: mergedYAML, engineProxyName: nil, reinjectListenerName: nil, reinjectCredentials: nil,
                           snifferInjected: false, rules: block.rules, leftOut: leftOut, hostSets: block.sets)
@@ -934,7 +953,7 @@ enum ModuleInjection {
             forceHTTPEngineHosts: forceHTTPEngineHosts, moduleRules: moduleRules, engineReady: true,
             decryptsTLS: plan.decryptsTLS, fakeIPRanges: plan.fakeIPRanges, reinjectCredentials: plan.reinjectCredentials,
             engineProxyCredentials: plan.engineProxyCredentials, moduleRulePolicies: plan.moduleRulePolicies,
-            platform: plan.platform, moduleRuleSets: plan.moduleRuleSets)
+            platform: plan.platform, moduleRuleSets: plan.moduleRuleSets, dnsFakeIP: plan.dnsFakeIP)
         var edits: [Edit] = []
         var snifferInjected = false
         edits.append(try edit(key: "proxies", keys: keys, bytes: bytes, newline: newline, entries: [
@@ -989,16 +1008,26 @@ enum ModuleInjection {
             edits.append(alias)
         }
          
+        let block = rulesAndSets(plan)
+         
+         
+         
+         
+        var alwaysFakeIP: [String] = []
+        if plan.dnsFakeIP, !block.decrypting.isEmpty,
+           let named = alwaysFakeIPEdit(keys: keys, bytes: bytes, newline: newline, names: block.decrypting) {
+            edits.append(named)
+            alwaysFakeIP = block.decrypting
+        }
+         
          
         if let snifferReplacement { edits.append(snifferReplacement) }
-         
-        let block = rulesAndSets(plan)
         return Result(text: (hasMark ? mark : "") + apply(edits, to: bytes),
                       engineProxyName: plan.engineProxyName, reinjectListenerName: plan.reinjectListenerName,
                       reinjectCredentials: plan.reinjectCredentials, engineProxyCredentials: plan.engineProxyCredentials,
                       snifferInjected: snifferInjected, snifferAdded: snifferAdded, snifferWrittenOff: snifferWrittenOff,
                       snifferNotCompleted: snifferNotCompleted,
-                      rules: block.rules, leftOut: leftOut, hostSets: block.sets)
+                      rules: block.rules, leftOut: leftOut, hostSets: block.sets, alwaysFakeIP: alwaysFakeIP)
     }
 
      
@@ -1237,6 +1266,25 @@ enum ModuleInjection {
         let indent = first.map { $0.isListItem ? String(repeating: " ", count: $0.indent) : "  " } ?? "  "
         let text = entries.map { newline + indent + "- " + $0 }.joined()
         return Edit(start: start, end: head.contentEnd, replacement: Array(text.utf8))
+    }
+
+     
+     
+     
+     
+     
+     
+    private static func alwaysFakeIPEdit(keys: [TopLevelYAMLSections.KeyLine], bytes: [UInt8], newline: String,
+                                         names: [String]) -> Edit? {
+        guard let line = keys.first(where: { $0.key == "dns" }) else { return nil }
+        let head = sectionHead(of: line, in: bytes)
+        guard head.value.isEmpty || head.value.hasPrefix("#"),
+              let first = firstContentLine(after: head.lineEnd, in: bytes), first.indent > 0, !first.isListItem else { return nil }
+        let end = keys.map(\.offset).filter { $0 > line.offset }.min() ?? bytes.count
+        let key = alwaysFakeIPKey
+        guard !String(decoding: bytes[line.offset..<end], as: UTF8.self).contains(key) else { return nil }
+        let entry = String(repeating: " ", count: first.indent) + key + ": [" + names.joined(separator: ", ") + "]"
+        return Edit(start: head.contentEnd, end: head.contentEnd, replacement: Array((newline + entry).utf8))
     }
 
      

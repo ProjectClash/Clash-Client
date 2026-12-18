@@ -458,6 +458,6 @@ struct ClashTVExternalControllerScreen: View {
         if let rejection = status.rejection { return (.verbatim(rejection), true) }
         if !status.running { return ("Works while Clash is connected", false) }
         if let error = status.tls?.error { return (.verbatim(error), true) }
-        return ("Listening.", false)
+        return ("It’s on.", false)
     }
 }

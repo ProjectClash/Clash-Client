@@ -90,7 +90,7 @@ struct ClashTVRefusalPause: Equatable {
         guard refusal != .none, let message = record?.message, !message.isEmpty else { return nil }
         let words = String(message.prefix(wordsLimit))
         let lead = refusal == .configuration
-            ? String(localized: "This configuration can’t be used: %@")
+            ? String(localized: "This profile can’t be used: %@")
             : String(localized: "Clash couldn’t start: %@")
         return String(format: lead, words)
     }

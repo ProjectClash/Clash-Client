@@ -24,7 +24,7 @@ enum DNSRuntimeSelfCheck {
         )
         guard let answer, !answer.isEmpty else {
             return .noAnswer(
-                detail: "The core did not return an address."
+                detail: "No address found."
             )
         }
         let hasRecord =

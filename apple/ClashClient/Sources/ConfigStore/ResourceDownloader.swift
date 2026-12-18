@@ -33,7 +33,7 @@ enum DownloadError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .invalidLimit:
-            return "The download safety limit is invalid."
+            return "That didn’t work. Try again."
         case .tooLarge(let observedBytes):
             return "The download is too large (at least \(observedBytes) bytes)."
         case .invalidPayload(let name, let reason):
@@ -51,7 +51,7 @@ enum DownloadError: LocalizedError, Equatable {
             }
             return message
         case .badStatus(let status), .refusedAuthorization(let status), .linkRefused(let status, _):
-            if status < 0 { return "The server returned an invalid response." }
+            if status < 0 { return "The link didn’t open. Check it, then try again." }
             return "The server returned HTTP \(status)."
         }
     }
@@ -60,13 +60,13 @@ enum DownloadError: LocalizedError, Equatable {
      
     var authoredText: AuthoredText {
         switch self {
-        case .invalidLimit: return .app("The download safety limit is invalid.")
-        case .tooLarge(let observedBytes):
-            return .app("The download is too large (at least %@ bytes).", arguments: [String(observedBytes)])
+        case .invalidLimit: return .app("That didn’t work. Try again.")
+        case .tooLarge:
+            return .app("This file is too large, so it wasn’t saved.")
         case .invalidPayload(let name, let reason): return .app("%@ was not updated: %@.", arguments: [name, reason])
         case .badStatus(let status), .refusedAuthorization(let status), .linkRefused(let status, _):
-            if status < 0 { return .app("The server returned an invalid response.") }
-            return .app("The server returned HTTP %@", arguments: [String(status)])
+            if status < 0 { return .app("The link didn’t open. Check it, then try again.") }
+            return .app("The link didn’t open (HTTP %@)", arguments: [String(status)])
         }
     }
 
@@ -184,10 +184,10 @@ enum ConfigurationRecoveryAction: String, Equatable, Identifiable {
     var title: String {
         switch self {
         case .retry: return "Try Again"
-        case .editCredentials: return "Edit Credentials"
+        case .editCredentials: return "Edit Password"
         case .editProfile: return "Edit Profile"
         case .openProxyChains: return "Open Proxy Chains"
-        case .viewDiagnostics: return "View Safe Diagnostics"
+        case .viewDiagnostics: return "View Diagnostics"
         }
     }
 }
@@ -316,7 +316,7 @@ struct ConfigurationFailure: LocalizedError, Equatable {
     var displayMessage: ClashDisplayText {
         if case .httpStatus(let status) = kind {
             return .format(
-                "The server returned HTTP %@. Try again or check the profile source.",
+                "The link didn’t open (HTTP %@). Check it, then try again.",
                 [String(status)]
             )
         }
@@ -327,13 +327,13 @@ struct ConfigurationFailure: LocalizedError, Equatable {
         if let detail, !detail.isEmpty {
             switch kind {
             case .mihomoSchema:
-                return .format("The core rejected this configuration: %@", [detail])
+                return .format("This profile can’t be used: %@", [detail])
             case .yamlSyntax:
-                return .format("This is not valid configuration YAML: %@", [detail])
+                return .format("Something in this profile is written wrong: %@", [detail])
             case .resourcePlan:
-                return .format("A resource in this configuration cannot be prepared on iOS: %@", [detail])
+                return .format("Something in this profile can’t be used: %@", [detail])
             case .preflight:
-                return .format("The generated runtime was rejected: %@", [detail])
+                return .format("This profile can’t be used: %@", [detail])
             case .tls, .certificate, .cleartextBlocked, .dns, .connection:
                  
                  
@@ -452,11 +452,26 @@ enum ConfigurationFailureClassifier {
                 preservesLastKnownGood: preservesLastKnownGood
             )
         }
+        if let stun = error as? STUNBlockSettings.NotCarried {
+             
+             
+            return ConfigurationFailure(
+                kind: .preflight,
+                context: context,
+                title: "Can't add “Hide Real IP from Websites” to this configuration",
+                message: "Turn it off in Client Settings and connect again, or edit this configuration.",
+                diagnosticCode: "config.stun-block-not-carried",
+                recoveryActions: [.editProfile, .viewDiagnostics],
+                preservesLastKnownGood: preservesLastKnownGood
+                    ?? (context == .activation || context == .subscription),
+                detail: stun.reason
+            )
+        }
         if let relay = error as? LegacyRelayMigrationError {
             return ConfigurationFailure(
                 kind: .legacyRelay,
                 context: context,
-                title: "Legacy relay needs attention",
+                title: "This profile has an old-style relay",
                 message: relay.localizedDescription,
                 diagnosticCode: "config.legacy-relay",
                 recoveryActions: [.openProxyChains, .editProfile, .viewDiagnostics],
@@ -472,7 +487,7 @@ enum ConfigurationFailureClassifier {
                  
                  
                 let message = failures.isEmpty
-                    ? "A provider or geodata entry cannot be materialized safely on iOS."
+                    ? "Some resources in this profile can’t be used."
                     : failures.map { Self.readable($0) }.joined(separator: "\n")
                 return externalResourceFailure(
                     message: message,
@@ -481,7 +496,7 @@ enum ConfigurationFailureClassifier {
                 )
             case .externalResources(let findings):
                 let message = findings.first?.errorDescription
-                    ?? "A referenced configuration resource is unavailable on iOS."
+                    ?? "Some resources in this profile can’t be used."
                 return externalResourceFailure(
                     message: message,
                     context: context,
@@ -500,7 +515,7 @@ enum ConfigurationFailureClassifier {
                          
                          
                          
-                        message: "iOS resolves DNS inside the tunnel, so this profile needs a dns section with enable turned on and at least one IP nameserver (for example 1.1.1.1). Add one to the profile, then try again."
+                        message: "This profile needs a DNS server. Turn on dns in it and add an IP address, like 1.1.1.1."
                     )
                 }
                 return make(.preflight, context, preservesLastKnownGood, detail: reason)
@@ -519,7 +534,7 @@ enum ConfigurationFailureClassifier {
                 return make(
                     .unknown, context, preservesLastKnownGood,
                     diagnosticCode: "activation.readback",
-                    message: "Clash wrote the switch but could not read it back as the active configuration. Try again."
+                    message: "That didn’t work. Try again."
                 )
             }
         }
@@ -634,7 +649,7 @@ enum ConfigurationFailureClassifier {
             return make(
                 .unknown, context, preservesLastKnownGood,
                 message: underlying.isEmpty
-                    ? "No changes were published, and the reason was not recognised."
+                    ? "That didn’t work. Nothing was changed."
                     : "No changes were published. The operation reported: \(underlying)"
             )
         }
@@ -745,7 +760,7 @@ enum ConfigurationFailureClassifier {
         ConfigurationFailure(
             kind: .resourcePlan,
             context: context,
-            title: "Configuration resource needs attention",
+            title: "Some resources in this profile can’t be used",
             message: message,
             diagnosticCode: "config.external-resource",
             recoveryActions: [.editProfile, .viewDiagnostics],
@@ -813,8 +828,8 @@ enum ConfigurationFailureClassifier {
      
     static func refusedLinkRow(linkHasCredentials: Bool) -> String {
         linkHasCredentials
-            ? "The server refused this link (HTTP %@). Check the user name and password in the link. The link may also have expired or been reset, or the provider may limit which apps can use it."
-            : "The server refused this link (HTTP %@). The link may have expired or been reset, or the provider may limit which apps can use it."
+            ? "This link doesn’t work (HTTP %@). Check the user name and password in it, or ask your provider for a new one."
+            : "This link doesn’t work (HTTP %@). Ask your provider for a new one, or whether it supports Clash."
     }
 
 
@@ -878,63 +893,63 @@ enum ConfigurationFailureClassifier {
     ) -> (title: String, message: String, code: String) {
         switch kind {
         case .dns:
-            return (title: "DNS lookup failed", message: "The server name could not be resolved. Check the network, then try again.", code: "network.dns")
+            return (title: "Can’t find the server", message: "Check your network and the link, then try again.", code: "network.dns")
         case .connection:
-            return (title: "Connection failed", message: "The server could not be reached after retrying. Check connectivity and try again.", code: "network.connect")
+            return (title: "Connection failed", message: "Can’t reach the server. Check your network, then try again.", code: "network.connect")
         case .tls:
-            return (title: "Secure connection failed", message: "The TLS handshake was cut off before the server answered. If this address is blocked on the current network, connect first and try again.", code: "network.tls")
+            return (title: "The connection was cut off", message: "This link may not open on your network. Connect Clash first, then try again.", code: "network.tls")
         case .certificate:
-            return (title: "Certificate rejected", message: "The server's certificate isn't trusted on this device, or the server asked for a client certificate.", code: "network.certificate")
+            return (title: "The site’s certificate isn’t trusted", message: "This device doesn’t trust the site’s certificate, or the site asks for one from you.", code: "network.certificate")
         case .cleartextBlocked:
-            return (title: "Plain HTTP is not allowed", message: "This platform only allows https for this address.", code: "network.cleartext")
+            return (title: "The link has to start with https://", message: "This device can open this link only over https. Change it to start with https:// and try again.", code: "network.cleartext")
         case .authentication:
-            return (title: "Authentication failed", message: "The server rejected the saved credentials. Update them before retrying.", code: "http.auth")
+            return (title: "Wrong user name or password", message: "Change the user name or password, then try again.", code: "http.auth")
         case .refusedLink(let status, let linkHasCredentials):
              
              
              
-            return (title: "Server refused the link",
+            return (title: "The link didn’t open",
                     message: refusedLinkRow(linkHasCredentials: linkHasCredentials)
                         .replacingOccurrences(of: "%@", with: String(status)),
                     code: linkHasCredentials ? "http.refused.credentials" : "http.refused")
         case .httpStatus(let status):
              
              
-            return (title: "Server rejected the request", message: "The server returned HTTP \(status). Try again or check the profile source.", code: "http.\(status)")
+            return (title: "The link didn’t open", message: "The server returned HTTP \(status). Try again or check the profile source.", code: "http.\(status)")
         case .invalidResponse:
-            return (title: "Invalid server response", message: "The response was not a usable configuration resource.", code: "http.invalid-response")
+            return (title: "Nothing usable at this link", message: "Check the link, or ask your provider for a new one.", code: "http.invalid-response")
         case .bodyTooLarge:
-            return (title: "Download is too large", message: "The resource exceeded Clash’s safety limit and was not saved.", code: "download.too-large")
+            return (title: "This file is too large", message: "This file is too large, so it wasn’t saved.", code: "download.too-large")
         case .invalidURL:
-            return (title: "Invalid resource address", message: "Edit the profile and enter a valid address.", code: "source.invalid-url")
+            return (title: "A link is written wrong", message: "Correct the link in the profile, then try again.", code: "source.invalid-url")
         case .invalidTextEncoding:
-            return (title: "Unreadable configuration", message: "The profile URL response is not UTF-8 YAML.", code: "config.encoding")
+            return (title: "There’s no profile at this link", message: "There’s no profile at this link.", code: "config.encoding")
         case .yamlSyntax:
-            return (title: "YAML syntax error", message: "The downloaded text is not valid configuration YAML. Edit the profile or contact the provider.", code: "config.yaml")
+            return (title: "This profile has a mistake", message: "The profile from this link can’t be used. Ask your provider for a new one.", code: "config.yaml")
         case .overrideScript:
             return (title: "This is an override script", message: ProxyImportBridgeError.overrideScriptMessage, code: "config.override-script")
         case .mihomoSchema:
-            return (title: "Unsupported configuration", message: "The core rejected the configuration structure or one of its fields.", code: "config.schema")
+            return (title: "This profile can’t be used", message: "Something in this profile is written wrong. Check it, then try again.", code: "config.schema")
         case .resourcePlan:
-            return (title: "Resource plan rejected", message: "A provider or geodata entry cannot be materialized safely on iOS.", code: "config.resource-plan")
+            return (title: "Some resources in this profile can’t be used", message: "Some resources in this profile can’t be used.", code: "config.resource-plan")
         case .providerMaterialization:
-            return (title: "Provider update failed", message: "The provider could not be downloaded, decrypted, or validated. The published revision was kept.", code: "provider.materialize")
+            return (title: "Provider update failed", message: "Not updated. The earlier version is still in use.", code: "provider.materialize")
         case .providerDownloads:
-            return (title: "Provider downloads failed", message: "More than one provider could not be downloaded.", code: "provider.downloads")
+            return (title: "Provider downloads failed", message: "Some providers didn’t download. Check your network, then try again.", code: "provider.downloads")
         case .kernelRejected:
-            return (title: "The core refused this configuration", message: "The core refused this configuration.", code: "config.kernel")
+            return (title: "This profile can’t be used", message: "This profile can’t be used. Try another one.", code: "config.kernel")
         case .geodataMaterialization:
-            return (title: "Geo resource update failed", message: "The geo resource could not be downloaded or staged. The existing file was kept.", code: "geodata.materialize")
+            return (title: "Geo resource update failed", message: "Not updated. The earlier version is still in use.", code: "geodata.materialize")
         case .preflight:
-            return (title: "Configuration preflight failed", message: "The generated runtime was rejected before it could become active.", code: "config.preflight")
+            return (title: "This profile can’t be used", message: "This profile can’t be used. Try another one.", code: "config.preflight")
         case .credential:
-            return (title: "Credential needs attention", message: "A required credential is missing, invalid, or conflicts with the proxy identity.", code: "credential.repair")
+            return (title: "Enter the password again", message: "A password is missing or wrong. Fill it in and try again.", code: "credential.repair")
         case .sourceMissing:
-            return (title: "Profile source is unavailable", message: "Re-import or edit the profile before trying again.", code: "source.missing")
+            return (title: "Profile content is missing", message: "This profile’s content is missing. Import it again.", code: "source.missing")
         case .legacyRelay:
-            return (title: "Legacy relay needs attention", message: "Review the removed relay group in Proxy Chains.", code: "config.legacy-relay")
+            return (title: "This profile has an old-style relay", message: "Convert it once under Proxy Chains, and then you can connect.", code: "config.legacy-relay")
         case .unknown:
-            return (title: "Configuration operation failed", message: "No changes were published. Try again and use the safe diagnostic code if the problem continues.", code: "config.unknown")
+            return (title: "That didn’t work", message: "That didn’t work, and nothing was changed. Try again. If it keeps happening, send us the diagnostic code.", code: "config.unknown")
         }
     }
 }
@@ -1820,7 +1835,7 @@ extension ConfigurationFailureClassifier {
             let parts = field.split(separator: ".").map(String.init)
             let provider = parts.count >= 3 ? parts[1] : (parts.first ?? field)
             return ClashCopy.format(
-                "“%@” has no profile URL yet — this profile is a template, and that line still holds placeholder text. Open it and paste your own profile URL.",
+                "“%@” has no profile URL yet. Open it and paste yours.",
                 locale: locale,
                 provider
             )

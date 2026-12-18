@@ -264,13 +264,13 @@ struct UnrequestedStopAccount: Equatable {
 
      
      
-    static let memoryRow = "Disconnected: not enough memory"
+    static let memoryRow = "Disconnected; connect again"
 
      
      
      
     static let memoryReason: ClashDisplayText =
-        .copy("The VPN disconnected. Clash used more memory than iOS allows it, and the system stopped it.")
+        .copy("Disconnected. Connect again. If it keeps happening, turn off rule sets and modules you don’t use.")
 
      
      

@@ -13,17 +13,17 @@ enum ProfileRoutingDraftError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .profileChanged:
-            return "This profile changed while its routing settings were being edited. Reopen the editor and try again."
+            return "This profile just changed. Close this page, open it again, and redo your change."
         case .invalidRoutePrefix:
-            return "Included and excluded routes must use valid IPv4 or IPv6 CIDR notation."
+            return "For included and excluded routes, enter IP ranges, like 192.168.0.0/16."
         case .invalidIPv6Prefix:
-            return "Tunnel IPv6 addresses must use valid IPv6 CIDR notation."
+            return "Enter an IPv6 range, like fd00::1/126."
         case .invalidLoopbackAddress:
-            return "Loopback addresses must be valid IPv4 or IPv6 addresses without a prefix length."
+            return "For loopback addresses, enter plain IP addresses, without /24 or similar at the end."
         case .invalidRouteSetName:
-            return "Rule-set routes must reference a non-empty IP-CIDR rule provider name."
+            return "Enter the name of an IP rule set in this profile."
         case .invalidTimeout:
-            return "UDP and ICMP timeouts must be zero or a positive number of seconds, or empty to use the profile default."
+            return "For UDP and ICMP timeouts, enter seconds, 0 or more. Leave them empty to follow the profile."
         }
     }
 }
@@ -277,10 +277,12 @@ struct ProfileRoutePresetDraft: Equatable {
            !ipv6Addresses.values.allSatisfy(Self.isValidIPv6Prefix) {
             throw ProfileRoutingDraftError.invalidIPv6Prefix
         }
+        #if !os(iOS)
         if loopbackAddresses.isOverridden,
            !loopbackAddresses.values.allSatisfy(Self.isValidIPAddress) {
             throw ProfileRoutingDraftError.invalidLoopbackAddress
         }
+        #endif
         if [includedRouteSets, excludedRouteSets].contains(where: {
             $0.isOverridden && !$0.values.allSatisfy(Self.isValidRouteSetName)
         }) {
@@ -301,7 +303,9 @@ struct ProfileRoutePresetDraft: Equatable {
         includedRouteSets.apply(key: "route-address-set", to: &patch)
         excludedRouteSets.apply(key: "route-exclude-address-set", to: &patch)
         ipv6Addresses.apply(key: "inet6-address", to: &patch)
+        #if !os(iOS)
         loopbackAddresses.apply(key: "loopback-address", to: &patch)
+        #endif
         patch.tunSet("strict-route", strictRoute.boolValue)
         patch.tunSet("endpoint-independent-nat", endpointIndependentNAT.boolValue)
         patch.tunSet("udp-timeout", udpTimeout)

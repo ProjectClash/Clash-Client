@@ -27,21 +27,21 @@ enum LegacyGlobalConfigMigrationBlocker: Equatable {
         switch self {
         case .coreSetupFailed(let message): return message
         case .sourceUnavailable:
-            return "A configuration source is unavailable. Sync or restore it, then retry the upgrade."
+            return "One of your profiles is missing its content. Update it, then try again."
         case .conflictingState:
-            return "A partial settings upgrade was detected. Restore the previous profile data, then retry."
+            return "Your settings weren’t fully moved. Restore a backup first, then change your profiles."
         case .runtimeGenerationFailed:
-            return "A profile could not be prepared with its current settings. Review that profile, then retry."
+            return "One of your profiles doesn’t work with your settings. Check it, then try again."
         case .semanticMismatch:
-            return "The upgraded settings would change a profile's runtime behavior, so nothing was changed."
+            return "Nothing was changed, because it would make one of your profiles work differently."
         case .legacyOverrideReappeared:
-            return "An older settings writer restored app-wide overrides after the upgrade. Review the backup or settings source, then retry."
+            return "Your old settings came back. Check your settings, then try again."
         case .storageUnavailable:
-            return "Profile storage is unavailable. Reopen the app after the device is unlocked, then retry."
+            return "Unlock your device, then open Clash again."
         case .commitFailed:
-            return "The settings upgrade could not be saved. Your previous settings were restored."
+            return "That didn’t work. Your earlier settings are still in use."
         case .rollbackFailed:
-            return "The settings upgrade was interrupted and automatic recovery could not be confirmed. Do not change profiles until you restore a backup."
+            return "Your settings weren’t fully moved. Restore a backup first, then change your profiles."
         }
     }
 }
@@ -471,25 +471,25 @@ enum LegacyGlobalScriptMigrationBlocker: Equatable {
     var userMessage: String {
         switch self {
         case .sourceUnavailable:
-            return "A configuration source is unavailable. Sync or restore it, then retry the script upgrade."
+            return "One of your profiles is missing its content. Update it, then try again."
         case .conflictingProfile:
-            return "A profile already owns a post-processing script. Review that profile before retrying the upgrade."
+            return "One of your profiles already has a script. Check it, then try again."
         case .libraryCollision:
-            return "A script library conflict prevents the settings upgrade. Rename the conflicting script, then retry."
+            return "Two scripts have the same name. Rename one, then try again."
         case .runtimeGenerationFailed:
-            return "A profile could not be prepared with its current script. Review that profile, then retry."
+            return "One of your profiles doesn’t work with your settings. Check it, then try again."
         case .semanticMismatch:
-            return "The upgraded script would change a profile's runtime behavior, so nothing was changed."
+            return "Nothing was changed, because it would make one of your profiles work differently."
         case .legacyWriterReappeared:
-            return "An older settings writer restored the app-wide script after the upgrade. Review the restored settings, then retry."
+            return "Your old settings came back. Check your settings, then try again."
         case .invalidPhase:
-            return "The previous script upgrade state is invalid. Restore a backup before changing profiles."
+            return "Your settings weren’t fully moved. Restore a backup first, then change your profiles."
         case .storageUnavailable:
-            return "Profile storage is unavailable. Reopen the app after the device is unlocked, then retry."
+            return "Unlock your device, then open Clash again."
         case .commitFailed:
-            return "The script upgrade could not be saved. Your previous settings were restored."
+            return "That didn’t work. Your earlier settings are still in use."
         case .rollbackFailed:
-            return "The script upgrade was interrupted and automatic recovery could not be confirmed. Restore a backup before changing profiles."
+            return "Your settings weren’t fully moved. Restore a backup first, then change your profiles."
         }
     }
 }

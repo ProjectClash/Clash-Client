@@ -11,9 +11,9 @@ enum StartupConfigurationRecoveryKind: Equatable {
         case .current, .regenerated:
             return nil
         case .lastKnownGood:
-            return "Clash could not rebuild the saved runtime revision with this client version. Your source profile was kept unchanged, and Clash started its validated last known-good runtime. Try syncing or reapplying the profile later."
+            return "This profile couldn’t start, so the last one that worked is in use. Your profile hasn’t changed. Try updating it later."
         case .builtInSafety:
-            return "Clash could not rebuild the saved runtime revision or start its last known-good runtime. Your source profile was kept unchanged, and a built-in safety configuration is blocking traffic. Please report this client runtime-generation failure."
+            return "This profile couldn’t start, so traffic is stopped to keep you safe. Switch to another profile, or report this problem to us."
         }
     }
 }
@@ -34,7 +34,7 @@ enum ActiveRevisionMigrationError: LocalizedError {
         case .builtInSafetyConfigurationInvalid(let reason):
             return "The built-in safety configuration failed validation: \(reason)"
         case .configurationChangedRepeatedly:
-            return "The active configuration changed repeatedly while Clash was validating it. Try again."
+            return "That didn’t work. Try again."
         }
     }
 }

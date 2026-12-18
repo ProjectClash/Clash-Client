@@ -269,7 +269,7 @@ public struct ClashMacConfigurationWizardSheet: View {
                     .accessibilityIdentifier("configuration-center.wizard.discard.confirm")
                 Button(role: .cancel) {} label: { Text(clash: .copy("Keep Editing")) }
             } message: {
-                Text(clash: .copy("This profile has changes that have not been saved."))
+                Text(clash: .copy("Changes you don’t save are lost."))
             }
              
              
@@ -423,7 +423,7 @@ public struct ClashMacConfigurationWizardSheet: View {
                     } label: {
                          
                         Text(verbatim: candidate.label)
-                        Text(clash: .copy("Runs the configuration as received, with its own proxy groups, rules and DNS."))
+                        Text(clash: .copy("Used exactly as it is, with its own policy groups, rules, and DNS."))
                     }
                 } header: {
                     Text(clash: .copy("Original Configuration"))

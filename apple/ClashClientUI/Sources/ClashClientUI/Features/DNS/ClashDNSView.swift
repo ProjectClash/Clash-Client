@@ -195,7 +195,7 @@ public struct ClashDNSSettingsView<
                  
                 Text(clash: .copy(
                     snapshot.dns.configurationScope == nil
-                        ? "Off: a profile with its own DNS keeps it; the settings below still apply to profiles without one. Turn it on to change them for every profile."
+                        ? "When this is off, profiles with their own DNS use it, and the rest use the settings below. When it’s on, every profile uses the settings below."
                         : "Off: these settings apply only when this configuration’s file has no DNS of its own."
                 ))
                 .clashMacSettingsFootnote()
@@ -231,7 +231,7 @@ public struct ClashDNSSettingsView<
                     footnote: nil,
                     showsProbeNote: false,
                     emptyState:
-                        "Empty means each profile's own nameservers are used.",
+                        "Leave it empty to use each profile’s own.",
                     capabilities: capabilities,
                     icon: icon
                 )
@@ -251,9 +251,9 @@ public struct ClashDNSSettingsView<
                                     "Local Mapping",
                                     value: countLabel(
                                         snapshot.dns.localMappings.count,
-                                        singular: "entry",
-                                        plural: "entries"
-                                    ).map { .copy($0) }
+                                        singular: "%@ entry",
+                                        plural: "%@ entries"
+                                    ).map { .verbatim($0) }
                                 )
                             } else {
                                 ClashDNSHubRow(
@@ -261,8 +261,8 @@ public struct ClashDNSSettingsView<
                                     detail: "Pin a domain to an address",
                                     value: countLabel(
                                         snapshot.dns.localMappings.count,
-                                        singular: "entry",
-                                        plural: "entries"
+                                        singular: "%@ entry",
+                                        plural: "%@ entries"
                                     )
                                 )
                             }
@@ -332,7 +332,7 @@ public struct ClashDNSSettingsView<
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(
-                            "Use Local Mapping consults the entries above; Use system hosts also reads the device's own hosts file."
+                            "Use Local Mapping uses the entries above. Use system hosts adds the ones already on this device."
                         )
                          
                          
@@ -352,7 +352,7 @@ public struct ClashDNSSettingsView<
                          
                          
                         Text(
-                            "Local Mapping is a top-level `hosts:` setting rather than part of `dns:`, so it applies even to a profile that brings its own DNS, and it keeps applying while this switch is off."
+                            "Local Mapping always applies, even when this switch is off."
                         )
                     }
                     .clashMacSettingsFootnote()
@@ -437,7 +437,7 @@ public struct ClashDNSSettingsView<
                 Text("Runtime")
             } footer: {
                 Text(
-                    "DNS cache maintenance is available from the query screen."
+                    "To clear the DNS cache, open DNS Query."
                 )
                 .clashMacSettingsFootnote()
             }
@@ -450,7 +450,7 @@ public struct ClashDNSSettingsView<
             snapshot.dns.profileName == nil ? "DNS" : "DNS Settings"
         )
         .alert(
-            "No resolver answered",
+            "No DNS server answered",
             isPresented: Binding(
                 get: { saveCoordinator.warning != nil },
                  
@@ -626,7 +626,7 @@ public struct ClashDNSSettingsView<
             }
         } footer: {
             Text(
-                "A and AAAA are resolved the way every app on this device resolves, so Local Mappings and Fake-IP show up here exactly as they affect your traffic. Other record types are asked of the core's configured resolvers."
+                "The results are what your apps actually get."
             )
             .clashMacSettingsFootnote()
         }
@@ -697,7 +697,7 @@ public struct ClashDNSSettingsView<
             draft.defaultNameserver
         ) {
             return ClashCopy.format(
-                "Default nameserver: %@.",
+                "Default DNS server: %@.",
                 locale: locale,
                 ClashCopy.string(reason, locale: locale)
             )
@@ -782,6 +782,8 @@ public struct ClashDNSSettingsView<
         }
     }
 
+     
+     
     private func countLabel(
         _ count: Int,
         singular: String,
@@ -790,7 +792,7 @@ public struct ClashDNSSettingsView<
         guard count > 0 else {
             return nil
         }
-        return "\(count) \(count == 1 ? singular : plural)"
+        return ClashCopy.format(count == 1 ? singular : plural, locale: locale, ClashCopy.count(count, locale: locale))
     }
 }
 
@@ -920,7 +922,7 @@ public struct ClashDNSLocalMappingsView<Icon: View>: View {
                 Text("Local Mappings")
             } footer: {
                 Text(
-                    "A domain listed here resolves to the address you give it, before any resolver is asked."
+                    "Domains listed here go straight to the address you enter."
                 )
                 .clashMacSettingsFootnote()
             }
@@ -1004,7 +1006,7 @@ public struct ClashDNSLocalMappingsView<Icon: View>: View {
             return nil
         case .resolvesElsewhere(let actual):
             return .format(
-                "Not in effect — this name currently resolves to %@.",
+                "No effect yet. This domain now goes to %@.",
                 [actual.joined(separator: ", ")]
             )
         case .tunnelNotRunning:
@@ -1012,7 +1014,7 @@ public struct ClashDNSLocalMappingsView<Icon: View>: View {
         case .notYetApplied:
             return .copy("Saved. It applies the next time Clash connects.")
         case .nameNotResolved:
-            return .copy("This name could not be resolved just now.")
+            return .copy("Couldn’t look up this domain just now.")
         }
     }
 
@@ -1045,7 +1047,7 @@ public struct ClashDNSLocalMappingsView<Icon: View>: View {
                 && seen.insert($0.domain).inserted
         }) else {
             error =
-                "Every local mapping needs a unique domain and at least one address."
+                "Fill in a domain and an address for each one. Each domain can be used only once."
             return
         }
         isSaving = true
@@ -1079,7 +1081,7 @@ public struct ClashDNSLocalMappingsView<Icon: View>: View {
                     error.localizedDescription,
                     String(
                         localized:
-                            "A mapping points a domain at an address: an IPv4 or IPv6 address, or another domain name."
+                            "The address can be an IP address or another domain."
                     ),
                 ].joined(separator: "\n\n")
             }
@@ -1123,7 +1125,7 @@ private enum ClashDNSSelfCheckState {
             )
         case .finished(.notConnected):
             .copy(
-                "Connect first: while the VPN is off, the system resolver is in use, not this profile's."
+                "Connect Clash first. Otherwise you see your system’s DNS results."
             )
         }
     }
@@ -1142,6 +1144,7 @@ private enum DNSDoorRoute: String, Identifiable {
 
 private struct ClashDNSAdvancedView<Icon: View>: View {
     @State private var advancedDoor: DNSDoorRoute?
+    @Environment(\.locale) private var locale
     @Binding var draft: ClashDNSOverrideDraft
     let snapshot: ClashDNSSnapshot
     let capabilities: ClashDNSCapabilities
@@ -1203,7 +1206,7 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                         identifier: "profile-dns.nameserver-policy",
                         title: "Nameserver policy",
                         footnote:
-                            "Checked first: a matching domain is resolved by this policy's own resolvers.",
+                            "Checked first. Domains that fit use the DNS servers set here.",
                         ruleSets: snapshot.ruleSets,
                         capabilities: capabilities,
                         icon: icon
@@ -1214,13 +1217,13 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
         case .fallback:
                     ClashDeferredDraftHost(source: $draft.fallback) { items in
                     ClashDNSResolverSlotView(
-                        title: "Fallback resolvers",
+                        title: "Fallback DNS Servers",
                         items: items,
                         identifier: "profile-dns.fallback",
                         footnote:
-                            "Queried alongside the nameservers; the filter decides which answer is used.",
+                            "Asked at the same time as the DNS servers above. The filter decides which result is used.",
                         emptyState:
-                            "Empty means only the nameservers answer.",
+                            "Leave it empty to use only the DNS servers above.",
                         toggleTitle:
                             "Query fallback only when needed",
                         toggle: $draft.fallbackLazyQuery,
@@ -1229,7 +1232,7 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                         toggleInherited: snapshot.inherited.bool("dns.fallback-lazy-query"),
                         toggleUpstreamDefault: UpstreamBoolDefault.value(for: "dns.fallback-lazy-query"),
                         toggleFootnote:
-                            "On, fallback resolvers are queried only after the nameservers answer.",
+                            "When this is on, Fallback is asked only after the DNS servers above answer.",
                         inherited: snapshot.inherited.list("dns.fallback"),
                         upstreamDefault: UpstreamListDefault.pinned(for: "dns.fallback"),
                         capabilities: capabilities,
@@ -1255,11 +1258,11 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                         identifier:
                             "profile-dns.direct-nameserver",
                         footnote:
-                            "Re-resolves hostnames for traffic that goes out directly.",
+                            "Looks up sites that connect directly once more with the DNS server here.",
                         emptyState:
-                            "Empty means direct traffic follows the nameservers above.",
+                            "Leave it empty to use the DNS servers above.",
                         toggleTitle:
-                            "Direct traffic follows the policy above",
+                            "Use the rules above for direct connections too",
                         toggle:
                             $draft.directNameserverFollowPolicy,
                         toggleIdentifier:
@@ -1293,9 +1296,9 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                         identifier:
                             "profile-dns.default-nameserver",
                         footnote:
-                            "Resolves the hostnames of the resolvers above. Must be a plain IP.",
+                            "Used to find the DNS servers above. Enter an IP address.",
                         emptyState:
-                            "Empty means the profile's own bootstrap is used.",
+                            "Leave it empty to follow the profile.",
                         bootstrapOnly: true,
                         toggleTitle: nil,
                         toggle: nil,
@@ -1350,7 +1353,7 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                 )
             } footer: {
                 Text(
-                    "Fake-IP answers instantly with a placeholder address and routes by domain; Redir Host returns the real address."
+                    "Fake-IP is faster, and domain rules work better. Redir Host uses real addresses."
                 )
                 .clashMacSettingsFootnote()
             }
@@ -1362,11 +1365,11 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                     ClashDNSHubRow(
                         title: "Nameserver policy",
                         detail:
-                            "Send some domains to a specific resolver",
+                            "Choose a DNS server for some domains",
                         value: count(
                             draft.nameserverPolicy.count,
-                            "rule",
-                            "rules"
+                            "%@ rule",
+                            "%@ rules"
                         )
                     )
                 }
@@ -1377,8 +1380,8 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                     detail: "Set on the DNS page",
                     value: count(
                         draft.nameserver.count,
-                        "resolver",
-                        "resolvers"
+                        "DNS servers: %@",
+                        "DNS servers: %@"
                     ),
                     inlineDetail: true
                 )
@@ -1392,8 +1395,8 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                             "Queried in parallel with the nameservers",
                         value: count(
                             draft.fallback.count,
-                            "resolver",
-                            "resolvers"
+                            "DNS servers: %@",
+                            "DNS servers: %@"
                         )
                     )
                 }
@@ -1406,7 +1409,7 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                 } label: {
                     ClashDNSHubRow(
                         title: "Fallback filter",
-                        detail: "Decides which answer to believe",
+                        detail: "Decides which result is used",
                         value: filterSummary
                     )
                 }
@@ -1415,7 +1418,7 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                 Text("Resolving a domain")
             } footer: {
                 Text(
-                    "Traffic that goes out directly is resolved once more by the direct-connection nameserver below."
+                    "Looks up sites that connect directly once more with the DNS server here."
                 )
                 .clashMacSettingsFootnote()
             }
@@ -1427,11 +1430,11 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                     ClashDNSHubRow(
                         title: "Direct-connection nameserver",
                         detail:
-                            "For traffic that bypasses the proxy",
+                            "For direct connections",
                         value: count(
                             draft.directNameserver.count,
-                            "resolver",
-                            "resolvers"
+                            "DNS servers: %@",
+                            "DNS servers: %@"
                         )
                     )
                 }
@@ -1443,11 +1446,11 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                     ClashDNSHubRow(
                         title: "Proxy-server nameserver",
                         detail:
-                            "Resolves the proxy nodes' own hostnames",
+                            "Used to find your nodes",
                         value: count(
                             draft.proxyServerNameserver.count,
-                            "resolver",
-                            "resolvers"
+                            "DNS servers: %@",
+                            "DNS servers: %@"
                         )
                     )
                 }
@@ -1460,11 +1463,11 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                 } label: {
                     ClashDNSHubRow(
                         title: "Default nameserver",
-                        detail: "Resolves the resolvers themselves",
+                        detail: "Used to find the other DNS servers",
                         value: count(
                             draft.defaultNameserver.count,
-                            "resolver",
-                            "resolvers"
+                            "DNS servers: %@",
+                            "DNS servers: %@"
                         )
                     )
                 }
@@ -1472,7 +1475,7 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                     "profile-dns.hub.default"
                 )
             } header: {
-                Text("Dedicated resolvers")
+                Text("For Specific Uses")
             }
 
             Section {
@@ -1484,8 +1487,8 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
                         detail: "Address pool and exceptions",
                         value: count(
                             draft.fakeIPFilter.count,
-                            "exception",
-                            "exceptions"
+                            "%@ exception",
+                            "%@ exceptions"
                         )
                     )
                 }
@@ -1561,6 +1564,8 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
         .accessibilityIdentifier("profile-dns.advanced.screen")
     }
 
+     
+     
     private func count(
         _ value: Int,
         _ singular: String,
@@ -1569,7 +1574,7 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
         guard value > 0 else {
             return nil
         }
-        return "\(value) \(value == 1 ? singular : plural)"
+        return ClashCopy.format(value == 1 ? singular : plural, locale: locale, ClashCopy.count(value, locale: locale))
     }
 
     private var filterSummary: String? {
@@ -1589,7 +1594,7 @@ private struct ClashDNSAdvancedView<Icon: View>: View {
             + draft.filterDomain.count
         if lists > 0 {
             values.append(
-                "\(lists) \(lists == 1 ? "rule" : "rules")"
+                ClashCopy.format(lists == 1 ? "%@ rule" : "%@ rules", locale: locale, ClashCopy.count(lists, locale: locale))
             )
         }
         return values.isEmpty
@@ -1740,9 +1745,9 @@ private struct ClashDNSProxyResolverSlotView<
                     "profile-dns.proxy-server-nameserver",
                 title: "Proxy-server nameserver",
                 footnote:
-                    "Resolves the hostnames of the proxy nodes themselves.",
+                    "Used to find your nodes.",
                 emptyState:
-                    "Empty means node hostnames follow the nameservers above.",
+                    "Leave it empty to use the DNS servers above.",
                 capabilities: capabilities,
                 icon: icon
             )
@@ -1751,7 +1756,7 @@ private struct ClashDNSProxyResolverSlotView<
                 identifier: "profile-dns.proxy-server-policy",
                 title: "Proxy-server policy",
                 footnote:
-                    "Applies only while proxy-server nameservers are configured.",
+                    "Fill in a proxy-server nameserver first.",
                 ruleSets: ruleSets,
                 capabilities: capabilities,
                 icon: icon
@@ -1796,7 +1801,7 @@ private struct ClashDNSFakeIPView: View {
                 Text("Address pool")
             } footer: {
                 Text(
-                    "Fake-IP answers instantly with a placeholder address so routing can happen by domain."
+                    "Faster, and domain rules work better."
                 )
                 .clashMacSettingsFootnote()
             }
@@ -1829,7 +1834,7 @@ private struct ClashDNSFakeIPView: View {
                 Text("Exceptions")
             } footer: {
                 Text(
-                    "Domains listed here get a real address instead of a fake one. Rule mode also accepts DOMAIN, DOMAIN-SUFFIX, GEOSITE, RULE-SET and MATCH entries."
+                    "These domains use real addresses. In Rule mode, DOMAIN, DOMAIN-SUFFIX, GEOSITE, RULE-SET, and MATCH also work."
                 )
                 .clashMacSettingsFootnote()
             }
@@ -1892,7 +1897,7 @@ private struct ClashDNSFallbackFilterView<
                 )
             } footer: {
                 Text(
-                    "An answer whose address belongs to this country is treated as the local answer."
+                    "Results with addresses in this country or region are used as they are."
                 )
                 .clashMacSettingsFootnote()
             }
@@ -2041,7 +2046,7 @@ private struct ClashDNSResolverListView<
                 .clashPushedDetailPage()
             } label: {
                 Label {
-                    Text("Add Resolver")
+                    Text("Add DNS Server")
                 } icon: {
                     icon(.plus)
                 }
@@ -2298,7 +2303,7 @@ private struct ClashDNSResolverCatalogView<
                         Text("Custom Address")
                     } footer: {
                         Text(
-                            "Written the way the active engine expects it."
+                            "Write it the way you would in a profile."
                         )
                         .clashMacSettingsFootnote()
                     }
@@ -2306,14 +2311,14 @@ private struct ClashDNSResolverCatalogView<
             }
             .clashMacSettingsList()
             .clashModalListMargins()
-            .clashPageTitle("Add Resolver")
+            .clashPageTitle("Add DNS Server")
              
              
              
              
              
             .clashProductModalChild(
-                title: "Add Resolver",
+                title: "Add DNS Server",
                 actionTitle: "Test All",
                 actionRole: .utility,
                 actionDisabled: isTestingAll
@@ -2669,7 +2674,7 @@ private struct ClashDNSPolicyListSection<
             .lineLimit(1)
             Text(
                 entry.resolvers.isEmpty
-                    ? "No resolver set"
+                    ? "No DNS server set"
                     : entry.resolvers.joined(
                         separator: " · "
                     )
@@ -3083,10 +3088,10 @@ private struct ClashDNSPolicyEntryView<
             ClashDNSResolverListView(
                 items: $resolvers,
                 identifier: "\(identifier).resolvers",
-                title: "Resolvers for these domains",
-                footnote: "Matching queries go here first.",
+                title: "DNS servers for these domains",
+                footnote: "Domains that fit are looked up here first.",
                 emptyState:
-                    "Without a resolver this policy does nothing.",
+                    "Add a DNS server, or this has no effect.",
                 capabilities: capabilities,
                 icon: icon
             )
@@ -3366,7 +3371,12 @@ private struct ClashDNSGeoValuePicker<
             guard !loaded else {
                 return
             }
-            values = await load(resource)
+             
+             
+            let catalogue = await load(resource)
+            values = resource == .geoSite
+                ? ClashGeoSiteAttributes.catalogue(catalogue, keeping: [current])
+                : catalogue
             loaded = true
         }
         .clashCapturesDismiss(dismiss)
@@ -3397,7 +3407,7 @@ private struct ClashDNSGeoValuePicker<
         guard !query.isEmpty else {
             return values
         }
-        return values.filter {
+        let found = values.filter {
             $0.localizedCaseInsensitiveContains(query)
                 || (
                     regionName($0)?
@@ -3405,6 +3415,11 @@ private struct ClashDNSGeoValuePicker<
                         ?? false
                 )
         }
+         
+         
+        return resource == .geoSite
+            ? ClashGeoSiteAttributes.rows(found, query: query, catalogue: values)
+            : found
     }
 
     private func display(_ value: String) -> String {
@@ -4280,7 +4295,7 @@ public enum ClashDNSResolverAddress {
             in: .whitespacesAndNewlines
         )
         guard !value.isEmpty else {
-            return "Add a resolver address."
+            return "Enter a DNS server address."
         }
         let supported = [
             "https://",
@@ -4292,7 +4307,7 @@ public enum ClashDNSResolverAddress {
         if value.contains("://"),
            !supported.contains(where: value.lowercased().hasPrefix)
         {
-            return "Use a supported DNS transport."
+            return "This kind of DNS server can’t be used. Choose another one."
         }
         return nil
     }

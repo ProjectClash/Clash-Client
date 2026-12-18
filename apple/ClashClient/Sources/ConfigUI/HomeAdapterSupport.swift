@@ -307,7 +307,7 @@ struct HomeConnectionIssueView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(
-                "This removes and recreates only Clash’s VPN entry in Settings."
+                "Clash adds its VPN again. Your profiles don’t change."
             )
         }
          
@@ -541,6 +541,13 @@ struct HomeConnectionIssueView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("connection.issue.reason")
+                     
+                    if let used = startupExplanation?.footprintSentence {
+                        Text(clash: used)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("connection.issue.footprint")
+                    }
                 }
 
                  
@@ -648,8 +655,6 @@ struct HomeConnectionIssueView: View {
                     }
                 } header: {
                     Text(clash: .copy("What the Core Said This Run"))
-                } footer: {
-                    Text(clash: .copy("The core's own notices, verbatim: what it removed, what it kept but cannot match, and anything it wants you to know about who can reach this device."))
                 }
             }
 
@@ -690,7 +695,7 @@ struct HomeConnectionIssueView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Reset VPN Profile")
                             Text(
-                                "Recreates Clash’s VPN entry in Settings. Your Clash profiles, profile URLs, and credentials stay unchanged."
+                                "Try this if you can’t connect. Your profiles don’t change."
                             )
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -710,7 +715,7 @@ struct HomeConnectionIssueView: View {
             if await vpn.resetSystemVPNProfile() {
                 feedback = .success(
                     title: "VPN Profile Reset",
-                    message: "Clash’s VPN profile is ready. Connect when you are ready.",
+                    message: "You can connect now.",
                     accessibilityIdentifier:
                         "connection.issue.reset.success"
                 )

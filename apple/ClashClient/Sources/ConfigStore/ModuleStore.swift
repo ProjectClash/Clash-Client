@@ -1334,6 +1334,25 @@ actor ModuleStore {
 
      
      
+    @discardableResult
+    func add(text: String, fallbackName: String) async throws -> ModuleRecord {
+        try await saveLocalModule(id: nil, text: text, fallbackName: fallbackName)
+    }
+
+     
+     
+     
+    func hasLocalModule(text: String) throws -> Bool {
+        let digest = ModuleJSON.sha256(Data(text.utf8))
+        return try state().modules.contains { record in
+            guard case .local = record.origin else { return false }
+            let kept = record.sourceSHA256 ?? (try? Data(contentsOf: locations.source(record.id))).map(ModuleJSON.sha256)
+            return kept == digest
+        }
+    }
+
+     
+     
      
      
      
@@ -1345,7 +1364,7 @@ actor ModuleStore {
      
      
     @discardableResult
-    func saveLocalModule(id: String?, text: String) async throws -> ModuleRecord {
+    func saveLocalModule(id: String?, text: String, fallbackName: String = "") async throws -> ModuleRecord {
         settle()
         let data = Data(text.utf8)
         let at = now()
@@ -1354,7 +1373,7 @@ actor ModuleStore {
             let prepared = try await prepare(data: data, sourceURL: nil, fetchedAt: at, id: id,
                                              previous: nil, previousFetchedAt: [:])
             var record = ModuleRecord(
-                id: id, origin: .local, enabled: true, name: Self.name(of: prepared.ir, fallback: ""),
+                id: id, origin: .local, enabled: true, name: Self.name(of: prepared.ir, fallback: fallbackName),
                 updateInterval: Self.defaultUpdateInterval, lastCheckedAt: at, lastUpdatedAt: at,
                 lastFailure: nil, scriptFetchedAt: prepared.scriptFetchedAt, sourceSHA256: ModuleJSON.sha256(data))
             record.absorb(prepared)

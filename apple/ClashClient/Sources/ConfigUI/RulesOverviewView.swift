@@ -263,6 +263,7 @@ struct RulesOverviewAdapter<ActiveRules: View>: View {
  
  
  
+ 
 struct RulesOverviewPageParts {
     var title: ClashDisplayText? = nil
     var rulesGroupTitle: ClashDisplayText? = nil

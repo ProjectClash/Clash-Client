@@ -134,6 +134,36 @@ final class ModuleSessionTable {
      
      
     var idleBeforeClosing = ModuleIdleClose.idleBeforeClosing
+
+     
+     
+    var census: ModuleSessionCensus {
+        dispatchPrecondition(condition: .onQueue(queue))
+        var census = ModuleSessionCensus()
+        for entry in entries.values {
+            if entry.exchange.speaksHTTP2 { census.http2 += 1 } else { census.http1 += 1 }
+            if !entry.exchange.askedOn { census.neverAskedOn += 1 }
+        }
+        return census
+    }
+}
+
+ 
+ 
+struct ModuleSessionCensus: Equatable {
+    var http1 = 0
+    var http2 = 0
+    var neverAskedOn = 0
+}
+
+ 
+ 
+ 
+struct ModuleMemoryCensus: Equatable {
+    var sessions: ModuleSessionCensus
+    var bodiesHeld: Int
+    var bodyBytesReserved: Int64
+    var scriptEngineUp: Bool
 }
 
  
@@ -315,6 +345,12 @@ final class ModuleInterceptor: ModuleIntercepting {
     let pinning: ModulePinningMonitor
      
     let sessions: ModuleSessionTable
+     
+     
+    var memoryCensus: ModuleMemoryCensus? {
+        ModuleMemoryCensus(sessions: sessions.census, bodiesHeld: services.budget.active,
+                           bodyBytesReserved: services.budget.reserved, scriptEngineUp: services.scripts.hasVirtualMachine)
+    }
      
      
     let revision: ModuleRunningRevision?

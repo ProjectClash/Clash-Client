@@ -49,6 +49,19 @@ public enum ClashFeedbackCopy {
     }
 
      
+     
+    public static func batch(added: Int, failed: Int) -> ClashDisplayText {
+        if failed > 0 {
+            if added == 0 { return .format("None Added, %@ Failed", [String(failed)]) }
+            return .format("Added %@, %@ Failed", [String(added), String(failed)])
+        }
+        return .format("Added %@", [String(added)])
+    }
+
+     
+    public static let allAlreadyInTheList: ClashDisplayText = .copy("All Already in the List")
+
+     
     public static let nothingToUpdate: ClashDisplayText = .copy("Nothing to Update")
      
     public static let updating: ClashDisplayText = .copy("Updating…")
@@ -96,7 +109,7 @@ public enum ClashFeedbackCopy {
         .format("Exported “%@”", [fileName])
     }
 
-    public static let removedLinkCredentials: ClashDisplayText = .copy("Removed Saved Credentials from the Link")
+    public static let removedLinkCredentials: ClashDisplayText = .copy("Sign-in details removed from the link")
 
      
 
@@ -128,8 +141,9 @@ public enum ClashFeedbackCopy {
     public static let keys: [String] = [
         "Copied", "Copied %@", "Updated “%@”", "“%@” Is Up to Date", "Couldn’t Update “%@”",
         "Updated %@, %@ Failed", "None Updated, %@ Failed", "Up to Date", "All %@ Are Up to Date", "Updated %@", "Nothing to Update", "Updating…",
+        "Added %@", "Added %@, %@ Failed", "None Added, %@ Failed", "All Already in the List",
         "Added “%@”", "Deleted “%@”", "Couldn’t Delete “%@”", "Restored “%@”", "Delete “%@”", "Remove “%@”", "Couldn’t Undo",
-        "Saved", "Couldn’t Save", "Exported “%@”", "Removed Saved Credentials from the Link",
+        "Saved", "Couldn’t Save", "Exported “%@”", "Sign-in details removed from the link",
         "Switched to “%@”", "Couldn’t Switch to “%@”", "Outbound Mode Not Changed", "Couldn’t Check the External IP",
         "Details", "Try Again", "Undo", "Show in Finder", "Use",
     ]

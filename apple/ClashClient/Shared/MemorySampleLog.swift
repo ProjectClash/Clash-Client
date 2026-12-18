@@ -649,6 +649,95 @@ final class ClashPressureWatcher: @unchecked Sendable {
  
  
  
+final class ClashCriticalPressureLine: @unchecked Sendable {
+     
+    struct Modules: Equatable {
+        var http1Sessions: Int
+        var http2Sessions: Int
+        var neverAskedOn: Int
+        var bodiesHeld: Int
+        var bodyBytesReserved: Int64
+        var scriptEngineUp: Bool
+    }
+
+    struct Breakdown: Equatable {
+        var footprintBytes: Int64
+         
+        var goResidentBytes: UInt64?
+        var goHeapInuseBytes: UInt64?
+        var goStackInuseBytes: UInt64?
+        var mallocInUseBytes: Int64
+        var modules: Modules?
+    }
+
+    static let every: TimeInterval = 5
+
+    private let lock = NSLock()
+     
+    private let now: () -> TimeInterval
+    private var say: (() -> Void)?
+    private var lastSaid: TimeInterval?
+
+    init(now: @escaping () -> TimeInterval) {
+        self.now = now
+    }
+
+     
+     
+    func speak(with say: (() -> Void)?) {
+        lock.lock()
+        defer { lock.unlock() }
+        self.say = say
+        lastSaid = nil
+    }
+
+     
+     
+     
+    func pressured() {
+        lock.lock()
+        let at = now()
+        guard let say, lastSaid.map({ at - $0 >= Self.every }) ?? true else {
+            lock.unlock()
+            return
+        }
+        lastSaid = at
+        lock.unlock()
+        say()
+    }
+
+    static func line(_ breakdown: Breakdown) -> String {
+        func mebibytes(_ bytes: Int64) -> String { String(format: #"%.1f MiB"#, Double(bytes) / 1_048_576) }
+        var parts = [#"footprint "# + mebibytes(breakdown.footprintBytes)]
+        if let resident = breakdown.goResidentBytes, let heap = breakdown.goHeapInuseBytes, let stacks = breakdown.goStackInuseBytes {
+            parts.append(#"Go \#(mebibytes(Int64(clamping: resident))) resident, heap \#(mebibytes(Int64(clamping: heap))), "#
+                + #"stacks \#(mebibytes(Int64(clamping: stacks)))"#)
+        } else {
+            parts.append(#"Go: no core running"#)
+        }
+        parts.append(#"malloc \#(mebibytes(breakdown.mallocInUseBytes)) in use"#)
+        if let modules = breakdown.modules {
+            let sessions = modules.http1Sessions + modules.http2Sessions
+            parts.append(#"modules: \#(sessions) decrypted \#(sessions == 1 ? #"session"# : #"sessions"#) "#
+                + #"(\#(modules.http1Sessions) HTTP/1.1, \#(modules.http2Sessions) HTTP/2), \#(modules.neverAskedOn) never asked on, "#
+                + #"\#(modules.bodiesHeld) \#(modules.bodiesHeld == 1 ? #"body"# : #"bodies"#) held, "#
+                + #"\#(mebibytes(modules.bodyBytesReserved)) reserved for bodies, "#
+                + #"JavaScriptCore \#(modules.scriptEngineUp ? #"up"# : #"down"#)"#)
+        } else {
+            parts.append(#"modules: no engine running"#)
+        }
+        return #"[mem] critical pressure: "# + parts.joined(separator: "; ")
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
  
  
 enum ClashPreviousRunEnd {

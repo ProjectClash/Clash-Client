@@ -25,7 +25,7 @@ enum OriginalEditingError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .composed: return "This configuration is composed. Change its settings on its page."
-        case .notYAMLText: return "This configuration’s file is not YAML the editor can change. Edit it in the source."
+        case .notYAMLText: return "This profile can’t be edited here. Edit its source instead."
         case .gone: return "The configuration is no longer available."
         case .followsSubscription: return "Updates from the Profile URL replace changes made here."
         case .changedSinceRead: return "The configuration changed. Reopen it and try again."

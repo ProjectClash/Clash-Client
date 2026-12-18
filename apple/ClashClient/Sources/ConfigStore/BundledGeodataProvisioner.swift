@@ -70,7 +70,7 @@ enum BundledGeodataProvisioningError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .missingManifest:
-            return "The built-in Geo data manifest is missing."
+            return "Some of Clash’s files are missing. Install Clash again."
         case let .invalidManifest(reason):
             return "The built-in Geo data manifest is invalid: \(reason)"
         case let .missingResource(file):
@@ -83,7 +83,7 @@ enum BundledGeodataProvisioningError: LocalizedError, Equatable {
              
              
              
-            return "The built-in Geo data resource could not be decoded."
+            return "Some of Clash’s files are missing. Install Clash again."
         }
     }
 
@@ -425,7 +425,7 @@ enum BundledGeodataProvisioner {
         let names = manifest.resources.map(\.fileName)
         guard !names.isEmpty, Set(names).count == names.count, Set(names).isSubset(of: known) else {
             throw BundledGeodataProvisioningError.invalidManifest(
-                "resources must name distinct Core lookup files"
+                "Some of Clash’s files are missing. Install Clash again"
             )
         }
         let hex = "^[0-9a-f]{64}$"
@@ -445,7 +445,7 @@ enum BundledGeodataProvisioner {
                         && (resource.bundledSHA256 ?? "").range(of: hex, options: .regularExpression) != nil))
         }) else {
             throw BundledGeodataProvisioningError.invalidManifest(
-                "a descriptor has an unsafe name, size, encoding, or SHA-256"
+                "Some of Clash’s files are missing. Install Clash again"
             )
         }
     }
@@ -472,9 +472,9 @@ enum LZMAFileDecoder {
 
         var description: String {
             switch self {
-            case .initialization: return "the decoder could not be initialised"
+            case .initialization: return "Some of Clash’s files are missing. Install Clash again"
             case let .corrupt(status): return "the stream is corrupt (status \(status))"
-            case .truncated: return "the stream ends before its end marker"
+            case .truncated: return "Some of Clash’s files are missing. Install Clash again"
             case let .exceedsExpectedSize(ceiling): return "the output exceeds the expected \(ceiling) bytes"
             }
         }

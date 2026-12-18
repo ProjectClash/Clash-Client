@@ -603,11 +603,15 @@ protocol ModuleIntercepting: AnyObject {
      
      
     func shed(for rung: ModuleEngineReport.Rung)
+     
+     
+    var memoryCensus: ModuleMemoryCensus? { get }
 }
 
 extension ModuleIntercepting {
     func closeAll() {}
     func shed(for rung: ModuleEngineReport.Rung) {}
+    var memoryCensus: ModuleMemoryCensus? { nil }
 }
 
 enum ModuleEngineError: Error, Equatable, Sendable {

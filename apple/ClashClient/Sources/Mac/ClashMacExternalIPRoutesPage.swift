@@ -281,7 +281,7 @@ struct ClashMacExternalIPRoutesPage: View {
         case .failed:
             Text(clash: ClashFeedbackCopy.couldNotCheckExternalIP).foregroundStyle(.secondary)
         case .loadBalance:
-            Text(clash: .copy("Each connection may use a different route")).foregroundStyle(.secondary)
+            Text(clash: .copy("Each connection may use a different node")).foregroundStyle(.secondary)
         case .reject:
             EmptyView()
         }

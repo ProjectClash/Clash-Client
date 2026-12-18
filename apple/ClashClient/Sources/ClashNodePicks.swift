@@ -17,7 +17,10 @@ import Foundation
 @MainActor
 final class ClashNodePicks {
      
-    typealias Perform = @MainActor (_ group: String, _ member: String) async -> Void
+     
+     
+     
+    typealias Perform = @MainActor (_ group: String, _ member: String, _ madeFor: SelectionOperationTarget?) async -> Void
 
     private struct Pick {
         let group: String
@@ -25,6 +28,19 @@ final class ClashNodePicks {
          
          
         let profile: String?
+         
+         
+         
+         
+         
+         
+         
+         
+        let target: SelectionTarget
+         
+         
+         
+        let madeFor: SelectionOperationTarget?
         let perform: Perform
          
         let heldWhenPicked: Bool
@@ -35,6 +51,7 @@ final class ClashNodePicks {
      
     private enum NotMade {
         case configurationSwitched, groupIsOnIt, laterPick, pickUnderWay, unpinned
+        case anotherRuns(then: SelectionTarget, now: SelectionTarget)
     }
 
      
@@ -84,6 +101,7 @@ final class ClashNodePicks {
             !ProxyGroupControlKind(rawType: $0.type).canBeUnpinned && $0.holdsSelection(member)
         } ?? false
         pending.append(Pick(group: group, member: member, profile: nodes.activeProfileID,
+                            target: nodes.selectionTarget(), madeFor: nodes.checkedOperationTarget(),
                             perform: perform, heldWhenPicked: held))
         next()
         guard let waiting = pending.firstIndex(where: { $0.group == group }) else { return false }
@@ -123,6 +141,14 @@ final class ClashNodePicks {
                 return
             }
              
+             
+             
+            let runs = nodes.selectionTarget()
+            guard runs == wanted.target else {
+                note(wanted.group, wanted.member, .anotherRuns(then: wanted.target, now: runs))
+                return
+            }
+             
             if let group = nodes.groups.first(where: { $0.name == wanted.group }),
                !ProxyGroupControlKind(rawType: group.type).canBeUnpinned,
                group.holdsSelection(wanted.member),
@@ -132,7 +158,7 @@ final class ClashNodePicks {
             }
             making = (wanted.group, wanted.member)
             defer { making = nil }
-            await wanted.perform(wanted.group, wanted.member)
+            await wanted.perform(wanted.group, wanted.member, wanted.madeFor)
         }
     }
 
@@ -158,7 +184,22 @@ final class ClashNodePicks {
             line = "proxy pick not made  group=\(group) member=\(member)  it is the pick under way, tapped again"
         case .unpinned:
             line = "proxy pick not made  group=\(group) member=\(member)  Unpin withdrew it"
+        case .anotherRuns(let then, let now):
+            let ranThen = Self.label(then)
+            let runsNow = Self.label(now)
+            line = #"proxy pick not made  group=\#(group) member=\#(member)  what runs is \#(runsNow), it was \#(ranThen) when it was picked"#
         }
         ClashLogStore.shared.append(line, stream: .app, level: .info)
+    }
+
+     
+    private static func label(_ target: SelectionTarget) -> String {
+        switch target {
+        case .running(let identity): return #"\#(identity.profileID)/\#(identity.revision)"#
+        case .offline(let profileID): return #"\#(profileID) offline"#
+        case .unconfirmed: return #"not confirmed"#
+        case .notKnown: return #"not known"#
+        case .unknown: return #"unknown"#
+        }
     }
 }

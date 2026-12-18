@@ -183,7 +183,7 @@ struct ClashTVHomePresentation: Equatable {
      
     static func nodeExplanation(mode: ClashTVOutboundMode) -> String {
         if mode == .direct {
-            return String(localized: "This mode sends all traffic without a proxy, so proxy groups and nodes are not listed.")
+            return String(localized: "No proxy in use. To choose a node, switch to Rule or Global.")
         }
         return String(localized: "The node currently carrying proxied traffic. A url-test group may pick a different one for you. Press to see every group and node.")
     }

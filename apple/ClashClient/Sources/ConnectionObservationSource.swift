@@ -209,7 +209,7 @@ private final class ConnectionMailbox<Value>: @unchecked Sendable {
 
     private func drain() async {
         while let (item, gaps) = next() {
-            if gaps > 0 { await consume(.gap(gaps, "Connection decoder queue overflow")); continue }
+            if gaps > 0 { await consume(.gap(gaps, "Can’t read connections right now")); continue }
             guard let item else { continue }
             switch item.event {
             case .connected: await consume(.connected)
@@ -231,7 +231,7 @@ private final class ConnectionMailbox<Value>: @unchecked Sendable {
                     if hasQueuedFrame() { continue }
                     await consume(.snapshot(value, item.receipt))
                 }
-                else { await consume(.gap(1, "Invalid connections snapshot")) }
+                else { await consume(.gap(1, "Can’t read connections right now")) }
             }
         }
     }
@@ -400,7 +400,7 @@ final class ConnectionObservationSource<Value> {
             confirmedOwnerID = owner
         }
         if unconfirmedFrames > 1 {
-            broadcast(.gap(count: unconfirmedFrames - 1, reason: "Runtime identity was not yet confirmed",
+            broadcast(.gap(count: unconfirmedFrames - 1, reason: "Can’t read connections right now",
                            kind: .runtimeConfirmation))
         }
         unconfirmedFrames = 0
@@ -546,7 +546,7 @@ final class ConnectionObservationSource<Value> {
             let stamp = cumulativeFrames ? clock.receipt() : receipt
             closedLog?.stamp(stamp.sequence)
             guard cumulativeFrames || receipt.sequence > identityFloor else {
-                reportDiagnosticGap(reason: "Queued frame predates runtime confirmation", invalidateLatest: false)
+                reportDiagnosticGap(reason: "Can’t read connections right now", invalidateLatest: false)
                 return
             }
             if !connected {
@@ -570,7 +570,7 @@ final class ConnectionObservationSource<Value> {
                 unconfirmedFrames += 1
                 if unconfirmedFrames == 1 {
                     revokeRuntimeConfirmation()
-                    broadcast(.gap(count: 1, reason: "Awaiting verified runtime identity; observations incomplete",
+                    broadcast(.gap(count: 1, reason: "Can’t read connections right now",
                                    kind: .runtimeConfirmation))
                 }
                 return
@@ -689,7 +689,7 @@ final class ConnectionObservationSource<Value> {
             let raw = try box.value.snapshot()
             guard let value = parse(raw) else {
                 throw NSError(domain: "Clash.Connections", code: 1,
-                              userInfo: [NSLocalizedDescriptionKey: "Invalid connections snapshot"])
+                              userInfo: [NSLocalizedDescriptionKey: "Can’t read connections right now"])
             }
             return value
         }.value
@@ -714,7 +714,7 @@ final class ConnectionObservationSource<Value> {
     func close(_ id: String?) async throws -> Bool {
         guard let attempt else {
             throw NSError(domain: "Clash.Connections", code: 2,
-                          userInfo: [NSLocalizedDescriptionKey: "The connections stream is unavailable."])
+                          userInfo: [NSLocalizedDescriptionKey: "Can’t read connections right now."])
         }
         guard !closingAll else { return false }
         if let id {

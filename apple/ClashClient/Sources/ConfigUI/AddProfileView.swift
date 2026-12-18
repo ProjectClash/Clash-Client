@@ -141,7 +141,7 @@ struct AddProfileView: View {
                  
                 nameSection
                 if let registerSuppliedRules {
-                    Section { Toggle("Register Its Rules", isOn: registerSuppliedRules).accessibilityIdentifier("configuration.import.register-rules") }
+                    Section { Toggle("Add Its Rules Too", isOn: registerSuppliedRules).accessibilityIdentifier("configuration.import.register-rules") }
                 }
                 if let requirement = draft.blockingRequirement,
                     !ClashPlatformLayout.pageUsesSystemSettingsIdiom
@@ -451,8 +451,8 @@ struct AddProfileView: View {
             )
         } footer: {
             Text(ClashCopy.key(
-                isSourceImport ? "Leave blank to use the source's suggested name."
-                    : "Leave this empty and the profile takes its name from the source."
+                isSourceImport ? "Leave it blank to name it automatically."
+                    : "Leave it blank to name it automatically."
             ))
                 .addPanelMacLeadingFooter()
         }
@@ -489,7 +489,7 @@ struct AddProfileView: View {
                  
                 HStack(alignment: .firstTextBaseline) {
                     ClashStatusMessage(
-                        text: .copy("That is YAML text, not a Profile URL."),
+                        text: .copy("That’s profile content, not a link."),
                         kind: .warning
                     )
                     Spacer(minLength: ClashTheme.Spacing.compact)
@@ -504,8 +504,8 @@ struct AddProfileView: View {
                  
                  
                 ClashStatusMessage(
-                    text: .copy(isSourceImport ? "That is a node share link. Use Add Custom Node in the source library."
-                        : "That is a node, not a profile URL. Add it under a profile's Custom Nodes."),
+                    text: .copy(isSourceImport ? "That’s a node link. Add it in Custom Nodes."
+                        : "That’s a node link. Add it in Custom Nodes."),
                     kind: .warning
                 )
                 .accessibilityIdentifier("profile.add.cross-reference")
@@ -656,7 +656,7 @@ struct AddProfileView: View {
             }
         } footer: {
             Text(ClashCopy.key(
-                "Select one YAML file plus any certificates or keys it references. Clash copies only the files you explicitly select."
+                "Choose your profile file. If it comes with certificates or keys, select them too."
             ))
                 .addPanelMacLeadingFooter()
         }
@@ -723,9 +723,6 @@ struct AddProfileView: View {
                 }
                 .accessibilityIdentifier("profile.add.review-config")
             }
-        } footer: {
-            Text(ClashCopy.key("Read a profile from the clipboard."))
-                .addPanelMacLeadingFooter()
         }
     }
     }
@@ -738,8 +735,8 @@ struct AddProfileView: View {
         Section {
         } footer: {
             Text(ClashCopy.key(
-                isSourceImport ? "Create an empty source, then add nodes and rules."
-                    : "You can start without a profile URL: everything goes direct, and you add nodes and rules yourself."
+                isSourceImport ? "Start empty and add nodes later."
+                    : "Start with an empty profile and add nodes later. Until then, no proxy is used."
             ))
                 .addPanelMacLeadingFooter()
         }
@@ -800,19 +797,15 @@ struct AddProfileView: View {
      
     private var linkFooterText: ClashDisplayText? {
         switch draft.linkFooter {
-        case .accepts:
+         
+        case .accepts, .downloadsOverHTTPS:
             return nil
-        case .downloadsOverHTTPS:
-            return .copy(
-                isSourceImport ? "The source is downloaded before it is saved."
-                    : "Clash downloads the profile URL when the profile is activated."
-            )
         case .cleartextWarning:
             return .copy(
-                "HTTP is not encrypted. Credentials in the address travel in the clear."
+                "Links that start with http can expose your password. Use https if you can."
             )
         case .unwrappedInstallLink(let host):
-            return .format("Install link. The profile URL inside is %@.", [host])
+            return .format("The profile will be added from %@.", [host])
         }
     }
 

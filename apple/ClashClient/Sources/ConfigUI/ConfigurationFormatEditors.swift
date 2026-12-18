@@ -24,11 +24,17 @@ enum ConfigurationFormatEditors {
 
 #if os(iOS)
      
+     
+     
+     
+     
+     
     static func keyboard(for format: ConfigurationFieldFormat?) -> UIKeyboardType {
         switch format {
         case .url?, .dnsServer?: return .URL
         case .ip?, .cidr?, .ipPort?, .portRange?: return .numbersAndPunctuation
-        default: return .asciiCapable
+        case .password?, .uuid?, .hex?, .base64?, .duration?, .domain?, .host?, .path?: return .asciiCapable
+        case .filter?, .regex?, .text?, .unrecognised?, nil: return .default
         }
     }
 

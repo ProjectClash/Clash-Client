@@ -415,8 +415,8 @@ extension View {
 extension ScriptEngine.ScriptError: ClashAuthoredError {
     var displayText: ClashDisplayText {
         switch self {
-        case .evaluationFailed(let message): .format("script error: %@", [message])
-        case .threw(let message): .format("script threw: %@", [message])
+        case .evaluationFailed(let message): .format("script failed: %@", [message])
+        case .threw(let message): .format("script failed: %@", [message])
         case .timedOut, .contextUnavailable, .missingMain, .invalidResult: .copy(errorDescription ?? "")
         }
     }
@@ -427,8 +427,8 @@ extension ScriptEngine.ScriptError: ClashAuthoredError {
 extension ScriptLibraryError: ClashAuthoredError {
     var displayText: ClashDisplayText {
         switch self {
-        case .missing(let id): .format("Selected override script '%@' no longer exists.", [id])
-        case .tooLarge: .copy("This configuration is too large to run an override script.")
+        case .missing(let id): .format("The script “%@” is gone. Choose another one.", [id])
+        case .tooLarge: .copy("This profile is too large to use a script.")
         }
     }
 }
@@ -438,10 +438,11 @@ extension ScriptLibraryError: ClashAuthoredError {
 extension ConfigTransformsError: ClashAuthoredError {
     var displayText: ClashDisplayText {
         switch self {
-        case .bridgeReturnedNil(let operation):
-            .format("The configuration operation %@ did not return a result.", [operation])
+        case .bridgeReturnedNil:
+             
+            .copy("That didn’t work. Try again.")
         case .invalidConfiguration(let reason):
-            .format("The downloaded configuration is invalid: %@", [Self.readable(reason)])
+            .format("The profile from this link can’t be used: %@", [Self.readable(reason)])
         }
     }
 }

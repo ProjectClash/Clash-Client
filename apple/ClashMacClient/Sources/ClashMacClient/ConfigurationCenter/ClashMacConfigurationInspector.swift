@@ -1053,7 +1053,7 @@ public struct ClashMacConfigurationInspector: View {
                 .accessibilityIdentifier("configuration-center.configuration.held-back.dismiss")
         } footer: {
             Text(clash: .format(
-                "The last update changed %@ setting(s) that your app-wide settings override. Each is shown with the new value; adopt it or keep yours.",
+                "The last update changed these: %@. Your own settings are still in use; you can switch to the new ones below.",
                 [String(profile.heldBackUpdates.count)]
             ))
         }
@@ -1676,18 +1676,18 @@ struct ClashMacProfileURLSettingsPage: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("configuration-center.config-url.copy")
-                Button { confirmsCredentialRemoval = true } label: { Text(clash: .copy("Remove Stored URL Credentials")) }
+                Button { confirmsCredentialRemoval = true } label: { Text(clash: .copy("Remove Sign-In Details")) }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("configuration-center.config-url.strip")
             }
         }
         .formStyle(.grouped)
-        .alert(Text(clash: .copy("Remove Stored URL Credentials")), isPresented: $confirmsCredentialRemoval) {
-            Button(role: .destructive) { actions.stripCredentials() } label: { Text(clash: .copy("Remove Stored URL Credentials")) }
+        .alert(Text(clash: .copy("Remove Sign-In Details")), isPresented: $confirmsCredentialRemoval) {
+            Button(role: .destructive) { actions.stripCredentials() } label: { Text(clash: .copy("Remove Sign-In Details")) }
                 .accessibilityIdentifier("configuration-center.config-url.strip.confirm")
             Button(role: .cancel) {} label: { Text(clash: .copy("Cancel")) }
         } message: {
-            Text(clash: .copy("The saved profile URL carries sign-in details or query values. Removing them keeps the scheme, host and path only, and may require re-importing if the provider needs them."))
+            Text(clash: .copy("This link contains sign-in details. If you remove them, you may have to add the link again to update."))
         }
     }
 

@@ -27,6 +27,9 @@ typealias UITextContentType = ClashMacTextContentType
  
 enum ClashMacAsset: String {
     case menuBarTemplate = "ClashMenuBarTemplate"
+     
+    case menuBarGlobal = "ClashMenuBarGlobal"
+    case menuBarDirect = "ClashMenuBarDirect"
 }
 
 extension Image {

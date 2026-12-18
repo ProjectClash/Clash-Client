@@ -79,10 +79,15 @@ public struct ClashWidgetRequest: Codable, Equatable, Sendable {
 public struct ClashWidgetModeChoice: Codable, Equatable, Sendable {
     public let mode: ClashWidgetMode
     public let at: Date
+     
+     
+     
+    public let byNetwork: Bool?
 
-    public init(mode: ClashWidgetMode, at: Date) {
+    public init(mode: ClashWidgetMode, at: Date, byNetwork: Bool? = nil) {
         self.mode = mode
         self.at = at
+        self.byNetwork = byNetwork
     }
 }
 
@@ -265,6 +270,14 @@ public struct ClashWidgetMailboxStore {
 
     public func writeModeChoice(_ choice: ClashWidgetModeChoice) throws {
         try write(choice, to: ClashWidgetMailbox.modeFile)
+    }
+
+     
+     
+    public func tunnelSwitched(to choice: ClashWidgetModeChoice) {
+        clearNotice()
+        if let kept = readModeChoice(), choice.at < kept.at { return }
+        try? writeModeChoice(choice)
     }
 
     public func clearModeChoice() {

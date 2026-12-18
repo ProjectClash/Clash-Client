@@ -738,7 +738,7 @@ public enum ClashAppleRuntimeProfile:
     public var unavailableMetadataExplanation: String {
         switch self {
         case .macosPacketTunnel:
-            "IN-USER and SOURCE-APP-* rules need inbound authentication or flow audit-token metadata the macOS packet tunnel cannot resolve. PROCESS-* and UID rules are available."
+            "On Mac, IN-USER and SOURCE-APP-* rules have no effect. PROCESS-* and UID rules work."
         case .tvosPacketTunnel:
             "On tvOS these rules are kept but match nothing: the owner metadata they test cannot be resolved, so the next rule decides. UID is the exception — it is removed, because a UID rule cannot be built on this platform and keeping it would stop the whole configuration from loading. Use domain, IP, GEOSITE or GEOIP conditions instead."
         case .iosPacketTunnel:
@@ -750,18 +750,18 @@ public enum ClashAppleRuntimeProfile:
              
              
              
-            "On iOS these rules are kept but match nothing: the owner metadata they test cannot be resolved, so the next rule decides. UID is the exception — it is removed, because a UID rule cannot be built on this platform and keeping it would stop the whole configuration from loading. Use domain, IP, GEOSITE or GEOIP conditions instead."
+            "These rules have no effect on iPhone and iPad. Use domain or IP rules instead."
         }
     }
 
     public var inlineRuleEditorNotice: String {
         switch self {
         case .macosPacketTunnel:
-            "PROCESS-* and UID rules run on macOS. IN-USER and SOURCE-APP-* rules are stripped at activation with a per-rule notice."
+            "On Mac, PROCESS-* and UID rules work. IN-USER and SOURCE-APP-* rules don’t, so they’re left out."
         case .tvosPacketTunnel:
-            "On tvOS, process-, inbound-user- and source-app-based rules run but match nothing, because the owner metadata they test cannot be resolved; UID rules are removed at activation. The editor lets you write them and marks them, so the same profile can carry them for a Mac."
+            "On Apple TV, rules based on apps or users have no effect. You can keep them for your Mac."
         case .iosPacketTunnel:
-            "On iOS, process-, inbound-user- and source-app-based rules run but match nothing, because the owner metadata they test cannot be resolved; UID rules are removed at activation. The editor lets you write them and marks them, so the same profile can carry them for a Mac."
+            "On iPhone and iPad, rules based on apps or users have no effect. You can keep them for your Mac."
         }
     }
 }
@@ -930,95 +930,95 @@ public struct ClashStructuredRule:
         public var summary: String {
             switch self {
             case .domain:
-                "Matches when the request domain equals this value exactly."
+                "Only this exact domain."
             case .domainSuffix:
-                "Matches the domain itself and any of its subdomains."
+                "This domain and everything under it."
             case .domainKeyword:
-                "Matches when the request domain contains this text."
+                "Any domain with this text in it."
             case .domainRegex:
-                "Matches the request domain against a regular expression."
+                "Domains that fit the regular expression you write."
             case .domainWildcard:
-                "Matches the request domain against a wildcard pattern (* and ?)."
+                "Domains that fit what you write. * stands for any text, ? for one character."
             case .geosite:
-                "Matches domains listed in this built-in GeoSite category."
+                "A group of sites that comes with Clash."
             case .geoip:
-                "Matches the destination address's GeoIP country or region."
+                "Connections to this country or region."
             case .srcGeoIP:
-                "Matches the source address's GeoIP country or region."
+                "Connections from this country or region."
             case .ipASN:
-                "Matches the destination address's autonomous system number."
+                "Connections to this network operator. Enter its ASN."
             case .srcIPASN:
-                "Matches the source address's autonomous system number."
+                "Connections from this network operator. Enter its ASN."
             case .ipCIDR:
-                "Matches destination IPv4 addresses inside this network."
+                "Connections to this range of IPv4 addresses."
             case .ipCIDR6:
-                "Matches destination IPv6 addresses inside this network."
+                "Connections to this range of IPv6 addresses."
             case .srcIPCIDR:
-                "Matches source addresses inside this network."
+                "Connections from this range of addresses."
             case .ipSuffix:
-                "Matches the trailing bits of the destination address."
+                "Connections to addresses that end this way."
             case .srcIPSuffix:
-                "Matches the trailing bits of the source address."
+                "Connections from addresses that end this way."
             case .srcPort:
-                "Matches the connection's source port."
+                "Connections from this port."
             case .dstPort:
-                "Matches the connection's destination port."
+                "Connections to this port."
             case .inPort:
-                "Matches the listener port that accepted the connection."
+                "Connections that reach Clash through this port."
             case .dscp:
-                "Matches the packet's DSCP marking."
+                "Traffic carrying this DSCP mark."
             case .processName:
-                "Matches the executable name the core resolves from the socket owner."
+                "Connections from the app with this name."
             case .processPath:
-                "Matches the executable path the core resolves from the socket owner."
+                "Connections from the app in this location."
             case .processNameRegex:
-                "Matches the resolved executable name against a regular expression."
+                "Apps whose name fits the regular expression you write."
             case .processPathRegex:
-                "Matches the resolved executable path against a regular expression."
+                "Apps whose location fits the regular expression you write."
             case .processNameWildcard:
-                "Matches the resolved executable name against a wildcard pattern."
+                "Apps whose name fits what you write. * stands for any text."
             case .processPathWildcard:
-                "Matches the resolved executable path against a wildcard pattern."
+                "Apps whose location fits what you write. * stands for any text."
             case .uid:
-                "Matches the numeric user ID the core resolves from the socket owner."
+                "Apps run by the user with this ID."
             case .sourceAppSigningID:
-                "Matches the code-signing identifier of the app that opened the connection."
+                "The app with this signing identifier."
             case .sourceAppTeamID:
-                "Matches the developer team ID of the app that opened the connection."
+                "All apps from this developer team."
             case .network:
-                "Matches the transport protocol, tcp or udp."
+                "Only TCP, or only UDP."
             case .trafficProtocol:
-                "Matches the kind of traffic the connection carries, such as HTTP, HTTPS, QUIC or STUN."
+                "This kind of traffic, such as HTTP, HTTPS, QUIC, or STUN."
             case .subnet:
-                "Matches the network the device is on, by its type or its router's address."
+                "When you’re on this network, by its type or router address."
             case .cellularRadio:
-                "Matches the cellular network type the device is on, such as LTE or NR."
+                "When you’re on this kind of cellular network, such as LTE or NR."
             case .inType:
-                "Matches the inbound type that accepted the connection."
+                "Connections that come in through this kind of listener."
             case .inName:
-                "Matches the inbound name that accepted the connection."
+                "Connections that come in through the listener with this name."
             case .inUser:
-                "Matches the user name the inbound authenticated for this connection."
+                "Connections signed in with this user name."
             case .rematchName:
-                "Matches the rematch lane this connection was re-evaluated under."
+                "Connections being checked again under this name."
             case .subRule:
-                "Branches into the named sub-rule list when the condition matches."
+                "If the condition fits, these sub-rules decide."
             case .and:
-                "Matches only when every listed condition matches."
+                "All of the conditions have to fit."
             case .or:
-                "Matches when any one of the listed conditions matches."
+                "Any one of the conditions is enough."
             case .not:
-                "Matches when the wrapped condition does not match."
+                "Everything that doesn’t fit the condition."
             case .ruleSet:
-                "Matches entries supplied by the named rule provider."
+                "Everything listed in this rule set."
             case .match:
-                "Matches every request not matched by the rules above."
+                "Everything the rules above don’t cover."
             }
         }
 
         public var iOSInertNote: String? {
             self == .dscp
-                ? "Unreliable on iOS — the packet tunnel never sets DSCP, so every flow reads as 0: DSCP,0 matches all traffic and any other value never matches."
+                ? "Don’t use this on iPhone or iPad. It doesn’t work reliably there."
                 : nil
         }
 
@@ -1173,10 +1173,10 @@ public struct ClashStructuredRule:
     ) -> ClashDisplayText? {
         let name = actionName.uppercased()
         if runtimeProfile.removedRuleActionNames.contains(name) {
-            return .format("%@ rules cannot be built in Clash's %@ packet tunnel and are removed at activation; the rule stays in the profile for other platforms.", [name, runtimeProfile.platformTitle])
+            return .format("%@ rules don’t work on %@, so they’re skipped. They stay in the profile for your other devices.", [name, runtimeProfile.platformTitle])
         }
         if runtimeProfile.keptNeverMatchRuleActionNames.contains(name) {
-            return .format("%@ rules are kept but never match in Clash's %@ packet tunnel: the owner metadata they test cannot be resolved here, so the next rule decides.", [name, runtimeProfile.platformTitle])
+            return .format("%@ rules have no effect on %@. The next rule is used.", [name, runtimeProfile.platformTitle])
         }
         return nil
     }
@@ -1452,7 +1452,7 @@ public struct ClashStructuredRule:
          
          
         guard let parsed = parse(trimmed) else {
-            return "This is not a rule head Clash recognizes."
+            return "There’s no such rule type. Check the spelling."
         }
         if let reason = payloadDisallowReason(
             action: parsed.action,
@@ -1691,7 +1691,7 @@ public struct ClashRuleNames: Equatable, Sendable {
      
     public func notInEffect(_ rule: String) -> ClashDisplayText? {
         guard case .ruleSet(let name)? = missing(in: rule) else { return nil }
-        return .format("Not in effect: this configuration has no rule set named %@.", [name])
+        return .format("No effect: this profile has no rule set named %@.", [name])
     }
 }
 

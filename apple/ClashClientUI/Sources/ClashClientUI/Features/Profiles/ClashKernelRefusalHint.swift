@@ -63,17 +63,17 @@ public enum ClashKernelRefusalHint {
         var lines: [String] = []
         if sentence.contains(#"invalid REALITY public key"#) {
             lines.append(ClashCopy.string(
-                "REALITY's public key has to be base64url that decodes to exactly 32 bytes. Ask the provider for this node's key, or correct it in the node editor.",
+                "This node’s public key is wrong. Ask your provider for the right one.",
                 locale: locale
             ))
             lines.append(ClashCopy.string(
-                "If the provider says to turn on post-quantum key exchange, that switch is in the node editor under More Fields → REALITY.",
+                "If your provider asks for post-quantum, turn on X25519 + ML-KEM-768 under More Fields › Reality for this node.",
                 locale: locale
             ))
         }
         if let ordinal = nodeOrdinal(in: sentence) {
             lines.append(ClashCopy.format(
-                "The core counts from zero, so this is node %@ in the configuration's proxy list.",
+                "The problem is node %@ in this profile.",
                 locale: locale, String(ordinal)
             ))
         }

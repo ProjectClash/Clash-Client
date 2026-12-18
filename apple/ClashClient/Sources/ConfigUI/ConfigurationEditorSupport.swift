@@ -410,6 +410,7 @@ extension ProfilesViewModel {
              
             fields = (try? container.decodeIfPresent([Lenient<ConfigurationField>].self, forKey: .fields))?
                 .compactMap(\.value)
+                .filter { !ConfigurationSectionKeys.isHiddenOnThisPlatform($0.path) }
              
             let keys = platformDecidedKeys ?? []
             fieldCatalog = fields.flatMap { $0.isEmpty ? nil : ConfigurationFieldCatalog(fields: $0, platformKeys: keys) }
@@ -675,7 +676,7 @@ struct ConfigurationSectionLayout: Equatable {
                         "keep-alive-interval", "geosite-matcher"]),
         ("LAN Proxy Share", ["allow-lan", "bind-address", "authentication", "skip-auth-prefixes", "lan-allowed-ips",
                              "lan-disallowed-ips"]),
-        ("Process Lookup", ["find-process-mode"]),
+        ("Rules for Apps", ["find-process-mode"]),
     ]
 
      
@@ -854,7 +855,8 @@ struct ConfigurationSectionLayout: Equatable {
                 keys = ConfigurationOutline.settingKeys(in: section).map { ($0, nil) }
             }
             var known = Set(keys.map(\.key))
-            for entry in written(at: path) where known.insert(entry.key).inserted {
+            for entry in written(at: path) where known.insert(entry.key).inserted
+                && !ConfigurationSectionKeys.isHiddenOnThisPlatform(at: (path + [entry.key]).map(ConfigurationDocumentStep.key)) {
                 keys.append((entry.key, nil))
             }
              
@@ -929,10 +931,40 @@ struct ConfigurationSectionLayout: Equatable {
 extension ConfigurationSectionKeys {
      
      
-    static let tunnelPageKeys: Set<String> = [
+    static let tunnelPageKeys: Set<String> = Set([
         "route-address", "route-exclude-address", "route-address-set", "route-exclude-address-set",
         "inet6-address", "loopback-address", "strict-route", "endpoint-independent-nat", "udp-timeout", "icmp-timeout",
-    ]
+    ].filter { !ConfigurationSectionKeys.isHiddenOnThisPlatform("tun." + $0) })
+
+     
+     
+     
+     
+    #if os(iOS)
+    static let hiddenOnThisPlatform: Set<String> = ["tun.loopback-address", "listeners[*].loopback-address"]
+    #else
+    static let hiddenOnThisPlatform: Set<String> = []
+    #endif
+
+     
+     
+    static func isHiddenOnThisPlatform(_ catalogPath: String) -> Bool {
+        !hiddenOnThisPlatform.isEmpty && hiddenOnThisPlatform.contains(ConfigurationFieldCopy.sharedPath(catalogPath))
+    }
+
+     
+     
+    static func isHiddenOnThisPlatform(at steps: [ConfigurationDocumentStep]) -> Bool {
+        guard !hiddenOnThisPlatform.isEmpty else { return false }
+        var path = ""
+        for step in steps {
+            switch step {
+            case .key(let key): path += path.isEmpty ? key : "." + key
+            case .index: path += "[*]"
+            }
+        }
+        return hiddenOnThisPlatform.contains(path)
+    }
 }
 
  
@@ -1148,7 +1180,7 @@ enum ConfigurationRunsOverNote {
             if let note = modules.settingNote(at: path, in: document, held: held) {
                 switch note.effect {
                 case .sets(let written):
-                    return .format("Module “%@” sets “%@”, which runs over this.", [note.module, value(written)])
+                    return .format("The module “%@” sets this to “%@”, so that’s what is used.", [note.module, value(written)])
                 case .adds(let count):
                     return .format("Module “%@” adds %@ more.", [note.module, String(count)])
                 }
@@ -1160,9 +1192,9 @@ enum ConfigurationRunsOverNote {
         if let scripted {
              
              
-            if opensPage { return scripted.changes(within: path) ? .copy("A script changes settings in here.") : nil }
+            if opensPage { return scripted.changes(within: path) ? .copy("Your script changes settings in here.") : nil }
             if let change = scripted.change(at: path) {
-                return .format("A script sets “%@”, which runs over this.", [value(change)])
+                return .format("Your script sets this to “%@”, so that’s what is used.", [value(change)])
             }
         }
         return nil
@@ -1175,11 +1207,13 @@ enum ConfigurationRunsOverNote {
  
  
  
+ 
+ 
 enum ConfigurationOutboundModeWords {
     static func title(_ mode: Profile.OutboundMode) -> String {
         switch mode {
         case .global: "Global"
-        case .rule: "Rule"
+        case .rule: "Rule (Mode)"
         case .direct: "Direct"
         }
     }
@@ -1212,6 +1246,16 @@ enum ConfigurationEditorCopy {
         case .customRules: "Custom Rules"
         case .overrideScript: "Override Script"
         }
+    }
+
+     
+     
+     
+     
+     
+     
+    static func title(of section: ConfigurationOutlineSection, composed: Bool) -> String {
+        composed && section == .proxyProviders ? "Node Sources (Configuration Chapter)" : title(of: section)
     }
 }
 
@@ -1258,7 +1302,7 @@ struct PatchKeysSetElsewhere: LocalizedError, Equatable {
         }
     }
 
-    private static let header = "Not saved. Set these on their own pages and remove them from Patch JSON:"
+    private static let header = "Not saved. Delete these from Patch JSON and set them on their own pages:"
     private static let chapterLine = "%@ — this configuration's %@"
     private static let outboundModeLine = "%@ — Outbound Mode on Home"
     private static let unavailableLine = "%@ — not available on this device; remove them"
@@ -1270,8 +1314,7 @@ struct PatchKeysSetElsewhere: LocalizedError, Equatable {
 
      
     func sentence(locale: Locale) -> String {
-         
-        let separator = locale.identifier.hasPrefix("zh") ? "、" : ", "
+        let separator = ConfigurationFieldCopy.Language(locale: locale).listSeparator
         let lines = groups.map { group -> String in
             let keys = group.keys.joined(separator: separator)
             switch group.place {

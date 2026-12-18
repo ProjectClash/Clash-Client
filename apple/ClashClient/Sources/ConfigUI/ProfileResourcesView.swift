@@ -55,7 +55,7 @@ struct ProfileResourcesView: View {
                     ClashProfileContextHeader(
                         profileName: profile.label,
                         message:
-                            "These proxy sources and rule sets belong to this profile and update without changing the original file."
+                            "Node sources and rule sets this profile uses."
                     ) {
                         ClashSymbolImage(symbol: .profileClipboard)
                     }
@@ -102,9 +102,10 @@ struct ProfileResourcesView: View {
                         } header: {
                             Text("Profile Providers")
                         } footer: {
-                            Text(canManageProviders
-                                 ? "Sync and health actions use the validated provider copies for this profile."
-                                 : "Prepare this profile once to sync providers or view their live status.")
+                             
+                            if !canManageProviders {
+                                Text("Use this profile once first. Then you can update and check these here.")
+                            }
                         }
                     }
 
@@ -129,7 +130,7 @@ struct ProfileResourcesView: View {
                         } header: {
                             Text("Imported With This Profile")
                         } footer: {
-                            Text("Local paths and credentials stay private. Re-import the profile if one of its supporting files is missing.")
+                            Text("If a file is missing, import this profile again.")
                         }
                     }
 
@@ -137,7 +138,7 @@ struct ProfileResourcesView: View {
                         Section {
                             ClashEmptyState(
                                 title: "No External Resources",
-                                message: "This profile keeps its proxies and rules directly in the configuration, so there is nothing separate to sync.",
+                                message: "Nodes and rules are already in this profile, so there’s nothing to update here.",
                                 symbol: .shippingbox
                             )
                             .listRowSeparator(.hidden)
@@ -187,7 +188,7 @@ struct ProfileResourcesView: View {
                 tint: tint
             )
             .accessibilityElement(children: .combine)
-            .accessibilityHint("Prepare this profile to manage providers")
+            .accessibilityHint("Use this profile once first")
             .accessibilityIdentifier(identifier)
         }
     }
@@ -369,8 +370,8 @@ struct ProfileProviderDefinitionsView: View {
                     profileName: profile.label,
                     message:
                         kind == .proxy
-                            ? "These proxy sources supply nodes to this profile without changing its imported source."
-                            : "These rule sets supply matching data to this profile without changing its imported source."
+                            ? "Supplies nodes to this profile."
+                            : "A ready-made list your rules can use."
                 ) {
                     ClashSymbolImage(symbol: .profileClipboard)
                 }
@@ -388,8 +389,8 @@ struct ProfileProviderDefinitionsView: View {
                             ? "No Proxy Sources"
                             : "No Rule Sets",
                         message: kind == .proxy
-                            ? "A proxy source supplies nodes to this profile. It is not itself a selectable route."
-                            : "A rule set supplies reusable matching data to this profile’s routing rules.",
+                            ? "Supplies nodes to this profile."
+                            : "A ready-made list your rules can use.",
                         symbol: kind == .proxy
                             ? .serverRack
                             : .listBulletRectangle
@@ -452,13 +453,13 @@ struct ProfileProviderDefinitionsView: View {
                  
                 if !records.isEmpty {
                     Text(kind == .proxy
-                         ? "A proxy source supplies nodes to this profile. It is not itself a selectable route."
-                         : "A rule set supplies reusable matching data to this profile’s routing rules.")
+                         ? "Supplies nodes to this profile."
+                         : "A ready-made list your rules can use.")
                 }
 #else
                 Text(kind == .proxy
-                     ? "A proxy source supplies nodes to this profile. It is not itself a selectable route."
-                     : "A rule set supplies reusable matching data to this profile’s routing rules.")
+                     ? "Supplies nodes to this profile."
+                     : "A ready-made list your rules can use.")
 #endif
             }
 
@@ -550,9 +551,9 @@ struct ProfileProviderDefinitionsView: View {
 
     private func transportTitle(_ transport: ProfileProviderTransport) -> String {
         switch transport {
-        case .http: return "http · downloaded by the app"
-        case .file: return "file · managed local copy"
-        case .inline: return "inline · stored in this profile"
+        case .http: return "Link · downloaded automatically"
+        case .file: return "File · imported"
+        case .inline: return "Written in this profile"
         }
     }
 
@@ -673,7 +674,7 @@ struct ProfileProviderDefinitionEditorView: View {
                             Text(clash: fieldCopy.turnOnLine(summary, locale: locale))
                         }
                         if section.id == firstOwn, !draft.string(path: ["proxy"]).isEmpty {
-                            Text(clash: .copy("The fetch proxy is kept as written. Clash downloads this provider itself and uses the cached copy if a refresh fails."))
+                            Text(clash: .copy("Clash downloads this for you. If an update fails, the last copy is used."))
                         }
                     }
                 }
@@ -803,9 +804,9 @@ struct ProfileProviderDefinitionEditorView: View {
 
     private func transportDetail(_ transport: ProfileProviderTransport) -> String {
         switch transport {
-        case .http: return "Downloaded by the app over HTTP or HTTPS"
-        case .file: return "A local file copied into the protected store"
-        case .inline: return "Content stored inside this profile"
+        case .http: return "Downloaded from a link"
+        case .file: return "Imported from a file"
+        case .inline: return "Written in this profile"
         }
     }
 
@@ -1246,8 +1247,6 @@ private struct ProviderInlineProxyPayloadView: View {
                     }
                 }
                 .onDelete(perform: remove)
-            } footer: {
-                Text("Each inline node uses the same field-complete editor as the Proxies tab.")
             }
             Section {
                 ClashAddRow(Text("Add Node"), action: addProxy) {
@@ -1394,7 +1393,7 @@ private struct ProviderInlineRulePayloadView: View {
                 .onDelete { rows.remove(atOffsets: $0) }
             } footer: {
                 VStack(alignment: .leading, spacing: ClashTheme.Spacing.compact) {
-                    Text("Enter the payload syntax required by the selected rule-set behavior.")
+                    Text("Enter content that fits the type you chose above.")
                     Text(
                         clashAppleRuntimeProfile
                             .inlineRuleEditorNotice

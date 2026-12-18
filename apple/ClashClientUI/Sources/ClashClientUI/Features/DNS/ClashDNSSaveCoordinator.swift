@@ -86,7 +86,7 @@ final class ClashDNSSaveCoordinator: ObservableObject {
 
     private func commitCandidate() async {
         guard let candidate, let commit else {
-            finish(.failed("The DNS save transaction was incomplete."))
+            finish(.failed("Your DNS settings weren’t fully saved. Save them again."))
             return
         }
         phase = .committing

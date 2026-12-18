@@ -1,17 +1,3 @@
-public enum ClashUtilitiesSectionID: String, CaseIterable, Hashable, Sendable {
-    case currentSession
-    case networkTools
-    case runtimeAndReports
-
-    public var title: String {
-        switch self {
-        case .currentSession: "Current Session"
-        case .networkTools: "Network Tools"
-        case .runtimeAndReports: "Runtime & Reports"
-        }
-    }
-}
-
 public enum ClashUtilitiesDestination:
     String,
     CaseIterable,
@@ -20,6 +6,9 @@ public enum ClashUtilitiesDestination:
     Identifiable,
     Sendable
 {
+     
+     
+     
     case root
      
      
@@ -92,41 +81,4 @@ public enum ClashUtilitiesDestination:
         case .diagnosticsInbox: .purple
         }
     }
-}
-
-public struct ClashUtilitiesSectionDescriptor: Equatable, Sendable {
-    public let id: ClashUtilitiesSectionID
-    public let destinations: [ClashUtilitiesDestination]
-
-    public init(
-        id: ClashUtilitiesSectionID,
-        destinations: [ClashUtilitiesDestination]
-    ) {
-        self.id = id
-        self.destinations = destinations
-    }
-}
-
-public enum ClashUtilitiesCatalog {
-     
-     
-     
-    public static let regularHubExcludes: Set<ClashUtilitiesDestination> = [
-        .activity,
-    ]
-
-    public static let sections = [
-        ClashUtilitiesSectionDescriptor(
-            id: .currentSession,
-            destinations: [.activity]
-        ),
-        ClashUtilitiesSectionDescriptor(
-            id: .networkTools,
-            destinations: [.networkQuality, .stun, .dnsQuery, .proxyShare]
-        ),
-        ClashUtilitiesSectionDescriptor(
-            id: .runtimeAndReports,
-            destinations: [.runtime, .providers, .diagnosticsInbox]
-        ),
-    ]
 }

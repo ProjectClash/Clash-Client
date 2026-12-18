@@ -67,9 +67,9 @@ public enum ClashDNSPolicyMatchKind:
         case .domain:
             "One domain, or a wildcard such as +.example.com."
         case .geosite:
-            "A category from the active GeoSite database."
+            "A group of sites that comes with Clash."
         case .ruleSet:
-            "A rule provider declared by this profile."
+            "A rule set in this profile."
         }
     }
 
@@ -352,11 +352,11 @@ public struct ClashDNSOverrideDraft: Codable, Equatable, Sendable {
         let merged = drafted.count + inherited.proxyServerNameserverCount
         if respectRules == .on, merged == 0 {
              
-            return "Respect rules needs at least one proxy-server nameserver."
+            return "Fill in a proxy-server nameserver first."
         }
         if !proxyServerNameserverPolicy.isEmpty, merged == 0 {
              
-            return "A proxy-server policy needs at least one proxy-server nameserver."
+            return "Fill in a proxy-server nameserver first."
         }
         return nil
     }
@@ -396,7 +396,7 @@ public enum ClashDNSPolicyKey {
          
         let raw = key
         guard !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return .copy("A match is required.")
+            return .copy("Enter which domains this is for.")
         }
          
         let lowered = raw.lowercased()
@@ -412,12 +412,12 @@ public enum ClashDNSPolicyKey {
             else { return nil }
              
             if let missing = names.first(where: { declared[$0] == nil }) {
-                return .format("No rule provider named %@ is declared.", [missing])
+                return .format("This profile has no rule set named %@.", [missing])
             }
              
             if let addresses = names.first(where: { declared[$0] == "ipcidr" }) {
                 return .format(
-                    "%@ matches addresses, not domains, so DNS cannot use it.",
+                    "%@ is a list of IP addresses. Choose one with domains.",
                     [addresses]
                 )
             }
@@ -428,7 +428,7 @@ public enum ClashDNSPolicyKey {
             .split(separator: ",", omittingEmptySubsequences: false)
             .map(String.init)
         guard !domains.isEmpty, domains.allSatisfy({ !$0.isEmpty }) else {
-            return .copy("A match is required.")
+            return .copy("Enter which domains this is for.")
         }
         for domain in domains where !isValidDomain(domain) {
             return .format("%@ is not a valid domain.", [domain])
@@ -1000,6 +1000,6 @@ public enum ClashDNSPreSaveCheck {
         guard verdict.allFailed else {
             return nil
         }
-        return "None of these resolvers answered on the current network. Saving is allowed — another network may reach them — but names may not resolve until then."
+        return "These DNS servers don’t answer on this network. If you save them now, websites may not open until you switch to another one."
     }
 }

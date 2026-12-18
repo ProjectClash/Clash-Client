@@ -82,11 +82,11 @@ extension View {
  
 extension View {
     @ViewBuilder
-    public func clashConfigurationFormSpacing() -> some View {
+    public func clashConfigurationFormSpacing(top: CGFloat = ClashTheme.Spacing.tight) -> some View {
         #if os(iOS)
         if #available(iOS 17.0, *) {
             self.listSectionSpacing(ClashTheme.Spacing.standard)
-                .contentMargins(.top, ClashTheme.Spacing.tight, for: .scrollContent)
+                .contentMargins(.top, top, for: .scrollContent)
         } else { self }
         #else
         self
@@ -103,11 +103,7 @@ struct ClashProfilesRootTitleModifier: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         if showsDismissControl {
-#if os(iOS)
-            content.clashPageTitle("Profile Center")
-#else
             content.clashPageTitle("Profiles")
-#endif
         } else {
             content
         }
@@ -120,10 +116,13 @@ struct ClashConfigurationLibraryList<Content: View>: View {
     let palette: ClashProductPalette
     let accessibilityIdentifier: String
     @ViewBuilder let content: () -> Content
+     
+     
+    @Environment(\.clashShellDrawsRootHeading) private var underThePagesName
     var body: some View {
         List { content() }
             .modifier(ClashConfigurationLibraryListStyle())
-            .clashConfigurationFormSpacing()
+            .clashConfigurationFormSpacing(top: underThePagesName ? ClashTheme.Spacing.standard : ClashTheme.Spacing.tight)
             .background(palette.canvas)
             .accessibilityIdentifier(accessibilityIdentifier)
     }

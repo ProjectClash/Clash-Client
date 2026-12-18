@@ -64,8 +64,7 @@ enum ClashMacScriptNameCommit: Equatable {
 enum ClashMacOverrideScriptDeletion {
     static func note(_ consequence: ClashDisplayText?, locale: Locale) -> ClashDisplayText {
         guard let consequence else { return .copy("You can undo this.") }
-         
-        let between = ConfigurationFieldCopy.Language(locale: locale) == .en ? " " : ""
+        let between = ConfigurationFieldCopy.Language(locale: locale).sentenceGap
         return .verbatim(ClashCopy.string(for: consequence, locale: locale) + between
                          + ClashCopy.string(for: .copy("You can undo this."), locale: locale))
     }
@@ -87,7 +86,7 @@ struct ClashMacScriptTestRunAlert: ViewModifier {
                 .accessibilityIdentifier(okIdentifier)
         } message: { result in
             switch result {
-            case .passed: Text(clash: .copy("OK — script returned a valid config object."))
+            case .passed: Text(clash: .copy("The script works."))
              
             case .failed(let message): Text(verbatim: message)
             }

@@ -4,19 +4,22 @@
       "en": "Put nodes into groups used by manual choice, speed tests or failover.",
       "zh-Hans": "把节点分组，按手动选择、自动测速或故障转移使用。",
       "zh-Hant": "把節點分組，依手動選擇、自動測速或故障轉移使用。",
-      "ja": "手動選択、速度測定、フェイルオーバーで使うグループにノードをまとめます。"
+      "ja": "手動選択、速度測定、フェイルオーバーで使うグループにノードをまとめます。",
+      "ru": "Объединяйте узлы в группы для ручного выбора, проверки скорости или переключения при сбое."
     },
     "title": {
       "en": "Proxy Groups",
       "zh-Hans": "策略组",
       "zh-Hant": "策略群組",
-      "ja": "プロキシグループ"
+      "ja": "プロキシグループ",
+      "ru": "Группы прокси"
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     }
   },
   "proxy-groups[*].default-selected": {
@@ -24,19 +27,22 @@
       "en": "The node chosen at start; if empty or missing, the first one is used.",
       "zh-Hans": "启动时默认选中的节点，不填或不存在时选第一个。",
       "zh-Hant": "啟動時預設選取的節點，不填或不存在時選第一個。",
-      "ja": "起動時に選ばれるノードです。空欄か見つからない場合は先頭のノードを使います。"
+      "ja": "起動時に選ばれるノードです。空欄か見つからない場合は先頭のノードを使います。",
+      "ru": "Узел, выбранный при запуске; если пусто или не найден, берется первый."
     },
     "title": {
       "en": "Selected by Default",
       "zh-Hans": "默认选中",
       "zh-Hant": "預設選取",
-      "ja": "既定で選ぶノード"
+      "ja": "既定で選ぶノード",
+      "ru": "Выбран по умолчанию"
     },
     "unset": {
       "en": "First in the list",
       "zh-Hans": "第一个",
       "zh-Hant": "第一個",
-      "ja": "一覧の先頭"
+      "ja": "一覧の先頭",
+      "ru": "Первый в списке"
     }
   },
   "proxy-groups[*].disable-udp": {
@@ -44,13 +50,15 @@
       "en": "This group doesn't carry UDP traffic.",
       "zh-Hans": "这个组不转发 UDP 流量。",
       "zh-Hant": "這個群組不轉送 UDP 流量。",
-      "ja": "このグループはUDPの通信を扱いません。"
+      "ja": "このグループはUDPの通信を扱いません。",
+      "ru": "Эта группа не передает трафик UDP."
     },
     "title": {
       "en": "Turn Off UDP",
       "zh-Hans": "禁用 UDP",
       "zh-Hant": "停用 UDP",
-      "ja": "UDPを無効にする"
+      "ja": "UDPを無効にする",
+      "ru": "Отключить UDP"
     }
   },
   "proxy-groups[*].empty-fallback": {
@@ -58,19 +66,22 @@
       "en": "Used when the group has no nodes; only a node name, not a group.",
       "zh-Hans": "组里没有节点时改用它，只能填节点名。",
       "zh-Hant": "群組裡沒有節點時改用它，只能填節點名稱。",
-      "ja": "グループにノードがないときに使います。グループではなくノード名だけを指定できます。"
+      "ja": "グループにノードがないときに使います。グループではなくノード名だけを指定できます。",
+      "ru": "Используется, когда в группе нет узлов; только имя узла, не группы."
     },
     "title": {
       "en": "When Empty",
       "zh-Hans": "空组时使用",
       "zh-Hant": "空群組時使用",
-      "ja": "空のとき"
+      "ja": "空のとき",
+      "ru": "Если пусто"
     },
     "unset": {
       "en": "Direct",
       "zh-Hans": "直连",
       "zh-Hant": "直連",
-      "ja": "直接接続"
+      "ja": "直接接続",
+      "ru": "Напрямую"
     }
   },
   "proxy-groups[*].exclude-filter": {
@@ -79,13 +90,15 @@
       "en": "Drop nodes whose names match; a regex works, like 过期|剩余.",
       "zh-Hans": "去掉名字匹配的节点，可用正则，如 过期|剩余。",
       "zh-Hant": "去掉名稱符合的節點，可用規則運算式，如 過期|剩餘。",
-      "ja": "名前が一致するノードを除きます。过期|剩余のような正規表現も使えます。"
+      "ja": "名前が一致するノードを除きます。过期|剩余のような正規表現も使えます。",
+      "ru": "Исключает узлы, имена которых подходят; можно использовать регулярное выражение, например 过期|剩余."
     },
     "title": {
       "en": "Leave Out Nodes",
       "zh-Hans": "排除节点",
       "zh-Hant": "排除節點",
-      "ja": "除くノード"
+      "ja": "除くノード",
+      "ru": "Исключить узлы"
     }
   },
   "proxy-groups[*].exclude-type": {
@@ -95,7 +108,8 @@
           "en": "Direct",
           "zh-Hans": "直连",
           "zh-Hant": "直連",
-          "ja": "直接接続"
+          "ja": "直接接続",
+          "ru": "Напрямую"
         },
         "value": "Direct"
       },
@@ -104,7 +118,8 @@
           "en": "Reject",
           "zh-Hans": "拒绝",
           "zh-Hant": "拒絕",
-          "ja": "拒否"
+          "ja": "拒否",
+          "ru": "Отклонить"
         },
         "value": "Reject"
       },
@@ -113,7 +128,8 @@
           "en": "Reject silently",
           "zh-Hans": "拒绝（静默丢弃）",
           "zh-Hant": "拒絕（靜默丟棄）",
-          "ja": "黙って拒否"
+          "ja": "黙って拒否",
+          "ru": "Отклонить без ответа"
         },
         "value": "RejectDrop"
       },
@@ -122,7 +138,8 @@
           "en": "Compatible (same as Direct)",
           "zh-Hans": "兼容（等同直连）",
           "zh-Hant": "相容（等同直連）",
-          "ja": "互換（直接接続と同じ）"
+          "ja": "互換（直接接続と同じ）",
+          "ru": "Совместимый (как «Напрямую»)"
         },
         "value": "Compatible"
       },
@@ -131,7 +148,8 @@
           "en": "Pass (leave this rule)",
           "zh-Hans": "跳过（跳出这条规则）",
           "zh-Hant": "略過（跳出這條規則）",
-          "ja": "パス（このルールを抜ける）"
+          "ja": "パス（このルールを抜ける）",
+          "ru": "Пропустить (выйти из этого правила)"
         },
         "value": "Pass"
       },
@@ -140,7 +158,8 @@
           "en": "Pass (stay in sub-rules)",
           "zh-Hans": "跳过（留在子规则）",
           "zh-Hant": "略過（留在子規則）",
-          "ja": "パス（サブルール内にとどまる）"
+          "ja": "パス（サブルール内にとどまる）",
+          "ru": "Пропустить (остаться в подправилах)"
         },
         "value": "PassRule"
       },
@@ -149,7 +168,8 @@
           "en": "Rematch",
           "zh-Hans": "重新匹配",
           "zh-Hant": "重新比對",
-          "ja": "再マッチ"
+          "ja": "再マッチ",
+          "ru": "Перепроверка"
         },
         "value": "Rematch"
       },
@@ -158,7 +178,8 @@
           "en": "DNS",
           "zh-Hans": "DNS",
           "zh-Hant": "DNS",
-          "ja": "DNS"
+          "ja": "DNS",
+          "ru": "DNS"
         },
         "value": "Dns"
       },
@@ -167,7 +188,8 @@
           "en": "Manual choice",
           "zh-Hans": "手动选择",
           "zh-Hant": "手動選擇",
-          "ja": "手動選択"
+          "ja": "手動選択",
+          "ru": "Ручной выбор"
         },
         "value": "Selector"
       },
@@ -176,7 +198,8 @@
           "en": "First that works",
           "zh-Hans": "故障转移",
           "zh-Hant": "故障轉移",
-          "ja": "最初に使えるもの"
+          "ja": "最初に使えるもの",
+          "ru": "Первый рабочий"
         },
         "value": "Fallback"
       },
@@ -185,7 +208,8 @@
           "en": "Fastest, tested",
           "zh-Hans": "自动选最快",
           "zh-Hant": "自動選最快",
-          "ja": "測定して最も速いもの"
+          "ja": "測定して最も速いもの",
+          "ru": "Самый быстрый"
         },
         "value": "URLTest"
       },
@@ -194,7 +218,8 @@
           "en": "Load balance",
           "zh-Hans": "负载均衡",
           "zh-Hant": "負載平衡",
-          "ja": "負荷分散"
+          "ja": "負荷分散",
+          "ru": "Балансировка нагрузки"
         },
         "value": "LoadBalance"
       },
@@ -203,7 +228,8 @@
           "en": "Shadowsocks",
           "zh-Hans": "Shadowsocks",
           "zh-Hant": "Shadowsocks",
-          "ja": "Shadowsocks"
+          "ja": "Shadowsocks",
+          "ru": "Shadowsocks"
         },
         "value": "Shadowsocks"
       },
@@ -212,7 +238,8 @@
           "en": "ShadowsocksR",
           "zh-Hans": "ShadowsocksR",
           "zh-Hant": "ShadowsocksR",
-          "ja": "ShadowsocksR"
+          "ja": "ShadowsocksR",
+          "ru": "ShadowsocksR"
         },
         "value": "ShadowsocksR"
       },
@@ -221,7 +248,8 @@
           "en": "Snell",
           "zh-Hans": "Snell",
           "zh-Hant": "Snell",
-          "ja": "Snell"
+          "ja": "Snell",
+          "ru": "Snell"
         },
         "value": "Snell"
       },
@@ -230,7 +258,8 @@
           "en": "SOCKS5",
           "zh-Hans": "SOCKS5",
           "zh-Hant": "SOCKS5",
-          "ja": "SOCKS5"
+          "ja": "SOCKS5",
+          "ru": "SOCKS5"
         },
         "value": "Socks5"
       },
@@ -239,7 +268,8 @@
           "en": "HTTP",
           "zh-Hans": "HTTP",
           "zh-Hant": "HTTP",
-          "ja": "HTTP"
+          "ja": "HTTP",
+          "ru": "HTTP"
         },
         "value": "Http"
       },
@@ -248,7 +278,8 @@
           "en": "VMess",
           "zh-Hans": "VMess",
           "zh-Hant": "VMess",
-          "ja": "VMess"
+          "ja": "VMess",
+          "ru": "VMess"
         },
         "value": "Vmess"
       },
@@ -257,7 +288,8 @@
           "en": "VLESS",
           "zh-Hans": "VLESS",
           "zh-Hant": "VLESS",
-          "ja": "VLESS"
+          "ja": "VLESS",
+          "ru": "VLESS"
         },
         "value": "Vless"
       },
@@ -266,7 +298,8 @@
           "en": "Trojan",
           "zh-Hans": "Trojan",
           "zh-Hant": "Trojan",
-          "ja": "Trojan"
+          "ja": "Trojan",
+          "ru": "Trojan"
         },
         "value": "Trojan"
       },
@@ -275,7 +308,8 @@
           "en": "Hysteria",
           "zh-Hans": "Hysteria",
           "zh-Hant": "Hysteria",
-          "ja": "Hysteria"
+          "ja": "Hysteria",
+          "ru": "Hysteria"
         },
         "value": "Hysteria"
       },
@@ -284,7 +318,8 @@
           "en": "Hysteria 2",
           "zh-Hans": "Hysteria 2",
           "zh-Hant": "Hysteria 2",
-          "ja": "Hysteria 2"
+          "ja": "Hysteria 2",
+          "ru": "Hysteria 2"
         },
         "value": "Hysteria2"
       },
@@ -293,7 +328,8 @@
           "en": "WireGuard",
           "zh-Hans": "WireGuard",
           "zh-Hant": "WireGuard",
-          "ja": "WireGuard"
+          "ja": "WireGuard",
+          "ru": "WireGuard"
         },
         "value": "WireGuard"
       },
@@ -302,7 +338,8 @@
           "en": "TUIC",
           "zh-Hans": "TUIC",
           "zh-Hant": "TUIC",
-          "ja": "TUIC"
+          "ja": "TUIC",
+          "ru": "TUIC"
         },
         "value": "Tuic"
       },
@@ -311,7 +348,8 @@
           "en": "SSH",
           "zh-Hans": "SSH",
           "zh-Hant": "SSH",
-          "ja": "SSH"
+          "ja": "SSH",
+          "ru": "SSH"
         },
         "value": "Ssh"
       },
@@ -320,7 +358,8 @@
           "en": "Mieru",
           "zh-Hans": "Mieru",
           "zh-Hant": "Mieru",
-          "ja": "Mieru"
+          "ja": "Mieru",
+          "ru": "Mieru"
         },
         "value": "Mieru"
       },
@@ -329,7 +368,8 @@
           "en": "AnyTLS",
           "zh-Hans": "AnyTLS",
           "zh-Hant": "AnyTLS",
-          "ja": "AnyTLS"
+          "ja": "AnyTLS",
+          "ru": "AnyTLS"
         },
         "value": "AnyTLS"
       },
@@ -338,7 +378,8 @@
           "en": "Sudoku",
           "zh-Hans": "Sudoku",
           "zh-Hant": "Sudoku",
-          "ja": "Sudoku"
+          "ja": "Sudoku",
+          "ru": "Sudoku"
         },
         "value": "Sudoku"
       },
@@ -347,7 +388,8 @@
           "en": "MASQUE",
           "zh-Hans": "MASQUE",
           "zh-Hant": "MASQUE",
-          "ja": "MASQUE"
+          "ja": "MASQUE",
+          "ru": "MASQUE"
         },
         "value": "Masque"
       },
@@ -356,7 +398,8 @@
           "en": "TrustTunnel",
           "zh-Hans": "TrustTunnel",
           "zh-Hant": "TrustTunnel",
-          "ja": "TrustTunnel"
+          "ja": "TrustTunnel",
+          "ru": "TrustTunnel"
         },
         "value": "TrustTunnel"
       },
@@ -365,7 +408,8 @@
           "en": "ShadowQUIC",
           "zh-Hans": "ShadowQUIC",
           "zh-Hant": "ShadowQUIC",
-          "ja": "ShadowQUIC"
+          "ja": "ShadowQUIC",
+          "ru": "ShadowQUIC"
         },
         "value": "ShadowQuic"
       },
@@ -374,7 +418,8 @@
           "en": "OpenVPN",
           "zh-Hans": "OpenVPN",
           "zh-Hant": "OpenVPN",
-          "ja": "OpenVPN"
+          "ja": "OpenVPN",
+          "ru": "OpenVPN"
         },
         "value": "OpenVPN"
       },
@@ -383,7 +428,8 @@
           "en": "Tailscale",
           "zh-Hans": "Tailscale",
           "zh-Hant": "Tailscale",
-          "ja": "Tailscale"
+          "ja": "Tailscale",
+          "ru": "Tailscale"
         },
         "value": "Tailscale"
       },
@@ -392,7 +438,8 @@
           "en": "ZeroTier",
           "zh-Hans": "ZeroTier",
           "zh-Hant": "ZeroTier",
-          "ja": "ZeroTier"
+          "ja": "ZeroTier",
+          "ru": "ZeroTier"
         },
         "value": "ZeroTier"
       },
@@ -401,7 +448,8 @@
           "en": "EasyTier",
           "zh-Hans": "EasyTier",
           "zh-Hant": "EasyTier",
-          "ja": "EasyTier"
+          "ja": "EasyTier",
+          "ru": "EasyTier"
         },
         "value": "EasyTier"
       },
@@ -410,7 +458,8 @@
           "en": "GOST Relay",
           "zh-Hans": "GOST Relay",
           "zh-Hant": "GOST Relay",
-          "ja": "GOSTリレー"
+          "ja": "GOSTリレー",
+          "ru": "GOST Relay"
         },
         "value": "GostRelay"
       }
@@ -419,13 +468,15 @@
       "en": "Drop nodes that use these protocol types.",
       "zh-Hans": "去掉这些协议类型的节点。",
       "zh-Hant": "去掉這些協定類型的節點。",
-      "ja": "これらの種類のプロトコルを使うノードを除きます。"
+      "ja": "これらの種類のプロトコルを使うノードを除きます。",
+      "ru": "Отбрасывает узлы с этими типами протоколов."
     },
     "title": {
       "en": "Leave Out Protocols",
       "zh-Hans": "排除协议",
       "zh-Hant": "排除協定",
-      "ja": "除くプロトコル"
+      "ja": "除くプロトコル",
+      "ru": "Исключить протоколы"
     }
   },
   "proxy-groups[*].expected-status": {
@@ -434,19 +485,22 @@
       "en": "A node counts as working only with these HTTP status codes, like 204.",
       "zh-Hans": "测速时只有返回这些状态码才算可用，如 204。",
       "zh-Hant": "測速時只有回傳這些狀態碼才算可用，如 204。",
-      "ja": "これらのHTTPステータスコード（204など）が返るときだけ、ノードが使えるとみなします。"
+      "ja": "これらのHTTPステータスコード（204など）が返るときだけ、ノードが使えるとみなします。",
+      "ru": "Узел считается рабочим, только если вернул один из этих кодов состояния HTTP, например 204."
     },
     "title": {
       "en": "Expected Status",
       "zh-Hans": "期望状态码",
       "zh-Hant": "預期狀態碼",
-      "ja": "期待するステータス"
+      "ja": "期待するステータス",
+      "ru": "Ожидаемый статус"
     },
     "unset": {
       "en": "Any",
       "zh-Hans": "不限",
       "zh-Hant": "不限",
-      "ja": "すべて"
+      "ja": "すべて",
+      "ru": "Любой"
     }
   },
   "proxy-groups[*].filter": {
@@ -455,13 +509,15 @@
       "en": "Keep only nodes whose names match; nodes listed by hand stay. A regex works.",
       "zh-Hans": "只留名字匹配的节点，手动列出的不受影响，可用正则。",
       "zh-Hant": "只留名稱符合的節點，手動列出的不受影響，可用規則運算式。",
-      "ja": "名前が一致するノードだけを残します。手動で並べたノードは残ります。正規表現も使えます。"
+      "ja": "名前が一致するノードだけを残します。手動で並べたノードは残ります。正規表現も使えます。",
+      "ru": "Оставляет только узлы с подходящими именами; узлы, добавленные вручную, остаются. Можно использовать регулярное выражение."
     },
     "title": {
       "en": "Only Matching Nodes",
       "zh-Hans": "筛选节点",
       "zh-Hant": "篩選節點",
-      "ja": "一致するノードのみ"
+      "ja": "一致するノードのみ",
+      "ru": "Только подходящие узлы"
     }
   },
   "proxy-groups[*].hidden": {
@@ -469,13 +525,15 @@
       "en": "Hide this group in interfaces that support it; rules can still use it.",
       "zh-Hans": "在支持的界面里隐藏这个组，规则照常可用。",
       "zh-Hant": "在支援的介面裡隱藏這個群組，規則照常可用。",
-      "ja": "対応する画面でこのグループを隠します。ルールからは引き続き使えます。"
+      "ja": "対応する画面でこのグループを隠します。ルールからは引き続き使えます。",
+      "ru": "Скрывает эту группу в интерфейсах, которые это поддерживают; правила по-прежнему могут ее использовать."
     },
     "title": {
       "en": "Hidden",
       "zh-Hans": "隐藏",
       "zh-Hant": "隱藏",
-      "ja": "非表示"
+      "ja": "非表示",
+      "ru": "Скрыта"
     }
   },
   "proxy-groups[*].icon": {
@@ -484,13 +542,15 @@
       "en": "An image address shown as this group's icon.",
       "zh-Hans": "这个组显示的图标，填图片网址。",
       "zh-Hant": "這個群組顯示的圖示，填圖片網址。",
-      "ja": "このグループのアイコンとして表示する画像のアドレスです。"
+      "ja": "このグループのアイコンとして表示する画像のアドレスです。",
+      "ru": "Адрес изображения, которое показывается как значок этой группы."
     },
     "title": {
       "en": "Icon",
       "zh-Hans": "图标",
       "zh-Hant": "圖示",
-      "ja": "アイコン"
+      "ja": "アイコン",
+      "ru": "Значок"
     }
   },
   "proxy-groups[*].include-all": {
@@ -498,13 +558,15 @@
       "en": "Add every node and proxy source automatically, sorted by name.",
       "zh-Hans": "自动加入所有节点和代理集合，按名称排序。",
       "zh-Hant": "自動加入所有節點和代理集合，依名稱排序。",
-      "ja": "すべてのノードとプロキシソースを自動で追加し、名前順に並べます。"
+      "ja": "すべてのノードとプロキシソースを自動で追加し、名前順に並べます。",
+      "ru": "Автоматически добавляет все узлы и источники прокси, отсортированные по имени."
     },
     "title": {
       "en": "Include Everything",
       "zh-Hans": "包含全部",
       "zh-Hant": "包含全部",
-      "ja": "すべてを含める"
+      "ja": "すべてを含める",
+      "ru": "Включать все"
     }
   },
   "proxy-groups[*].include-all-providers": {
@@ -512,13 +574,15 @@
       "en": "Add every proxy source automatically; the Proxy Sources list is then ignored.",
       "zh-Hans": "自动加入所有代理集合，此时“代理集合”一项不再生效。",
       "zh-Hant": "自動加入所有代理集合，此時「代理集合」一項不再生效。",
-      "ja": "すべてのプロキシソースを自動で追加します。このときプロキシソースの一覧は無視されます。"
+      "ja": "すべてのプロキシソースを自動で追加します。このときプロキシソースの一覧は無視されます。",
+      "ru": "Автоматически добавляет все источники прокси; список «Списки узлов» тогда игнорируется."
     },
     "title": {
       "en": "Include All Sources",
       "zh-Hans": "包含全部代理集合",
       "zh-Hant": "包含全部代理集合",
-      "ja": "すべてのソースを含める"
+      "ja": "すべてのソースを含める",
+      "ru": "Включать все списки"
     }
   },
   "proxy-groups[*].include-all-proxies": {
@@ -526,13 +590,15 @@
       "en": "Add every node automatically, sorted by name.",
       "zh-Hans": "自动加入所有节点，按名称排序。",
       "zh-Hant": "自動加入所有節點，依名稱排序。",
-      "ja": "すべてのノードを自動で追加し、名前順に並べます。"
+      "ja": "すべてのノードを自動で追加し、名前順に並べます。",
+      "ru": "Автоматически добавляет все узлы, отсортированные по имени."
     },
     "title": {
       "en": "Include All Nodes",
       "zh-Hans": "包含全部节点",
       "zh-Hant": "包含全部節點",
-      "ja": "すべてのノードを含める"
+      "ja": "すべてのノードを含める",
+      "ru": "Включать все узлы"
     }
   },
   "proxy-groups[*].interval": {
@@ -543,7 +609,8 @@
           "en": "1 minute",
           "zh-Hans": "1 分钟",
           "zh-Hant": "1 分鐘",
-          "ja": "1分"
+          "ja": "1分",
+          "ru": "1 мин"
         },
         "value": "60"
       },
@@ -552,7 +619,8 @@
           "en": "5 minutes",
           "zh-Hans": "5 分钟",
           "zh-Hant": "5 分鐘",
-          "ja": "5分"
+          "ja": "5分",
+          "ru": "5 мин"
         },
         "value": "300"
       },
@@ -561,7 +629,8 @@
           "en": "10 minutes",
           "zh-Hans": "10 分钟",
           "zh-Hant": "10 分鐘",
-          "ja": "10分"
+          "ja": "10分",
+          "ru": "10 мин"
         },
         "value": "600"
       },
@@ -570,7 +639,8 @@
           "en": "30 minutes",
           "zh-Hans": "30 分钟",
           "zh-Hant": "30 分鐘",
-          "ja": "30分"
+          "ja": "30分",
+          "ru": "30 мин"
         },
         "value": "1800"
       },
@@ -579,7 +649,8 @@
           "en": "1 hour",
           "zh-Hans": "1 小时",
           "zh-Hant": "1 小時",
-          "ja": "1時間"
+          "ja": "1時間",
+          "ru": "1 ч"
         },
         "value": "3600"
       }
@@ -588,13 +659,15 @@
       "en": "How often to test automatically.",
       "zh-Hans": "多久自动测一次速。",
       "zh-Hant": "多久自動測一次速。",
-      "ja": "自動で測定する間隔です。"
+      "ja": "自動で測定する間隔です。",
+      "ru": "Как часто автоматически проверять."
     },
     "title": {
       "en": "Test Interval",
       "zh-Hans": "测速间隔",
       "zh-Hant": "測速間隔",
-      "ja": "測定の間隔"
+      "ja": "測定の間隔",
+      "ru": "Интервал проверки"
     }
   },
   "proxy-groups[select].interval": {
@@ -605,7 +678,8 @@
           "en": "1 minute",
           "zh-Hans": "1 分钟",
           "zh-Hant": "1 分鐘",
-          "ja": "1分"
+          "ja": "1分",
+          "ru": "1 мин"
         },
         "value": "60"
       },
@@ -614,7 +688,8 @@
           "en": "5 minutes",
           "zh-Hans": "5 分钟",
           "zh-Hant": "5 分鐘",
-          "ja": "5分"
+          "ja": "5分",
+          "ru": "5 мин"
         },
         "value": "300"
       },
@@ -623,7 +698,8 @@
           "en": "10 minutes",
           "zh-Hans": "10 分钟",
           "zh-Hant": "10 分鐘",
-          "ja": "10分"
+          "ja": "10分",
+          "ru": "10 мин"
         },
         "value": "600"
       },
@@ -632,7 +708,8 @@
           "en": "30 minutes",
           "zh-Hans": "30 分钟",
           "zh-Hant": "30 分鐘",
-          "ja": "30分"
+          "ja": "30分",
+          "ru": "30 мин"
         },
         "value": "1800"
       },
@@ -641,7 +718,8 @@
           "en": "1 hour",
           "zh-Hans": "1 小时",
           "zh-Hant": "1 小時",
-          "ja": "1時間"
+          "ja": "1時間",
+          "ru": "1 ч"
         },
         "value": "3600"
       }
@@ -650,19 +728,22 @@
       "en": "How often to test this group's nodes; unwritten, a manual group isn't tested.",
       "zh-Hans": "多久测一次这个组的节点；不写的话，手动选择的组不自动测。",
       "zh-Hant": "多久測一次這個群組的節點；不寫的話，手動選擇的群組不自動測。",
-      "ja": "このグループのノードを測定する間隔です。未設定なら、手動のグループは測定しません。"
+      "ja": "このグループのノードを測定する間隔です。未設定なら、手動のグループは測定しません。",
+      "ru": "Как часто проверять узлы этой группы; если не задано, группа с ручным выбором не проверяется."
     },
     "title": {
       "en": "Test Interval",
       "zh-Hans": "测速间隔",
       "zh-Hant": "測速間隔",
-      "ja": "測定の間隔"
+      "ja": "測定の間隔",
+      "ru": "Интервал проверки"
     },
     "unset": {
       "en": "Not tested",
       "zh-Hans": "不自动测速",
       "zh-Hant": "不自動測速",
-      "ja": "測定しない"
+      "ja": "測定しない",
+      "ru": "Не проверяется"
     },
     "unsetOverrides": true
   },
@@ -671,13 +752,15 @@
       "en": "Don't test while this group isn't in use, saving data and battery.",
       "zh-Hans": "没用到这个组时不测速，省流量和电量。",
       "zh-Hant": "沒用到這個群組時不測速，省流量和電量。",
-      "ja": "このグループを使っていない間は測定しません。通信量と電池を節約できます。"
+      "ja": "このグループを使っていない間は測定しません。通信量と電池を節約できます。",
+      "ru": "Не проверять, пока группа не используется: так экономятся трафик и заряд."
     },
     "title": {
       "en": "Skip Tests When Unused",
       "zh-Hans": "闲置不测速",
       "zh-Hant": "閒置不測速",
-      "ja": "未使用時は測定しない"
+      "ja": "未使用時は測定しない",
+      "ru": "Пропускать проверки при простое"
     }
   },
   "proxy-groups[*].max-failed-times": {
@@ -685,19 +768,22 @@
       "en": "After this many failures in a row, test again right away.",
       "zh-Hans": "连续失败这么多次后立即重新测速。",
       "zh-Hant": "連續失敗這麼多次後立即重新測速。",
-      "ja": "この回数続けて失敗したら、すぐに測定し直します。"
+      "ja": "この回数続けて失敗したら、すぐに測定し直します。",
+      "ru": "После такого числа неудач подряд сразу проверить снова."
     },
     "title": {
       "en": "Failures Before Retest",
       "zh-Hans": "失败次数上限",
       "zh-Hant": "失敗次數上限",
-      "ja": "再測定までの失敗回数"
+      "ja": "再測定までの失敗回数",
+      "ru": "Неудач до повторной проверки"
     },
     "unset": {
       "en": "5 times",
       "zh-Hans": "5 次",
       "zh-Hant": "5 次",
-      "ja": "5回"
+      "ja": "5回",
+      "ru": "5 раз"
     }
   },
   "proxy-groups[*].name": {
@@ -706,13 +792,15 @@
       "en": "The group's name; rules and other groups refer to it by this name.",
       "zh-Hans": "分组的名字，规则和其他分组靠它引用。",
       "zh-Hant": "群組的名稱，規則和其他群組靠它引用。",
-      "ja": "グループの名前です。ルールやほかのグループはこの名前で参照します。"
+      "ja": "グループの名前です。ルールやほかのグループはこの名前で参照します。",
+      "ru": "Имя группы; правила и другие группы ссылаются на нее по этому имени."
     },
     "title": {
       "en": "Name",
       "zh-Hans": "名称",
       "zh-Hant": "名稱",
-      "ja": "名前"
+      "ja": "名前",
+      "ru": "Имя"
     }
   },
   "proxy-groups[*].proxies": {
@@ -720,13 +808,15 @@
       "en": "The nodes or other groups in this group, in order.",
       "zh-Hans": "组里包含的节点或其他分组，按顺序排列。",
       "zh-Hant": "群組裡包含的節點或其他群組，依順序排列。",
-      "ja": "このグループに入れるノードやほかのグループを、順番に並べます。"
+      "ja": "このグループに入れるノードやほかのグループを、順番に並べます。",
+      "ru": "Узлы или другие группы в этой группе, по порядку."
     },
     "title": {
       "en": "Nodes and Groups",
       "zh-Hans": "节点和分组",
       "zh-Hant": "節點和群組",
-      "ja": "ノードとグループ"
+      "ja": "ノードとグループ",
+      "ru": "Узлы и группы"
     }
   },
   "proxy-groups[*].strategy": {
@@ -736,7 +826,8 @@
           "en": "Same node per destination",
           "zh-Hans": "按目标固定",
           "zh-Hant": "依目標固定",
-          "ja": "宛先ごとに同じノード"
+          "ja": "宛先ごとに同じノード",
+          "ru": "Один узел на назначение"
         },
         "value": "consistent-hashing"
       },
@@ -745,7 +836,8 @@
           "en": "Take turns",
           "zh-Hans": "轮流分配",
           "zh-Hant": "輪流分配",
-          "ja": "順番に使う"
+          "ja": "順番に使う",
+          "ru": "По очереди"
         },
         "value": "round-robin"
       },
@@ -754,7 +846,8 @@
           "en": "Same node per source and destination",
           "zh-Hans": "按来源和目标固定",
           "zh-Hant": "依來源和目標固定",
-          "ja": "接続元と宛先の組ごとに同じノード"
+          "ja": "接続元と宛先の組ごとに同じノード",
+          "ru": "Один узел на источник и назначение"
         },
         "value": "sticky-sessions"
       }
@@ -763,13 +856,15 @@
       "en": "Keep one node per destination, take turns, or keep one per source and destination.",
       "zh-Hans": "按目标固定节点、轮流分配，或按来源和目标固定。",
       "zh-Hant": "依目標固定節點、輪流分配，或依來源和目標固定。",
-      "ja": "宛先ごとに同じノードを使うか、順番に使うか、接続元と宛先の組ごとに同じノードを使うかを選びます。"
+      "ja": "宛先ごとに同じノードを使うか、順番に使うか、接続元と宛先の組ごとに同じノードを使うかを選びます。",
+      "ru": "Держать один узел на назначение, менять узлы по очереди или держать один узел на источник и назначение."
     },
     "title": {
       "en": "Balancing Strategy",
       "zh-Hans": "负载均衡策略",
       "zh-Hant": "負載平衡策略",
-      "ja": "分散の方法"
+      "ja": "分散の方法",
+      "ru": "Стратегия балансировки"
     }
   },
   "proxy-groups[*].hash-key": {
@@ -779,7 +874,8 @@
           "en": "Proxy account",
           "zh-Hans": "代理账号",
           "zh-Hant": "代理帳號",
-          "ja": "プロキシのアカウント"
+          "ja": "プロキシのアカウント",
+          "ru": "Аккаунт прокси"
         },
         "value": "in-user"
       }
@@ -788,19 +884,22 @@
       "en": "Keep one node per proxy account; Take turns can't use it.",
       "zh-Hans": "按代理账号固定节点；「轮流分配」不能用。",
       "zh-Hant": "依代理帳號固定節點；「輪流分配」不能用。",
-      "ja": "プロキシのアカウントごとに同じノードを使います。「順番に使う」では使えません。"
+      "ja": "プロキシのアカウントごとに同じノードを使います。「順番に使う」では使えません。",
+      "ru": "Держать один узел на аккаунт прокси; режим «По очереди» его не поддерживает."
     },
     "title": {
       "en": "Keep Node By",
       "zh-Hans": "固定依据",
       "zh-Hant": "固定依據",
-      "ja": "ノードを保つ単位"
+      "ja": "ノードを保つ単位",
+      "ru": "Закреплять узел по"
     },
     "unset": {
       "en": "Same as the strategy",
       "zh-Hans": "跟随策略",
       "zh-Hant": "跟隨策略",
-      "ja": "分散の方法と同じ"
+      "ja": "分散の方法と同じ",
+      "ru": "Как в стратегии"
     }
   },
   "proxy-groups[*].timeout": {
@@ -810,7 +909,8 @@
           "en": "1 second",
           "zh-Hans": "1 秒",
           "zh-Hant": "1 秒",
-          "ja": "1秒"
+          "ja": "1秒",
+          "ru": "1 с"
         },
         "value": "1000"
       },
@@ -819,7 +919,8 @@
           "en": "3 seconds",
           "zh-Hans": "3 秒",
           "zh-Hant": "3 秒",
-          "ja": "3秒"
+          "ja": "3秒",
+          "ru": "3 с"
         },
         "value": "3000"
       },
@@ -828,7 +929,8 @@
           "en": "5 seconds",
           "zh-Hans": "5 秒",
           "zh-Hant": "5 秒",
-          "ja": "5秒"
+          "ja": "5秒",
+          "ru": "5 с"
         },
         "value": "5000"
       },
@@ -837,7 +939,8 @@
           "en": "10 seconds",
           "zh-Hans": "10 秒",
           "zh-Hant": "10 秒",
-          "ja": "10秒"
+          "ja": "10秒",
+          "ru": "10 с"
         },
         "value": "10000"
       }
@@ -846,19 +949,22 @@
       "en": "How long one test may take before it counts as failed.",
       "zh-Hans": "单次测速等多久算失败。",
       "zh-Hant": "單次測速等多久算失敗。",
-      "ja": "1回の測定がどれだけかかると失敗とみなすか。"
+      "ja": "1回の測定がどれだけかかると失敗とみなすか。",
+      "ru": "Сколько может длиться одна проверка, прежде чем она считается неудачной."
     },
     "title": {
       "en": "Test Timeout",
       "zh-Hans": "测速超时",
       "zh-Hant": "測速逾時",
-      "ja": "測定のタイムアウト"
+      "ja": "測定のタイムアウト",
+      "ru": "Тайм-аут проверки"
     },
     "unset": {
       "en": "5 seconds",
       "zh-Hans": "5 秒",
       "zh-Hant": "5 秒",
-      "ja": "5秒"
+      "ja": "5秒",
+      "ru": "5 с"
     }
   },
   "proxy-groups[*].tolerance": {
@@ -869,7 +975,8 @@
           "en": "50 ms",
           "zh-Hans": "50 毫秒",
           "zh-Hant": "50 毫秒",
-          "ja": "50 ms"
+          "ja": "50 ms",
+          "ru": "50 ms"
         },
         "value": "50"
       },
@@ -878,7 +985,8 @@
           "en": "100 ms",
           "zh-Hans": "100 毫秒",
           "zh-Hant": "100 毫秒",
-          "ja": "100 ms"
+          "ja": "100 ms",
+          "ru": "100 ms"
         },
         "value": "100"
       },
@@ -887,7 +995,8 @@
           "en": "150 ms",
           "zh-Hans": "150 毫秒",
           "zh-Hant": "150 毫秒",
-          "ja": "150 ms"
+          "ja": "150 ms",
+          "ru": "150 ms"
         },
         "value": "150"
       }
@@ -896,13 +1005,15 @@
       "en": "Switch only when another node is faster by at least this much.",
       "zh-Hans": "新节点要快过这么多才切换，避免频繁跳动。",
       "zh-Hant": "新節點要快過這麼多才切換，避免頻繁跳動。",
-      "ja": "ほかのノードがこれ以上速いときだけ切り替えます。"
+      "ja": "ほかのノードがこれ以上速いときだけ切り替えます。",
+      "ru": "Переключаться, только если другой узел быстрее хотя бы на столько."
     },
     "title": {
       "en": "Switch Tolerance",
       "zh-Hans": "切换容差",
       "zh-Hant": "切換容差",
-      "ja": "切り替えの許容差"
+      "ja": "切り替えの許容差",
+      "ru": "Допуск переключения"
     }
   },
   "proxy-groups[*].type": {
@@ -912,7 +1023,8 @@
           "en": "Manual choice",
           "zh-Hans": "手动选择",
           "zh-Hant": "手動選擇",
-          "ja": "手動選択"
+          "ja": "手動選択",
+          "ru": "Ручной выбор"
         },
         "value": "select"
       },
@@ -921,7 +1033,8 @@
           "en": "Fastest, tested",
           "zh-Hans": "自动选最快",
           "zh-Hant": "自動選最快",
-          "ja": "測定して最も速いもの"
+          "ja": "測定して最も速いもの",
+          "ru": "Самый быстрый"
         },
         "value": "url-test"
       },
@@ -930,7 +1043,8 @@
           "en": "First that works",
           "zh-Hans": "故障转移",
           "zh-Hant": "故障轉移",
-          "ja": "最初に使えるもの"
+          "ja": "最初に使えるもの",
+          "ru": "Первый рабочий"
         },
         "value": "fallback"
       },
@@ -939,7 +1053,8 @@
           "en": "Load balance",
           "zh-Hans": "负载均衡",
           "zh-Hant": "負載平衡",
-          "ja": "負荷分散"
+          "ja": "負荷分散",
+          "ru": "Балансировка нагрузки"
         },
         "value": "load-balance"
       }
@@ -948,13 +1063,15 @@
       "en": "Manual choice, fastest by test, first that works, or load balancing.",
       "zh-Hans": "手动选择、自动测速、故障转移或负载均衡。",
       "zh-Hant": "手動選擇、自動測速、故障轉移或負載平衡。",
-      "ja": "手動選択、測定で最も速いもの、最初に使えるもの、負荷分散のいずれかです。"
+      "ja": "手動選択、測定で最も速いもの、最初に使えるもの、負荷分散のいずれかです。",
+      "ru": "Выбор вручную, самый быстрый по проверке, первый рабочий или балансировка нагрузки."
     },
     "title": {
       "en": "Type",
       "zh-Hans": "类型",
       "zh-Hant": "類型",
-      "ja": "種類"
+      "ja": "種類",
+      "ru": "Тип"
     }
   },
   "proxy-groups[*].url": {
@@ -965,7 +1082,8 @@
           "en": "Google",
           "zh-Hans": "Google",
           "zh-Hant": "Google",
-          "ja": "Google"
+          "ja": "Google",
+          "ru": "Google"
         },
         "value": "https://www.gstatic.com/generate_204"
       },
@@ -974,7 +1092,8 @@
           "en": "Cloudflare",
           "zh-Hans": "Cloudflare",
           "zh-Hant": "Cloudflare",
-          "ja": "Cloudflare"
+          "ja": "Cloudflare",
+          "ru": "Cloudflare"
         },
         "value": "https://cp.cloudflare.com/generate_204"
       }
@@ -983,13 +1102,15 @@
       "en": "The web address visited to measure each node's delay.",
       "zh-Hans": "测试节点延迟时访问的网址。",
       "zh-Hant": "測試節點延遲時存取的網址。",
-      "ja": "各ノードのレイテンシを測るためにアクセスするWebアドレスです。"
+      "ja": "各ノードのレイテンシを測るためにアクセスするWebアドレスです。",
+      "ru": "Веб-адрес, который открывается для измерения задержки каждого узла."
     },
     "title": {
       "en": "Test URL",
       "zh-Hans": "测速地址",
       "zh-Hant": "測速網址",
-      "ja": "測定用URL"
+      "ja": "測定用URL",
+      "ru": "URL проверки"
     }
   },
   "proxy-groups[*].use": {
@@ -997,13 +1118,15 @@
       "en": "Add the nodes from these proxy sources to the group.",
       "zh-Hans": "把这些代理集合里的节点加入组内。",
       "zh-Hant": "把這些代理集合裡的節點加入群組。",
-      "ja": "これらのプロキシソースのノードをグループに加えます。"
+      "ja": "これらのプロキシソースのノードをグループに加えます。",
+      "ru": "Добавить в группу узлы из этих списков узлов."
     },
     "title": {
       "en": "Proxy Sources",
       "zh-Hans": "代理集合",
       "zh-Hant": "代理集合",
-      "ja": "プロキシソース"
+      "ja": "プロキシソース",
+      "ru": "Списки узлов"
     }
   },
   "proxy-providers": {
@@ -1011,19 +1134,22 @@
       "en": "Sets of nodes read from a link, a file or written inline.",
       "zh-Hans": "从链接、文件或直接写入读取的一组节点。",
       "zh-Hant": "從連結、檔案或直接寫入讀取的一組節點。",
-      "ja": "リンクやファイルから読み込む、または直接書くノードのセットです。"
+      "ja": "リンクやファイルから読み込む、または直接書くノードのセットです。",
+      "ru": "Наборы узлов, прочитанные по ссылке, из файла или записанные прямо здесь."
     },
     "title": {
       "en": "Proxy Sources",
       "zh-Hans": "代理集合",
       "zh-Hant": "代理集合",
-      "ja": "プロキシソース"
+      "ja": "プロキシソース",
+      "ru": "Списки узлов"
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     }
   },
   "proxy-providers.*.age-secret-key": {
@@ -1031,13 +1157,15 @@
       "en": "An age secret key for opening an encrypted node list.",
       "zh-Hans": "用来解开 age 加密节点列表的私钥。",
       "zh-Hant": "用來解開 age 加密節點列表的私鑰。",
-      "ja": "暗号化されたノード一覧を開くためのage秘密鍵です。"
+      "ja": "暗号化されたノード一覧を開くためのage秘密鍵です。",
+      "ru": "Секретный ключ age для открытия зашифрованного списка узлов."
     },
     "title": {
       "en": "Decryption Key",
       "zh-Hans": "解密密钥",
       "zh-Hant": "解密金鑰",
-      "ja": "復号鍵"
+      "ja": "復号鍵",
+      "ru": "Ключ расшифровки"
     }
   },
   "proxy-providers.*.dialer-proxy": {
@@ -1045,13 +1173,15 @@
       "en": "Every node in this source connects through this proxy first.",
       "zh-Hans": "这个集合里的节点都先经过这个代理再连接。",
       "zh-Hant": "這個集合裡的節點都先經過這個代理再連線。",
-      "ja": "このソースのすべてのノードは、先にこのプロキシを通して接続します。"
+      "ja": "このソースのすべてのノードは、先にこのプロキシを通して接続します。",
+      "ru": "Каждый узел этого списка сначала подключается через этот прокси."
     },
     "title": {
       "en": "Connect Through",
       "zh-Hans": "前置代理",
       "zh-Hant": "前置代理",
-      "ja": "接続の経路"
+      "ja": "接続の経路",
+      "ru": "Входной прокси"
     }
   },
   "proxy-providers.*.exclude-filter": {
@@ -1060,13 +1190,15 @@
       "en": "Drop nodes whose names match; a regex works, like 过期|剩余.",
       "zh-Hans": "去掉名字匹配的节点，可用正则，如 过期|剩余。",
       "zh-Hant": "去掉名稱符合的節點，可用規則運算式，如 過期|剩餘。",
-      "ja": "名前が一致するノードを除きます。过期|剩余のような正規表現も使えます。"
+      "ja": "名前が一致するノードを除きます。过期|剩余のような正規表現も使えます。",
+      "ru": "Исключает узлы, имена которых подходят; можно использовать регулярное выражение, например 过期|剩余."
     },
     "title": {
       "en": "Leave Out Nodes",
       "zh-Hans": "排除节点",
       "zh-Hant": "排除節點",
-      "ja": "除くノード"
+      "ja": "除くノード",
+      "ru": "Исключить узлы"
     }
   },
   "proxy-providers.*.exclude-type": {
@@ -1076,7 +1208,8 @@
           "en": "Shadowsocks",
           "zh-Hans": "Shadowsocks",
           "zh-Hant": "Shadowsocks",
-          "ja": "Shadowsocks"
+          "ja": "Shadowsocks",
+          "ru": "Shadowsocks"
         },
         "value": "ss"
       },
@@ -1085,7 +1218,8 @@
           "en": "ShadowsocksR",
           "zh-Hans": "ShadowsocksR",
           "zh-Hant": "ShadowsocksR",
-          "ja": "ShadowsocksR"
+          "ja": "ShadowsocksR",
+          "ru": "ShadowsocksR"
         },
         "value": "ssr"
       },
@@ -1094,7 +1228,8 @@
           "en": "SOCKS5",
           "zh-Hans": "SOCKS5",
           "zh-Hant": "SOCKS5",
-          "ja": "SOCKS5"
+          "ja": "SOCKS5",
+          "ru": "SOCKS5"
         },
         "value": "socks5"
       },
@@ -1103,7 +1238,8 @@
           "en": "HTTP",
           "zh-Hans": "HTTP",
           "zh-Hant": "HTTP",
-          "ja": "HTTP"
+          "ja": "HTTP",
+          "ru": "HTTP"
         },
         "value": "http"
       },
@@ -1112,7 +1248,8 @@
           "en": "VMess",
           "zh-Hans": "VMess",
           "zh-Hant": "VMess",
-          "ja": "VMess"
+          "ja": "VMess",
+          "ru": "VMess"
         },
         "value": "vmess"
       },
@@ -1121,7 +1258,8 @@
           "en": "VLESS",
           "zh-Hans": "VLESS",
           "zh-Hant": "VLESS",
-          "ja": "VLESS"
+          "ja": "VLESS",
+          "ru": "VLESS"
         },
         "value": "vless"
       },
@@ -1130,7 +1268,8 @@
           "en": "Snell",
           "zh-Hans": "Snell",
           "zh-Hant": "Snell",
-          "ja": "Snell"
+          "ja": "Snell",
+          "ru": "Snell"
         },
         "value": "snell"
       },
@@ -1139,7 +1278,8 @@
           "en": "Trojan",
           "zh-Hans": "Trojan",
           "zh-Hant": "Trojan",
-          "ja": "Trojan"
+          "ja": "Trojan",
+          "ru": "Trojan"
         },
         "value": "trojan"
       },
@@ -1148,7 +1288,8 @@
           "en": "Hysteria",
           "zh-Hans": "Hysteria",
           "zh-Hant": "Hysteria",
-          "ja": "Hysteria"
+          "ja": "Hysteria",
+          "ru": "Hysteria"
         },
         "value": "hysteria"
       },
@@ -1157,7 +1298,8 @@
           "en": "Hysteria 2",
           "zh-Hans": "Hysteria 2",
           "zh-Hant": "Hysteria 2",
-          "ja": "Hysteria 2"
+          "ja": "Hysteria 2",
+          "ru": "Hysteria 2"
         },
         "value": "hysteria2"
       },
@@ -1166,7 +1308,8 @@
           "en": "WireGuard",
           "zh-Hans": "WireGuard",
           "zh-Hant": "WireGuard",
-          "ja": "WireGuard"
+          "ja": "WireGuard",
+          "ru": "WireGuard"
         },
         "value": "wireguard"
       },
@@ -1175,7 +1318,8 @@
           "en": "TUIC",
           "zh-Hans": "TUIC",
           "zh-Hant": "TUIC",
-          "ja": "TUIC"
+          "ja": "TUIC",
+          "ru": "TUIC"
         },
         "value": "tuic"
       },
@@ -1184,7 +1328,8 @@
           "en": "ShadowQUIC",
           "zh-Hans": "ShadowQUIC",
           "zh-Hant": "ShadowQUIC",
-          "ja": "ShadowQUIC"
+          "ja": "ShadowQUIC",
+          "ru": "ShadowQUIC"
         },
         "value": "shadowquic"
       },
@@ -1193,7 +1338,8 @@
           "en": "GOST Relay",
           "zh-Hans": "GOST Relay",
           "zh-Hant": "GOST Relay",
-          "ja": "GOSTリレー"
+          "ja": "GOSTリレー",
+          "ru": "GOST Relay"
         },
         "value": "gost-relay"
       },
@@ -1202,7 +1348,8 @@
           "en": "Direct",
           "zh-Hans": "直连",
           "zh-Hant": "直連",
-          "ja": "直接接続"
+          "ja": "直接接続",
+          "ru": "Напрямую"
         },
         "value": "direct"
       },
@@ -1211,7 +1358,8 @@
           "en": "DNS (to built-in DNS)",
           "zh-Hans": "DNS（交给内置 DNS）",
           "zh-Hant": "DNS（交給內建 DNS）",
-          "ja": "DNS（組み込みDNSへ）"
+          "ja": "DNS（組み込みDNSへ）",
+          "ru": "DNS (во встроенный DNS)"
         },
         "value": "dns"
       },
@@ -1220,7 +1368,8 @@
           "en": "Reject",
           "zh-Hans": "拒绝",
           "zh-Hant": "拒絕",
-          "ja": "拒否"
+          "ja": "拒否",
+          "ru": "Отклонить"
         },
         "value": "reject"
       },
@@ -1229,7 +1378,8 @@
           "en": "Rematch",
           "zh-Hans": "重新匹配",
           "zh-Hant": "重新比對",
-          "ja": "再マッチ"
+          "ja": "再マッチ",
+          "ru": "Перепроверка"
         },
         "value": "rematch"
       },
@@ -1238,7 +1388,8 @@
           "en": "SSH",
           "zh-Hans": "SSH",
           "zh-Hant": "SSH",
-          "ja": "SSH"
+          "ja": "SSH",
+          "ru": "SSH"
         },
         "value": "ssh"
       },
@@ -1247,7 +1398,8 @@
           "en": "Mieru",
           "zh-Hans": "Mieru",
           "zh-Hant": "Mieru",
-          "ja": "Mieru"
+          "ja": "Mieru",
+          "ru": "Mieru"
         },
         "value": "mieru"
       },
@@ -1256,7 +1408,8 @@
           "en": "AnyTLS",
           "zh-Hans": "AnyTLS",
           "zh-Hant": "AnyTLS",
-          "ja": "AnyTLS"
+          "ja": "AnyTLS",
+          "ru": "AnyTLS"
         },
         "value": "anytls"
       },
@@ -1265,7 +1418,8 @@
           "en": "Sudoku",
           "zh-Hans": "Sudoku",
           "zh-Hant": "Sudoku",
-          "ja": "Sudoku"
+          "ja": "Sudoku",
+          "ru": "Sudoku"
         },
         "value": "sudoku"
       },
@@ -1274,7 +1428,8 @@
           "en": "MASQUE",
           "zh-Hans": "MASQUE",
           "zh-Hant": "MASQUE",
-          "ja": "MASQUE"
+          "ja": "MASQUE",
+          "ru": "MASQUE"
         },
         "value": "masque"
       },
@@ -1283,7 +1438,8 @@
           "en": "TrustTunnel",
           "zh-Hans": "TrustTunnel",
           "zh-Hant": "TrustTunnel",
-          "ja": "TrustTunnel"
+          "ja": "TrustTunnel",
+          "ru": "TrustTunnel"
         },
         "value": "trusttunnel"
       },
@@ -1292,7 +1448,8 @@
           "en": "OpenVPN",
           "zh-Hans": "OpenVPN",
           "zh-Hant": "OpenVPN",
-          "ja": "OpenVPN"
+          "ja": "OpenVPN",
+          "ru": "OpenVPN"
         },
         "value": "openvpn"
       },
@@ -1301,7 +1458,8 @@
           "en": "Tailscale",
           "zh-Hans": "Tailscale",
           "zh-Hant": "Tailscale",
-          "ja": "Tailscale"
+          "ja": "Tailscale",
+          "ru": "Tailscale"
         },
         "value": "tailscale"
       },
@@ -1310,7 +1468,8 @@
           "en": "ZeroTier",
           "zh-Hans": "ZeroTier",
           "zh-Hant": "ZeroTier",
-          "ja": "ZeroTier"
+          "ja": "ZeroTier",
+          "ru": "ZeroTier"
         },
         "value": "zerotier"
       },
@@ -1319,7 +1478,8 @@
           "en": "EasyTier",
           "zh-Hans": "EasyTier",
           "zh-Hant": "EasyTier",
-          "ja": "EasyTier"
+          "ja": "EasyTier",
+          "ru": "EasyTier"
         },
         "value": "easytier"
       }
@@ -1328,13 +1488,15 @@
       "en": "Drop nodes whose type is one of these.",
       "zh-Hans": "去掉这些协议类型的节点。",
       "zh-Hant": "去掉這些協定類型的節點。",
-      "ja": "種類がこれらのいずれかのノードを除きます。"
+      "ja": "種類がこれらのいずれかのノードを除きます。",
+      "ru": "Исключать узлы этих типов."
     },
     "title": {
       "en": "Leave Out Protocols",
       "zh-Hans": "排除协议",
       "zh-Hant": "排除協定",
-      "ja": "除くプロトコル"
+      "ja": "除くプロトコル",
+      "ru": "Исключить протоколы"
     }
   },
   "proxy-providers.*.filter": {
@@ -1343,13 +1505,15 @@
       "en": "Keep only nodes whose names match; a regex works, like (?i)港|hk.",
       "zh-Hans": "只留名字匹配的节点，可用正则，如 (?i)港|hk。",
       "zh-Hant": "只留名稱符合的節點，可用規則運算式，如 (?i)港|hk。",
-      "ja": "名前が一致するノードだけを残します。(?i)港|hkのような正規表現も使えます。"
+      "ja": "名前が一致するノードだけを残します。(?i)港|hkのような正規表現も使えます。",
+      "ru": "Оставлять только узлы с подходящими именами; можно использовать регулярное выражение, например (?i)港|hk."
     },
     "title": {
       "en": "Only Matching Nodes",
       "zh-Hans": "筛选节点",
       "zh-Hant": "篩選節點",
-      "ja": "一致するノードのみ"
+      "ja": "一致するノードのみ",
+      "ru": "Только подходящие узлы"
     }
   },
   "proxy-providers.*.header": {
@@ -1357,13 +1521,15 @@
       "en": "Custom HTTP headers sent when downloading, such as User-Agent.",
       "zh-Hans": "下载时附带的自定义 HTTP 请求头，如 User-Agent。",
       "zh-Hant": "下載時附帶的自訂 HTTP 標頭，如 User-Agent。",
-      "ja": "取得時に送る独自のHTTPヘッダーです。User-Agentなどです。"
+      "ja": "取得時に送る独自のHTTPヘッダーです。User-Agentなどです。",
+      "ru": "Свои заголовки HTTP, отправляемые при загрузке, например User-Agent."
     },
     "title": {
       "en": "Request Headers",
       "zh-Hans": "请求头",
       "zh-Hant": "請求標頭",
-      "ja": "リクエストヘッダー"
+      "ja": "リクエストヘッダー",
+      "ru": "Заголовки запроса"
     }
   },
   "proxy-providers.*.health-check": {
@@ -1371,13 +1537,15 @@
       "en": "Tests this source's nodes for delay on a schedule.",
       "zh-Hans": "定时测试集合里节点的延迟。",
       "zh-Hant": "定時測試集合裡節點的延遲。",
-      "ja": "このソースのノードのレイテンシを定期的に測定します。"
+      "ja": "このソースのノードのレイテンシを定期的に測定します。",
+      "ru": "Проверяет задержку узлов этого списка по расписанию."
     },
     "title": {
       "en": "Health Check",
       "zh-Hans": "健康检查",
       "zh-Hant": "健康檢查",
-      "ja": "ヘルスチェック"
+      "ja": "ヘルスチェック",
+      "ru": "Проверка доступности"
     }
   },
   "proxy-providers.*.health-check.enable": {
@@ -1385,13 +1553,15 @@
       "en": "Test this source's nodes for delay on a schedule.",
       "zh-Hans": "定时测试这个集合里节点的延迟。",
       "zh-Hant": "定時測試這個集合裡節點的延遲。",
-      "ja": "このソースのノードのレイテンシを定期的に測定します。"
+      "ja": "このソースのノードのレイテンシを定期的に測定します。",
+      "ru": "Проверять задержку узлов этого списка по расписанию."
     },
     "title": {
       "en": "Turn On Health Check",
       "zh-Hans": "开启健康检查",
       "zh-Hant": "開啟健康檢查",
-      "ja": "ヘルスチェックを有効にする"
+      "ja": "ヘルスチェックを有効にする",
+      "ru": "Включить проверку доступности"
     }
   },
   "proxy-providers.*.health-check.expected-status": {
@@ -1400,19 +1570,22 @@
       "en": "A node counts as working only with these HTTP status codes, like 204.",
       "zh-Hans": "测速时只有返回这些状态码才算可用，如 204。",
       "zh-Hant": "測速時只有回傳這些狀態碼才算可用，如 204。",
-      "ja": "これらのHTTPステータスコード（204など）が返るときだけ、ノードが使えるとみなします。"
+      "ja": "これらのHTTPステータスコード（204など）が返るときだけ、ノードが使えるとみなします。",
+      "ru": "Узел считается рабочим, только если вернул один из этих кодов состояния HTTP, например 204."
     },
     "title": {
       "en": "Expected Status",
       "zh-Hans": "期望状态码",
       "zh-Hant": "預期狀態碼",
-      "ja": "期待するステータス"
+      "ja": "期待するステータス",
+      "ru": "Ожидаемый статус"
     },
     "unset": {
       "en": "Any",
       "zh-Hans": "不限",
       "zh-Hant": "不限",
-      "ja": "すべて"
+      "ja": "すべて",
+      "ru": "Любой"
     }
   },
   "proxy-providers.*.health-check.interval": {
@@ -1422,7 +1595,8 @@
           "en": "1 minute",
           "zh-Hans": "1 分钟",
           "zh-Hant": "1 分鐘",
-          "ja": "1分"
+          "ja": "1分",
+          "ru": "1 мин"
         },
         "value": "60"
       },
@@ -1431,7 +1605,8 @@
           "en": "5 minutes",
           "zh-Hans": "5 分钟",
           "zh-Hant": "5 分鐘",
-          "ja": "5分"
+          "ja": "5分",
+          "ru": "5 мин"
         },
         "value": "300"
       },
@@ -1440,7 +1615,8 @@
           "en": "10 minutes",
           "zh-Hans": "10 分钟",
           "zh-Hant": "10 分鐘",
-          "ja": "10分"
+          "ja": "10分",
+          "ru": "10 мин"
         },
         "value": "600"
       },
@@ -1449,7 +1625,8 @@
           "en": "30 minutes",
           "zh-Hans": "30 分钟",
           "zh-Hant": "30 分鐘",
-          "ja": "30分"
+          "ja": "30分",
+          "ru": "30 мин"
         },
         "value": "1800"
       }
@@ -1458,19 +1635,22 @@
       "en": "How often to test.",
       "zh-Hans": "多久测一次速。",
       "zh-Hant": "多久測一次速。",
-      "ja": "測定する間隔です。"
+      "ja": "測定する間隔です。",
+      "ru": "Как часто проверять."
     },
     "title": {
       "en": "Test Interval",
       "zh-Hans": "测速间隔",
       "zh-Hant": "測速間隔",
-      "ja": "測定の間隔"
+      "ja": "測定の間隔",
+      "ru": "Интервал проверки"
     },
     "unset": {
       "en": "5 minutes",
       "zh-Hans": "5 分钟",
       "zh-Hant": "5 分鐘",
-      "ja": "5分"
+      "ja": "5分",
+      "ru": "5 мин"
     }
   },
   "proxy-providers.*.health-check.lazy": {
@@ -1478,13 +1658,15 @@
       "en": "Don't test while this source's nodes aren't in use.",
       "zh-Hans": "没用到这个集合的节点时不测速。",
       "zh-Hant": "沒用到這個集合的節點時不測速。",
-      "ja": "このソースのノードを使っていない間は測定しません。"
+      "ja": "このソースのノードを使っていない間は測定しません。",
+      "ru": "Не проверять, пока узлы этого списка не используются."
     },
     "title": {
       "en": "Skip Tests When Unused",
       "zh-Hans": "闲置不测速",
       "zh-Hant": "閒置不測速",
-      "ja": "未使用時は測定しない"
+      "ja": "未使用時は測定しない",
+      "ru": "Пропускать проверки при простое"
     }
   },
   "proxy-providers.*.health-check.timeout": {
@@ -1494,7 +1676,8 @@
           "en": "1 second",
           "zh-Hans": "1 秒",
           "zh-Hant": "1 秒",
-          "ja": "1秒"
+          "ja": "1秒",
+          "ru": "1 с"
         },
         "value": "1000"
       },
@@ -1503,7 +1686,8 @@
           "en": "3 seconds",
           "zh-Hans": "3 秒",
           "zh-Hant": "3 秒",
-          "ja": "3秒"
+          "ja": "3秒",
+          "ru": "3 с"
         },
         "value": "3000"
       },
@@ -1512,7 +1696,8 @@
           "en": "5 seconds",
           "zh-Hans": "5 秒",
           "zh-Hant": "5 秒",
-          "ja": "5秒"
+          "ja": "5秒",
+          "ru": "5 с"
         },
         "value": "5000"
       },
@@ -1521,7 +1706,8 @@
           "en": "10 seconds",
           "zh-Hans": "10 秒",
           "zh-Hant": "10 秒",
-          "ja": "10秒"
+          "ja": "10秒",
+          "ru": "10 с"
         },
         "value": "10000"
       }
@@ -1530,19 +1716,22 @@
       "en": "How long one test may take before it counts as failed.",
       "zh-Hans": "单次测速等多久算失败。",
       "zh-Hant": "單次測速等多久算失敗。",
-      "ja": "1回の測定がどれだけかかると失敗とみなすか。"
+      "ja": "1回の測定がどれだけかかると失敗とみなすか。",
+      "ru": "Сколько может длиться одна проверка, прежде чем она считается неудачной."
     },
     "title": {
       "en": "Test Timeout",
       "zh-Hans": "测速超时",
       "zh-Hant": "測速逾時",
-      "ja": "測定のタイムアウト"
+      "ja": "測定のタイムアウト",
+      "ru": "Тайм-аут проверки"
     },
     "unset": {
       "en": "5 seconds",
       "zh-Hans": "5 秒",
       "zh-Hant": "5 秒",
-      "ja": "5秒"
+      "ja": "5秒",
+      "ru": "5 с"
     }
   },
   "proxy-providers.*.health-check.url": {
@@ -1553,7 +1742,8 @@
           "en": "Google",
           "zh-Hans": "Google",
           "zh-Hant": "Google",
-          "ja": "Google"
+          "ja": "Google",
+          "ru": "Google"
         },
         "value": "https://www.gstatic.com/generate_204"
       },
@@ -1562,7 +1752,8 @@
           "en": "Cloudflare",
           "zh-Hans": "Cloudflare",
           "zh-Hant": "Cloudflare",
-          "ja": "Cloudflare"
+          "ja": "Cloudflare",
+          "ru": "Cloudflare"
         },
         "value": "https://cp.cloudflare.com/generate_204"
       }
@@ -1571,19 +1762,22 @@
       "en": "The web address visited to measure delay; no tests run without one.",
       "zh-Hans": "测延迟时访问的网址，不填就不测速。",
       "zh-Hant": "測延遲時存取的網址，不填就不測速。",
-      "ja": "レイテンシを測るためにアクセスするWebアドレスです。設定しないと測定は行われません。"
+      "ja": "レイテンシを測るためにアクセスするWebアドレスです。設定しないと測定は行われません。",
+      "ru": "Веб-адрес, который открывается для измерения задержки; без него проверки не выполняются."
     },
     "title": {
       "en": "Test URL",
       "zh-Hans": "测速地址",
       "zh-Hant": "測速網址",
-      "ja": "測定用URL"
+      "ja": "測定用URL",
+      "ru": "URL проверки"
     },
     "unset": {
       "en": "Not tested",
       "zh-Hans": "不测速",
       "zh-Hant": "不測速",
-      "ja": "測定しない"
+      "ja": "測定しない",
+      "ru": "Не проверяется"
     }
   },
   "proxy-providers.*.interval": {
@@ -1594,7 +1788,8 @@
           "en": "1 hour",
           "zh-Hans": "1 小时",
           "zh-Hant": "1 小時",
-          "ja": "1時間"
+          "ja": "1時間",
+          "ru": "1 ч"
         },
         "value": "3600"
       },
@@ -1603,7 +1798,8 @@
           "en": "6 hours",
           "zh-Hans": "6 小时",
           "zh-Hant": "6 小時",
-          "ja": "6時間"
+          "ja": "6時間",
+          "ru": "6 ч"
         },
         "value": "21600"
       },
@@ -1612,7 +1808,8 @@
           "en": "12 hours",
           "zh-Hans": "12 小时",
           "zh-Hant": "12 小時",
-          "ja": "12時間"
+          "ja": "12時間",
+          "ru": "12 ч"
         },
         "value": "43200"
       },
@@ -1621,7 +1818,8 @@
           "en": "1 day",
           "zh-Hans": "1 天",
           "zh-Hant": "1 天",
-          "ja": "1日"
+          "ja": "1日",
+          "ru": "1 день"
         },
         "value": "86400"
       },
@@ -1630,7 +1828,8 @@
           "en": "No automatic update",
           "zh-Hans": "不自动更新",
           "zh-Hant": "不自動更新",
-          "ja": "自動更新しない"
+          "ja": "自動更新しない",
+          "ru": "Без автообновления"
         },
         "value": "0"
       }
@@ -1639,19 +1838,22 @@
       "en": "How often to update; 0 never updates automatically.",
       "zh-Hans": "多久更新一次，0 为不自动更新。",
       "zh-Hant": "多久更新一次，0 為不自動更新。",
-      "ja": "更新する間隔です。0なら自動更新しません。"
+      "ja": "更新する間隔です。0なら自動更新しません。",
+      "ru": "Как часто обновлять; 0 — никогда не обновлять автоматически."
     },
     "title": {
       "en": "Update Interval",
       "zh-Hans": "更新间隔",
       "zh-Hant": "更新間隔",
-      "ja": "更新の間隔"
+      "ja": "更新の間隔",
+      "ru": "Интервал обновления"
     },
     "unset": {
       "en": "No automatic update",
       "zh-Hans": "不自动更新",
       "zh-Hant": "不自動更新",
-      "ja": "自動更新しない"
+      "ja": "自動更新しない",
+      "ru": "Без автообновления"
     }
   },
   "proxy-providers.*.override": {
@@ -1659,13 +1861,15 @@
       "en": "Change settings on every node in this source at once.",
       "zh-Hans": "统一修改这个集合里所有节点的设置。",
       "zh-Hant": "統一修改這個集合裡所有節點的設定。",
-      "ja": "このソースのすべてのノードの設定をまとめて変えます。"
+      "ja": "このソースのすべてのノードの設定をまとめて変えます。",
+      "ru": "Изменить настройки сразу у всех узлов этого списка."
     },
     "title": {
       "en": "Override Nodes",
       "zh-Hans": "覆写节点",
       "zh-Hant": "覆寫節點",
-      "ja": "ノードの設定を上書き"
+      "ja": "ノードの設定を上書き",
+      "ru": "Переопределение узлов"
     }
   },
   "proxy-providers.*.override.additional-prefix": {
@@ -1674,13 +1878,15 @@
       "en": "Text added in front of every node name in this source.",
       "zh-Hans": "加在每个节点名前面的文字。",
       "zh-Hant": "加在每個節點名稱前面的文字。",
-      "ja": "このソースのすべてのノード名の前に付ける文字です。"
+      "ja": "このソースのすべてのノード名の前に付ける文字です。",
+      "ru": "Текст, добавляемый перед именем каждого узла этого списка."
     },
     "title": {
       "en": "Name Prefix",
       "zh-Hans": "名称前缀",
       "zh-Hant": "名稱前綴",
-      "ja": "名前の接頭辞"
+      "ja": "名前の接頭辞",
+      "ru": "Префикс имени"
     }
   },
   "proxy-providers.*.override.additional-suffix": {
@@ -1689,13 +1895,15 @@
       "en": "Text added after every node name in this source.",
       "zh-Hans": "加在每个节点名后面的文字。",
       "zh-Hant": "加在每個節點名稱後面的文字。",
-      "ja": "このソースのすべてのノード名の後ろに付ける文字です。"
+      "ja": "このソースのすべてのノード名の後ろに付ける文字です。",
+      "ru": "Текст, добавляемый после имени каждого узла этого списка."
     },
     "title": {
       "en": "Name Suffix",
       "zh-Hans": "名称后缀",
       "zh-Hant": "名稱後綴",
-      "ja": "名前の接尾辞"
+      "ja": "名前の接尾辞",
+      "ru": "Суффикс имени"
     }
   },
   "proxy-providers.*.override.dialer-proxy": {
@@ -1703,13 +1911,15 @@
       "en": "Every node in this source connects through this proxy first.",
       "zh-Hans": "给所有节点设置先经过的前置代理。",
       "zh-Hant": "為所有節點設定先經過的前置代理。",
-      "ja": "このソースのすべてのノードは、先にこのプロキシを通して接続します。"
+      "ja": "このソースのすべてのノードは、先にこのプロキシを通して接続します。",
+      "ru": "Каждый узел этого списка сначала подключается через этот прокси."
     },
     "title": {
       "en": "Connect Through",
       "zh-Hans": "前置代理",
       "zh-Hant": "前置代理",
-      "ja": "接続の経路"
+      "ja": "接続の経路",
+      "ru": "Входной прокси"
     }
   },
   "proxy-providers.*.override.down": {
@@ -1718,13 +1928,15 @@
       "en": "Download bandwidth for the Hysteria nodes in this source, such as 100 Mbps.",
       "zh-Hans": "给集合里 Hysteria 节点设置的下载带宽，如 100 Mbps。",
       "zh-Hant": "為集合裡 Hysteria 節點設定的下載頻寬，如 100 Mbps。",
-      "ja": "このソースのHysteriaノードの下り帯域幅です。100 Mbpsのように指定します。"
+      "ja": "このソースのHysteriaノードの下り帯域幅です。100 Mbpsのように指定します。",
+      "ru": "Пропускная способность загрузки для узлов Hysteria в этом списке, например 100 Mbps."
     },
     "title": {
       "en": "Download Bandwidth",
       "zh-Hans": "下载带宽",
       "zh-Hant": "下載頻寬",
-      "ja": "下り帯域幅"
+      "ja": "下り帯域幅",
+      "ru": "Полоса загрузки"
     }
   },
   "proxy-providers.*.override.interface-name": {
@@ -1733,13 +1945,15 @@
       "en": "Send these nodes' traffic out of this network interface.",
       "zh-Hans": "这些节点的流量从这个网卡出去。",
       "zh-Hant": "這些節點的流量從這個網卡出去。",
-      "ja": "これらのノードの通信を、このネットワークインターフェースから出します。"
+      "ja": "これらのノードの通信を、このネットワークインターフェースから出します。",
+      "ru": "Отправлять трафик этих узлов через этот сетевой интерфейс."
     },
     "title": {
       "en": "Network Interface",
       "zh-Hans": "出口网卡",
       "zh-Hant": "出口網卡",
-      "ja": "ネットワークインターフェース"
+      "ja": "ネットワークインターフェース",
+      "ru": "Сетевой интерфейс"
     }
   },
   "proxy-providers.*.override.ip-version": {
@@ -1749,7 +1963,8 @@
           "en": "Both",
           "zh-Hans": "双栈",
           "zh-Hant": "雙堆疊",
-          "ja": "両方"
+          "ja": "両方",
+          "ru": "Оба"
         },
         "value": "dual"
       },
@@ -1758,7 +1973,8 @@
           "en": "IPv4 only",
           "zh-Hans": "仅 IPv4",
           "zh-Hant": "僅 IPv4",
-          "ja": "IPv4のみ"
+          "ja": "IPv4のみ",
+          "ru": "Только IPv4"
         },
         "value": "ipv4"
       },
@@ -1767,7 +1983,8 @@
           "en": "Prefer IPv4",
           "zh-Hans": "优先 IPv4",
           "zh-Hant": "優先 IPv4",
-          "ja": "IPv4を優先"
+          "ja": "IPv4を優先",
+          "ru": "Предпочитать IPv4"
         },
         "value": "ipv4-prefer"
       },
@@ -1776,7 +1993,8 @@
           "en": "IPv6 only",
           "zh-Hans": "仅 IPv6",
           "zh-Hant": "僅 IPv6",
-          "ja": "IPv6のみ"
+          "ja": "IPv6のみ",
+          "ru": "Только IPv6"
         },
         "value": "ipv6"
       },
@@ -1785,7 +2003,8 @@
           "en": "Prefer IPv6",
           "zh-Hans": "优先 IPv6",
           "zh-Hant": "優先 IPv6",
-          "ja": "IPv6を優先"
+          "ja": "IPv6を優先",
+          "ru": "Предпочитать IPv6"
         },
         "value": "ipv6-prefer"
       }
@@ -1794,13 +2013,15 @@
       "en": "Which IP version these nodes use to reach their servers.",
       "zh-Hans": "这些节点连接服务器时用 IPv4 还是 IPv6。",
       "zh-Hant": "這些節點連線伺服器時用 IPv4 還是 IPv6。",
-      "ja": "これらのノードがサーバに接続するときに使うIPのバージョンです。"
+      "ja": "これらのノードがサーバに接続するときに使うIPのバージョンです。",
+      "ru": "Какую версию IP эти узлы используют для связи со своими серверами."
     },
     "title": {
       "en": "IP Version",
       "zh-Hans": "IP 版本",
       "zh-Hant": "IP 版本",
-      "ja": "IPのバージョン"
+      "ja": "IPのバージョン",
+      "ru": "Версия IP"
     }
   },
   "proxy-providers.*.override.mptcp": {
@@ -1808,13 +2029,15 @@
       "en": "Set Multipath TCP on every node in this source.",
       "zh-Hans": "给这个集合的所有节点设置多路径 TCP。",
       "zh-Hant": "為這個集合的所有節點設定多路徑 TCP。",
-      "ja": "このソースのすべてのノードでMultipath TCPを設定します。"
+      "ja": "このソースのすべてのノードでMultipath TCPを設定します。",
+      "ru": "Задать Multipath TCP для каждого узла этого списка."
     },
     "title": {
       "en": "Multipath TCP",
       "zh-Hans": "多路径 TCP",
       "zh-Hant": "多路徑 TCP",
-      "ja": "Multipath TCP"
+      "ja": "Multipath TCP",
+      "ru": "Multipath TCP"
     }
   },
   "proxy-providers.*.override.name-cert-verify": {
@@ -1822,13 +2045,15 @@
       "en": "The name checked in each node's certificate, without changing the SNI.",
       "zh-Hans": "证书校验时对照的域名，不改 SNI。",
       "zh-Hant": "憑證驗證時對照的網域，不改 SNI。",
-      "ja": "各ノードの証明書で確認する名前です。SNIは変えません。"
+      "ja": "各ノードの証明書で確認する名前です。SNIは変えません。",
+      "ru": "Имя, которое проверяется в сертификате каждого узла, без изменения SNI."
     },
     "title": {
       "en": "Certificate Name",
       "zh-Hans": "证书校验域名",
       "zh-Hant": "憑證驗證網域",
-      "ja": "証明書の名前"
+      "ja": "証明書の名前",
+      "ru": "Имя сертификата"
     }
   },
   "proxy-providers.*.override.override-expr": {
@@ -1837,13 +2062,15 @@
       "en": "yq-style expressions that edit each node, applied after the fields above.",
       "zh-Hans": "用 yq 风格的表达式改写每个节点，在上面各项之后执行。",
       "zh-Hant": "用 yq 風格的運算式改寫每個節點，在上面各項之後執行。",
-      "ja": "各ノードを編集するyq形式の式です。上の項目のあとに適用されます。"
+      "ja": "各ノードを編集するyq形式の式です。上の項目のあとに適用されます。",
+      "ru": "Выражения в стиле yq, изменяющие каждый узел; применяются после полей выше."
     },
     "title": {
       "en": "Override Expressions",
       "zh-Hans": "覆写表达式",
       "zh-Hant": "覆寫運算式",
-      "ja": "上書きの式"
+      "ja": "上書きの式",
+      "ru": "Выражения переопределения"
     }
   },
   "proxy-providers.*.override.proxy-name": {
@@ -1851,13 +2078,15 @@
       "en": "Replace parts of node names using patterns.",
       "zh-Hans": "按规则替换节点名称中的文字。",
       "zh-Hant": "依規則取代節點名稱中的文字。",
-      "ja": "パターンを使ってノード名の一部を置き換えます。"
+      "ja": "パターンを使ってノード名の一部を置き換えます。",
+      "ru": "Заменять части имен узлов по шаблонам."
     },
     "title": {
       "en": "Rename Nodes",
       "zh-Hans": "节点改名",
       "zh-Hant": "節點改名",
-      "ja": "ノード名を変更"
+      "ja": "ノード名を変更",
+      "ru": "Переименовать узлы"
     }
   },
   "proxy-providers.*.override.proxy-name[].pattern": {
@@ -1866,13 +2095,15 @@
       "en": "The text or regular expression to replace in node names.",
       "zh-Hans": "要在节点名里替换的文字或正则。",
       "zh-Hant": "要在節點名稱裡取代的文字或規則運算式。",
-      "ja": "ノード名の中で置き換える文字列または正規表現です。"
+      "ja": "ノード名の中で置き換える文字列または正規表現です。",
+      "ru": "Текст или регулярное выражение, которое нужно заменить в именах узлов."
     },
     "title": {
       "en": "Find",
       "zh-Hans": "查找",
       "zh-Hant": "尋找",
-      "ja": "検索"
+      "ja": "検索",
+      "ru": "Найти"
     }
   },
   "proxy-providers.*.override.proxy-name[].target": {
@@ -1881,13 +2112,15 @@
       "en": "The replacement text; $1 inserts what the first group matched.",
       "zh-Hans": "替换成的文字，$1 代表正则第一组匹配的内容。",
       "zh-Hant": "取代成的文字，$1 代表規則運算式第一組符合的內容。",
-      "ja": "置き換え後の文字列です。$1で1つ目のグループに一致した内容を入れられます。"
+      "ja": "置き換え後の文字列です。$1で1つ目のグループに一致した内容を入れられます。",
+      "ru": "Текст замены; $1 вставляет то, что нашла первая группа."
     },
     "title": {
       "en": "Replace With",
       "zh-Hans": "替换为",
       "zh-Hant": "取代為",
-      "ja": "置き換え後"
+      "ja": "置き換え後",
+      "ru": "Заменить на"
     }
   },
   "proxy-providers.*.override.routing-mark": {
@@ -1895,13 +2128,15 @@
       "en": "A routing mark for these nodes' traffic; Linux only.",
       "zh-Hans": "给这些节点的流量加路由标记，仅 Linux。",
       "zh-Hant": "為這些節點的流量加路由標記，僅 Linux。",
-      "ja": "これらのノードの通信に付けるルーティングマークです。Linux専用です。"
+      "ja": "これらのノードの通信に付けるルーティングマークです。Linux専用です。",
+      "ru": "Метка маршрутизации для трафика этих узлов; только Linux."
     },
     "title": {
       "en": "Routing Mark",
       "zh-Hans": "路由标记",
       "zh-Hant": "路由標記",
-      "ja": "ルーティングマーク"
+      "ja": "ルーティングマーク",
+      "ru": "Метка маршрутизации"
     }
   },
   "proxy-providers.*.override.skip-cert-verify": {
@@ -1909,13 +2144,15 @@
       "en": "Don't check TLS certificates for these nodes; this is unsafe.",
       "zh-Hans": "这些节点不验证 TLS 证书，有安全风险。",
       "zh-Hant": "這些節點不驗證 TLS 憑證，有安全風險。",
-      "ja": "これらのノードでTLS証明書を確認しません。安全ではありません。"
+      "ja": "これらのノードでTLS証明書を確認しません。安全ではありません。",
+      "ru": "Не проверять сертификаты TLS у этих узлов; это небезопасно."
     },
     "title": {
       "en": "Skip Certificate Check",
       "zh-Hans": "跳过证书验证",
       "zh-Hant": "略過憑證驗證",
-      "ja": "証明書の確認を省略"
+      "ja": "証明書の確認を省略",
+      "ru": "Не проверять сертификат"
     }
   },
   "proxy-providers.*.override.tfo": {
@@ -1923,13 +2160,15 @@
       "en": "Set TCP Fast Open on every node in this source.",
       "zh-Hans": "给这个集合的所有节点设置 TCP 快速打开。",
       "zh-Hant": "為這個集合的所有節點設定 TCP 快速開啟。",
-      "ja": "このソースのすべてのノードでTCP Fast Openを設定します。"
+      "ja": "このソースのすべてのノードでTCP Fast Openを設定します。",
+      "ru": "Задать TCP Fast Open для каждого узла этого списка."
     },
     "title": {
       "en": "TCP Fast Open",
       "zh-Hans": "TCP 快速打开",
       "zh-Hant": "TCP 快速開啟",
-      "ja": "TCP Fast Open"
+      "ja": "TCP Fast Open",
+      "ru": "TCP Fast Open"
     }
   },
   "proxy-providers.*.override.udp": {
@@ -1937,13 +2176,15 @@
       "en": "Allow or block UDP on every node in this source.",
       "zh-Hans": "给这个集合的所有节点开启或关闭 UDP。",
       "zh-Hant": "為這個集合的所有節點開啟或關閉 UDP。",
-      "ja": "このソースのすべてのノードでUDPを許可するか止めるかを設定します。"
+      "ja": "このソースのすべてのノードでUDPを許可するか止めるかを設定します。",
+      "ru": "Разрешить или запретить UDP для каждого узла этого списка."
     },
     "title": {
       "en": "UDP",
       "zh-Hans": "UDP",
       "zh-Hant": "UDP",
-      "ja": "UDP"
+      "ja": "UDP",
+      "ru": "UDP"
     }
   },
   "proxy-providers.*.override.udp-over-tcp": {
@@ -1951,13 +2192,15 @@
       "en": "Carry UDP inside TCP on every Shadowsocks node in this source.",
       "zh-Hans": "给这个集合的 Shadowsocks 节点设置 UDP over TCP。",
       "zh-Hant": "為這個集合的 Shadowsocks 節點設定 UDP over TCP。",
-      "ja": "このソースのすべてのShadowsocksノードで、UDPをTCPの中に入れて運びます。"
+      "ja": "このソースのすべてのShadowsocksノードで、UDPをTCPの中に入れて運びます。",
+      "ru": "Передавать UDP внутри TCP на каждом узле Shadowsocks этого списка."
     },
     "title": {
       "en": "UDP over TCP",
       "zh-Hans": "UDP over TCP",
       "zh-Hant": "UDP over TCP",
-      "ja": "UDP over TCP"
+      "ja": "UDP over TCP",
+      "ru": "UDP over TCP"
     }
   },
   "proxy-providers.*.override.up": {
@@ -1966,13 +2209,15 @@
       "en": "Upload bandwidth for the Hysteria nodes in this source, such as 50 Mbps.",
       "zh-Hans": "给集合里 Hysteria 节点设置的上传带宽，如 50 Mbps。",
       "zh-Hant": "為集合裡 Hysteria 節點設定的上傳頻寬，如 50 Mbps。",
-      "ja": "このソースのHysteriaノードの上り帯域幅です。50 Mbpsのように指定します。"
+      "ja": "このソースのHysteriaノードの上り帯域幅です。50 Mbpsのように指定します。",
+      "ru": "Пропускная способность отправки для узлов Hysteria в этом списке, например 50 Mbps."
     },
     "title": {
       "en": "Upload Bandwidth",
       "zh-Hans": "上传带宽",
       "zh-Hant": "上傳頻寬",
-      "ja": "上り帯域幅"
+      "ja": "上り帯域幅",
+      "ru": "Полоса отправки"
     }
   },
   "proxy-providers.*.path": {
@@ -1981,19 +2226,22 @@
       "en": "Where the downloaded file is kept; empty names it after the link.",
       "zh-Hans": "下载文件的保存位置，不填按链接自动命名。",
       "zh-Hant": "下載檔案的儲存位置，不填依連結自動命名。",
-      "ja": "取得したファイルを保存する場所です。空欄ならリンクの名前を使います。"
+      "ja": "取得したファイルを保存する場所です。空欄ならリンクの名前を使います。",
+      "ru": "Где хранится загруженный файл; если пусто, имя берется из ссылки."
     },
     "title": {
       "en": "Save Path",
       "zh-Hans": "保存路径",
       "zh-Hant": "儲存路徑",
-      "ja": "保存先"
+      "ja": "保存先",
+      "ru": "Путь сохранения"
     },
     "unset": {
       "en": "Automatic",
       "zh-Hans": "自动",
       "zh-Hant": "自動",
-      "ja": "自動"
+      "ja": "自動",
+      "ru": "Автоматически"
     }
   },
   "proxy-providers.*.payload": {
@@ -2001,13 +2249,15 @@
       "en": "Nodes written here; used for the inline type, or when download fails.",
       "zh-Hans": "写在这里的节点，用于直接写入类型或下载失败时。",
       "zh-Hant": "寫在這裡的節點，用於直接寫入類型或下載失敗時。",
-      "ja": "ここに書いたノードです。直接入力の種類のとき、または取得に失敗したときに使います。"
+      "ja": "ここに書いたノードです。直接入力の種類のとき、または取得に失敗したときに使います。",
+      "ru": "Узлы, записанные здесь; нужны для типа «Записано здесь» или при ошибке загрузки."
     },
     "title": {
       "en": "Inline Nodes",
       "zh-Hans": "直接写入的节点",
       "zh-Hant": "直接寫入的節點",
-      "ja": "直接入力のノード"
+      "ja": "直接入力のノード",
+      "ru": "Встроенные узлы"
     }
   },
   "proxy-providers.*.proxy": {
@@ -2015,19 +2265,22 @@
       "en": "The proxy or group used to download and update this source.",
       "zh-Hans": "下载和更新时经过的代理或分组。",
       "zh-Hant": "下載和更新時經過的代理或群組。",
-      "ja": "このソースの取得と更新に使うプロキシまたはグループです。"
+      "ja": "このソースの取得と更新に使うプロキシまたはグループです。",
+      "ru": "Прокси или группа для загрузки и обновления этого списка."
     },
     "title": {
       "en": "Proxy",
       "zh-Hans": "下载所用代理",
       "zh-Hant": "下載所用代理",
-      "ja": "プロキシ"
+      "ja": "プロキシ",
+      "ru": "Прокси"
     },
     "unset": {
       "en": "Direct",
       "zh-Hans": "直连",
       "zh-Hant": "直連",
-      "ja": "直接接続"
+      "ja": "直接接続",
+      "ru": "Напрямую"
     }
   },
   "proxy-providers.*.size-limit": {
@@ -2035,19 +2288,22 @@
       "en": "The largest download allowed, in bytes; 0 means no limit.",
       "zh-Hans": "允许下载的最大字节数，0 为不限。",
       "zh-Hant": "允許下載的最大位元組數，0 為不限。",
-      "ja": "取得できる最大サイズ（バイト）です。0なら上限なしです。"
+      "ja": "取得できる最大サイズ（バイト）です。0なら上限なしです。",
+      "ru": "Максимальный размер загрузки в байтах; 0 — без ограничения."
     },
     "title": {
       "en": "Size Limit",
       "zh-Hans": "大小上限",
       "zh-Hant": "大小上限",
-      "ja": "サイズの上限"
+      "ja": "サイズの上限",
+      "ru": "Предел размера"
     },
     "unset": {
       "en": "No limit",
       "zh-Hans": "不限",
       "zh-Hant": "不限",
-      "ja": "上限なし"
+      "ja": "上限なし",
+      "ru": "Без ограничения"
     }
   },
   "proxy-providers.*.type": {
@@ -2057,7 +2313,8 @@
           "en": "Link",
           "zh-Hans": "链接",
           "zh-Hant": "連結",
-          "ja": "リンク"
+          "ja": "リンク",
+          "ru": "Ссылка"
         },
         "value": "http"
       },
@@ -2066,7 +2323,8 @@
           "en": "File",
           "zh-Hans": "文件",
           "zh-Hant": "檔案",
-          "ja": "ファイル"
+          "ja": "ファイル",
+          "ru": "Файл"
         },
         "value": "file"
       },
@@ -2075,7 +2333,8 @@
           "en": "Written here",
           "zh-Hans": "直接写入",
           "zh-Hant": "直接寫入",
-          "ja": "ここに書く"
+          "ja": "ここに書く",
+          "ru": "Записано здесь"
         },
         "value": "inline"
       }
@@ -2084,13 +2343,15 @@
       "en": "Where the nodes come from: a link, a file, or written inline.",
       "zh-Hans": "节点从哪里来：链接、文件还是直接写在这里。",
       "zh-Hant": "節點從哪裡來：連結、檔案還是直接寫在這裡。",
-      "ja": "ノードの出どころです。リンク、ファイル、ここへの直接入力のいずれかです。"
+      "ja": "ノードの出どころです。リンク、ファイル、ここへの直接入力のいずれかです。",
+      "ru": "Откуда берутся узлы: по ссылке, из файла или записаны прямо здесь."
     },
     "title": {
       "en": "Type",
       "zh-Hans": "类型",
       "zh-Hant": "類型",
-      "ja": "種類"
+      "ja": "種類",
+      "ru": "Тип"
     }
   },
   "proxy-providers.*.url": {
@@ -2099,13 +2360,15 @@
       "en": "The link to download nodes from; needed for the link type.",
       "zh-Hans": "下载节点的链接，链接类型必填。",
       "zh-Hant": "下載節點的連結，連結類型必填。",
-      "ja": "ノードを取得するリンクです。リンクの種類では必須です。"
+      "ja": "ノードを取得するリンクです。リンクの種類では必須です。",
+      "ru": "Ссылка для загрузки узлов; нужна для типа «Ссылка»."
     },
     "title": {
       "en": "Link",
       "zh-Hans": "链接",
       "zh-Hant": "連結",
-      "ja": "リンク"
+      "ja": "リンク",
+      "ru": "Ссылка"
     }
   },
   "rule-providers": {
@@ -2113,19 +2376,22 @@
       "en": "Lists of domains or IPs, from a link, a file or written inline, used by rules.",
       "zh-Hans": "从链接、文件或直接写入读取的规则列表，供规则引用。",
       "zh-Hant": "從連結、檔案或直接寫入讀取的規則列表，供規則引用。",
-      "ja": "ルールが使うドメインやIPの一覧です。リンク、ファイル、直接入力のいずれかで用意します。"
+      "ja": "ルールが使うドメインやIPの一覧です。リンク、ファイル、直接入力のいずれかで用意します。",
+      "ru": "Списки доменов или IP, заданные ссылкой, файлом или записанные прямо здесь; используются правилами."
     },
     "title": {
       "en": "Rule Sets",
       "zh-Hans": "规则集",
       "zh-Hant": "規則集",
-      "ja": "ルールセット"
+      "ja": "ルールセット",
+      "ru": "Наборы правил"
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
       "zh-Hant": "無",
-      "ja": "なし"
+      "ja": "なし",
+      "ru": "Нет"
     }
   },
   "rule-providers.*.behavior": {
@@ -2135,7 +2401,8 @@
           "en": "Domains",
           "zh-Hans": "域名",
           "zh-Hant": "網域",
-          "ja": "ドメイン"
+          "ja": "ドメイン",
+          "ru": "Домены"
         },
         "value": "domain"
       },
@@ -2144,7 +2411,8 @@
           "en": "IP ranges",
           "zh-Hans": "IP 段",
           "zh-Hant": "IP 段",
-          "ja": "IPの範囲"
+          "ja": "IPの範囲",
+          "ru": "Диапазоны IP"
         },
         "value": "ipcidr"
       },
@@ -2153,7 +2421,8 @@
           "en": "Full rules",
           "zh-Hans": "完整规则",
           "zh-Hant": "完整規則",
-          "ja": "完全なルール"
+          "ja": "完全なルール",
+          "ru": "Полные правила"
         },
         "value": "classical"
       }
@@ -2162,13 +2431,15 @@
       "en": "What the list holds: domains, IP ranges, or full rules; match the file.",
       "zh-Hans": "列表里是域名、IP 段还是完整规则，须与文件一致。",
       "zh-Hant": "列表裡是網域、IP 段還是完整規則，須與檔案一致。",
-      "ja": "一覧の中身です。ドメイン、IPの範囲、完全なルールのいずれかで、ファイルと合わせる必要があります。"
+      "ja": "一覧の中身です。ドメイン、IPの範囲、完全なルールのいずれかで、ファイルと合わせる必要があります。",
+      "ru": "Что содержит список: домены, диапазоны IP или полные правила; должно соответствовать файлу."
     },
     "title": {
       "en": "Content Kind",
       "zh-Hans": "内容类型",
       "zh-Hant": "內容類型",
-      "ja": "中身の種類"
+      "ja": "中身の種類",
+      "ru": "Вид содержимого"
     }
   },
   "rule-providers.*.format": {
@@ -2178,7 +2449,8 @@
           "en": "YAML",
           "zh-Hans": "YAML",
           "zh-Hant": "YAML",
-          "ja": "YAML"
+          "ja": "YAML",
+          "ru": "YAML"
         },
         "value": "yaml"
       },
@@ -2187,7 +2459,8 @@
           "en": "Plain text",
           "zh-Hans": "纯文本",
           "zh-Hant": "純文字",
-          "ja": "プレーンテキスト"
+          "ja": "プレーンテキスト",
+          "ru": "Простой текст"
         },
         "value": "text"
       },
@@ -2196,7 +2469,8 @@
           "en": "MRS (binary)",
           "zh-Hans": "MRS（二进制）",
           "zh-Hant": "MRS（二進位）",
-          "ja": "MRS（バイナリ）"
+          "ja": "MRS（バイナリ）",
+          "ru": "MRS (двоичный)"
         },
         "value": "mrs"
       }
@@ -2205,13 +2479,15 @@
       "en": "yaml, text or mrs; mrs only holds domains or IP ranges.",
       "zh-Hans": "yaml、text 或 mrs；mrs 只能装域名或 IP 段。",
       "zh-Hant": "yaml、text 或 mrs；mrs 只能裝網域或 IP 段。",
-      "ja": "yaml、text、mrsのいずれかです。mrsはドメインかIPの範囲しか持てません。"
+      "ja": "yaml、text、mrsのいずれかです。mrsはドメインかIPの範囲しか持てません。",
+      "ru": "yaml, text или mrs; mrs хранит только домены или диапазоны IP."
     },
     "title": {
       "en": "File Format",
       "zh-Hans": "文件格式",
       "zh-Hant": "檔案格式",
-      "ja": "ファイル形式"
+      "ja": "ファイル形式",
+      "ru": "Формат файла"
     }
   },
   "rule-providers.*.header": {
@@ -2219,13 +2495,15 @@
       "en": "Custom HTTP headers sent when downloading, such as User-Agent.",
       "zh-Hans": "下载时附带的自定义 HTTP 请求头，如 User-Agent。",
       "zh-Hant": "下載時附帶的自訂 HTTP 標頭，如 User-Agent。",
-      "ja": "取得時に送る独自のHTTPヘッダーです。User-Agentなどです。"
+      "ja": "取得時に送る独自のHTTPヘッダーです。User-Agentなどです。",
+      "ru": "Свои заголовки HTTP, отправляемые при загрузке, например User-Agent."
     },
     "title": {
       "en": "Request Headers",
       "zh-Hans": "请求头",
       "zh-Hant": "請求標頭",
-      "ja": "リクエストヘッダー"
+      "ja": "リクエストヘッダー",
+      "ru": "Заголовки запроса"
     }
   },
   "rule-providers.*.interval": {
@@ -2236,7 +2514,8 @@
           "en": "1 hour",
           "zh-Hans": "1 小时",
           "zh-Hant": "1 小時",
-          "ja": "1時間"
+          "ja": "1時間",
+          "ru": "1 ч"
         },
         "value": "3600"
       },
@@ -2245,7 +2524,8 @@
           "en": "12 hours",
           "zh-Hans": "12 小时",
           "zh-Hant": "12 小時",
-          "ja": "12時間"
+          "ja": "12時間",
+          "ru": "12 ч"
         },
         "value": "43200"
       },
@@ -2254,7 +2534,8 @@
           "en": "1 day",
           "zh-Hans": "1 天",
           "zh-Hant": "1 天",
-          "ja": "1日"
+          "ja": "1日",
+          "ru": "1 день"
         },
         "value": "86400"
       },
@@ -2263,7 +2544,8 @@
           "en": "1 week",
           "zh-Hans": "1 周",
           "zh-Hant": "1 週",
-          "ja": "1週間"
+          "ja": "1週間",
+          "ru": "1 неделя"
         },
         "value": "604800"
       },
@@ -2272,7 +2554,8 @@
           "en": "No automatic update",
           "zh-Hans": "不自动更新",
           "zh-Hant": "不自動更新",
-          "ja": "自動更新しない"
+          "ja": "自動更新しない",
+          "ru": "Без автообновления"
         },
         "value": "0"
       }
@@ -2281,19 +2564,22 @@
       "en": "How often to update; 0 never updates automatically.",
       "zh-Hans": "多久更新一次，0 为不自动更新。",
       "zh-Hant": "多久更新一次，0 為不自動更新。",
-      "ja": "更新する間隔です。0なら自動更新しません。"
+      "ja": "更新する間隔です。0なら自動更新しません。",
+      "ru": "Как часто обновлять; 0 — никогда не обновлять автоматически."
     },
     "title": {
       "en": "Update Interval",
       "zh-Hans": "更新间隔",
       "zh-Hant": "更新間隔",
-      "ja": "更新の間隔"
+      "ja": "更新の間隔",
+      "ru": "Интервал обновления"
     },
     "unset": {
       "en": "No automatic update",
       "zh-Hans": "不自动更新",
       "zh-Hant": "不自動更新",
-      "ja": "自動更新しない"
+      "ja": "自動更新しない",
+      "ru": "Без автообновления"
     }
   },
   "rule-providers.*.path": {
@@ -2302,19 +2588,22 @@
       "en": "Where the downloaded file is kept; empty names it after the link.",
       "zh-Hans": "下载文件的保存位置，不填按链接自动命名。",
       "zh-Hant": "下載檔案的儲存位置，不填依連結自動命名。",
-      "ja": "取得したファイルを保存する場所です。空欄ならリンクの名前を使います。"
+      "ja": "取得したファイルを保存する場所です。空欄ならリンクの名前を使います。",
+      "ru": "Где хранится загруженный файл; если пусто, имя берется из ссылки."
     },
     "title": {
       "en": "Save Path",
       "zh-Hans": "保存路径",
       "zh-Hant": "儲存路徑",
-      "ja": "保存先"
+      "ja": "保存先",
+      "ru": "Путь сохранения"
     },
     "unset": {
       "en": "Automatic",
       "zh-Hans": "自动",
       "zh-Hant": "自動",
-      "ja": "自動"
+      "ja": "自動",
+      "ru": "Автоматически"
     }
   },
   "rule-providers.*.path-in-bundle": {
@@ -2323,13 +2612,15 @@
       "en": "When the file is missing, unpack it from this path in BundleMRS.7z.",
       "zh-Hans": "本地文件不存在时，从 BundleMRS.7z 的这个路径解压。",
       "zh-Hant": "本機檔案不存在時，從 BundleMRS.7z 的這個路徑解壓縮。",
-      "ja": "ファイルがないときは、BundleMRS.7z内のこのパスから取り出します。"
+      "ja": "ファイルがないときは、BundleMRS.7z内のこのパスから取り出します。",
+      "ru": "Если файла нет, распаковать его из этого пути в BundleMRS.7z."
     },
     "title": {
       "en": "Path in Bundle",
       "zh-Hans": "包内路径",
       "zh-Hant": "套件內路徑",
-      "ja": "バンドル内のパス"
+      "ja": "バンドル内のパス",
+      "ru": "Путь в пакете"
     }
   },
   "rule-providers.*.payload": {
@@ -2338,13 +2629,15 @@
       "en": "Rules written here, used when the type is inline.",
       "zh-Hans": "写在这里的规则，直接写入类型时使用。",
       "zh-Hant": "寫在這裡的規則，直接寫入類型時使用。",
-      "ja": "ここに書いたルールです。種類が直接入力のときに使います。"
+      "ja": "ここに書いたルールです。種類が直接入力のときに使います。",
+      "ru": "Правила, записанные здесь; используются для типа «Записано здесь»."
     },
     "title": {
       "en": "Inline Rules",
       "zh-Hans": "直接写入的规则",
       "zh-Hant": "直接寫入的規則",
-      "ja": "直接入力のルール"
+      "ja": "直接入力のルール",
+      "ru": "Встроенные правила"
     }
   },
   "rule-providers.*.proxy": {
@@ -2352,19 +2645,22 @@
       "en": "The proxy or group used to download and update this rule set.",
       "zh-Hans": "下载和更新时经过的代理或分组。",
       "zh-Hant": "下載和更新時經過的代理或群組。",
-      "ja": "このルールセットの取得と更新に使うプロキシまたはグループです。"
+      "ja": "このルールセットの取得と更新に使うプロキシまたはグループです。",
+      "ru": "Прокси или группа для загрузки и обновления этого набора правил."
     },
     "title": {
       "en": "Proxy",
       "zh-Hans": "下载所用代理",
       "zh-Hant": "下載所用代理",
-      "ja": "プロキシ"
+      "ja": "プロキシ",
+      "ru": "Прокси"
     },
     "unset": {
       "en": "Direct",
       "zh-Hans": "直连",
       "zh-Hant": "直連",
-      "ja": "直接接続"
+      "ja": "直接接続",
+      "ru": "Напрямую"
     }
   },
   "rule-providers.*.size-limit": {
@@ -2372,19 +2668,22 @@
       "en": "The largest download allowed, in bytes; 0 means no limit.",
       "zh-Hans": "允许下载的最大字节数，0 为不限。",
       "zh-Hant": "允許下載的最大位元組數，0 為不限。",
-      "ja": "取得できる最大サイズ（バイト）です。0なら上限なしです。"
+      "ja": "取得できる最大サイズ（バイト）です。0なら上限なしです。",
+      "ru": "Максимальный размер загрузки в байтах; 0 — без ограничения."
     },
     "title": {
       "en": "Size Limit",
       "zh-Hans": "大小上限",
       "zh-Hant": "大小上限",
-      "ja": "サイズの上限"
+      "ja": "サイズの上限",
+      "ru": "Предел размера"
     },
     "unset": {
       "en": "No limit",
       "zh-Hans": "不限",
       "zh-Hant": "不限",
-      "ja": "上限なし"
+      "ja": "上限なし",
+      "ru": "Без ограничения"
     }
   },
   "rule-providers.*.type": {
@@ -2394,7 +2693,8 @@
           "en": "Link",
           "zh-Hans": "链接",
           "zh-Hant": "連結",
-          "ja": "リンク"
+          "ja": "リンク",
+          "ru": "Ссылка"
         },
         "value": "http"
       },
@@ -2403,7 +2703,8 @@
           "en": "File",
           "zh-Hans": "文件",
           "zh-Hant": "檔案",
-          "ja": "ファイル"
+          "ja": "ファイル",
+          "ru": "Файл"
         },
         "value": "file"
       },
@@ -2412,7 +2713,8 @@
           "en": "Written here",
           "zh-Hans": "直接写入",
           "zh-Hant": "直接寫入",
-          "ja": "ここに書く"
+          "ja": "ここに書く",
+          "ru": "Записано здесь"
         },
         "value": "inline"
       }
@@ -2421,13 +2723,15 @@
       "en": "Where the rules come from: a link, a file, or written inline.",
       "zh-Hans": "规则从哪里来：链接、文件还是直接写在这里。",
       "zh-Hant": "規則從哪裡來：連結、檔案還是直接寫在這裡。",
-      "ja": "ルールの出どころです。リンク、ファイル、ここへの直接入力のいずれかです。"
+      "ja": "ルールの出どころです。リンク、ファイル、ここへの直接入力のいずれかです。",
+      "ru": "Откуда берутся правила: по ссылке, из файла или записаны прямо здесь."
     },
     "title": {
       "en": "Type",
       "zh-Hans": "类型",
       "zh-Hant": "類型",
-      "ja": "種類"
+      "ja": "種類",
+      "ru": "Тип"
     }
   },
   "rule-providers.*.url": {
@@ -2436,13 +2740,15 @@
       "en": "The link to download the rules from; needed for the link type.",
       "zh-Hans": "下载规则的链接，链接类型必填。",
       "zh-Hant": "下載規則的連結，連結類型必填。",
-      "ja": "ルールを取得するリンクです。リンクの種類では必須です。"
+      "ja": "ルールを取得するリンクです。リンクの種類では必須です。",
+      "ru": "Ссылка для загрузки правил; нужна для типа «Ссылка»."
     },
     "title": {
       "en": "Link",
       "zh-Hans": "链接",
       "zh-Hant": "連結",
-      "ja": "リンク"
+      "ja": "リンク",
+      "ru": "Ссылка"
     }
   }
 }

@@ -54,8 +54,8 @@ struct ConfigurationRuleSetDetailSnapshot: Equatable {
      
     static let builtinRefusalKey = "Rule sets that come with a built-in rule scheme can’t be deleted on their own."
     static let keptRefusalKey = "This copy was kept when its rule scheme was deleted, so its rule sets can’t be deleted on their own."
-    static let linkConfirmationKey = "After deletion, this rule set comes back the next time its link updates. Profiles that reference it must choose another rule set first."
-    static let fileConfirmationKey = "Remove this collection from its source. Profiles that reference it must choose another collection first."
+    static let linkConfirmationKey = "It comes back the next time its link updates. If a profile still uses it, switch that profile to another one first."
+    static let fileConfirmationKey = "If a profile still uses it, switch that profile to another one first."
     static let usersHeaderKey = "Configurations Using It"
     static let noUsersKey = "No configuration uses it"
 
@@ -519,7 +519,7 @@ private struct CollectionRuleSetDetail: View {
         }
         .clashDeleteConfirmation(entry.source.displayLabel(locale: locale), isPresented: $deletingSource,
                                  actionTitle: .copy("Delete Source"),
-                                 message: .copy("Saved profiles keep their current content and stop following this source."),
+                                 message: .copy("Your profiles keep working but no longer update from it."),
                                  identifier: "configuration.rule-set-detail.delete-source.confirm", action: deleteSource)
     }
 

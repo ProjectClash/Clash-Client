@@ -446,9 +446,8 @@ private struct GeoResourceSection: View {
     }
 
      
-     
     private var nameSeparator: String {
-        locale.identifier.hasPrefix("zh") ? "、" : ", "
+        ConfigurationFieldCopy.Language(locale: locale).listSeparator
     }
 
     var body: some View {

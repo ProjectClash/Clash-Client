@@ -424,6 +424,8 @@ public struct ClashWidgetMainView: View {
                     .font(.headline)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                     
+                    .grayscale(model.cardTone == .connected ? 0 : 1)
                 Spacer(minLength: 0)
                  
                  
@@ -465,17 +467,11 @@ public struct ClashWidgetMainView: View {
 
     @ViewBuilder
     private var secondLine: some View {
-        switch model.phase {
-        case .connecting, .reasserting, .disconnecting:
-            Text(clash: .copy(model.statusKey))
-        case .connected, .disconnected:
-            if slots.needsSetup {
-                Text(clash: .copy(ClashWidgetMainModel.hintKey(needsSetup: true)))
-            } else if let subtitle = model.subtitle {
-                ClashRegionalFlag.label(subtitle, pointSize: 12, relativeTo: .caption)
-            } else {
-                Text(clash: .copy(model.statusKey))
-            }
+        switch model.secondLine(size: size, needsSetup: slots.needsSetup) {
+        case .status(let key), .hint(let key):
+            Text(clash: .copy(key))
+        case .subtitle(let subtitle):
+            ClashRegionalFlag.label(subtitle, pointSize: 12, relativeTo: .caption)
         }
     }
 
@@ -642,6 +638,69 @@ public struct ClashWidgetMainView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+ 
+public enum ClashWidgetSecondLine: Equatable {
+     
+    case status(String)
+     
+    case hint(String)
+     
+    case subtitle(String)
+}
+
+ 
+public enum ClashWidgetCardTone: Equatable {
+    case connected
+    case notConnected
+}
+
+extension ClashWidgetMainModel {
+    public var cardTone: ClashWidgetCardTone {
+        phase == .connected ? .connected : .notConnected
+    }
+
+    public func secondLine(size: ClashWidgetSize, needsSetup: Bool) -> ClashWidgetSecondLine {
+        switch phase {
+        case .connecting, .reasserting, .disconnecting:
+            return .status(statusKey)
+        case .connected, .disconnected:
+            if needsSetup { return .hint(Self.hintKey(needsSetup: true)) }
+             
+             
+             
+            if size == .small { return .status(statusKey) }
+            if let subtitle { return .subtitle(subtitle) }
+            return .status(statusKey)
+        }
+    }
+}
+
+ 
+public struct ClashWidgetCardBackground: View {
+    private let tone: ClashWidgetCardTone
+
+    public init(tone: ClashWidgetCardTone) {
+        self.tone = tone
+    }
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    public var body: some View {
+        ZStack {
+            if #available(iOS 17.0, macOS 14.0, *) {
+                Rectangle().fill(.fill.tertiary)
+            } else {
+                Rectangle().fill(Color.secondary.opacity(0.12))
+            }
+             
+             
+            if tone == .connected {
+                Rectangle().fill(.tint).opacity(colorScheme == .dark ? 0.35 : 0.22)
+            }
+        }
     }
 }
 

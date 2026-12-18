@@ -10,11 +10,11 @@ extension CustomOverwriteError: ClashAuthoredError {
     var displayText: ClashDisplayText {
         switch self {
         case .removedRelay(let group):
-            .format("“%@” is a relay group, which the core no longer has. Set Connect Through on its nodes instead.", [group])
+            .format("“%@” is an old-style relay and no longer works. Set a Dialer Proxy on its nodes instead.", [group])
         case .unsupportedGroupType(let group, let type):
             .format("“%@” has a type the core doesn't know: %@.", [group, type])
         case .missingMembers(let group):
-            .format("“%@” has no members. Add a node or a proxy provider, or turn on Include Everything.", [group])
+            .format("“%@” has no nodes. Add at least one.", [group])
         case .groupEmptyFallback(let group, let target):
             .format("“%@”: When Empty names the group “%@”, and it can only name a node.", [group, target])
         case .invalidExpression(let group, let field):
@@ -28,7 +28,7 @@ extension CustomOverwriteError: ClashAuthoredError {
         case .unknownEmptyFallback(let group, let target):
             .format("“%@”: When Empty names “%@”, which doesn't exist, and it can only name a node.", [group, target])
         case .duplicateGroupName(let group):
-            .format("The name “%@” is already taken. Nodes, groups and the built-in ones can't share a name.", [group])
+            .format("“%@” is already taken. Choose another name.", [group])
         }
     }
 

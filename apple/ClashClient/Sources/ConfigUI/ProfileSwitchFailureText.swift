@@ -80,7 +80,7 @@ enum ProfileSwitchFailureText {
          
         if failures.contains(where: { !$0.kind.isServersRefusal }) {
             lines.append(ClashCopy.string(
-                "Check the network and the source addresses, then try again.",
+                "Check your network and the link, then try again.",
                 locale: locale
             ))
         }
@@ -149,7 +149,7 @@ enum ProfileSwitchFailureText {
         switch kind {
         case .httpStatus(let status), .refusedLink(let status, _):
             return ClashCopy.format(
-                "The server returned HTTP %@",
+                "The link didn’t open (HTTP %@)",
                 locale: locale,
                 String(status)
             )
@@ -226,7 +226,7 @@ enum LinkAddFailureText {
                  
                  
                  
-                return ClashCopy.string("Couldn’t add this link: this device and the server couldn’t set up a secure connection.",
+                return ClashCopy.string("Couldn’t add it. Try another network, or ask your provider for a new link.",
                                         locale: locale)
             }
             return ClashCopy.string(cutHandshake(failure), locale: locale)
@@ -263,7 +263,7 @@ enum LinkAddFailureText {
              
              
              
-            return "Couldn’t add this link: the connection was cut off before the server answered; the current network may be blocking this address. Connect Clash and try again, or try another network."
+            return "Couldn’t add it. Connect Clash or try another network."
         default:
              
              
@@ -271,7 +271,7 @@ enum LinkAddFailureText {
              
              
              
-            return "Couldn’t add this link: the connection was cut off before the server answered."
+            return "Couldn’t add it because the link won’t open. Try again later, or ask your provider for a new one."
         }
     }
 
@@ -299,7 +299,7 @@ enum LinkAddFailureText {
              
              
              
-            return "The server’s answer couldn’t be read. Try again later."
+            return "The server isn’t working right now. Try again later."
         case .dns:
              
              
@@ -323,7 +323,7 @@ enum LinkAddFailureText {
         case .httpStatus(let status) where (500...599).contains(status) || status == 408 || status == 429:
             return .format("The server had a problem (HTTP %@). Try again later.", [String(status)])
         case .httpStatus(let status) where (300...499).contains(status) && status != 304:
-            return .format("The link no longer opens (HTTP %@). Check it, or ask the provider for a new one.",
+            return .format("The link no longer opens (HTTP %@). Ask your provider for a new one.",
                            [String(status)])
         default:
             return nil

@@ -260,6 +260,7 @@ struct ProfileOverrideView: View {
         customRules = saved.customRules
         proxyChain = saved.proxyChain
         legacyRelayMigrations = saved.legacyRelayMigrations
+        patchDiagnostic = nil
         draftSlot.clear()
         showsRestoredDraft = false
     }
@@ -497,7 +498,7 @@ struct ProfileOverrideView: View {
                 Button("Replace", role: .destructive) { quickFill() }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Quick Fill reads this profile's source and replaces everything you have built here. This cannot be undone.")
+                Text("This replaces everything here with what’s in the profile. You can’t undo it.")
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -592,7 +593,10 @@ struct ProfileOverrideView: View {
                     raw: target.raw,
                     options: policyOptions,
                     draftKey: ClashRuleBuilderDraft.key(scope: "Profile Override|\(profile.id)", raw: target.raw,
-                                                        index: target.rowID.flatMap(ruleRows.index(of:)), in: rules)
+                                                        index: target.rowID.flatMap(ruleRows.index(of:)), in: rules),
+                    addSeveral: target.rowID == nil ? { raws, _, _ in
+                        for rule in raws where !rules.contains(rule) { ruleRows.append(rule, to: &rules) }
+                    } : nil
                 ) { rule in
                     if let id = target.rowID {
                         ruleRows.update(id, in: &rules, to: rule)
@@ -946,6 +950,7 @@ struct ProfileOverrideView: View {
             customGroups = parsed.proxyGroups
             customRules = parsed.rules
             error = ""
+            patchDiagnostic = nil
         } catch {
             self.error = error.localizedDescription
         }
@@ -1345,6 +1350,7 @@ struct ProfileOverrideView: View {
         selectedScriptID = written.selectedScriptID
         mode = written.mode
         self.error = ""
+        patchDiagnostic = nil
         refusal = nil
         draftSlot = Self.draftSlot(for: updated, scripts: scripts, store: SourceEditDrafts.shared)
         draftSlot.record(written)
@@ -1557,13 +1563,13 @@ struct ProfileOverrideView: View {
         }
         if chainCount > 0, relayCount > 0 {
             return .format(
-                "%@ chain overrides · %@ relay migrations",
+                "Proxy chains: %@ · old-style relays: %@",
                 [String(chainCount), String(relayCount)]
             )
         }
         return chainCount > 0
             ? .format("%@ chain overrides", [String(chainCount)])
-            : .format("%@ relay migrations", [String(relayCount)])
+            : .format("Old-style relays: %@", [String(relayCount)])
     }
 
      
@@ -1939,19 +1945,19 @@ struct ProfileProxyChainEditor: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Edit the profile or rebuild the affected proxies and group before using this profile.")
+                Text("Build the chain yourself here, or use another profile.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else if isConfirmed(relay) {
-                Button("Remove Migration", role: .destructive) {
+                Button("Change Back", role: .destructive) {
                     confirmingRelayRemoval = relay
                 }
                 .accessibilityIdentifier(
                     "proxy-chain.legacy-relay.remove.\(relay.groupName)"
                 )
             } else {
-                Button("Review TCP-only Migration") {
+                Button("Convert to Proxy Chain") {
                     confirmingRelay = relay
                 }
                 .accessibilityIdentifier(
@@ -2165,7 +2171,7 @@ struct ProfileProxyChainEditor: View {
                         legacyRelayRow(relay)
                     }
                 } header: {
-                    Text("Legacy Relay Groups")
+                    Text("Old-Style Relays")
                 } footer: {
                     legacyRelayFooter
                 }
@@ -2192,7 +2198,7 @@ struct ProfileProxyChainEditor: View {
                 } header: {
                     Text("Needs Attention")
                 } footer: {
-                    Text("A profile URL update or source edit renamed/deleted these proxies. Migrate the identity or remove its override before saving.")
+                    Text("These nodes were renamed or are gone. Before saving, choose the new ones or remove these overrides.")
                 }
             }
 
@@ -2288,34 +2294,34 @@ struct ProfileProxyChainEditor: View {
          
          
         .alert(
-            "Enable TCP-only migration?",
+            "Convert to a proxy chain?",
             isPresented: Binding(
                 get: { confirmingRelay != nil },
                 set: { if !$0 { confirmingRelay = nil } }
             ),
             presenting: confirmingRelay
         ) { relay in
-            Button("Enable") { setConfirmed(relay) }
+            Button("Convert") { setConfirmed(relay) }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("UDP is not available on this chain.")
+            Text("After converting, voice calls and some games may not work.")
         }
         .alert(
-            "Remove TCP-only migration?",
+            "Change back to the old-style relay?",
             isPresented: Binding(
                 get: { confirmingRelayRemoval != nil },
                 set: { if !$0 { confirmingRelayRemoval = nil } }
             ),
             presenting: confirmingRelayRemoval
         ) { relay in
-            Button("Remove", role: .destructive) {
+            Button("Change Back", role: .destructive) {
                 legacyRelayMigrations.removeAll {
                     $0.groupName == relay.groupName
                 }
             }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("This profile will stop before connection until this legacy relay is reviewed again. The downloaded source stays unchanged.")
+            Text("To connect again, you’ll have to convert it once more.")
         }
     }
 

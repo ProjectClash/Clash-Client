@@ -62,7 +62,7 @@ enum MacSavePanel {
                  
                 guard body(destination) else {
                     Task { @MainActor in
-                        onFailure("Could not write the log to that location.")
+                        onFailure("The log wasn’t saved. Choose another place and try again.")
                     }
                     return
                 }
@@ -416,7 +416,7 @@ struct LogsContent: View {
      
      
     static func exportConfirmationLines(recording: Bool) -> [String] {
-        let always = "The log is exported exactly as written, so it can contain your servers and any credential a line mentions. Share it only with someone you would show your configuration to."
+        let always = "The log may contain your servers and passwords. Share it only with people you trust."
         return recording ? [always] : ["Logging is off, so the export won't include recent activity.", always]
     }
 
@@ -456,10 +456,10 @@ struct LogsContent: View {
             shareTarget = ShareTarget(url: url)
         } else if let feedback {
              
-            feedback.show(.error(title: ClashFeedbackCopy.couldNotSave, message: .copy("Could not prepare the log for sharing."),
+            feedback.show(.error(title: ClashFeedbackCopy.couldNotSave, message: .copy("The log isn’t ready to share. Try again."),
                                  accessibilityIdentifier: "feedback.logs.export"), operation: "logs.export")
         } else {
-            exportError = "Could not prepare the log for sharing."
+            exportError = "The log isn’t ready to share. Try again."
         }
 #endif
     }

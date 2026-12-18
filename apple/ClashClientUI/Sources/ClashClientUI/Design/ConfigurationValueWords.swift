@@ -226,7 +226,7 @@ public enum ConfigurationValueWords {
      
      
     public static func listJoined(_ items: [String], locale: Locale) -> String {
-        items.joined(separator: ConfigurationFieldCopy.Language(locale: locale) == .en ? ", " : "、")
+        items.joined(separator: ConfigurationFieldCopy.Language(locale: locale).listSeparator)
     }
 
      
@@ -313,7 +313,7 @@ public enum ConfigurationValueWords {
     public static let notApplyingTitle: ClashDisplayText = .copy("Settings That Don’t Apply")
 
     public static func notApplyingFooter(device: String) -> ClashDisplayText {
-        .format("On %@, Clash handles these itself; values written for them are not used.", [device])
+        .format("On %@, Clash takes care of these. There’s nothing to fill in.", [device])
     }
 
      

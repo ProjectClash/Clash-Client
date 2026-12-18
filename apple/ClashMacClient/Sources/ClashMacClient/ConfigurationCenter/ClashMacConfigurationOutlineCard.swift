@@ -198,7 +198,7 @@ struct ClashMacConfigurationOutlineCard: View {
         if let reach { lines.append(reach) }
         if hasOwn { lines.append(.copy("Custom rules and the override script are this configuration’s own and stay when you switch schemes.")) }
         if runsOriginal {
-            lines.append(.copy("An original configuration runs its own rules, so rule library changes do not reach it; pick a rule scheme above to use them."))
+            lines.append(.copy("This profile uses only its own rules. To use your Rule Library, choose a rule scheme above."))
         }
         return lines
     }
@@ -304,7 +304,7 @@ struct ClashMacConfigurationOutlineCard: View {
     @ViewBuilder
     private func outlineRow(_ section: ConfigurationOutlineSection, _ row: ConfigurationOutlineRow?) -> some View {
         let shown = row.map { Self.value($0, script: scriptValue) } ?? Self.valueWithoutOutline(section, script: scriptValue, customRules: customRules)
-        let label = LabeledContent { Text(clash: shown.value) } label: { Text(clash: Self.title(section)) }
+        let label = LabeledContent { Text(clash: shown.value) } label: { Text(clash: Self.title(section, form: form)) }
         let identifier = Self.identifier(section)
         switch destination(section) {
         case .page(let page)?:
@@ -362,6 +362,15 @@ struct ClashMacConfigurationOutlineCard: View {
         case .customRules: return .copy("Custom Rules")
         case .overrideScript: return .copy("Override Script")
         }
+    }
+
+     
+     
+     
+     
+     
+    static func title(_ section: ConfigurationOutlineSection, form: ConfigurationOutlineForm) -> ClashDisplayText {
+        form == .composed && section == .proxyProviders ? .copy("Node Sources (Configuration Chapter)") : title(section)
     }
 
     static func valueWithoutOutline(_ section: ConfigurationOutlineSection, script: ClashDisplayText,

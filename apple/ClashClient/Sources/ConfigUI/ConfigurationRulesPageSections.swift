@@ -12,6 +12,7 @@ import SwiftUI
  
  
  
+ 
 
  
  
@@ -440,6 +441,7 @@ struct ConfigurationRulesPageContextHost<Content: View>: View {
          
          
          
+         
         guard drawsSections else {
             return RulesOverviewPageParts(inPlaceEditing: inPlaceEditing, omittedRules: context.omittedRules)
         }
@@ -617,15 +619,16 @@ struct ConfigurationRulesPageSections: View {
         let context = context, session = session, libraryChanged = libraryChanged
         return ClashNativeNavigationLink {
              
+             
+             
             ConfigurationSchemePickerPage(state: context.state, session: session,
                                           setUsesOriginal: { enabled in
                                               try await model.setUsesOriginalConfiguration(profileID, enabled: enabled)
                                           },
                                           libraryChanged: context.noting(libraryChanged))
+                .equatable()
                  
                 .environment(\.clashProductModalDismiss, nil)
-                 
-                .configurationPushedAlertHost(session)
         } label: {
             ConfigurationRowLabel(title: .copy("Rule Scheme"), value: scheme)
         }
@@ -742,6 +745,7 @@ struct ConfigurationCustomRuleAddForm: View {
             if let options {
                 RuleBuilderAdapter(raw: "", options: options, pageTitle: "Add Rule",
                                    saveDetails: { raw, enabled, comment in add(raw, enabled: enabled, comment: comment) },
+                                   addSeveral: { raws, enabled, comment in add(raws, enabled: enabled, comment: comment) },
                                    save: { add($0, enabled: true, comment: "") })
             } else {
                 ProgressView()
@@ -761,12 +765,20 @@ struct ConfigurationCustomRuleAddForm: View {
     }
 
     private func add(_ raw: String, enabled: Bool, comment: String) {
-        let rule = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !rule.isEmpty, let latest = model.profiles.first(where: { $0.id == profileID }) else { return }
+        add([raw], enabled: enabled, comment: comment)
+    }
+
+     
+     
+    private func add(_ raws: [String], enabled: Bool, comment: String) {
+        let rules = raws.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        guard !rules.isEmpty, let latest = model.profiles.first(where: { $0.id == profileID }) else { return }
         var draft = ProfileRulesDraft(profile: latest)
-        draft.rules.append(rule)
-        if !enabled { draft.disabledRules.insert(rule) }
-        if !comment.isEmpty { draft.comments[rule] = comment }
+        for rule in rules {
+            draft.rules.append(rule)
+            if !enabled { draft.disabledRules.insert(rule) }
+            if !comment.isEmpty { draft.comments[rule] = comment }
+        }
         do {
             try model.updateRules(draft)
         } catch {

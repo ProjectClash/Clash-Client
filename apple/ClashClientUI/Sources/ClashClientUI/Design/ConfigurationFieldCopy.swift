@@ -19,16 +19,24 @@ public struct ConfigurationFieldCopy: Sendable {
      
     public enum Language: String, CaseIterable, Sendable {
         case en
-        case ja = "ja"
         case zhHans = "zh-Hans"
         case zhHant = "zh-Hant"
+         
+         
+        case ja
+        case ru
 
+         
          
          
          
         public init(locale: Locale) {
             let parts = locale.identifier.replacingOccurrences(of: "_", with: "-").split(separator: "-").map(String.init)
-            if parts.first?.lowercased() == "ja" { self = .ja; return }
+            switch parts.first?.lowercased() {
+            case "ja": self = .ja; return
+            case "ru": self = .ru; return
+            default: break
+            }
             guard parts.first?.lowercased() == "zh" else { self = .en; return }
             let rest = Set(parts.dropFirst().map { $0.lowercased() })
             if rest.contains("hant") || (!rest.contains("hans") && !rest.isDisjoint(with: ["tw", "hk", "mo"])) {
@@ -42,6 +50,34 @@ public struct ConfigurationFieldCopy: Sendable {
          
         public static var app: Language {
             Language(locale: Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en"))
+        }
+
+         
+         
+        public var listSeparator: String {
+            switch self {
+            case .zhHans, .zhHant, .ja: "\u{3001}"
+            case .en, .ru: ", "
+            }
+        }
+
+         
+         
+        public var sentenceGap: String {
+            switch self {
+            case .zhHans, .zhHant, .ja: ""
+            case .en, .ru: " "
+            }
+        }
+
+         
+         
+        public var nameQuotes: (open: Character, close: Character) {
+            switch self {
+            case .zhHans, .zhHant, .ja: ("\u{300C}", "\u{300D}")
+            case .ru: ("\u{AB}", "\u{BB}")
+            case .en: ("\u{201C}", "\u{201D}")
+            }
         }
 
          

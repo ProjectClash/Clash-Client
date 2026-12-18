@@ -71,7 +71,7 @@ public struct ClashMacSchemePickerPage: View {
 
      
     static let title = "Rule Schemes of “%@”"
-    static let changeNote = "Takes effect at once; custom rules and the override script are kept."
+    static let changeNote = "Takes effect right away. Your custom rules and script stay."
     static let addNote = "Added schemes are used for “%@” right away."
 
     let configurationName: String

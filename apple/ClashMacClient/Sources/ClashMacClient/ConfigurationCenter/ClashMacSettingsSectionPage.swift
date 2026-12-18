@@ -1010,7 +1010,7 @@ struct ClashMacSettingsSectionPage: View {
         (.copy("Share on the Local Network"), ["allow-lan", "bind-address", "port", "socks-port", "mixed-port", "redir-port",
                                                "tproxy-port", "authentication", "skip-auth-prefixes", "lan-allowed-ips",
                                                "lan-disallowed-ips", "inbound-tfo", "inbound-mptcp"]),
-        (.copy("Process Lookup"), ["find-process-mode"]),
+        (.copy("Rules for Apps"), ["find-process-mode"]),
     ]
 
     static func groups(_ rows: [ClashMacSectionRow], section: ConfigurationOutlineSection,
@@ -1520,8 +1520,8 @@ struct ClashMacObjectListPage: View {
      
     static func emptySentence(_ listPath: [String]) -> ClashDisplayText {
         switch listPath.joined(separator: ".") {
-        case "listeners": .copy("No listeners yet. A listener opens a port that other apps or devices connect through.")
-        case "tunnels": .copy("No tunnels yet. A tunnel forwards a port on this device to an address, through a proxy.")
+        case "listeners": .copy("No listeners yet. Add one so other apps or devices can connect through Clash.")
+        case "tunnels": .copy("No tunnels yet. Add one to reach an address through a proxy from a port on this device.")
         default: .copy("Nothing added yet.")
         }
     }
@@ -1531,7 +1531,7 @@ struct ClashMacObjectListPage: View {
      
     static func listFooter(_ listPath: [String]) -> ClashDisplayText? {
         guard listPath == ["listeners"] else { return nil }
-        return .copy("Extra ports, each with its own protocol, account and route. The proxy ports this device and the LAN use by default are in LAN Proxy Share.")
+        return .copy("Extra ports for other apps or devices. The usual port for this device and your local network is in LAN Proxy Share.")
     }
 
      

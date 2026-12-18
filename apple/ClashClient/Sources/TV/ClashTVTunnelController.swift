@@ -182,6 +182,14 @@ final class ClashTVTunnelController: ObservableObject {
     private var askedGlobal: (revision: UInt64, generation: ClashTVIPCGeneration, profile: ClashTVSubscription.ID?)?
      
      
+     
+     
+    private(set) var globalWaiting: GlobalQuestionTicket?
+     
+     
+    private var pickRevision: UInt64 = 0
+     
+     
     private var modeSendsInFlight = 0
     private var activeObservationGeneration: UInt64?
     private var ruleProbePointer: ActiveConfigurationPointer?
@@ -205,6 +213,8 @@ final class ClashTVTunnelController: ObservableObject {
         memberPages = [:]
         memberRevision = nil
         lastSummary = nil
+         
+        globalWaiting = nil
         ipcGeneration = ClashTVIPCGeneration(active: active)
     }
 
@@ -1322,6 +1332,7 @@ final class ClashTVTunnelController: ObservableObject {
         modeRequestRevision &+= 1
         let revision = modeRequestRevision
         askedGlobal = nil
+        globalWaiting = nil
         guard mode == .global, state.isConnected else {
             await setMode(mode)
             return .switched
@@ -1334,46 +1345,51 @@ final class ClashTVTunnelController: ObservableObject {
             return .unchanged
         }
         state.beginOperation()
+        return await switchToGlobal(for: revision)
+    }
+
+     
+     
+     
+    private func switchToGlobal(for revision: UInt64, pick: UInt64? = nil) async -> ModeRequestOutcome {
+        func isNewest() -> Bool { revision == modeRequestRevision && (pick == nil || pick == pickRevision) }
         let generation = ipcGeneration
         var step = ClashTunnelOutboundMode.GlobalSwitchStep.notKnown
-        do {
-            let reply = try await send(["cmd": "proxiesSummary"], expectedGeneration: generation)
-             
-             
-             
-             
-             
-            step = await ClashTunnelOutboundMode.readGlobalStep(
-                summaryJSON: String(decoding: reply, as: UTF8.self),
-                members: { [self] group in
-                    (try? await send(["cmd": "groupMembers", "group": group, "offset": 0,
-                                      "limit": ClashTunnelOutboundMode.membersRead],
-                                     expectedGeneration: generation)).map { String(decoding: $0, as: UTF8.self) }
-                },
-                isCurrent: { [self] in generation.isValid && revision == modeRequestRevision }
-            ) ?? .notKnown
-        } catch {
-            ClashLogStore.shared.append("tv setMode global  check=unread reason=\(error.localizedDescription)", stream: .app, level: .warning)
-        }
-         
-        guard revision == modeRequestRevision else { return .superseded }
          
          
          
-        guard generation.isValid else {
-            ClashLogStore.shared.append("tv setMode global  check=unconfirmed reason=tunnel changed", stream: .app, level: .warning)
-            state.post(ClashTVFeedback.globalNotConfirmed, for: .mode)
-            return .notConfirmed
+        for _ in 0..<Self.globalReadAttempts {
+            let control = controlRevision
+            let read = await readGlobal(over: generation) { isNewest() && control == controlRevision }
+             
+            guard isNewest() else { return .superseded }
+             
+             
+             
+            guard generation.isValid else {
+                ClashLogStore.shared.append("tv setMode global  check=unconfirmed reason=tunnel changed", stream: .app, level: .warning)
+                state.post(ClashTVFeedback.globalNotConfirmed, for: .mode)
+                return .notConfirmed
+            }
+            if control == controlRevision {
+                step = read
+                break
+            }
         }
         switch step {
         case .switchNow:
+            globalWaiting = nil
             await setMode(.global)
             return .switched
         case .ask(let exit):
+             
+             
+            globalWaiting = nil
             ClashLogStore.shared.append("tv setMode global  check=\(exit.rawValue) asked", stream: .app, level: .info)
             askedGlobal = (revision, generation, currentProfileID)
             return .ask(exit)
         case .refuse(let key):
+            globalWaiting = nil
             ClashLogStore.shared.append("tv setMode global  check=refused reason=\(key)", stream: .app, level: .info)
             state.post(ClashTVFeedback.globalRefused(key), for: .mode)
             return .refused(key)
@@ -1381,6 +1397,32 @@ final class ClashTVTunnelController: ObservableObject {
             ClashLogStore.shared.append("tv setMode global  check=unconfirmed", stream: .app, level: .warning)
             state.post(ClashTVFeedback.globalNotConfirmed, for: .mode)
             return .notConfirmed
+        }
+    }
+
+    static let globalReadAttempts = 3
+
+     
+     
+     
+     
+     
+    private func readGlobal(over generation: ClashTVIPCGeneration,
+                            while isCurrent: () -> Bool) async -> ClashTunnelOutboundMode.GlobalSwitchStep {
+        do {
+            let reply = try await send(["cmd": "proxiesSummary"], expectedGeneration: generation)
+            return await ClashTunnelOutboundMode.readGlobalStep(
+                summaryJSON: String(decoding: reply, as: UTF8.self),
+                members: { [self] group in
+                    (try? await send(["cmd": "groupMembers", "group": group, "offset": 0,
+                                      "limit": ClashTunnelOutboundMode.membersRead],
+                                     expectedGeneration: generation)).map { String(decoding: $0, as: UTF8.self) }
+                },
+                isCurrent: { generation.isValid && isCurrent() }
+            ) ?? .notKnown
+        } catch {
+            ClashLogStore.shared.append("tv setMode global  check=unread reason=\(error.localizedDescription)", stream: .app, level: .warning)
+            return .notKnown
         }
     }
 
@@ -1410,8 +1452,7 @@ final class ClashTVTunnelController: ObservableObject {
             ClashLogStore.shared.append("tv setMode global  anyway=no-question", stream: .app, level: .info)
             return false
         }
-        guard asked.revision == modeRequestRevision, asked.generation.isValid,
-              asked.generation === ipcGeneration, asked.profile == currentProfileID else {
+        guard stands(asked) else {
             ClashLogStore.shared.append("tv setMode global  anyway=stale", stream: .app, level: .info)
             state.post(ClashTVFeedback.globalNotConfirmed, for: .mode)
             return false
@@ -1422,7 +1463,42 @@ final class ClashTVTunnelController: ObservableObject {
 
      
      
+    private func stands(_ asked: GlobalQuestionTicket) -> Bool {
+        asked.revision == modeRequestRevision && asked.generation.isValid
+            && asked.generation === ipcGeneration && asked.profile == currentProfileID
+    }
+
+     
+     
     func dropGlobalQuestion() { askedGlobal = nil }
+
+     
+     
+     
+    func waitForGlobalPick(_ ticket: GlobalQuestionTicket?) {
+        globalWaiting = ticket.flatMap { stands($0) ? $0 : nil }
+    }
+
+     
+    func stopWaitingForGlobalPick() { globalWaiting = nil }
+
+     
+     
+     
+     
+     
+    private func globalFollows(_ pick: UInt64, for waiting: GlobalQuestionTicket?, over generation: ClashTVIPCGeneration,
+                               ask: ((ClashTunnelOutboundMode.GlobalExit) -> Void)?) async -> Bool {
+        if let waiting, stands(waiting), pick == pickRevision {
+            if state.outboundMode == .global, state.observations.mode.hasValue, modeSendsInFlight == 0 {
+                 
+                globalWaiting = nil
+            } else if case .ask(let exit) = await switchToGlobal(for: waiting.revision, pick: pick) {
+                ask?(exit)
+            }
+        }
+        return generation.isValid && pick == pickRevision
+    }
 
      
      
@@ -1513,7 +1589,13 @@ final class ClashTVTunnelController: ObservableObject {
         return held
     }
 
-    func pin(member: String, group: String) async {
+     
+     
+     
+    func pin(member: String, group: String, forGlobal waiting: GlobalQuestionTicket? = nil,
+             ask: ((ClashTunnelOutboundMode.GlobalExit) -> Void)? = nil) async {
+        pickRevision &+= 1
+        let pick = pickRevision
         state.beginOperation()
         guard state.isConnected else {
              
@@ -1540,8 +1622,14 @@ final class ClashTVTunnelController: ObservableObject {
             if Self.isOK(reply), let profile {
                 updatePickRecord { $0.record(member, in: group, profile: profile, pending: false) }
             }
-            guard generation.isValid, revision == controlRevision else { return }
-            guard Self.isOK(reply) else { throw Self.replyError(reply) }
+            if waiting != nil, Self.isOK(reply) {
+                 
+                 
+                guard await globalFollows(pick, for: waiting, over: generation, ask: ask) else { return }
+            } else {
+                guard generation.isValid, revision == controlRevision else { return }
+                guard Self.isOK(reply) else { throw Self.replyError(reply) }
+            }
              
             if presentation.active && presentationEpoch == epoch {
                 await refreshProxyDelays(forceDocument: true)
@@ -1555,6 +1643,7 @@ final class ClashTVTunnelController: ObservableObject {
                                           landed: { $0["now"] as? String == member || $0["fixed"] as? String == member }) {
                 ClashLogStore.shared.append(#"tv pin outcome  reply lost, read-back shows the member in use"#, stream: .app)
                 if let profile { updatePickRecord { $0.record(member, in: group, profile: profile, pending: false) } }
+                guard await globalFollows(pick, for: waiting, over: generation, ask: ask) else { return }
                 if presentation.active && presentationEpoch == epoch {
                     await refreshProxyDelays(forceDocument: true)
                 }

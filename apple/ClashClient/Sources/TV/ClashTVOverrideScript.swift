@@ -13,7 +13,7 @@ enum ClashTVOverrideScript {
      
     struct TooLarge: LocalizedError, Equatable {
         var errorDescription: String? {
-            String(localized: "This configuration is too large to run an override script.")
+            String(localized: "This profile is too large to use a script.")
         }
     }
 

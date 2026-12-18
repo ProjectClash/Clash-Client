@@ -32,7 +32,7 @@ enum ProxyCredentialVault {
         var errorDescription: String? {
             switch self {
             case .invalidConfiguration:
-                return "The proxy credential configuration is invalid."
+                return "A saved password can’t be read. Enter it again."
             case let .missingCredential(proxy, field):
                 return "Credential \(field) for proxy '\(proxy)' is missing. Re-enter it in Credentials."
             case let .missingProxyIdentity(proxy):
@@ -866,9 +866,9 @@ enum ProviderDefinitionCredentialVault {
         var errorDescription: String? {
             switch self {
             case .invalidConfiguration:
-                return "Provider credentials could not be separated from this definition."
+                return "The password wasn’t saved. Try again."
             case .missingCredential:
-                return "A saved provider credential is unavailable. Re-enter it before saving or connecting."
+                return "A saved password can’t be read. Enter it again."
             }
         }
     }

@@ -15,6 +15,16 @@ import Foundation
  
 enum TopLevelYAMLSections {
      
+     
+     
+     
+     
+     
+    static func lines<Text: StringProtocol>(of text: Text, maxSplits: Int = .max) -> [Text.SubSequence] {
+        text.split(maxSplits: maxSplits, omittingEmptySubsequences: false, whereSeparator: { $0 == "\n" || $0 == "\r\n" })
+    }
+
+     
     struct Cut {
          
         let rest: String

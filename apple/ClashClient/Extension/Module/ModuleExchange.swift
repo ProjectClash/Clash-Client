@@ -474,6 +474,10 @@ final class ModuleExchange {
      
      
      
+    var speaksHTTP2: Bool { false }
+     
+    var askedOn: Bool { served > 0 || current != nil }
+
     func closeIfIdle(idleFor: TimeInterval) -> ModuleIdleClose? {
         dispatchPrecondition(condition: .onQueue(services.queue))
         guard !ended, relay == nil else { return nil }
@@ -856,7 +860,7 @@ final class ModuleExchange {
      
      
      
-    private func callScript(_ match: ModuleScriptMatch, label: String,
+    private func callScript(_ match: ModuleScriptMatch, label: String, url: String, bodyBytes: Int64,
                             run: (@escaping (ModuleScriptOutcome) -> Void) -> Void,
                             cancelRun: @escaping () -> Void,
                             then handle: @escaping (ModuleScriptOutcome) -> Void) {
@@ -867,7 +871,7 @@ final class ModuleExchange {
             self.call = nil
             switch answer {
             case .answered(let outcome):
-                self.count(outcome, label: label, match: match)
+                self.count(outcome, label: label, match: match, url: url, bodyBytes: bodyBytes)
                 handle(outcome)
             case .noAnswer(let within):
                 self.services.metrics.update { $0.scriptsTimedOutTotal += 1 }
@@ -877,10 +881,18 @@ final class ModuleExchange {
         }
     }
 
-    private func count(_ outcome: ModuleScriptOutcome, label: String, match: ModuleScriptMatch) {
+    private func count(_ outcome: ModuleScriptOutcome, label: String, match: ModuleScriptMatch, url: String, bodyBytes: Int64) {
         let origin = match.origin
         let what: String
         switch outcome {
+        case .lowMemory(let needed):
+             
+             
+             
+            services.metrics.update { $0.scriptsSkippedTotal += 1 }
+            services.metrics.noteMemorySkipped(module: origin.moduleName, url: url, bytes: bodyBytes, at: services.now())
+            return say(String(format: #"%@: not run: memory is short; it would take about %.1f MiB (%@)"#,
+                              label, Double(needed) / 1_048_576, origin.description))
         case .unavailable(let why):
             services.metrics.update { $0.scriptsSkippedTotal += 1 }
              
@@ -1073,7 +1085,10 @@ final class ModuleExchange {
                                                body: match.script.requiresBody ? body : nil)
             let scripts = services.scripts
             let label = "script \(match.script.name) request \(plan.urls.primary)"
-            callScript(match, label: label, run: { done in scripts.run(match, request: request, completion: done) },
+             
+             
+            callScript(match, label: label, url: plan.urls.primary, bodyBytes: 0,
+                       run: { done in scripts.run(match, request: request, completion: done) },
                        cancelRun: { scripts.cancel(request.id) }) { [self] outcome in
                 switch outcome {
                 case .request(let changed):
@@ -1113,7 +1128,7 @@ final class ModuleExchange {
                     completion(head, body, route, plan, local)
                 case .drop:
                     close()
-                case .unchanged, .aborted, .timedOut, .unavailable:
+                case .unchanged, .aborted, .timedOut, .unavailable, .lowMemory:
                     completion(head, body, route, plan, nil)
                 }
             }
@@ -1559,7 +1574,7 @@ final class ModuleExchange {
                     out.headers.remove("Content-Length")
                 }
                 guard let bytes = serialized(out) else { return held.release() }
-                send(ModuleWire.join(bytes, carries ? final : Data())) { [self] in
+                send(bytes, carries ? final : Data()) { [self] in
                     held.release()
                     finished(keepAlive: keepAlive, reusable: reusable)
                 }
@@ -1619,7 +1634,8 @@ final class ModuleExchange {
             let response = ModuleScriptResponse(status: head.status, headers: head.headers, body: match.script.requiresBody ? body : nil)
             let scripts = services.scripts
             let label = "script \(match.script.name) response \(plan.urls.primary)"
-            callScript(match, label: label, run: { done in scripts.run(match, request: request, response: response, completion: done) },
+            callScript(match, label: label, url: plan.urls.primary, bodyBytes: Int64(body?.count ?? 0),
+                       run: { done in scripts.run(match, request: request, response: response, completion: done) },
                        cancelRun: { scripts.cancel(request.id) }) { [self] outcome in
                 switch outcome {
                 case .response(let changed) where changed.status == 101:
@@ -1639,7 +1655,7 @@ final class ModuleExchange {
                     completion(out, body == nil || framing == .none ? nil : changed.body)
                 case .drop:
                     close()
-                case .unchanged, .request, .aborted, .timedOut, .unavailable:
+                case .unchanged, .request, .aborted, .timedOut, .unavailable, .lowMemory:
                     completion(head, nil)
                 }
             }
@@ -1813,6 +1829,16 @@ final class ModuleExchange {
 
     private func send(_ data: Data, then next: @escaping () -> Void) {
         sendInPieces(data, to: client.stream, .app) { [self] ok in ok ? next() : close() }
+    }
+
+     
+     
+     
+    private func send(_ head: Data, _ body: Data, then next: @escaping () -> Void) {
+        send(head) { [self] in
+            guard !body.isEmpty else { return next() }
+            send(body, then: next)
+        }
     }
 
      

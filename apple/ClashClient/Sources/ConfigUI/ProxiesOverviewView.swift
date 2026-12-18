@@ -39,6 +39,13 @@ struct ProxiesRuntimeFacts {
      
     var isAuthoritative = false
 
+     
+     
+     
+    var offlineConfiguration: String?
+     
+    var offlineTesting: Set<String> = []
+
     static let none = ProxiesRuntimeFacts()
 
      
@@ -178,6 +185,9 @@ struct ProxiesOverviewAdapter: View {
      
     private let editMember: ((String) -> Void)?
     private let inspectMember: ((String) -> Void)?
+     
+     
+    private let signIn: ((String) -> Void)?
      
      
     private let nodeScripts: [ClashProxyNodeScript]
@@ -444,6 +454,7 @@ struct ProxiesOverviewAdapter: View {
         testMember: ((String, String?) -> Void)? = nil,
         editMember: ((String) -> Void)? = nil,
         inspectMember: ((String) -> Void)? = nil,
+        signIn: ((String) -> Void)? = nil,
         nodeScripts: [ClashProxyNodeScript] = [],
         runNodeScript: ((String, String) -> Void)? = nil,
         initiallyExpandedGroup: String? = nil,
@@ -503,6 +514,7 @@ struct ProxiesOverviewAdapter: View {
         self.testMember = testMember
         self.editMember = editMember
         self.inspectMember = inspectMember
+        self.signIn = signIn
         self.nodeScripts = nodeScripts
         self.runNodeScript = runNodeScript
         self.initiallyExpandedGroup = initiallyExpandedGroup
@@ -643,8 +655,11 @@ struct ProxiesOverviewAdapter: View {
              
              
              
+             
+             
+             
             .onChange(of: idlePulseFacts) { facts in
-                guard !isTestingLatency || !facts.isConnected else { return }
+                guard !isTestingLatency || !facts.isConnected, facts.offlineTesting.isEmpty else { return }
                 pulseHub.replaceIdle(pulse(facts, isTesting: false))
             }
             .onReceive(
@@ -668,6 +683,9 @@ struct ProxiesOverviewAdapter: View {
             ) { batch in
                  
                  
+                if let pressed = batch.offlineProfileID, pressed != effectiveRuntime.offlineConfiguration { return }
+                 
+                 
                 pulseHub.send(ClashLatencyPulse(
                     results: batch.results.reduce(into: [:]) { states, entry in
                          
@@ -675,7 +693,7 @@ struct ProxiesOverviewAdapter: View {
                         let name = entry.key.split(separator: "\u{1F}", maxSplits: 1).last.map(String.init) ?? entry.key
                         states[entry.key] = ProxiesLatencyMapping.state(
                             delay: entry.value,
-                            category: effectiveRuntime.failureReasons[name] ?? ""
+                            category: batch.reasons[name] ?? effectiveRuntime.failureReasons[name] ?? ""
                         )
                     },
                     testing: batch.testing,
@@ -738,6 +756,7 @@ struct ProxiesOverviewAdapter: View {
         let groupTerminals: [String: String]
         let groupTerminalKeys: [String: String]
         let isConnected: Bool
+        var offlineTesting: Set<String> = []
     }
 
     private var idlePulseFacts: IdlePulseFacts {
@@ -765,7 +784,8 @@ struct ProxiesOverviewAdapter: View {
                 ? NodeInventory.groupTerminalKeys(
                     groups: runtime.catalog, defaultURL: runtime.defaultDelayTestURL)
                 : [:],
-            isConnected: isConnected
+            isConnected: isConnected,
+            offlineTesting: isConnected ? [] : runtime.offlineTesting
         )
     }
 
@@ -1153,13 +1173,15 @@ struct ProxiesOverviewAdapter: View {
                 catalogState: isConnected
                     ? nil
                     : sourceModel.catalogRefusal.map {
-                        .failed(message: ClashCopy.format(
-                            "The core cannot read this configuration: %@. Connecting will get the same answer.",
-                            locale: locale, $0))
+                         
+                         
+                        .failed(message: ClashCopy.string(
+                            "This profile can’t be used. Try another one.",
+                            locale: locale) + "\n" + $0)
                     }
                     ?? (sourceModel.catalogUnavailable
                         ? .failed(message: ClashCopy.string(
-                            "The groups cannot be read right now; they appear once you connect.",
+                            "You’ll see them once you connect.",
                             locale: locale))
                         : nil),
                 canRefreshCatalog: refreshCatalog != nil,
@@ -1177,7 +1199,10 @@ struct ProxiesOverviewAdapter: View {
                  
                 nodeScripts: runNodeScript == nil ? [] : nodeScripts,
                 configurationPage: shownConfigurationPage,
-                membersOnTop: setMemberOnTop == nil ? nil : membersOnTop
+                membersOnTop: setMemberOnTop == nil ? nil : membersOnTop,
+                 
+                 
+                offlineConfiguration: effectiveRuntime.offlineConfiguration
             ),
             capabilities: AppleClientCapabilities([
                 .proxies: .available,
@@ -1287,6 +1312,8 @@ struct ProxiesOverviewAdapter: View {
                 editMember?(name)
             case .inspectMember(let name):
                 inspectMember?(name)
+            case .signIn(let node):
+                signIn?(node)
             case .runNodeScript(let id, let node):
                 runNodeScript?(id, node)
             case .unpin(let group):

@@ -137,9 +137,9 @@ struct ClashOOMEvidence: Decodable, Equatable {
              
              
              
-            return "Clash may have been stopped by iOS for lack of memory while applying a change"
+            return "iOS may have stopped Clash because memory ran out"
         }
-        return "Critical memory pressure was recorded before the previous Extension ended; iOS may have terminated it."
+        return "iOS may have stopped Clash because memory ran out"
     }
 
      

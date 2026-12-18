@@ -28,6 +28,7 @@ public enum ClashHomeCard:
     case routing
     case proxies
     case rules
+    case modules
     case traffic
     case externalIP
     case lanIP
@@ -39,6 +40,7 @@ public enum ClashHomeCard:
         case .routing: "Outbound Mode"
         case .proxies: "Proxies"
         case .rules: "Rules"
+        case .modules: "Modules"
         case .traffic: "Traffic"
         case .externalIP: "External IP"
         case .lanIP: "LAN IP"
@@ -50,6 +52,7 @@ public enum ClashHomeCard:
         case .routing: .arrowTriangleBranch
         case .proxies: .serverRack
         case .rules: .ruleDomain
+        case .modules: .shieldLefthalfFilled
         case .traffic: .waveformPathEcg
         case .externalIP: .globe
         case .lanIP: .point3ConnectedTrianglepathDotted
@@ -58,14 +61,17 @@ public enum ClashHomeCard:
 }
 
 public enum ClashHomeCatalog {
+     
+     
+     
     public static let defaultCards: [ClashHomeCard] = [
-        .routing, .proxies, .rules, .traffic,
+        .routing, .proxies, .rules, .modules, .traffic, .externalIP,
     ]
     public static let requiredCards: [ClashHomeCard] = [
         .routing, .proxies, .rules,
     ]
     public static let optionalCards: [ClashHomeCard] = [
-        .traffic, .externalIP, .lanIP,
+        .modules, .traffic, .externalIP, .lanIP,
     ]
 
      

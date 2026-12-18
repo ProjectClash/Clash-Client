@@ -178,7 +178,7 @@ final class GeodataManager {
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             for marker in ["<!DOCTYPE", "<html", "<?xml", "{", "["]
             where trimmed.lowercased().hasPrefix(marker.lowercased()) {
-                return "the server returned a document, not a database"
+                return "this link doesn’t have the right file"
             }
         }
          
@@ -188,7 +188,7 @@ final class GeodataManager {
          
         if kind == "asn", data.count > 4096,
            data.range(of: Self.maxMindMetadataMarker) == nil {
-            return "the file is not a MaxMind database"
+            return "this link doesn’t have the right file"
         }
         return nil
     }

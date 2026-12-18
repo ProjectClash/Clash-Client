@@ -4,12 +4,16 @@ import SwiftUI
 enum AppLanguage: String, CaseIterable, Identifiable {
     case system
     case english
-    case japanese
     case simplifiedChinese
      
      
      
     case traditionalChinese
+     
+     
+     
+    case japanese
+    case russian
 
     var id: String { rawValue }
 
@@ -17,9 +21,10 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         switch self {
         case .system: return "System Default"
         case .english: return "English"
-        case .japanese: return "Japanese"
         case .simplifiedChinese: return "Simplified Chinese"
         case .traditionalChinese: return "Traditional Chinese"
+        case .japanese: return "Japanese"
+        case .russian: return "Russian"
         }
     }
 
@@ -40,12 +45,14 @@ enum AppLanguage: String, CaseIterable, Identifiable {
             return Locale(identifier: Locale.preferredLanguages.first ?? "en")
         case .english:
             return Locale(identifier: "en")
-        case .japanese:
-            return Locale(identifier: "ja")
         case .simplifiedChinese:
             return Locale(identifier: "zh-Hans")
         case .traditionalChinese:
             return Locale(identifier: "zh-Hant")
+        case .japanese:
+            return Locale(identifier: "ja")
+        case .russian:
+            return Locale(identifier: "ru")
         }
     }
 }
@@ -140,12 +147,14 @@ enum AppPreferences {
             standard.removeObject(forKey: bundleLanguageKey)
         case .english:
             standard.set(["en"], forKey: bundleLanguageKey)
-        case .japanese:
-            standard.set(["ja"], forKey: bundleLanguageKey)
         case .simplifiedChinese:
             standard.set(["zh-Hans"], forKey: bundleLanguageKey)
         case .traditionalChinese:
             standard.set(["zh-Hant"], forKey: bundleLanguageKey)
+        case .japanese:
+            standard.set(["ja"], forKey: bundleLanguageKey)
+        case .russian:
+            standard.set(["ru"], forKey: bundleLanguageKey)
         }
     }
 

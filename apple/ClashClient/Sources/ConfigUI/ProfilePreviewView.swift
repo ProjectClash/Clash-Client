@@ -23,13 +23,13 @@ struct ProfilePreviewView: View {
             VStack(spacing: ClashTheme.Spacing.standard) {
                 Group {
                     if isLoading {
-                        ProgressView("Preparing local configuration")
+                        ProgressView("Opening Profile")
                             .foregroundStyle(.secondary)
                             .accessibilityIdentifier("profile-preview.loading")
                     } else if let failure {
                         ScrollView {
                             VStack(alignment: .leading, spacing: ClashTheme.Spacing.standard) {
-                                Text("Unable to Read Runtime Configuration").font(.headline)
+                                Text("Can’t Read the Profile in Use").font(.headline)
                                 Text(verbatim: failure).foregroundStyle(.secondary)
                                     .textSelection(.enabled)
                             }
@@ -48,7 +48,7 @@ struct ProfilePreviewView: View {
                     } else {
                         ClashEmptyState(
                             title: "Nothing to Show",
-                            message: "This profile has no configuration document yet.",
+                            message: "There’s nothing in this profile yet.",
                             symbol: .docTextMagnifyingglass)
                     }
                 }
@@ -62,7 +62,7 @@ struct ProfilePreviewView: View {
                     ClashSheetCloseButton { dismiss() }
                 }
             }
-            .clashProductModalRoot(title: "Runtime Configuration")
+            .clashProductModalRoot(title: "Profile in Use")
             .task {
                 do {
                     let loaded = try await loader()
@@ -95,11 +95,11 @@ struct ProfilePreviewView: View {
 }
 
 private enum FinalConfigurationPreviewKind: String, CaseIterable, Identifiable {
-    case source = "Profile URL Source"
+    case source = "As Added"
      
      
      
-    case effective = "preview.kind.runtime"
+    case effective = "In Effect"
 
     var id: String { rawValue }
 }
@@ -172,7 +172,7 @@ struct ProfileFinalConfigurationView: View {
     private var previewLabel: some View {
         disclosureLabel(
             title: previewKind == .source
-                ? "View Captured Source"
+                ? "View What You Added"
                 : "View Runtime Configuration",
             detail: selectedText == nil ? "Not available yet" : "Read-only",
             symbol: .docText,
@@ -202,24 +202,24 @@ struct ProfileFinalConfigurationView: View {
 
 #if os(macOS)
     private let footerCopy =
-        "The captured source is what you pasted. Runtime is the config macOS actually runs — overrides applied, with your own credentials shown. For a profile that is already running, it is the revision that was activated: later edits appear here once you activate it again."
-    private let fixedTitle = "Fixed by macOS"
+        "As Added is what you put in. In Effect is what’s actually used. Both contain your passwords. Changes appear after you reconnect."
+    private let fixedTitle = "Can’t Be Changed on Mac"
     private let unsupportedTitle = "Not Used on macOS"
-    private let adaptedTitle = "Prepared for macOS"
+    private let adaptedTitle = "Adjusted for Mac"
     private let adaptedEmptyDetail =
-        "The stored source and effective comparison does not contain a known macOS rewrite."
-    private let unsupportedEmptyTitle = "No Desktop or Inbound Fields"
-    private let adaptedEmptyTitle = "No Known macOS Rewrite"
+        "It works here just as it is."
+    private let unsupportedEmptyTitle = "Nothing Skipped"
+    private let adaptedEmptyTitle = "Nothing Adjusted"
 #else
     private let footerCopy =
-        "The captured source is what you pasted. Runtime is the config iOS actually runs — overrides applied and desktop-only surfaces removed — with your own credentials shown. For a profile that is already running, it is the revision that was activated: later edits appear here once you activate it again."
-    private let fixedTitle = "Fixed by iOS"
+        "As Added is what you put in. In Effect is what’s actually used. Both contain your passwords. Changes appear after you reconnect."
+    private let fixedTitle = "Can’t Be Changed on iPhone and iPad"
     private let unsupportedTitle = "Not Used on iOS"
-    private let adaptedTitle = "Prepared for iOS"
+    private let adaptedTitle = "Adjusted for iPhone and iPad"
     private let adaptedEmptyDetail =
-        "The stored source and effective comparison does not contain a known iOS rewrite."
-    private let unsupportedEmptyTitle = "No Desktop or Inbound Fields"
-    private let adaptedEmptyTitle = "No Known iOS Rewrite"
+        "It works here just as it is."
+    private let unsupportedEmptyTitle = "Nothing Skipped"
+    private let adaptedEmptyTitle = "Nothing Adjusted"
 #endif
      
      
@@ -436,7 +436,7 @@ struct ProfileFinalConfigurationView: View {
             } else {
                 ClashEmptyState(
                     title: "Configuration Unavailable",
-                    message: "Activate or sync this profile first.",
+                    message: "Use or update this profile first.",
                     symbol: .docTextMagnifyingglass
                 )
             }
@@ -525,7 +525,7 @@ struct ProfileFinalConfigurationView: View {
                     } label: {
                         disclosureLabel(
                             title: previewKind == .source
-                                ? "View Captured Source"
+                                ? "View What You Added"
                                 : "View Runtime Configuration",
                             detail: selectedText == nil
                                 ? "Not available yet"
@@ -597,7 +597,7 @@ struct ProfileFinalConfigurationView: View {
                              
                              
                             title: unsupportedEmptyTitle,
-                            detail: "This source does not request a desktop or inbound server surface.",
+                            detail: "No settings in this profile need to be skipped.",
                             symbol: .checkmarkCircle,
                             tint: .green
                         )
@@ -893,10 +893,10 @@ struct ProfileFinalConfigurationView: View {
             .foregroundStyle(verdict?.ok ?? true ? Color.green : Color.orange)
             VStack(alignment: .leading, spacing: 2) {
                 Text(clash: verdict == nil
-                    ? "Checking with the core…"
+                    ? "Checking the profile…"
                     : (verdict?.ok == true
-                        ? "The core accepts this configuration"
-                        : "The core refuses this configuration"))
+                        ? "This profile can be used"
+                        : "This profile can’t be used"))
                     .font(.subheadline)
                 if let message = verdict?.errorMessage, !message.isEmpty {
                      
@@ -959,12 +959,12 @@ struct ProfileFinalConfigurationView: View {
                     )
                 }
             } header: {
-                Text(clash: .copy("Rule Sets Not in the Runtime"))
+                Text(clash: .copy("Rule Sets Not in Use"))
                     .accessibilityIdentifier(
                         "final-configuration.mrs.heading"
                     )
             } footer: {
-                Text(clash: .copy("Rule sets run from their compiled MRS form. A set that cannot be compiled is left out of the runtime — its rules never match. Each line is the core's own sentence."))
+                Text(clash: .copy("These rule sets couldn’t be used, so their rules have no effect. The reasons are above."))
             }
         }
     }
@@ -1012,10 +1012,10 @@ struct ProfileFinalConfigurationView: View {
                         .accessibilityIdentifier("final-configuration.plan-notice.\(index)")
                 }
             } header: {
-                Text(clash: .copy("What the Client Adapted"))
+                Text(clash: .copy("What Clash Changed"))
                     .accessibilityIdentifier("final-configuration.plan-notices.heading")
             } footer: {
-                Text(clash: .copy("Written while preparing this configuration, before the core started. Each line is the core's own sentence about one field."))
+                Text(clash: .copy("Changed before connecting, one per line."))
             }
         }
     }
@@ -1047,8 +1047,8 @@ struct ProfileFinalConfigurationView: View {
                      
                      
                     disclosureLabel(
-                        title: "The core honoured every field",
-                        detail: "Nothing in this configuration was removed, replaced or left inert by the core that is running.",
+                        title: "Nothing Left Out",
+                        detail: "Everything in this profile is in use.",
                         symbol: .checkmarkCircle,
                         tint: .green
                     )
@@ -1081,13 +1081,13 @@ struct ProfileFinalConfigurationView: View {
                 }
 #if os(macOS)
                 sectionExplanationRow(deviationsAreOffline
-                    ? "The core read the configuration above and answered without starting anything. Nothing is running."
-                    : "Reported by the core itself for the configuration it is running, not derived from the text above. A profile that is not the running one is not described here.")
+                    ? "Not connected. This is the result of checking the profile."
+                    : "This is what the current connection actually uses.")
 #endif
             } header: {
                 Text(deviationsAreOffline
-                     ? "What the Core Would Do"
-                     : "What the Running Core Did")
+                     ? "What Would Be Used"
+                     : "What’s Being Used")
                     .accessibilityIdentifier(
                         "final-configuration.deviations.heading"
                     )
@@ -1106,8 +1106,8 @@ struct ProfileFinalConfigurationView: View {
             } footer: {
 #if !os(macOS)
                 Text(deviationsAreOffline
-                     ? "The core read the configuration above and answered without starting anything. Nothing is running."
-                     : "Reported by the core itself for the configuration it is running, not derived from the text above. A profile that is not the running one is not described here.")
+                     ? "Not connected. This is the result of checking the profile."
+                     : "This is what the current connection actually uses.")
 #endif
             }
         }
@@ -1203,7 +1203,7 @@ private struct FinalConfigurationTextView: View {
             } else {
                 ClashEmptyState(
                     title: "Configuration Unavailable",
-                    message: "Activate or sync this profile first.",
+                    message: "Use or update this profile first.",
                     symbol: .docTextMagnifyingglass
                 )
             }

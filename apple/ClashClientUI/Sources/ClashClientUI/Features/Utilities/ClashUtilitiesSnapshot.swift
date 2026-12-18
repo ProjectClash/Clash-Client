@@ -175,6 +175,18 @@ public struct ClashUtilitiesSnapshot: Codable, Equatable, Sendable {
         }
     }
 
+     
+     
+     
+    var activityValue: ClashDisplayText? {
+        guard nativeAPIConnected else { return nil }
+        return count(
+            activeConnectionCount,
+            singular: "%@ active session",
+            plural: "%@ active sessions"
+        )
+    }
+
     public static let empty = ClashUtilitiesSnapshot()
 
     private static func bounded(_ value: String) -> String {

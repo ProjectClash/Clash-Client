@@ -9,7 +9,7 @@ enum NETimeoutError: LocalizedError, Equatable {
     case extensionMessageTimeout
 
     var errorDescription: String? {
-        "The system VPN service isn’t responding. Please try again in a moment, or restart your Mac."
+        "Your Mac’s VPN isn’t responding. Wait a moment and try again, or restart your Mac."
     }
 }
 
@@ -728,7 +728,7 @@ final class VPNController: ObservableObject {
              
             systemVPNInstallationKnown = false
             vpnAuthorization = nil
-            lastError = "The VPN configuration could not be read or saved."
+            lastError = "That didn’t work. Try again."
             installationReadError = lastError
         }
     }
@@ -1239,7 +1239,7 @@ final class VPNController: ObservableObject {
         }
         guard confirmedDown else {
             lastError = NETimeoutError.nePreferencesTimeout
-                .errorDescription ?? "The tunnel did not finish stopping."
+                .errorDescription ?? "Not disconnected yet. Try again."
             return false
         }
          
@@ -2698,7 +2698,7 @@ final class VPNController: ObservableObject {
 
     private func fail(_: Error) {
         status = "unavailable"
-        lastError = "The VPN configuration could not be read or saved."
+        lastError = "That didn’t work. Try again."
     }
 
     func prepareCoreForUIReview(container: URL) {

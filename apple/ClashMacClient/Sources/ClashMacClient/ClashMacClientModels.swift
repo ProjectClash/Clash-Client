@@ -407,12 +407,15 @@ public enum ClashMacSecondaryDestination: Hashable, Sendable {
             .runtimeConfiguration,
             .configuration,
         ]
-        + ClashClientUI.ClashUtilitiesCatalog.sections
+        + ClashClientUI.ClashMoreCatalog.page
             .flatMap(\.destinations)
-            .map(Self.utility)
-        + ClashClientUI.ClashMoreCatalog.sections
-            .flatMap(\.destinations)
-            .map(Self.more)
+            .compactMap { page -> Self? in
+                switch page {
+                case .utilities(let destination): .utility(destination)
+                case .more(let destination): .more(destination)
+                default: nil
+                }
+            }
 
     public var title: String {
         switch self {
@@ -427,7 +430,7 @@ public enum ClashMacSecondaryDestination: Hashable, Sendable {
         case .dnsQuery:
             "DNS Query"
         case .runtimeConfiguration:
-            "Runtime Configuration"
+            "Profile in Use"
         case .configuration:
             "Configuration"
         case .utility(let destination):
@@ -442,7 +445,7 @@ public enum ClashMacSecondaryDestination: Hashable, Sendable {
         case .openRuntimeConfiguration:
             self = .runtimeConfiguration
         case .openProfiles, .openProviders, .openGeoResources, .performPrimaryAction, .showConnectionIssue,
-             .resetVPNProfile, .openOnDemand, .openProxies, .openRules, .setCards,
+             .resetVPNProfile, .openOnDemand, .openProxies, .chooseInGlobal, .openRules, .openModules, .setCards,
              .setTrafficScope, .refreshExternalIP, .refreshLANIP,
               
               
@@ -494,6 +497,8 @@ public extension AppleClientActions {
                 case .showConnectionIssue,
                      .resetVPNProfile,
                      .openOnDemand,
+                     .chooseInGlobal,
+                     .openModules,
                      .setCards,
                      .setTrafficScope,
                      .refreshExternalIP,

@@ -577,7 +577,7 @@ public struct ClashMacSourceImportSheet: View {
                 .accessibilityIdentifier("configuration-center.import.discard.confirm")
             Button(role: .cancel) { pendingTab = nil } label: { Text(clash: .copy("Keep Editing")) }
         } message: {
-            Text(clash: .copy("Switching tabs discards what you have not saved."))
+            Text(clash: .copy("If you switch now, unsaved changes are lost."))
         }
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: Self.fileTypes, allowsMultipleSelection: true) { result in
             switch result {

@@ -414,7 +414,7 @@ struct CoreStartRefusal: Equatable, Sendable {
      
     static let configurationMessage = ClashHomeConnectionIssue.configurationRefusalRow
      
-    static let startMessage = "The core couldn’t start: %@"
+    static let startMessage = "Couldn’t connect: %@"
 
      
     let message: String
@@ -556,8 +556,8 @@ struct OnDemandRefusalPause: Equatable, Sendable {
      
      
      
-    static let memoryStartRow = "Couldn’t connect: not enough memory"
-    static let memoryStartReason = "The VPN didn't connect. Clash used more memory than iOS allows it, and the system stopped it."
+    static let memoryStartRow = "Couldn’t connect: this profile is too large"
+    static let memoryStartReason = "Couldn’t connect. This profile is too large."
     static let memoryStartNote = "Connect On Demand is paused so the VPN doesn't keep trying to connect. It resumes the next time you connect."
 
      

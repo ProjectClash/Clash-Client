@@ -123,12 +123,30 @@ enum ClashWidgetFactsPublisher {
      
      
     static func takeModeChosenOnACard(store: ClashWidgetMailboxStore = store) -> String? {
-        guard let choice = store.readModeChoice() else { return nil }
+        guard let choice = store.readModeChoice(), choice.byNetwork != true else { return nil }
         store.clearModeChoice()
          
          
         if !(choice.at < (lastModeChoiceTaken?.at ?? .distantPast)) { lastModeChoiceTaken = choice }
         return choice.mode.rawValue
+    }
+
+     
+     
+    static func networksGlobalRunsByRule(store: ClashWidgetMailboxStore = store,
+                                         reload: () -> Void = { WidgetCenter.shared.reloadAllTimelines() }) -> Bool {
+        guard modeOfANetwork(store: store) == .global else { return false }
+        try? store.writeModeChoice(ClashWidgetModeChoice(mode: .rule, at: Date(), byNetwork: true))
+        reload()
+        return true
+    }
+
+     
+     
+     
+    static func modeOfANetwork(store: ClashWidgetMailboxStore = store) -> ClashWidgetMode? {
+        guard let choice = store.readModeChoice(), choice.byNetwork == true else { return nil }
+        return choice.mode
     }
 
      

@@ -1,793 +1,879 @@
 {
   "external-controller-cors": {
-    "title": {"en": "Controller CORS", "zh-Hans": "控制接口跨域", "zh-Hant": "控制介面跨來源", "ja": "コントローラのCORS"},
+    "title": {"en": "Controller CORS", "zh-Hans": "控制接口跨域", "zh-Hant": "控制介面跨來源", "ja": "コントローラのCORS", "ru": "CORS контроллера"},
     "summary": {"en": "Which web pages may call the controller API from a browser.",
                 "zh-Hans": "哪些网页可以在浏览器里调用控制接口。",
                 "zh-Hant": "哪些網頁可以在瀏覽器裡呼叫控制介面。",
-                "ja": "どのWebページがブラウザからコントローラAPIを呼び出せるか。"}
+                "ja": "どのWebページがブラウザからコントローラAPIを呼び出せるか。",
+                "ru": "Какие веб-страницы могут обращаться к API управления из браузера."}
   },
   "iptables": {
-    "title": {"en": "iptables Rules", "zh-Hans": "iptables 规则", "zh-Hant": "iptables 規則", "ja": "iptablesのルール"},
+    "title": {"en": "iptables Rules", "zh-Hans": "iptables 规则", "zh-Hant": "iptables 規則", "ja": "iptablesのルール", "ru": "Правила iptables"},
     "summary": {"en": "Linux only: transparent proxying set up through iptables.",
                 "zh-Hans": "仅 Linux：通过 iptables 做透明代理。",
                 "zh-Hant": "僅 Linux：透過 iptables 做透明代理。",
-                "ja": "Linux専用。iptablesで透過プロキシを設定します。"},
-    "platform": {"en": "iptables is a Linux feature; it does nothing here.", "zh-Hans": "iptables 是 Linux 的功能，在这里不起作用。", "zh-Hant": "iptables 是 Linux 的功能，在這裡不起作用。", "ja": "iptablesはLinuxの機能です。ここでは何も行いません。"}
+                "ja": "Linux専用。iptablesで透過プロキシを設定します。",
+                "ru": "Только Linux: прозрачный прокси, настроенный через iptables."},
+    "platform": {"en": "iptables is a Linux feature; it does nothing here.", "zh-Hans": "iptables 是 Linux 的功能，在这里不起作用。", "zh-Hant": "iptables 是 Linux 的功能，在這裡不起作用。", "ja": "iptablesはLinuxの機能です。ここでは何も行いません。", "ru": "iptables есть только в Linux; здесь ничего не делает."}
   },
   "experimental": {
-    "title": {"en": "Experimental", "zh-Hans": "实验性配置", "zh-Hant": "實驗性設定", "ja": "実験的機能"},
+    "title": {"en": "Experimental", "zh-Hans": "实验性配置", "zh-Hant": "實驗性設定", "ja": "実験的機能", "ru": "Экспериментальное"},
     "summary": {"en": "Experimental options; leave them alone unless you need one.",
                 "zh-Hans": "实验性的选项，没有需要就不用改。",
                 "zh-Hant": "實驗性的選項，沒有需要就不用改。",
-                "ja": "実験的なオプションです。必要なものがなければ変更しないでください。"}
+                "ja": "実験的なオプションです。必要なものがなければ変更しないでください。",
+                "ru": "Экспериментальные параметры; не трогайте их без необходимости."}
   },
   "profile": {
-    "title": {"en": "Keep After Restart", "zh-Hans": "重启后保留", "zh-Hant": "重新啟動後保留", "ja": "再起動後も保持"},
+    "title": {"en": "Keep After Restart", "zh-Hans": "重启后保留", "zh-Hant": "重新啟動後保留", "ja": "再起動後も保持", "ru": "Сохранять после перезапуска"},
     "summary": {"en": "After the core restarts you don't pick nodes again, and connections don't break over changed fake IPs.",
                 "zh-Hans": "内核重启后不用重新选节点，连接也不会因虚拟 IP 改变而断开。",
                 "zh-Hant": "核心重新啟動後不用重選節點，連線也不會因虛擬 IP 改變而中斷。",
-                "ja": "コアを再起動してもノードを選び直す必要がなく、Fake-IPが変わって接続が切れることもありません。"}
+                "ja": "コアを再起動してもノードを選び直す必要がなく、Fake-IPが変わって接続が切れることもありません。",
+                "ru": "После перезапуска ядра узлы не нужно выбирать заново, а соединения не рвутся из-за смены фиктивных IP."}
   },
   "geox-url": {
-    "title": {"en": "Rule Database Downloads", "zh-Hans": "规则数据库下载地址", "zh-Hant": "規則資料庫下載網址", "ja": "ルールデータベースの取得先"},
+    "title": {"en": "Rule Database Downloads", "zh-Hans": "规则数据库下载地址", "zh-Hant": "規則資料庫下載網址", "ja": "ルールデータベースの取得先", "ru": "Загрузка баз правил"},
     "summary": {"en": "Usually left alone; switch to a mirror if GitHub is hard to reach.",
                 "zh-Hans": "一般不用改；访问 GitHub 困难时换成镜像。",
                 "zh-Hant": "一般不用改；連線 GitHub 困難時改用鏡像。",
-                "ja": "通常は変更しません。GitHubにつながりにくいときはミラーに切り替えてください。"}
+                "ja": "通常は変更しません。GitHubにつながりにくいときはミラーに切り替えてください。",
+                "ru": "Обычно не меняется; переключитесь на зеркало, если GitHub плохо доступен."}
   },
   "tls": {
-    "title": {"en": "TLS", "zh-Hans": "TLS 证书", "zh-Hant": "TLS 憑證", "ja": "TLS"},
+    "title": {"en": "TLS", "zh-Hans": "TLS 证书", "zh-Hant": "TLS 憑證", "ja": "TLS", "ru": "TLS"},
     "summary": {"en": "Certificates for the controller API's HTTPS, and extra CAs to trust.",
                 "zh-Hans": "控制接口 HTTPS 的证书，以及额外信任的 CA。",
                 "zh-Hant": "控制介面 HTTPS 的憑證，以及額外信任的 CA。",
-                "ja": "コントローラAPIのHTTPS用の証明書と、追加で信頼するCAです。"}
+                "ja": "コントローラAPIのHTTPS用の証明書と、追加で信頼するCAです。",
+                "ru": "Сертификаты для HTTPS API управления и дополнительные центры сертификации, которым доверять."}
   },
   "clash-for-android": {
-    "title": {"en": "Clash for Android", "zh-Hans": "Clash 安卓版专用", "zh-Hant": "Clash 安卓版專用", "ja": "Clash for Android"},
+    "title": {"en": "Clash for Android", "zh-Hans": "Clash 安卓版专用", "zh-Hant": "Clash 安卓版專用", "ja": "Clash for Android", "ru": "Clash for Android"},
     "summary": {"en": "Read only by Clash for Android; no effect here.",
                 "zh-Hans": "仅 Clash for Android 读取，这里不起作用。",
                 "zh-Hant": "僅 Clash for Android 讀取，這裡不起作用。",
-                "ja": "Clash for Androidだけが読み取ります。ここでは効果がありません。"},
-    "platform": {"en": "Only Clash for Android reads these; they do nothing here.", "zh-Hans": "这组只有 Clash for Android 读取，在这里不起作用。", "zh-Hant": "這組只有 Clash for Android 讀取，在這裡不起作用。", "ja": "Clash for Androidだけが読み取ります。ここでは何も行いません。"}
+                "ja": "Clash for Androidだけが読み取ります。ここでは効果がありません。",
+                "ru": "Читается только в Clash for Android; здесь не действует."},
+    "platform": {"en": "Only Clash for Android reads these; they do nothing here.", "zh-Hans": "这组只有 Clash for Android 读取，在这里不起作用。", "zh-Hant": "這組只有 Clash for Android 讀取，在這裡不起作用。", "ja": "Clash for Androidだけが読み取ります。ここでは何も行いません。", "ru": "Это читает только Clash for Android; здесь не действует."}
   },
   "port": {
-    "title": {"en": "HTTP Proxy Port", "zh-Hans": "HTTP 代理端口", "zh-Hant": "HTTP 代理埠", "ja": "HTTPプロキシポート"},
+    "title": {"en": "HTTP Proxy Port", "zh-Hans": "HTTP 代理端口", "zh-Hant": "HTTP 代理埠", "ja": "HTTPプロキシポート", "ru": "Порт HTTP-прокси"},
     "summary": {"en": "Opens an HTTP proxy on this port for apps that let you set a proxy. 0 turns it off.",
                 "zh-Hans": "在这个端口开 HTTP 代理，供能手动设代理的 App 使用。0 为关闭。",
                 "zh-Hant": "在這個埠開 HTTP 代理，供能手動設代理的 App 使用。0 為關閉。",
-                "ja": "プロキシを指定できるアプリ向けに、このポートでHTTPプロキシを開きます。0で無効になります。"},
-    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ"},
+                "ja": "プロキシを指定できるアプリ向けに、このポートでHTTPプロキシを開きます。0で無効になります。",
+                "ru": "Открывает HTTP-прокси на этом порту для приложений, где можно задать прокси. 0 отключает."},
+    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ", "ru": "Выкл."},
     "example": "7890"
   },
   "socks-port": {
-    "title": {"en": "SOCKS Proxy Port", "zh-Hans": "SOCKS 代理端口", "zh-Hant": "SOCKS 代理埠", "ja": "SOCKSプロキシポート"},
+    "title": {"en": "SOCKS Proxy Port", "zh-Hans": "SOCKS 代理端口", "zh-Hant": "SOCKS 代理埠", "ja": "SOCKSプロキシポート", "ru": "Порт SOCKS-прокси"},
     "summary": {"en": "Opens a SOCKS proxy on this port for apps that let you set a proxy. 0 turns it off.",
                 "zh-Hans": "在这个端口开 SOCKS 代理，供能手动设代理的 App 使用。0 为关闭。",
                 "zh-Hant": "在這個埠開 SOCKS 代理，供能手動設代理的 App 使用。0 為關閉。",
-                "ja": "プロキシを指定できるアプリ向けに、このポートでSOCKSプロキシを開きます。0で無効になります。"},
-    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ"},
+                "ja": "プロキシを指定できるアプリ向けに、このポートでSOCKSプロキシを開きます。0で無効になります。",
+                "ru": "Открывает SOCKS-прокси на этом порту для приложений, где можно задать прокси. 0 отключает."},
+    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ", "ru": "Выкл."},
     "example": "7891"
   },
   "mixed-port": {
-    "title": {"en": "Mixed Proxy Port", "zh-Hans": "混合代理端口", "zh-Hant": "混合代理埠", "ja": "ミックスプロキシポート"},
+    "title": {"en": "Mixed Proxy Port", "zh-Hans": "混合代理端口", "zh-Hant": "混合代理埠", "ja": "ミックスプロキシポート", "ru": "Порт смешанного прокси"},
     "summary": {"en": "One port that serves both HTTP and SOCKS proxy clients. 0 turns it off.",
                 "zh-Hans": "同一个端口同时提供 HTTP 和 SOCKS 代理。0 为关闭。",
                 "zh-Hant": "同一個埠同時提供 HTTP 和 SOCKS 代理。0 為關閉。",
-                "ja": "HTTPとSOCKSの両方を受け付ける1つのポートです。0で無効になります。"},
-    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ"},
+                "ja": "HTTPとSOCKSの両方を受け付ける1つのポートです。0で無効になります。",
+                "ru": "Один порт для клиентов HTTP- и SOCKS-прокси. 0 отключает."},
+    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ", "ru": "Выкл."},
     "example": "7890"
   },
   "redir-port": {
-    "title": {"en": "Redirect Port", "zh-Hans": "重定向端口", "zh-Hant": "重新導向埠", "ja": "リダイレクトポート"},
+    "title": {"en": "Redirect Port", "zh-Hans": "重定向端口", "zh-Hant": "重新導向埠", "ja": "リダイレクトポート", "ru": "Порт перенаправления"},
     "summary": {"en": "A transparent-proxy port that carries TCP only. 0 turns it off.",
                 "zh-Hans": "透明代理用的端口，只转发 TCP。0 为关闭。",
                 "zh-Hant": "透明代理用的埠，只轉發 TCP。0 為關閉。",
-                "ja": "TCPだけを扱う透過プロキシ用のポートです。0で無効になります。"},
-    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ"},
+                "ja": "TCPだけを扱う透過プロキシ用のポートです。0で無効になります。",
+                "ru": "Порт прозрачного прокси только для TCP. 0 отключает."},
+    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ", "ru": "Выкл."},
     "example": "7893",
-    "platform": {"en": "Apple doesn't let apps open a redirect listener, so none is opened.", "zh-Hans": "苹果不允许 App 打开重定向监听，这里不会打开。", "zh-Hant": "Apple 不允許 App 開啟重新導向監聽，這裡不會開啟。", "ja": "Appleはアプリにリダイレクトリスナーを開かせないため、開かれません。"}
+    "platform": {"en": "Apple doesn't let apps open a redirect listener, so none is opened.", "zh-Hans": "苹果不允许 App 打开重定向监听，这里不会打开。", "zh-Hant": "Apple 不允許 App 開啟重新導向監聽，這裡不會開啟。", "ja": "Appleはアプリにリダイレクトリスナーを開かせないため、開かれません。", "ru": "Apple не позволяет приложениям открывать прослушиватель перенаправления, поэтому он не открывается."}
   },
   "tproxy-port": {
-    "title": {"en": "TProxy Port", "zh-Hans": "TProxy 端口", "zh-Hant": "TProxy 埠", "ja": "TProxyポート"},
+    "title": {"en": "TProxy Port", "zh-Hans": "TProxy 端口", "zh-Hant": "TProxy 埠", "ja": "TProxyポート", "ru": "Порт TProxy"},
     "summary": {"en": "A Linux transparent-proxy port for TCP and UDP. 0 turns it off.",
                 "zh-Hans": "Linux 透明代理用的端口，转发 TCP 和 UDP。0 为关闭。",
                 "zh-Hant": "Linux 透明代理用的埠，轉發 TCP 和 UDP。0 為關閉。",
-                "ja": "TCPとUDPに対応するLinuxの透過プロキシ用ポートです。0で無効になります。"},
-    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ"},
+                "ja": "TCPとUDPに対応するLinuxの透過プロキシ用ポートです。0で無効になります。",
+                "ru": "Порт прозрачного прокси Linux для TCP и UDP. 0 отключает."},
+    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ", "ru": "Выкл."},
     "example": "7894",
-    "platform": {"en": "Transparent proxying is Linux-only, so no TProxy listener is opened.", "zh-Hans": "透明代理只有 Linux 支持，这里不会打开 TProxy 监听。", "zh-Hant": "透明代理只有 Linux 支援，這裡不會開啟 TProxy 監聽。", "ja": "透過プロキシはLinux専用のため、TProxyリスナーは開きません。"}
+    "platform": {"en": "Transparent proxying is Linux-only, so no TProxy listener is opened.", "zh-Hans": "透明代理只有 Linux 支持，这里不会打开 TProxy 监听。", "zh-Hant": "透明代理只有 Linux 支援，這裡不會開啟 TProxy 監聽。", "ja": "透過プロキシはLinux専用のため、TProxyリスナーは開きません。", "ru": "Прозрачный прокси есть только в Linux, поэтому прослушиватель TProxy не открывается."}
   },
   "ss-config": {
-    "title": {"en": "Shadowsocks Inbound Link", "zh-Hans": "SS 入站链接", "zh-Hant": "SS 入站連結", "ja": "Shadowsocksインバウンドのリンク"},
+    "title": {"en": "Shadowsocks Inbound Link", "zh-Hans": "SS 入站链接", "zh-Hant": "SS 入站連結", "ja": "Shadowsocksインバウンドのリンク", "ru": "Ссылка входящего Shadowsocks"},
     "summary": {"en": "Opens a Shadowsocks inbound from a single ss:// link.",
                 "zh-Hans": "用一条 ss:// 链接快速开一个 Shadowsocks 入站。",
                 "zh-Hant": "用一條 ss:// 連結快速開一個 Shadowsocks 入站。",
-                "ja": "ss://リンク1つからShadowsocksのインバウンドを開きます。"},
-    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ"},
+                "ja": "ss://リンク1つからShadowsocksのインバウンドを開きます。",
+                "ru": "Открывает входящий Shadowsocks по одной ссылке ss://."},
+    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ", "ru": "Выкл."},
     "example": "ss://aes-256-gcm:your-password@:8388"
   },
   "vmess-config": {
-    "title": {"en": "VMess Inbound Link", "zh-Hans": "VMess 入站链接", "zh-Hant": "VMess 入站連結", "ja": "VMessインバウンドのリンク"},
+    "title": {"en": "VMess Inbound Link", "zh-Hans": "VMess 入站链接", "zh-Hant": "VMess 入站連結", "ja": "VMessインバウンドのリンク", "ru": "Ссылка входящего VMess"},
     "summary": {"en": "Opens a VMess inbound from a single vmess:// link.",
                 "zh-Hans": "用一条 vmess:// 链接快速开一个 VMess 入站。",
                 "zh-Hant": "用一條 vmess:// 連結快速開一個 VMess 入站。",
-                "ja": "vmess://リンク1つからVMessのインバウンドを開きます。"},
-    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ"},
+                "ja": "vmess://リンク1つからVMessのインバウンドを開きます。",
+                "ru": "Открывает входящий VMess по одной ссылке vmess://."},
+    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ", "ru": "Выкл."},
     "example": "vmess://1:00000000-0000-0000-0000-000000000000@:12345"
   },
   "inbound-tfo": {
-    "title": {"en": "Inbound TCP Fast Open", "zh-Hans": "入站 TCP 快速打开", "zh-Hant": "入站 TCP 快速開啟", "ja": "インバウンドのTCP Fast Open"},
+    "title": {"en": "Inbound TCP Fast Open", "zh-Hans": "入站 TCP 快速打开", "zh-Hant": "入站 TCP 快速開啟", "ja": "インバウンドのTCP Fast Open", "ru": "Входящий TCP Fast Open"},
     "summary": {"en": "Lets the proxy ports accept TCP Fast Open.",
                 "zh-Hans": "让代理端口支持 TCP 快速打开。",
                 "zh-Hant": "讓代理埠支援 TCP 快速開啟。",
-                "ja": "プロキシポートでTCP Fast Openを受け付けます。"}
+                "ja": "プロキシポートでTCP Fast Openを受け付けます。",
+                "ru": "Порты прокси принимают TCP Fast Open."}
   },
   "inbound-mptcp": {
-    "title": {"en": "Inbound Multipath TCP", "zh-Hans": "入站多路径 TCP", "zh-Hant": "入站多路徑 TCP", "ja": "インバウンドのMultipath TCP"},
+    "title": {"en": "Inbound Multipath TCP", "zh-Hans": "入站多路径 TCP", "zh-Hant": "入站多路徑 TCP", "ja": "インバウンドのMultipath TCP", "ru": "Входящий Multipath TCP"},
     "summary": {"en": "Lets the proxy ports accept Multipath TCP (MPTCP).",
                 "zh-Hans": "让代理端口支持多路径 TCP（MPTCP）。",
                 "zh-Hant": "讓代理埠支援多路徑 TCP（MPTCP）。",
-                "ja": "プロキシポートでMultipath TCP（MPTCP）を受け付けます。"}
+                "ja": "プロキシポートでMultipath TCP（MPTCP）を受け付けます。",
+                "ru": "Порты прокси принимают Multipath TCP (MPTCP)."}
   },
   "authentication": {
-    "title": {"en": "Proxy Accounts", "zh-Hans": "代理账号", "zh-Hant": "代理帳號", "ja": "プロキシのアカウント"},
+    "title": {"en": "Proxy Accounts", "zh-Hans": "代理账号", "zh-Hant": "代理帳號", "ja": "プロキシのアカウント", "ru": "Учетные записи прокси"},
     "summary": {"en": "The user names and passwords the HTTP, SOCKS and mixed proxy ports ask for.",
                 "zh-Hans": "HTTP、SOCKS 和混合代理端口要求的用户名和密码。",
                 "zh-Hant": "HTTP、SOCKS 和混合代理埠要求的使用者名稱和密碼。",
-                "ja": "HTTP、SOCKS、ミックスの各プロキシポートが求めるユーザー名とパスワードです。"},
-    "unset": {"en": "Not required", "zh-Hans": "不需要", "zh-Hant": "不需要", "ja": "不要"},
+                "ja": "HTTP、SOCKS、ミックスの各プロキシポートが求めるユーザー名とパスワードです。",
+                "ru": "Имена пользователей и пароли, которые запрашивают порты HTTP, SOCKS и смешанного прокси."},
+    "unset": {"en": "Not required", "zh-Hans": "不需要", "zh-Hant": "不需要", "ja": "不要", "ru": "Не требуются"},
     "example": "user1:pass1"
   },
   "skip-auth-prefixes": {
-    "title": {"en": "No Sign-In From", "zh-Hans": "免验证的来源", "zh-Hant": "免驗證的來源", "ja": "認証不要の接続元"},
+    "title": {"en": "No Sign-In From", "zh-Hans": "免验证的来源", "zh-Hant": "免驗證的來源", "ja": "認証不要の接続元", "ru": "Вход без пароля из"},
     "summary": {"en": "Devices in these ranges use the proxy ports without an account.",
                 "zh-Hans": "这些网段的设备使用代理端口时不用账号密码。",
                 "zh-Hant": "這些網段的裝置使用代理埠時不用帳號密碼。",
-                "ja": "この範囲の機器は、アカウントなしでプロキシポートを使えます。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
+                "ja": "この範囲の機器は、アカウントなしでプロキシポートを使えます。",
+                "ru": "Устройства из этих диапазонов используют порты прокси без учетной записи."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"},
     "example": "127.0.0.1/8"
   },
   "lan-allowed-ips": {
-    "title": {"en": "Allowed Devices", "zh-Hans": "允许的来源 IP", "zh-Hant": "允許的來源 IP", "ja": "許可する機器"},
+    "title": {"en": "Allowed Devices", "zh-Hans": "允许的来源 IP", "zh-Hant": "允許的來源 IP", "ja": "許可する機器", "ru": "Разрешенные устройства"},
     "summary": {"en": "With LAN access on, only devices in these ranges may connect.",
                 "zh-Hans": "开放局域网时，只接受这些网段的设备连接。",
                 "zh-Hant": "開放區域網路時，只接受這些網段的裝置連線。",
-                "ja": "LAN接続をオンにしたとき、この範囲の機器だけが接続できます。"},
-    "unset": {"en": "All", "zh-Hans": "全部", "zh-Hant": "全部", "ja": "すべて"},
+                "ja": "LAN接続をオンにしたとき、この範囲の機器だけが接続できます。",
+                "ru": "Если доступ из LAN включен, подключаться могут только устройства из этих диапазонов."},
+    "unset": {"en": "All", "zh-Hans": "全部", "zh-Hant": "全部", "ja": "すべて", "ru": "Все"},
     "example": "192.168.0.0/16"
   },
   "lan-disallowed-ips": {
-    "title": {"en": "Blocked Devices", "zh-Hans": "拒绝的来源 IP", "zh-Hant": "拒絕的來源 IP", "ja": "拒否する機器"},
+    "title": {"en": "Blocked Devices", "zh-Hans": "拒绝的来源 IP", "zh-Hant": "拒絕的來源 IP", "ja": "拒否する機器", "ru": "Заблокированные устройства"},
     "summary": {"en": "Devices in these ranges can't connect, even if the allowed list includes them.",
                 "zh-Hans": "这些网段的设备不能连接，优先于允许列表。",
                 "zh-Hant": "這些網段的裝置不能連線，優先於允許清單。",
-                "ja": "この範囲の機器は、許可の一覧に含まれていても接続できません。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
+                "ja": "この範囲の機器は、許可の一覧に含まれていても接続できません。",
+                "ru": "Устройства из этих диапазонов не могут подключаться, даже если они есть в списке разрешенных."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"},
     "example": "192.168.0.3/32"
   },
   "allow-lan": {
-    "title": {"en": "Allow LAN Connections", "zh-Hans": "允许局域网连接", "zh-Hant": "允許區域網路連線", "ja": "LANからの接続を許可"},
+    "title": {"en": "Allow LAN Connections", "zh-Hans": "允许局域网连接", "zh-Hant": "允許區域網路連線", "ja": "LANからの接続を許可", "ru": "Разрешить подключения из локальной сети"},
     "summary": {"en": "Lets other devices on your network go online through this device's proxy ports.",
                 "zh-Hans": "让同一网络里的其他设备通过本机的代理端口上网。",
                 "zh-Hant": "讓同一網路裡的其他裝置透過本機的代理埠上網。",
-                "ja": "同じネットワーク上のほかの機器が、このデバイスのプロキシポート経由で通信できるようにします。"},
-    "platform": {"en": "While LAN Proxy Share is off, only this device can connect.", "zh-Hans": "局域网共享关闭时，只有本机能连接。", "zh-Hant": "區域網路共享關閉時，只有本機能連線。", "ja": "LANプロキシ共有がオフの間は、このデバイスだけが接続できます。"}
+                "ja": "同じネットワーク上のほかの機器が、このデバイスのプロキシポート経由で通信できるようにします。",
+                "ru": "Другие устройства в сети выходят в интернет через порты прокси этого устройства."},
+    "platform": {"en": "While LAN Proxy Share is off, only this device can connect.", "zh-Hans": "局域网共享关闭时，只有本机能连接。", "zh-Hant": "區域網路共享關閉時，只有本機能連線。", "ja": "LANプロキシ共有がオフの間は、このデバイスだけが接続できます。", "ru": "Пока общий доступ к прокси в LAN выключен, подключаться может только это устройство."}
   },
   "bind-address": {
-    "title": {"en": "Listen Address", "zh-Hans": "监听地址", "zh-Hant": "監聽位址", "ja": "待ち受けアドレス"},
+    "title": {"en": "Listen Address", "zh-Hans": "监听地址", "zh-Hant": "監聽位址", "ja": "待ち受けアドレス", "ru": "Адрес прослушивания"},
     "summary": {"en": "With LAN access on, connections are accepted only on this address; * means all.",
                 "zh-Hans": "开放局域网时只在这个地址上接受连接，* 表示全部。",
                 "zh-Hant": "開放區域網路時只在這個位址上接受連線，* 表示全部。",
-                "ja": "LAN接続をオンにしたとき、このアドレスだけで接続を受け付けます。*はすべてを意味します。"},
-    "unset": {"en": "All addresses", "zh-Hans": "全部地址", "zh-Hant": "全部位址", "ja": "すべてのアドレス"},
+                "ja": "LAN接続をオンにしたとき、このアドレスだけで接続を受け付けます。*はすべてを意味します。",
+                "ru": "Если доступ из LAN включен, соединения принимаются только на этом адресе; * означает все."},
+    "unset": {"en": "All addresses", "zh-Hans": "全部地址", "zh-Hant": "全部位址", "ja": "すべてのアドレス", "ru": "Все адреса"},
     "example": "192.168.31.31",
     "presets": [
-      {"value": "*", "label": {"en": "All addresses", "zh-Hans": "全部地址", "zh-Hant": "全部位址", "ja": "すべてのアドレス"}}
+      {"value": "*", "label": {"en": "All addresses", "zh-Hans": "全部地址", "zh-Hant": "全部位址", "ja": "すべてのアドレス", "ru": "Все адреса"}}
     ]
   },
   "mode": {
-    "title": {"en": "Routing Mode", "zh-Hans": "运行模式", "zh-Hant": "執行模式", "ja": "ルーティングモード"},
+    "title": {"en": "Routing Mode", "zh-Hans": "运行模式", "zh-Hant": "執行模式", "ja": "ルーティングモード", "ru": "Режим маршрутизации"},
     "summary": {"en": "Route by rules, send everything through the proxy, or connect everything directly.",
                 "zh-Hans": "按规则分流、全部走代理，还是全部直连。",
                 "zh-Hant": "依規則分流、全部走代理，還是全部直連。",
-                "ja": "ルールで振り分けるか、すべてをプロキシ経由にするか、すべてを直接接続にするかを選びます。"},
-    "unset": {"en": "Rules", "zh-Hans": "规则分流", "zh-Hant": "規則分流", "ja": "ルール"},
+                "ja": "ルールで振り分けるか、すべてをプロキシ経由にするか、すべてを直接接続にするかを選びます。",
+                "ru": "Маршрутизация по правилам, весь трафик через прокси или все соединения напрямую."},
+    "unset": {"en": "Rules", "zh-Hans": "规则分流", "zh-Hant": "規則分流", "ja": "ルール", "ru": "По правилам"},
     "presets": [
-      {"value": "rule", "label": {"en": "Rules", "zh-Hans": "规则分流", "zh-Hant": "規則分流", "ja": "ルール"}},
-      {"value": "global", "label": {"en": "Global Proxy", "zh-Hans": "全局代理", "zh-Hant": "全域代理", "ja": "グローバルプロキシ"}},
-      {"value": "direct", "label": {"en": "Direct", "zh-Hans": "全部直连", "zh-Hant": "全部直連", "ja": "直接接続"}}
+      {"value": "rule", "label": {"en": "Rules", "zh-Hans": "规则分流", "zh-Hant": "規則分流", "ja": "ルール", "ru": "По правилам"}},
+      {"value": "global", "label": {"en": "Global Proxy", "zh-Hans": "全局代理", "zh-Hant": "全域代理", "ja": "グローバルプロキシ", "ru": "Глобальный"}},
+      {"value": "direct", "label": {"en": "Direct", "zh-Hans": "全部直连", "zh-Hant": "全部直連", "ja": "直接接続", "ru": "Напрямую"}}
     ]
   },
   "log-level": {
-    "title": {"en": "Log Level", "zh-Hans": "日志级别", "zh-Hant": "日誌等級", "ja": "ログレベル"},
+    "title": {"en": "Log Level", "zh-Hans": "日志级别", "zh-Hant": "日誌等級", "ja": "ログレベル", "ru": "Уровень журнала"},
     "summary": {"en": "How much the core writes to the log; choose Debug while tracking down a problem.",
                 "zh-Hans": "日志记录多详细；排查问题时选「调试」。",
                 "zh-Hant": "日誌記錄多詳細；排查問題時選「除錯」。",
-                "ja": "コアがログに書き出す量です。問題を調べるときは「デバッグ」を選んでください。"},
-    "unset": {"en": "Info", "zh-Hans": "信息", "zh-Hant": "資訊", "ja": "情報"},
+                "ja": "コアがログに書き出す量です。問題を調べるときは「デバッグ」を選んでください。",
+                "ru": "Сколько ядро пишет в журнал; при поиске проблемы выберите Debug."},
+    "unset": {"en": "Info", "zh-Hans": "信息", "zh-Hant": "資訊", "ja": "情報", "ru": "Info"},
     "presets": [
-      {"value": "silent", "label": {"en": "Silent", "zh-Hans": "不记录", "zh-Hant": "不記錄", "ja": "記録しない"}},
-      {"value": "error", "label": {"en": "Errors", "zh-Hans": "错误", "zh-Hant": "錯誤", "ja": "エラー"}},
-      {"value": "warning", "label": {"en": "Warnings", "zh-Hans": "警告", "zh-Hant": "警告", "ja": "警告"}},
-      {"value": "info", "label": {"en": "Info", "zh-Hans": "信息", "zh-Hant": "資訊", "ja": "情報"}},
-      {"value": "debug", "label": {"en": "Debug", "zh-Hans": "调试", "zh-Hant": "除錯", "ja": "デバッグ"}}
+      {"value": "silent", "label": {"en": "Silent", "zh-Hans": "不记录", "zh-Hant": "不記錄", "ja": "記録しない", "ru": "Без записи"}},
+      {"value": "error", "label": {"en": "Errors", "zh-Hans": "错误", "zh-Hant": "錯誤", "ja": "エラー", "ru": "Ошибки"}},
+      {"value": "warning", "label": {"en": "Warnings", "zh-Hans": "警告", "zh-Hant": "警告", "ja": "警告", "ru": "Предупреждения"}},
+      {"value": "info", "label": {"en": "Info", "zh-Hans": "信息", "zh-Hant": "資訊", "ja": "情報", "ru": "Info"}},
+      {"value": "debug", "label": {"en": "Debug", "zh-Hans": "调试", "zh-Hant": "除錯", "ja": "デバッグ", "ru": "Debug"}}
     ]
   },
   "ipv6": {
-    "title": {"en": "IPv6", "zh-Hans": "IPv6", "zh-Hant": "IPv6", "ja": "IPv6"},
+    "title": {"en": "IPv6", "zh-Hans": "IPv6", "zh-Hant": "IPv6", "ja": "IPv6", "ru": "IPv6"},
     "summary": {"en": "Whether the core handles IPv6 traffic; off keeps everything on IPv4.",
                 "zh-Hans": "是否处理 IPv6 流量；关闭后只用 IPv4。",
                 "zh-Hant": "是否處理 IPv6 流量；關閉後只用 IPv4。",
-                "ja": "コアがIPv6の通信を扱うかどうか。オフにするとすべてIPv4で通信します。"}
+                "ja": "コアがIPv6の通信を扱うかどうか。オフにするとすべてIPv4で通信します。",
+                "ru": "Обрабатывает ли ядро трафик IPv6; если выключено, весь трафик остается на IPv4."}
   },
   "unified-delay": {
-    "title": {"en": "Unified Delay", "zh-Hans": "统一延迟", "zh-Hant": "統一延遲", "ja": "統合レイテンシ"},
+    "title": {"en": "Unified Delay", "zh-Hans": "统一延迟", "zh-Hant": "統一延遲", "ja": "統合レイテンシ", "ru": "Единая задержка"},
     "summary": {"en": "Leaves the handshake out of delay tests, so proxies of different protocols compare fairly.",
                 "zh-Hans": "测速时不计握手时间，不同协议的节点延迟可直接比较。",
                 "zh-Hant": "測速時不計交握時間，不同協定的節點延遲可直接比較。",
-                "ja": "レイテンシ測定からハンドシェイクを除き、プロトコルの違うプロキシを公平に比べられるようにします。"},
-    "platform": {"en": "Unwritten, delay tests measure a second round trip so nodes compare fairly; what you write is used as is.", "zh-Hans": "不写时默认开启，测速取第二次往返，节点之间才好比较；写了就按你写的。", "zh-Hant": "不寫時預設開啟，測速取第二次往返，節點之間才好比較；寫了就依你寫的。", "ja": "未設定なら、ノードを公平に比べるため2回目の往復で測定します。値を書いた場合はそのまま使います。"}
+                "ja": "レイテンシ測定からハンドシェイクを除き、プロトコルの違うプロキシを公平に比べられるようにします。",
+                "ru": "Не учитывает рукопожатие при проверке задержки, чтобы прокси с разными протоколами сравнивались честно."},
+    "platform": {"en": "Unwritten, delay tests measure a second round trip so nodes compare fairly; what you write is used as is.", "zh-Hans": "不写时默认开启，测速取第二次往返，节点之间才好比较；写了就按你写的。", "zh-Hant": "不寫時預設開啟，測速取第二次往返，節點之間才好比較；寫了就依你寫的。", "ja": "未設定なら、ノードを公平に比べるため2回目の往復で測定します。値を書いた場合はそのまま使います。", "ru": "Если не задано, при проверке задержки измеряется второй круговой обход, чтобы узлы сравнивались честно; заданное значение используется как есть."}
   },
   "external-controller": {
-    "title": {"en": "Controller API", "zh-Hans": "控制接口", "zh-Hant": "控制介面", "ja": "コントローラAPI"},
+    "title": {"en": "Controller API", "zh-Hans": "控制接口", "zh-Hant": "控制介面", "ja": "コントローラAPI", "ru": "API управления"},
     "summary": {"en": "Lets a dashboard such as MetaCubeXD view and control Clash. Leave it off if you don't use one.",
                 "zh-Hans": "让面板（如 MetaCubeXD）查看和控制 Clash。不用面板就保持关闭。",
                 "zh-Hant": "讓面板（如 MetaCubeXD）查看和控制 Clash。不用面板就保持關閉。",
-                "ja": "MetaCubeXDなどのダッシュボードからClashを表示・操作できるようにします。使わない場合はオフのままにしてください。"},
-    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ"},
+                "ja": "MetaCubeXDなどのダッシュボードからClashを表示・操作できるようにします。使わない場合はオフのままにしてください。",
+                "ru": "Позволяет панели управления, например MetaCubeXD, смотреть и управлять Clash. Если панель не используется, оставьте выключенным."},
+    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ", "ru": "Выкл."},
     "example": "127.0.0.1:9090",
     "presets": [
-      {"value": "127.0.0.1:9090", "label": {"en": "This device only", "zh-Hans": "仅本机", "zh-Hant": "僅本機", "ja": "このデバイスのみ"}},
-      {"value": "0.0.0.0:9090", "label": {"en": "Devices on your network", "zh-Hans": "局域网内的设备", "zh-Hant": "區域網路內的裝置", "ja": "ネットワーク上の機器"}}
+      {"value": "127.0.0.1:9090", "label": {"en": "This device only", "zh-Hans": "仅本机", "zh-Hant": "僅本機", "ja": "このデバイスのみ", "ru": "Только это устройство"}},
+      {"value": "0.0.0.0:9090", "label": {"en": "Devices on your network", "zh-Hans": "局域网内的设备", "zh-Hant": "區域網路內的裝置", "ja": "ネットワーク上の機器", "ru": "Устройства в сети"}}
     ]
   },
   "external-controller-tls": {
-    "title": {"en": "Controller API (HTTPS)", "zh-Hans": "控制接口（HTTPS）", "zh-Hant": "控制介面（HTTPS）", "ja": "コントローラAPI（HTTPS）"},
+    "title": {"en": "Controller API (HTTPS)", "zh-Hans": "控制接口（HTTPS）", "zh-Hant": "控制介面（HTTPS）", "ja": "コントローラAPI（HTTPS）", "ru": "API управления (HTTPS)"},
     "summary": {"en": "Serves the controller API over HTTPS; set the certificate and key under TLS first.",
                 "zh-Hans": "用 HTTPS 提供控制接口，需先在 TLS 里填好证书和私钥。",
                 "zh-Hant": "用 HTTPS 提供控制介面，需先在 TLS 裡填好憑證和私鑰。",
-                "ja": "コントローラAPIをHTTPSで提供します。先にTLSの項目で証明書と秘密鍵を設定してください。"},
-    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ"},
+                "ja": "コントローラAPIをHTTPSで提供します。先にTLSの項目で証明書と秘密鍵を設定してください。",
+                "ru": "Отдает API управления по HTTPS; сначала задайте сертификат и ключ в разделе TLS."},
+    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ", "ru": "Выкл."},
     "example": "127.0.0.1:9443",
     "presets": [
-      {"value": "127.0.0.1:9443", "label": {"en": "This device only", "zh-Hans": "仅本机", "zh-Hant": "僅本機", "ja": "このデバイスのみ"}},
-      {"value": "0.0.0.0:9443", "label": {"en": "Devices on your network", "zh-Hans": "局域网内的设备", "zh-Hant": "區域網路內的裝置", "ja": "ネットワーク上の機器"}}
+      {"value": "127.0.0.1:9443", "label": {"en": "This device only", "zh-Hans": "仅本机", "zh-Hant": "僅本機", "ja": "このデバイスのみ", "ru": "Только это устройство"}},
+      {"value": "0.0.0.0:9443", "label": {"en": "Devices on your network", "zh-Hans": "局域网内的设备", "zh-Hant": "區域網路內的裝置", "ja": "ネットワーク上の機器", "ru": "Устройства в сети"}}
     ]
   },
   "external-controller-unix": {
-    "title": {"en": "Controller Unix Socket", "zh-Hans": "控制接口套接字", "zh-Hant": "控制介面 Socket", "ja": "コントローラのUnixソケット"},
+    "title": {"en": "Controller Unix Socket", "zh-Hans": "控制接口套接字", "zh-Hant": "控制介面 Socket", "ja": "コントローラのUnixソケット", "ru": "Unix-сокет контроллера"},
     "summary": {"en": "Serves the controller API on this Unix socket, which doesn't check the secret.",
                 "zh-Hans": "在这个 Unix 套接字上提供控制接口，不校验访问密钥。",
                 "zh-Hant": "在這個 Unix Socket 上提供控制介面，不驗證存取金鑰。",
-                "ja": "このUnixソケットでコントローラAPIを提供します。シークレットは確認しません。"},
-    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ"},
+                "ja": "このUnixソケットでコントローラAPIを提供します。シークレットは確認しません。",
+                "ru": "Отдает API управления на этом Unix-сокете, который не проверяет секрет."},
+    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ", "ru": "Выкл."},
     "example": "mihomo.sock"
   },
   "external-controller-pipe": {
-    "title": {"en": "Controller Named Pipe", "zh-Hans": "控制接口命名管道", "zh-Hant": "控制介面具名管道", "ja": "コントローラの名前付きパイプ"},
+    "title": {"en": "Controller Named Pipe", "zh-Hans": "控制接口命名管道", "zh-Hant": "控制介面具名管道", "ja": "コントローラの名前付きパイプ", "ru": "Именованный канал контроллера"},
     "summary": {"en": "Serves the controller API on a Windows named pipe, which doesn't check the secret.",
                 "zh-Hans": "在 Windows 命名管道上提供控制接口，不校验访问密钥。",
                 "zh-Hant": "在 Windows 具名管道上提供控制介面，不驗證存取金鑰。",
-                "ja": "Windowsの名前付きパイプでコントローラAPIを提供します。シークレットは確認しません。"},
-    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ"},
+                "ja": "Windowsの名前付きパイプでコントローラAPIを提供します。シークレットは確認しません。",
+                "ru": "Отдает API управления на именованном канале Windows, который не проверяет секрет."},
+    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ", "ru": "Выкл."},
     "example": "\\\\.\\pipe\\mihomo",
-    "platform": {"en": "Named pipes are a Windows feature; none is opened here.", "zh-Hans": "命名管道是 Windows 的功能，这里不会打开。", "zh-Hant": "具名管道是 Windows 的功能，這裡不會開啟。", "ja": "名前付きパイプはWindowsの機能です。ここでは開きません。"}
+    "platform": {"en": "Named pipes are a Windows feature; none is opened here.", "zh-Hans": "命名管道是 Windows 的功能，这里不会打开。", "zh-Hant": "具名管道是 Windows 的功能，這裡不會開啟。", "ja": "名前付きパイプはWindowsの機能です。ここでは開きません。", "ru": "Именованные каналы есть только в Windows; здесь они не открываются."}
   },
   "external-controller-routing-mark": {
-    "title": {"en": "Controller Routing Mark", "zh-Hans": "控制接口路由标记", "zh-Hant": "控制介面路由標記", "ja": "コントローラのルーティングマーク"},
+    "title": {"en": "Controller Routing Mark", "zh-Hans": "控制接口路由标记", "zh-Hant": "控制介面路由標記", "ja": "コントローラのルーティングマーク", "ru": "Метка маршрутизации контроллера"},
     "summary": {"en": "Puts this Linux routing mark on the controller API's sockets.",
                 "zh-Hans": "给控制接口的连接打上 Linux 路由标记。",
                 "zh-Hant": "給控制介面的連線加上 Linux 路由標記。",
-                "ja": "コントローラAPIのソケットに、このLinuxのルーティングマークを付けます。"},
-    "unset": {"en": "None", "zh-Hans": "不标记", "zh-Hant": "不標記", "ja": "なし"},
-    "platform": {"en": "Routing marks are a Linux feature; the controller's traffic isn't marked here.", "zh-Hans": "路由标记是 Linux 的功能，这里不会给控制接口的流量打标记。", "zh-Hant": "路由標記是 Linux 的功能，這裡不會替控制介面的流量加標記。", "ja": "ルーティングマークはLinuxの機能です。ここではコントローラの通信にマークを付けません。"}
+                "ja": "コントローラAPIのソケットに、このLinuxのルーティングマークを付けます。",
+                "ru": "Ставит эту метку маршрутизации Linux на сокеты API управления."},
+    "unset": {"en": "None", "zh-Hans": "不标记", "zh-Hant": "不標記", "ja": "なし", "ru": "Нет"},
+    "platform": {"en": "Routing marks are a Linux feature; the controller's traffic isn't marked here.", "zh-Hans": "路由标记是 Linux 的功能，这里不会给控制接口的流量打标记。", "zh-Hant": "路由標記是 Linux 的功能，這裡不會替控制介面的流量加標記。", "ja": "ルーティングマークはLinuxの機能です。ここではコントローラの通信にマークを付けません。", "ru": "Метки маршрутизации есть только в Linux; трафик контроллера здесь не помечается."}
   },
   "external-controller-cors.allow-origins": {
-    "title": {"en": "Allowed Web Origins", "zh-Hans": "允许的网页来源", "zh-Hant": "允許的網頁來源", "ja": "許可するWebオリジン"},
+    "title": {"en": "Allowed Web Origins", "zh-Hans": "允许的网页来源", "zh-Hant": "允許的網頁來源", "ja": "許可するWebオリジン", "ru": "Разрешенные веб-источники"},
     "summary": {"en": "Which websites may call the controller API from a browser; * allows all.",
                 "zh-Hans": "哪些网页可以在浏览器里调用控制接口，* 表示全部。",
                 "zh-Hant": "哪些網頁可以在瀏覽器裡呼叫控制介面，* 表示全部。",
-                "ja": "どのWebサイトがブラウザからコントローラAPIを呼び出せるか。*はすべてを許可します。"},
-    "unset": {"en": "All", "zh-Hans": "全部", "zh-Hant": "全部", "ja": "すべて"},
+                "ja": "どのWebサイトがブラウザからコントローラAPIを呼び出せるか。*はすべてを許可します。",
+                "ru": "Какие сайты могут обращаться к API управления из браузера; * разрешает все."},
+    "unset": {"en": "All", "zh-Hans": "全部", "zh-Hant": "全部", "ja": "すべて", "ru": "Все"},
     "example": "https://metacubex.github.io"
   },
   "external-controller-cors.allow-private-network": {
-    "title": {"en": "Allow Private Network", "zh-Hans": "允许私有网络访问", "zh-Hant": "允許私人網路存取", "ja": "プライベートネットワークからのアクセスを許可"},
+    "title": {"en": "Allow Private Network", "zh-Hans": "允许私有网络访问", "zh-Hant": "允許私人網路存取", "ja": "プライベートネットワークからのアクセスを許可", "ru": "Разрешить частную сеть"},
     "summary": {"en": "Lets web pages on the internet reach a controller API on your local network.",
                 "zh-Hans": "允许互联网上的网页访问局域网里的控制接口。",
                 "zh-Hant": "允許網際網路上的網頁存取區域網路裡的控制介面。",
-                "ja": "インターネット上のWebページから、ローカルネットワーク上のコントローラAPIに接続できるようにします。"}
+                "ja": "インターネット上のWebページから、ローカルネットワーク上のコントローラAPIに接続できるようにします。",
+                "ru": "Позволяет веб-страницам из интернета обращаться к API управления в вашей локальной сети."}
   },
   "external-ui": {
-    "title": {"en": "Dashboard Folder", "zh-Hans": "面板文件夹", "zh-Hant": "面板資料夾", "ja": "ダッシュボードのフォルダ"},
+    "title": {"en": "Dashboard Folder", "zh-Hans": "面板文件夹", "zh-Hant": "面板資料夾", "ja": "ダッシュボードのフォルダ", "ru": "Папка панели управления"},
     "summary": {"en": "The folder holding a web dashboard, served at the controller address plus /ui.",
                 "zh-Hans": "放网页面板的文件夹，在控制接口地址后加 /ui 打开。",
                 "zh-Hant": "放網頁面板的資料夾，在控制介面位址後加 /ui 開啟。",
-                "ja": "Webダッシュボードを置くフォルダです。コントローラのアドレスに/uiを付けた場所で配信されます。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
+                "ja": "Webダッシュボードを置くフォルダです。コントローラのアドレスに/uiを付けた場所で配信されます。",
+                "ru": "Папка с веб-панелью управления; доступна по адресу контроллера плюс /ui."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"},
     "example": "ui"
   },
   "external-ui-url": {
-    "title": {"en": "Dashboard Download URL", "zh-Hans": "面板下载地址", "zh-Hant": "面板下載網址", "ja": "ダッシュボードのダウンロードURL"},
+    "title": {"en": "Dashboard Download URL", "zh-Hans": "面板下载地址", "zh-Hant": "面板下載網址", "ja": "ダッシュボードのダウンロードURL", "ru": "Адрес загрузки панели управления"},
     "summary": {"en": "Where the dashboard's zip file is downloaded from when it updates.",
                 "zh-Hans": "更新面板时从这个地址下载压缩包。",
                 "zh-Hant": "更新面板時從這個網址下載壓縮檔。",
-                "ja": "ダッシュボードを更新するときにzipファイルを取得する場所です。"},
-    "unset": {"en": "MetaCubeXD", "zh-Hans": "MetaCubeXD", "zh-Hant": "MetaCubeXD", "ja": "MetaCubeXD"},
+                "ja": "ダッシュボードを更新するときにzipファイルを取得する場所です。",
+                "ru": "Откуда скачивается zip-файл панели управления при обновлении."},
+    "unset": {"en": "MetaCubeXD", "zh-Hans": "MetaCubeXD", "zh-Hant": "MetaCubeXD", "ja": "MetaCubeXD", "ru": "MetaCubeXD"},
     "example": "https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip",
     "presets": [
-      {"value": "https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip", "label": {"en": "MetaCubeXD", "zh-Hans": "MetaCubeXD", "zh-Hant": "MetaCubeXD", "ja": "MetaCubeXD"}},
-      {"value": "https://github.com/MetaCubeX/Yacd-meta/archive/refs/heads/gh-pages.zip", "label": {"en": "Yacd-meta", "zh-Hans": "Yacd-meta", "zh-Hant": "Yacd-meta", "ja": "Yacd-meta"}}
+      {"value": "https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip", "label": {"en": "MetaCubeXD", "zh-Hans": "MetaCubeXD", "zh-Hant": "MetaCubeXD", "ja": "MetaCubeXD", "ru": "MetaCubeXD"}},
+      {"value": "https://github.com/MetaCubeX/Yacd-meta/archive/refs/heads/gh-pages.zip", "label": {"en": "Yacd-meta", "zh-Hans": "Yacd-meta", "zh-Hant": "Yacd-meta", "ja": "Yacd-meta", "ru": "Yacd-meta"}}
     ]
   },
   "external-ui-name": {
-    "title": {"en": "Dashboard Subfolder", "zh-Hans": "面板子文件夹", "zh-Hant": "面板子資料夾", "ja": "ダッシュボードのサブフォルダ"},
+    "title": {"en": "Dashboard Subfolder", "zh-Hans": "面板子文件夹", "zh-Hant": "面板子資料夾", "ja": "ダッシュボードのサブフォルダ", "ru": "Подпапка панели управления"},
     "summary": {"en": "A downloaded dashboard goes into this subfolder of the dashboard folder.",
                 "zh-Hans": "下载的面板放进面板文件夹下的这个子文件夹。",
                 "zh-Hant": "下載的面板放進面板資料夾下的這個子資料夾。",
-                "ja": "ダウンロードしたダッシュボードは、ダッシュボードのフォルダ内のこのサブフォルダに入ります。"},
-    "unset": {"en": "The dashboard folder itself", "zh-Hans": "直接放在面板文件夹", "zh-Hant": "直接放在面板資料夾", "ja": "ダッシュボードのフォルダ直下"},
+                "ja": "ダウンロードしたダッシュボードは、ダッシュボードのフォルダ内のこのサブフォルダに入ります。",
+                "ru": "Скачанная панель управления попадает в эту подпапку папки панели управления."},
+    "unset": {"en": "The dashboard folder itself", "zh-Hans": "直接放在面板文件夹", "zh-Hant": "直接放在面板資料夾", "ja": "ダッシュボードのフォルダ直下", "ru": "Сама папка панели управления"},
     "example": "xd"
   },
   "external-doh-server": {
-    "title": {"en": "DoH on the Controller", "zh-Hans": "控制接口上的 DoH", "zh-Hant": "控制介面上的 DoH", "ja": "コントローラのDoH"},
+    "title": {"en": "DoH on the Controller", "zh-Hans": "控制接口上的 DoH", "zh-Hant": "控制介面上的 DoH", "ja": "コントローラのDoH", "ru": "DoH на контроллере"},
     "summary": {"en": "Adds a DNS-over-HTTPS service at this path of the controller API; it doesn't check the secret.",
                 "zh-Hans": "在控制接口的这个路径上提供 DoH 服务，不校验访问密钥。",
                 "zh-Hant": "在控制介面的這個路徑上提供 DoH 服務，不驗證存取金鑰。",
-                "ja": "コントローラAPIのこのパスにDNS-over-HTTPSを追加します。シークレットは確認しません。"},
-    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ"},
+                "ja": "コントローラAPIのこのパスにDNS-over-HTTPSを追加します。シークレットは確認しません。",
+                "ru": "Добавляет службу DNS-over-HTTPS по этому пути API управления; она не проверяет секрет."},
+    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ", "ru": "Выкл."},
     "example": "/dns-query"
   },
   "secret": {
-    "title": {"en": "Controller Secret", "zh-Hans": "访问密钥", "zh-Hant": "存取金鑰", "ja": "コントローラのシークレット"},
+    "title": {"en": "Controller Secret", "zh-Hans": "访问密钥", "zh-Hant": "存取金鑰", "ja": "コントローラのシークレット", "ru": "Секрет контроллера"},
     "summary": {"en": "The secret a dashboard must send to use the controller API; always set one if it's open to your network.",
                 "zh-Hans": "使用控制接口时要填的密钥；开放到局域网时务必设置。",
                 "zh-Hant": "使用控制介面時要填的金鑰；開放到區域網路時務必設定。",
-                "ja": "ダッシュボードがコントローラAPIを使うときに送るシークレットです。ネットワークに公開する場合は必ず設定してください。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"}
+                "ja": "ダッシュボードがコントローラAPIを使うときに送るシークレットです。ネットワークに公開する場合は必ず設定してください。",
+                "ru": "Секрет, который панель управления должна передать для доступа к API управления; всегда задавайте его, если API открыт для вашей сети."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"}
   },
   "interface-name": {
-    "title": {"en": "Outbound Interface", "zh-Hans": "出站网卡", "zh-Hant": "出站網卡", "ja": "アウトバウンドのインターフェース"},
+    "title": {"en": "Outbound Interface", "zh-Hans": "出站网卡", "zh-Hant": "出站網卡", "ja": "アウトバウンドのインターフェース", "ru": "Исходящий интерфейс"},
     "summary": {"en": "Every outbound connection leaves through this network interface.",
                 "zh-Hans": "所有出站连接都从这个网卡发出。",
                 "zh-Hant": "所有出站連線都從這個網卡送出。",
-                "ja": "すべてのアウトバウンド接続が、このネットワークインターフェースから出ます。"},
-    "unset": {"en": "Automatic", "zh-Hans": "自动", "zh-Hant": "自動", "ja": "自動"},
+                "ja": "すべてのアウトバウンド接続が、このネットワークインターフェースから出ます。",
+                "ru": "Все исходящие соединения идут через этот сетевой интерфейс."},
+    "unset": {"en": "Automatic", "zh-Hans": "自动", "zh-Hant": "自動", "ja": "自動", "ru": "Автоматически"},
     "example": "en0",
-    "platform": {"en": "Removed here: the tunnel picks the network interface for outgoing traffic itself.", "zh-Hans": "这里会被去掉：出站用哪块网卡由隧道自己决定。", "zh-Hant": "這裡會被移除：出站用哪張網卡由通道自己決定。", "ja": "ここでは無効です。送信に使うネットワークインターフェースはトンネルが自分で選びます。"}
+    "platform": {"en": "Removed here: the tunnel picks the network interface for outgoing traffic itself.", "zh-Hans": "这里会被去掉：出站用哪块网卡由隧道自己决定。", "zh-Hant": "這裡會被移除：出站用哪張網卡由通道自己決定。", "ja": "ここでは無効です。送信に使うネットワークインターフェースはトンネルが自分で選びます。", "ru": "Здесь недоступно: туннель сам выбирает сетевой интерфейс для исходящего трафика."}
   },
   "routing-mark": {
-    "title": {"en": "Routing Mark", "zh-Hans": "路由标记", "zh-Hant": "路由標記", "ja": "ルーティングマーク"},
+    "title": {"en": "Routing Mark", "zh-Hans": "路由标记", "zh-Hant": "路由標記", "ja": "ルーティングマーク", "ru": "Метка маршрутизации"},
     "summary": {"en": "Puts this Linux routing mark on outbound connections.",
                 "zh-Hans": "给出站连接打上 Linux 路由标记。",
                 "zh-Hant": "給出站連線加上 Linux 路由標記。",
-                "ja": "アウトバウンド接続に、このLinuxのルーティングマークを付けます。"},
-    "unset": {"en": "None", "zh-Hans": "不标记", "zh-Hant": "不標記", "ja": "なし"},
-    "platform": {"en": "Routing marks are a Linux feature; outgoing traffic isn't marked here.", "zh-Hans": "路由标记是 Linux 的功能，这里出站流量不会打标记。", "zh-Hant": "路由標記是 Linux 的功能，這裡出站流量不會加標記。", "ja": "ルーティングマークはLinuxの機能です。ここでは送信する通信にマークを付けません。"}
+                "ja": "アウトバウンド接続に、このLinuxのルーティングマークを付けます。",
+                "ru": "Ставит эту метку маршрутизации Linux на исходящие соединения."},
+    "unset": {"en": "None", "zh-Hans": "不标记", "zh-Hant": "不標記", "ja": "なし", "ru": "Нет"},
+    "platform": {"en": "Routing marks are a Linux feature; outgoing traffic isn't marked here.", "zh-Hans": "路由标记是 Linux 的功能，这里出站流量不会打标记。", "zh-Hant": "路由標記是 Linux 的功能，這裡出站流量不會加標記。", "ja": "ルーティングマークはLinuxの機能です。ここでは送信する通信にマークを付けません。", "ru": "Метки маршрутизации есть только в Linux; исходящий трафик здесь не помечается."}
   },
   "tunnels": {
-    "title": {"en": "Traffic Tunnels", "zh-Hans": "流量隧道", "zh-Hant": "流量隧道", "ja": "通信トンネル"},
+    "title": {"en": "Traffic Tunnels", "zh-Hans": "流量隧道", "zh-Hant": "流量隧道", "ja": "通信トンネル", "ru": "Туннели трафика"},
     "summary": {"en": "Forwards TCP or UDP traffic from a local port to a fixed target, optionally through a proxy.",
                 "zh-Hans": "把本机端口收到的 TCP、UDP 流量转发到指定目标，可经过代理。",
                 "zh-Hant": "把本機埠收到的 TCP、UDP 流量轉發到指定目標，可經過代理。",
-                "ja": "ローカルのポートに届いたTCP／UDPの通信を、固定の転送先へ送ります。プロキシ経由にもできます。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"}
+                "ja": "ローカルのポートに届いたTCP／UDPの通信を、固定の転送先へ送ります。プロキシ経由にもできます。",
+                "ru": "Пересылает трафик TCP или UDP с локального порта на заданную цель, при необходимости через прокси."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"}
   },
   "tunnels[].network": {
-    "title": {"en": "Protocols", "zh-Hans": "转发协议", "zh-Hant": "轉發協定", "ja": "プロトコル"},
+    "title": {"en": "Protocols", "zh-Hans": "转发协议", "zh-Hant": "轉發協定", "ja": "プロトコル", "ru": "Протоколы"},
     "summary": {"en": "Whether the tunnel forwards TCP, UDP or both.",
                 "zh-Hans": "转发 TCP、UDP，还是两者都转发。",
                 "zh-Hant": "轉發 TCP、UDP，還是兩者都轉發。",
-                "ja": "トンネルがTCPとUDPのどちらを、または両方を転送するかを選びます。"},
+                "ja": "トンネルがTCPとUDPのどちらを、または両方を転送するかを選びます。",
+                "ru": "Пересылает ли туннель TCP, UDP или оба."},
     "presets": [
-      {"value": "tcp", "label": {"en": "TCP", "zh-Hans": "TCP", "zh-Hant": "TCP", "ja": "TCP"}},
-      {"value": "udp", "label": {"en": "UDP", "zh-Hans": "UDP", "zh-Hant": "UDP", "ja": "UDP"}}
+      {"value": "tcp", "label": {"en": "TCP", "zh-Hans": "TCP", "zh-Hant": "TCP", "ja": "TCP", "ru": "TCP"}},
+      {"value": "udp", "label": {"en": "UDP", "zh-Hans": "UDP", "zh-Hant": "UDP", "ja": "UDP", "ru": "UDP"}}
     ]
   },
   "tunnels[].address": {
-    "title": {"en": "Local Address", "zh-Hans": "本地监听地址", "zh-Hant": "本機監聽位址", "ja": "ローカルアドレス"},
+    "title": {"en": "Local Address", "zh-Hans": "本地监听地址", "zh-Hant": "本機監聽位址", "ja": "ローカルアドレス", "ru": "Локальный адрес"},
     "summary": {"en": "The address and port on this device that receive the traffic to forward.",
                 "zh-Hans": "在本机哪个地址和端口接收要转发的流量。",
                 "zh-Hant": "在本機哪個位址和埠接收要轉發的流量。",
-                "ja": "転送する通信を受け付ける、このデバイス上のアドレスとポートです。"},
+                "ja": "転送する通信を受け付ける、このデバイス上のアドレスとポートです。",
+                "ru": "Адрес и порт на этом устройстве, куда приходит пересылаемый трафик."},
     "example": "127.0.0.1:6553"
   },
   "tunnels[].target": {
-    "title": {"en": "Target", "zh-Hans": "转发目标", "zh-Hant": "轉發目標", "ja": "転送先"},
+    "title": {"en": "Target", "zh-Hans": "转发目标", "zh-Hant": "轉發目標", "ja": "転送先", "ru": "Цель"},
     "summary": {"en": "The address and port the received traffic is sent to.",
                 "zh-Hans": "收到的流量发往哪个地址和端口。",
                 "zh-Hant": "收到的流量送往哪個位址和埠。",
-                "ja": "受け付けた通信の送り先となるアドレスとポートです。"},
+                "ja": "受け付けた通信の送り先となるアドレスとポートです。",
+                "ru": "Адрес и порт, куда отправляется полученный трафик."},
     "example": "8.8.8.8:53"
   },
   "tunnels[].proxy": {
-    "title": {"en": "Through", "zh-Hans": "经过的代理", "zh-Hant": "經過的代理", "ja": "経由"},
+    "title": {"en": "Through", "zh-Hans": "经过的代理", "zh-Hant": "經過的代理", "ja": "経由", "ru": "Через"},
     "summary": {"en": "The proxy or group the traffic goes through; left empty, the rules decide.",
                 "zh-Hans": "流量经哪个代理或策略组发出；不选则按规则分流。",
                 "zh-Hant": "流量經哪個代理或策略群組送出；不選則依規則分流。",
-                "ja": "通信を通すプロキシまたはグループです。空欄ならルールで決まります。"},
-    "unset": {"en": "By rules", "zh-Hans": "按规则", "zh-Hant": "依規則", "ja": "ルールで指定"}
+                "ja": "通信を通すプロキシまたはグループです。空欄ならルールで決まります。",
+                "ru": "Прокси или группа, через которые идет трафик; если пусто, решают правила."},
+    "unset": {"en": "By rules", "zh-Hans": "按规则", "zh-Hant": "依規則", "ja": "ルールで指定", "ru": "По правилам"}
   },
   "geo-auto-update": {
-    "title": {"en": "Update GEO Data", "zh-Hans": "自动更新 GEO 数据", "zh-Hant": "自動更新 GEO 資料", "ja": "GEOデータを更新"},
+    "title": {"en": "Update GEO Data", "zh-Hans": "自动更新 GEO 数据", "zh-Hant": "自動更新 GEO 資料", "ja": "GEOデータを更新", "ru": "Обновлять данные GEO"},
     "summary": {"en": "Downloads fresh GeoIP and GeoSite databases on a schedule.",
                 "zh-Hans": "定期下载新的 GeoIP 和 GeoSite 数据库。",
                 "zh-Hant": "定期下載新的 GeoIP 和 GeoSite 資料庫。",
-                "ja": "GeoIPとGeoSiteのデータベースを定期的に新しく取得します。"},
-    "platform": {"en": "Off here: the app downloads the GEO databases and hands them to Clash.", "zh-Hans": "这里固定关闭：GEO 数据库由 App 下载好再交给 Clash。", "zh-Hant": "這裡固定關閉：GEO 資料庫由 App 下載好再交給 Clash。", "ja": "ここではオフです。GEOデータベースはアプリが取得してClashに渡します。"}
+                "ja": "GeoIPとGeoSiteのデータベースを定期的に新しく取得します。",
+                "ru": "Скачивает свежие базы GeoIP и GeoSite по расписанию."},
+    "platform": {"en": "Off here: the app downloads the GEO databases and hands them to Clash.", "zh-Hans": "这里固定关闭：GEO 数据库由 App 下载好再交给 Clash。", "zh-Hant": "這裡固定關閉：GEO 資料庫由 App 下載好再交給 Clash。", "ja": "ここではオフです。GEOデータベースはアプリが取得してClashに渡します。", "ru": "Здесь выключено: приложение само скачивает базы GEO и передает их Clash."}
   },
   "geo-update-interval": {
-    "title": {"en": "GEO Update Interval", "zh-Hans": "GEO 更新间隔", "zh-Hant": "GEO 更新間隔", "ja": "GEOの更新間隔"},
+    "title": {"en": "GEO Update Interval", "zh-Hans": "GEO 更新间隔", "zh-Hant": "GEO 更新間隔", "ja": "GEOの更新間隔", "ru": "Интервал обновления GEO"},
     "summary": {"en": "How often the GEO databases are updated automatically.",
                 "zh-Hans": "自动更新 GEO 数据库的间隔。",
                 "zh-Hant": "自動更新 GEO 資料庫的間隔。",
-                "ja": "GEOデータベースを自動で更新する間隔です。"},
-    "unset": {"en": "24 hours", "zh-Hans": "24 小时", "zh-Hant": "24 小時", "ja": "24時間"},
-    "platform": {"en": "Not used: Clash doesn't update the GEO databases on its own here.", "zh-Hans": "不起作用：这里 Clash 不会自己定时更新 GEO 数据库。", "zh-Hant": "不起作用：這裡 Clash 不會自己定時更新 GEO 資料庫。", "ja": "使用しません。ここではClashが自分でGEOデータベースを更新することはありません。"}
+                "ja": "GEOデータベースを自動で更新する間隔です。",
+                "ru": "Как часто базы GEO обновляются автоматически."},
+    "unset": {"en": "24 hours", "zh-Hans": "24 小时", "zh-Hant": "24 小時", "ja": "24時間", "ru": "24 ч"},
+    "platform": {"en": "Not used: Clash doesn't update the GEO databases on its own here.", "zh-Hans": "不起作用：这里 Clash 不会自己定时更新 GEO 数据库。", "zh-Hant": "不起作用：這裡 Clash 不會自己定時更新 GEO 資料庫。", "ja": "使用しません。ここではClashが自分でGEOデータベースを更新することはありません。", "ru": "Не используется: Clash здесь не обновляет базы GEO сам."}
   },
   "geodata-mode": {
-    "title": {"en": "GeoIP from .dat", "zh-Hans": "dat 版 GeoIP", "zh-Hant": "dat 版 GeoIP", "ja": "GeoIPは.datから"},
+    "title": {"en": "GeoIP from .dat", "zh-Hans": "dat 版 GeoIP", "zh-Hant": "dat 版 GeoIP", "ja": "GeoIPは.datから", "ru": "GeoIP из .dat"},
     "summary": {"en": "On: GeoIP reads the .dat file. Off: it reads the .mmdb file.",
                 "zh-Hans": "开启时 GeoIP 用 dat 文件，关闭时用 mmdb 文件。",
                 "zh-Hant": "開啟時 GeoIP 用 dat 檔案，關閉時用 mmdb 檔案。",
-                "ja": "オンならGeoIPは.datファイルを読みます。オフなら.mmdbファイルを読みます。"}
+                "ja": "オンならGeoIPは.datファイルを読みます。オフなら.mmdbファイルを読みます。",
+                "ru": "Включено: GeoIP читает файл .dat. Выключено: читает файл .mmdb."}
   },
   "geodata-loader": {
-    "title": {"en": "GEO Loader", "zh-Hans": "GEO 加载方式", "zh-Hant": "GEO 載入方式", "ja": "GEOの読み込み方式"},
+    "title": {"en": "GEO Loader", "zh-Hans": "GEO 加载方式", "zh-Hant": "GEO 載入方式", "ja": "GEOの読み込み方式", "ru": "Загрузчик GEO"},
     "summary": {"en": "How the GEO databases are loaded; the memory-saving loader suits phones.",
                 "zh-Hans": "GEO 数据库的加载方式，省内存的方式适合手机。",
                 "zh-Hant": "GEO 資料庫的載入方式，省記憶體的方式適合手機。",
-                "ja": "GEOデータベースの読み込み方です。省メモリの方式はスマートフォンに向いています。"},
-    "unset": {"en": "Memory-saving", "zh-Hans": "省内存", "zh-Hant": "省記憶體", "ja": "省メモリ"},
+                "ja": "GEOデータベースの読み込み方です。省メモリの方式はスマートフォンに向いています。",
+                "ru": "Как загружаются базы GEO; экономный по памяти загрузчик подходит для телефонов."},
+    "unset": {"en": "Memory-saving", "zh-Hans": "省内存", "zh-Hant": "省記憶體", "ja": "省メモリ", "ru": "Экономный по памяти"},
     "presets": [
-      {"value": "standard", "label": {"en": "Standard", "zh-Hans": "标准", "zh-Hant": "標準", "ja": "標準"}},
-      {"value": "memconservative", "label": {"en": "Memory-saving", "zh-Hans": "省内存", "zh-Hant": "省記憶體", "ja": "省メモリ"}}
+      {"value": "standard", "label": {"en": "Standard", "zh-Hans": "标准", "zh-Hant": "標準", "ja": "標準", "ru": "Стандартный"}},
+      {"value": "memconservative", "label": {"en": "Memory-saving", "zh-Hans": "省内存", "zh-Hant": "省記憶體", "ja": "省メモリ", "ru": "Экономный по памяти"}}
     ],
-    "platform": {"en": "Always memory-saving here: the data is read as needed instead of held in memory.", "zh-Hans": "这里固定用省内存方式，数据按需读取，不整份放进内存。", "zh-Hant": "這裡固定用省記憶體方式，資料按需讀取，不整份放進記憶體。", "ja": "ここでは常に省メモリです。データはメモリに常駐させず、必要に応じて読み込みます。"}
+    "platform": {"en": "Always memory-saving here: the data is read as needed instead of held in memory.", "zh-Hans": "这里固定用省内存方式，数据按需读取，不整份放进内存。", "zh-Hant": "這裡固定用省記憶體方式，資料按需讀取，不整份放進記憶體。", "ja": "ここでは常に省メモリです。データはメモリに常駐させず、必要に応じて読み込みます。", "ru": "Здесь всегда экономный по памяти: данные читаются по мере необходимости, а не хранятся в памяти."}
   },
   "geosite-matcher": {
-    "title": {"en": "GeoSite Matcher", "zh-Hans": "GeoSite 匹配方式", "zh-Hant": "GeoSite 比對方式", "ja": "GeoSiteの照合方式"},
+    "title": {"en": "GeoSite Matcher", "zh-Hans": "GeoSite 匹配方式", "zh-Hant": "GeoSite 比對方式", "ja": "GeoSiteの照合方式", "ru": "Поиск GeoSite"},
     "summary": {"en": "How GEOSITE rules look up a domain in a category.",
                 "zh-Hans": "GEOSITE 规则用哪种方式查找域名。",
                 "zh-Hant": "GEOSITE 規則用哪種方式查找網域。",
-                "ja": "GEOSITEルールがカテゴリ内でドメインを探す方法です。"},
-    "unset": {"en": "Compact", "zh-Hans": "紧凑", "zh-Hant": "緊湊", "ja": "コンパクト"},
+                "ja": "GEOSITEルールがカテゴリ内でドメインを探す方法です。",
+                "ru": "Как правила GEOSITE ищут домен в категории."},
+    "unset": {"en": "Compact", "zh-Hans": "紧凑", "zh-Hant": "緊湊", "ja": "コンパクト", "ru": "Компактный"},
     "presets": [
-      {"value": "succinct", "label": {"en": "Compact", "zh-Hans": "紧凑", "zh-Hant": "緊湊", "ja": "コンパクト"}},
-      {"value": "mph", "label": {"en": "Hash table", "zh-Hans": "哈希表", "zh-Hant": "雜湊表", "ja": "ハッシュテーブル"}}
+      {"value": "succinct", "label": {"en": "Compact", "zh-Hans": "紧凑", "zh-Hant": "緊湊", "ja": "コンパクト", "ru": "Компактный"}},
+      {"value": "mph", "label": {"en": "Hash table", "zh-Hans": "哈希表", "zh-Hant": "雜湊表", "ja": "ハッシュテーブル", "ru": "Хеш-таблица"}}
     ]
   },
   "tcp-concurrent": {
-    "title": {"en": "Concurrent TCP", "zh-Hans": "TCP 并发连接", "zh-Hant": "TCP 並行連線", "ja": "TCPの並行接続"},
+    "title": {"en": "Concurrent TCP", "zh-Hans": "TCP 并发连接", "zh-Hant": "TCP 並行連線", "ja": "TCPの並行接続", "ru": "Параллельный TCP"},
     "summary": {"en": "Connects to every IP a domain resolves to at once and keeps the first that answers.",
                 "zh-Hans": "同时连接域名解析出的所有 IP，用最先连通的那个。",
                 "zh-Hant": "同時連線網域解析出的所有 IP，用最先連通的那個。",
-                "ja": "ドメインが返すすべてのIPに同時に接続し、最初に応答したものを使います。"}
+                "ja": "ドメインが返すすべてのIPに同時に接続し、最初に応答したものを使います。",
+                "ru": "Соединяется сразу со всеми IP, на которые разрешается домен, и оставляет первый ответивший."}
   },
   "find-process-mode": {
-    "title": {"en": "Find Process", "zh-Hans": "进程匹配", "zh-Hant": "程式比對", "ja": "プロセスの特定"},
+    "title": {"en": "Find Process", "zh-Hans": "进程匹配", "zh-Hant": "程式比對", "ja": "プロセスの特定", "ru": "Поиск процесса"},
     "summary": {"en": "Whether the core looks up which program opened a connection, for per-app rules.",
                 "zh-Hans": "是否查找连接来自哪个程序，供按程序分流的规则使用。",
                 "zh-Hant": "是否查找連線來自哪個程式，供依程式分流的規則使用。",
-                "ja": "どのプログラムが接続を開いたかをコアが調べるかどうか。アプリ別のルールに使います。"},
-    "unset": {"en": "Automatic", "zh-Hans": "自动", "zh-Hant": "自動", "ja": "自動"},
+                "ja": "どのプログラムが接続を開いたかをコアが調べるかどうか。アプリ別のルールに使います。",
+                "ru": "Определяет ли ядро, какая программа открыла соединение, для правил по приложениям."},
+    "unset": {"en": "Automatic", "zh-Hans": "自动", "zh-Hant": "自動", "ja": "自動", "ru": "Автоматически"},
     "presets": [
-      {"value": "always", "label": {"en": "Always", "zh-Hans": "总是", "zh-Hant": "總是", "ja": "常に"}},
-      {"value": "strict", "label": {"en": "Automatic", "zh-Hans": "自动", "zh-Hant": "自動", "ja": "自動"}},
-      {"value": "off", "label": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ"}}
+      {"value": "always", "label": {"en": "Always", "zh-Hans": "总是", "zh-Hant": "總是", "ja": "常に", "ru": "Всегда"}},
+      {"value": "strict", "label": {"en": "Automatic", "zh-Hans": "自动", "zh-Hant": "自動", "ja": "自動", "ru": "Автоматически"}},
+      {"value": "off", "label": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ", "ru": "Выкл."}}
     ],
-    "platform": {"en": "Off here: the system doesn't tell apps which app a connection comes from, so process rules never match.", "zh-Hans": "这里固定关闭：系统不告诉 App 连接来自哪个应用，按进程匹配的规则不会命中。", "zh-Hant": "這裡固定關閉：系統不告訴 App 連線來自哪個程式，依程式比對的規則不會命中。", "ja": "ここではオフです。接続元のアプリをシステムがアプリに伝えないため、プロセスのルールは一致しません。"}
+    "platform": {"en": "Off here: the system doesn't tell apps which app a connection comes from, so process rules never match.", "zh-Hans": "这里固定关闭：系统不告诉 App 连接来自哪个应用，按进程匹配的规则不会命中。", "zh-Hant": "這裡固定關閉：系統不告訴 App 連線來自哪個程式，依程式比對的規則不會命中。", "ja": "ここではオフです。接続元のアプリをシステムがアプリに伝えないため、プロセスのルールは一致しません。", "ru": "Здесь выключено: система не сообщает, какое приложение создало соединение, поэтому правила процессов никогда не срабатывают."}
   },
   "global-client-fingerprint": {
-    "title": {"en": "Global TLS Fingerprint", "zh-Hans": "全局 TLS 指纹", "zh-Hant": "全域 TLS 指紋", "ja": "グローバルのTLSフィンガープリント"},
+    "title": {"en": "Global TLS Fingerprint", "zh-Hans": "全局 TLS 指纹", "zh-Hant": "全域 TLS 指紋", "ja": "グローバルのTLSフィンガープリント", "ru": "Глобальный отпечаток TLS"},
     "summary": {"en": "Removed upstream; set the TLS fingerprint on each proxy instead.",
                 "zh-Hans": "上游已移除此项，请在各个节点里设置 TLS 指纹。",
                 "zh-Hant": "上游已移除此項，請在各個節點裡設定 TLS 指紋。",
-                "ja": "上流で削除されました。TLSフィンガープリントはプロキシごとに設定してください。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
+                "ja": "上流で削除されました。TLSフィンガープリントはプロキシごとに設定してください。",
+                "ru": "Удалено в исходном проекте; задавайте отпечаток TLS для каждого прокси отдельно."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"},
     "example": "chrome"
   },
   "global-ua": {
-    "title": {"en": "Download User-Agent", "zh-Hans": "下载时的 UA", "zh-Hant": "下載時的 UA", "ja": "ダウンロードのUser-Agent"},
+    "title": {"en": "Download User-Agent", "zh-Hans": "下载时的 UA", "zh-Hant": "下載時的 UA", "ja": "ダウンロードのUser-Agent", "ru": "User-Agent для загрузок"},
     "summary": {"en": "The User-Agent used when downloading node links, rule sets and other resources.",
                 "zh-Hans": "下载节点链接、规则集等外部资源时使用的 User-Agent。",
                 "zh-Hant": "下載節點連結、規則集等外部資源時使用的 User-Agent。",
-                "ja": "ノードのリンクやルールセットなどの取得に使うUser-Agentです。"},
-    "unset": {"en": "clash.meta", "zh-Hans": "clash.meta", "zh-Hant": "clash.meta", "ja": "clash.meta"},
+                "ja": "ノードのリンクやルールセットなどの取得に使うUser-Agentです。",
+                "ru": "User-Agent при загрузке ссылок на узлы, наборов правил и других ресурсов."},
+    "unset": {"en": "clash.meta", "zh-Hans": "clash.meta", "zh-Hant": "clash.meta", "ja": "clash.meta", "ru": "clash.meta"},
     "example": "clash.meta"
   },
   "etag-support": {
-    "title": {"en": "ETag Caching", "zh-Hans": "ETag 缓存", "zh-Hant": "ETag 快取", "ja": "ETagキャッシュ"},
+    "title": {"en": "ETag Caching", "zh-Hans": "ETag 缓存", "zh-Hant": "ETag 快取", "ja": "ETagキャッシュ", "ru": "Кэширование по ETag"},
     "summary": {"en": "Uses ETag to skip downloading a resource that hasn't changed.",
                 "zh-Hans": "下载外部资源时用 ETag 判断有没有变化，没变就不重下。",
                 "zh-Hant": "下載外部資源時用 ETag 判斷有沒有變化，沒變就不重下。",
-                "ja": "ETagを使い、変わっていないリソースの取得を省きます。"}
+                "ja": "ETagを使い、変わっていないリソースの取得を省きます。",
+                "ru": "Использует ETag, чтобы не скачивать ресурс, который не изменился."}
   },
   "keep-alive-idle": {
-    "title": {"en": "TCP Keep-Alive Idle", "zh-Hans": "TCP 保活空闲时间", "zh-Hant": "TCP 保持連線閒置", "ja": "TCP Keep-Aliveのアイドル時間"},
+    "title": {"en": "TCP Keep-Alive Idle", "zh-Hans": "TCP 保活空闲时间", "zh-Hant": "TCP 保持連線閒置", "ja": "TCP Keep-Aliveのアイドル時間", "ru": "Простой до keep-alive TCP"},
     "summary": {"en": "How long a connection sits idle before keep-alive probes start.",
                 "zh-Hans": "连接空闲多久后开始发送保活包。",
                 "zh-Hant": "連線閒置多久後開始送出保持連線封包。",
-                "ja": "接続がどれだけアイドルのままならKeep-Aliveの確認を始めるか。"},
-    "unset": {"en": "5 minutes", "zh-Hans": "5 分钟", "zh-Hant": "5 分鐘", "ja": "5分"}
+                "ja": "接続がどれだけアイドルのままならKeep-Aliveの確認を始めるか。",
+                "ru": "Сколько соединение простаивает до начала проб keep-alive."},
+    "unset": {"en": "5 minutes", "zh-Hans": "5 分钟", "zh-Hant": "5 分鐘", "ja": "5分", "ru": "5 мин"}
   },
   "keep-alive-interval": {
-    "title": {"en": "TCP Keep-Alive Interval", "zh-Hans": "TCP 保活间隔", "zh-Hant": "TCP 保持連線間隔", "ja": "TCP Keep-Aliveの間隔"},
+    "title": {"en": "TCP Keep-Alive Interval", "zh-Hans": "TCP 保活间隔", "zh-Hant": "TCP 保持連線間隔", "ja": "TCP Keep-Aliveの間隔", "ru": "Интервал keep-alive TCP"},
     "summary": {"en": "How long to wait before resending a keep-alive probe that got no answer.",
                 "zh-Hans": "保活包没有回应时，隔多久再发一次。",
                 "zh-Hant": "保持連線封包沒有回應時，隔多久再送一次。",
-                "ja": "応答のないKeep-Aliveの確認を、どれだけ待ってから送り直すか。"},
-    "unset": {"en": "75 seconds", "zh-Hans": "75 秒", "zh-Hant": "75 秒", "ja": "75秒"}
+                "ja": "応答のないKeep-Aliveの確認を、どれだけ待ってから送り直すか。",
+                "ru": "Сколько ждать перед повторной отправкой пробы keep-alive, на которую не пришел ответ."},
+    "unset": {"en": "75 seconds", "zh-Hans": "75 秒", "zh-Hant": "75 秒", "ja": "75秒", "ru": "75 с"}
   },
   "disable-keep-alive": {
-    "title": {"en": "Turn Off TCP Keep-Alive", "zh-Hans": "关闭 TCP 保活", "zh-Hant": "關閉 TCP 保持連線", "ja": "TCP Keep-Aliveを無効にする"},
+    "title": {"en": "Turn Off TCP Keep-Alive", "zh-Hans": "关闭 TCP 保活", "zh-Hant": "關閉 TCP 保持連線", "ja": "TCP Keep-Aliveを無効にする", "ru": "Отключить keep-alive TCP"},
     "summary": {"en": "Sends no keep-alive probes; saves power, but a dropped connection takes longer to notice.",
                 "zh-Hans": "不发送保活包，更省电，但断线要更久才能发现。",
                 "zh-Hant": "不送出保持連線封包，更省電，但斷線要更久才能發現。",
-                "ja": "Keep-Aliveの確認を送りません。省電力になりますが、切断に気づくのが遅くなります。"}
+                "ja": "Keep-Aliveの確認を送りません。省電力になりますが、切断に気づくのが遅くなります。",
+                "ru": "Не отправляет пробы keep-alive; экономит заряд, но оборванное соединение замечается дольше."}
   },
   "network-strategy": {
-    "title": {"en": "Network Strategy", "zh-Hans": "多网络策略", "zh-Hant": "多網路策略", "ja": "ネットワーク戦略"},
+    "title": {"en": "Network Strategy", "zh-Hans": "多网络策略", "zh-Hant": "多網路策略", "ja": "ネットワーク戦略", "ru": "Стратегия сети"},
     "summary": {"en": "Use only the current network, or also Wi-Fi and cellular together or as a backup.",
                 "zh-Hans": "只用当前网络，还是同时或备用地使用 Wi-Fi 和蜂窝网络。",
                 "zh-Hant": "只用目前網路，還是同時或備用地使用 Wi-Fi 和行動網路。",
-                "ja": "現在のネットワークだけを使うか、Wi-Fiとモバイル通信を同時に、または予備として使うかを選びます。"},
-    "unset": {"en": "Current network only", "zh-Hans": "只用当前网络", "zh-Hant": "只用目前網路", "ja": "現在のネットワークのみ"},
+                "ja": "現在のネットワークだけを使うか、Wi-Fiとモバイル通信を同時に、または予備として使うかを選びます。",
+                "ru": "Использовать только текущую сеть, а также Wi-Fi и сотовую сеть вместе или как резерв."},
+    "unset": {"en": "Current network only", "zh-Hans": "只用当前网络", "zh-Hant": "只用目前網路", "ja": "現在のネットワークのみ", "ru": "Только текущая сеть"},
     "presets": [
-      {"value": "default", "label": {"en": "Current network only", "zh-Hans": "只用当前网络", "zh-Hant": "只用目前網路", "ja": "現在のネットワークのみ"}},
-      {"value": "hybrid", "label": {"en": "All networks at once", "zh-Hans": "同时使用所有网络", "zh-Hant": "同時使用所有網路", "ja": "すべてのネットワークを同時に"}},
-      {"value": "fallback", "label": {"en": "Backup when the main one fails", "zh-Hans": "主网络不通时用备用", "zh-Hant": "主要網路不通時用備用", "ja": "メインが使えないときの予備"}}
+      {"value": "default", "label": {"en": "Current network only", "zh-Hans": "只用当前网络", "zh-Hant": "只用目前網路", "ja": "現在のネットワークのみ", "ru": "Только текущая сеть"}},
+      {"value": "hybrid", "label": {"en": "All networks at once", "zh-Hans": "同时使用所有网络", "zh-Hant": "同時使用所有網路", "ja": "すべてのネットワークを同時に", "ru": "Все сети сразу"}},
+      {"value": "fallback", "label": {"en": "Backup when the main one fails", "zh-Hans": "主网络不通时用备用", "zh-Hant": "主要網路不通時用備用", "ja": "メインが使えないときの予備", "ru": "Резерв, если основная не работает"}}
     ]
   },
   "network-type": {
-    "title": {"en": "Preferred Networks", "zh-Hans": "优先使用的网络", "zh-Hant": "優先使用的網路", "ja": "優先するネットワーク"},
+    "title": {"en": "Preferred Networks", "zh-Hans": "优先使用的网络", "zh-Hant": "優先使用的網路", "ja": "優先するネットワーク", "ru": "Предпочитаемые сети"},
     "summary": {"en": "The kinds of network connections use; none chosen means every network in all-at-once mode, the current one otherwise.",
                 "zh-Hans": "连接用哪些类型的网络；不选时，同时使用模式用全部网络，其余用当前网络。",
                 "zh-Hant": "連線用哪些類型的網路；不選時，同時使用模式用全部網路，其餘用目前網路。",
-                "ja": "接続に使うネットワークの種類です。何も選ばない場合は、同時使用モードならすべて、それ以外なら現在のネットワークを使います。"},
-    "unset": {"en": "By strategy", "zh-Hans": "按策略决定", "zh-Hant": "依策略決定", "ja": "戦略に任せる"},
+                "ja": "接続に使うネットワークの種類です。何も選ばない場合は、同時使用モードならすべて、それ以外なら現在のネットワークを使います。",
+                "ru": "Виды сетей для соединений; если ничего не выбрано, при режиме «все сразу» берутся все сети, иначе текущая."},
+    "unset": {"en": "By strategy", "zh-Hans": "按策略决定", "zh-Hant": "依策略決定", "ja": "戦略に任せる", "ru": "По стратегии"},
     "presets": [
-      {"value": "wifi", "label": {"en": "Wi-Fi", "zh-Hans": "Wi-Fi", "zh-Hant": "Wi-Fi", "ja": "Wi-Fi"}},
-      {"value": "cellular", "label": {"en": "Cellular", "zh-Hans": "蜂窝网络", "zh-Hant": "行動網路", "ja": "モバイル通信"}},
-      {"value": "wired", "label": {"en": "Wired", "zh-Hans": "有线网络", "zh-Hant": "有線網路", "ja": "有線"}},
-      {"value": "other", "label": {"en": "Other", "zh-Hans": "其他", "zh-Hant": "其他", "ja": "その他"}}
+      {"value": "wifi", "label": {"en": "Wi-Fi", "zh-Hans": "Wi-Fi", "zh-Hant": "Wi-Fi", "ja": "Wi-Fi", "ru": "Wi-Fi"}},
+      {"value": "cellular", "label": {"en": "Cellular", "zh-Hans": "蜂窝网络", "zh-Hant": "行動網路", "ja": "モバイル通信", "ru": "Сотовая сеть"}},
+      {"value": "wired", "label": {"en": "Wired", "zh-Hans": "有线网络", "zh-Hant": "有線網路", "ja": "有線", "ru": "Проводная сеть"}},
+      {"value": "other", "label": {"en": "Other", "zh-Hans": "其他", "zh-Hant": "其他", "ja": "その他", "ru": "Другая"}}
     ]
   },
   "fallback-network-type": {
-    "title": {"en": "Backup Networks", "zh-Hans": "备用网络", "zh-Hant": "備用網路", "ja": "予備のネットワーク"},
+    "title": {"en": "Backup Networks", "zh-Hans": "备用网络", "zh-Hant": "備用網路", "ja": "予備のネットワーク", "ru": "Резервные сети"},
     "summary": {"en": "With the backup strategy, the kinds of network used when the preferred ones fail.",
                 "zh-Hans": "备用策略下，优先网络不通时改用的网络类型。",
                 "zh-Hant": "備用策略下，優先網路不通時改用的網路類型。",
-                "ja": "予備の戦略のとき、優先するネットワークが使えない場合に使う種類です。"},
-    "unset": {"en": "All other networks", "zh-Hans": "其他所有网络", "zh-Hant": "其他所有網路", "ja": "それ以外のすべてのネットワーク"},
+                "ja": "予備の戦略のとき、優先するネットワークが使えない場合に使う種類です。",
+                "ru": "При стратегии резерва — виды сетей, которые используются, когда предпочитаемые не работают."},
+    "unset": {"en": "All other networks", "zh-Hans": "其他所有网络", "zh-Hant": "其他所有網路", "ja": "それ以外のすべてのネットワーク", "ru": "Все остальные сети"},
     "presets": [
-      {"value": "wifi", "label": {"en": "Wi-Fi", "zh-Hans": "Wi-Fi", "zh-Hant": "Wi-Fi", "ja": "Wi-Fi"}},
-      {"value": "cellular", "label": {"en": "Cellular", "zh-Hans": "蜂窝网络", "zh-Hant": "行動網路", "ja": "モバイル通信"}},
-      {"value": "wired", "label": {"en": "Wired", "zh-Hans": "有线网络", "zh-Hant": "有線網路", "ja": "有線"}},
-      {"value": "other", "label": {"en": "Other", "zh-Hans": "其他", "zh-Hant": "其他", "ja": "その他"}}
+      {"value": "wifi", "label": {"en": "Wi-Fi", "zh-Hans": "Wi-Fi", "zh-Hant": "Wi-Fi", "ja": "Wi-Fi", "ru": "Wi-Fi"}},
+      {"value": "cellular", "label": {"en": "Cellular", "zh-Hans": "蜂窝网络", "zh-Hant": "行動網路", "ja": "モバイル通信", "ru": "Сотовая сеть"}},
+      {"value": "wired", "label": {"en": "Wired", "zh-Hans": "有线网络", "zh-Hant": "有線網路", "ja": "有線", "ru": "Проводная сеть"}},
+      {"value": "other", "label": {"en": "Other", "zh-Hans": "其他", "zh-Hant": "其他", "ja": "その他", "ru": "Другая"}}
     ]
   },
   "rules": {
-    "title": {"en": "Rules", "zh-Hans": "规则", "zh-Hant": "規則", "ja": "ルール"},
+    "title": {"en": "Rules", "zh-Hans": "规则", "zh-Hant": "規則", "ja": "ルール", "ru": "Правила"},
     "summary": {"en": "Checked from top to bottom to decide whether each connection uses a proxy or goes direct.",
                 "zh-Hans": "从上往下匹配，决定每个连接走哪个代理或直连。",
                 "zh-Hant": "從上往下比對，決定每個連線走哪個代理或直連。",
-                "ja": "上から順に照合し、各接続をプロキシ経由にするか直接接続にするかを決めます。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
+                "ja": "上から順に照合し、各接続をプロキシ経由にするか直接接続にするかを決めます。",
+                "ru": "Проверяются сверху вниз, чтобы решить, пойдет ли каждое соединение через прокси или напрямую."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"},
     "example": "DOMAIN-SUFFIX,example.com,DIRECT"
   },
   "sub-rules": {
-    "title": {"en": "Sub-Rules", "zh-Hans": "子规则", "zh-Hant": "子規則", "ja": "サブルール"},
+    "title": {"en": "Sub-Rules", "zh-Hans": "子规则", "zh-Hant": "子規則", "ja": "サブルール", "ru": "Подправила"},
     "summary": {"en": "Named groups of rules that a SUB-RULE rule or an inbound can use.",
                 "zh-Hans": "按名字分组的规则，供 SUB-RULE 规则或入站使用。",
                 "zh-Hant": "依名稱分組的規則，供 SUB-RULE 規則或入站使用。",
-                "ja": "SUB-RULEルールやインバウンドから使える、名前を付けたルールのまとまりです。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"}
+                "ja": "SUB-RULEルールやインバウンドから使える、名前を付けたルールのまとまりです。",
+                "ru": "Именованные группы правил, которые может использовать правило SUB-RULE или входящий."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"}
   },
   "hosts": {
-    "title": {"en": "Hosts", "zh-Hans": "本地域名映射", "zh-Hant": "本機網域對應", "ja": "Hosts"},
+    "title": {"en": "Hosts", "zh-Hans": "本地域名映射", "zh-Hant": "本機網域對應", "ja": "Hosts", "ru": "Hosts"},
     "summary": {"en": "Points a domain straight at a fixed IP, or at another domain.",
                 "zh-Hans": "把域名直接指向固定的 IP，或指向另一个域名。",
                 "zh-Hant": "把網域直接指向固定的 IP，或指向另一個網域。",
-                "ja": "ドメインを固定のIPや別のドメインに直接対応づけます。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"}
+                "ja": "ドメインを固定のIPや別のドメインに直接対応づけます。",
+                "ru": "Направляет домен прямо на фиксированный IP или на другой домен."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"}
   },
   "profile.store-selected": {
-    "title": {"en": "Remember Selections", "zh-Hans": "记住节点选择", "zh-Hant": "記住節點選擇", "ja": "選択を記憶"},
+    "title": {"en": "Remember Selections", "zh-Hans": "记住节点选择", "zh-Hant": "記住節點選擇", "ja": "選択を記憶", "ru": "Запоминать выбор"},
     "summary": {"en": "Keeps the proxies you picked in groups after a restart.",
                 "zh-Hans": "重启后保留你在策略组里手动选的节点。",
                 "zh-Hant": "重新啟動後保留你在策略群組裡手動選的節點。",
-                "ja": "グループで選んだプロキシを、再起動後も保持します。"}
+                "ja": "グループで選んだプロキシを、再起動後も保持します。",
+                "ru": "Сохраняет после перезапуска прокси, выбранные в группах."}
   },
   "profile.store-fake-ip": {
-    "title": {"en": "Keep Fake-IP Mappings", "zh-Hans": "保存虚拟 IP 映射", "zh-Hant": "保存虛擬 IP 對應", "ja": "Fake-IPの対応を保持"},
+    "title": {"en": "Keep Fake-IP Mappings", "zh-Hans": "保存虚拟 IP 映射", "zh-Hant": "保存虛擬 IP 對應", "ja": "Fake-IPの対応を保持", "ru": "Сохранять соответствия Fake-IP"},
     "summary": {"en": "After a restart, a domain keeps the same fake IP it had before.",
                 "zh-Hans": "重启后同一个域名继续用原来的虚拟 IP。",
                 "zh-Hant": "重新啟動後同一個網域繼續用原來的虛擬 IP。",
-                "ja": "再起動後も、ドメインは以前と同じFake-IPのままです。"},
-    "platform": {"en": "Unwritten, fake IPs are saved so they stay the same after the tunnel restarts; what you write is used as is.", "zh-Hans": "不写时默认保存，隧道重启后虚拟 IP 保持不变；写了就按你写的。", "zh-Hant": "不寫時預設儲存，通道重新啟動後虛擬 IP 保持不變；寫了就依你寫的。", "ja": "未設定なら、Fake-IPは保存され、トンネルの再起動後も同じままです。値を書いた場合はそのまま使います。"}
+                "ja": "再起動後も、ドメインは以前と同じFake-IPのままです。",
+                "ru": "После перезапуска домен сохраняет тот же фиктивный IP, что был раньше."},
+    "platform": {"en": "Unwritten, fake IPs are saved so they stay the same after the tunnel restarts; what you write is used as is.", "zh-Hans": "不写时默认保存，隧道重启后虚拟 IP 保持不变；写了就按你写的。", "zh-Hant": "不寫時預設儲存，通道重新啟動後虛擬 IP 保持不變；寫了就依你寫的。", "ja": "未設定なら、Fake-IPは保存され、トンネルの再起動後も同じままです。値を書いた場合はそのまま使います。", "ru": "Если не задано, фиктивные IP сохраняются, чтобы не меняться после перезапуска туннеля; заданное значение используется как есть."}
   },
   "experimental.fingerprints": {
-    "title": {"en": "Fingerprints (Old)", "zh-Hans": "证书指纹（旧）", "zh-Hant": "憑證指紋（舊）", "ja": "フィンガープリント（旧）"},
+    "title": {"en": "Fingerprints (Old)", "zh-Hans": "证书指纹（旧）", "zh-Hant": "憑證指紋（舊）", "ja": "フィンガープリント（旧）", "ru": "Отпечатки (устар.)"},
     "summary": {"en": "An old setting the current core no longer reads.",
                 "zh-Hans": "旧版设置，现在的内核不再读取。",
                 "zh-Hant": "舊版設定，現在的核心不再讀取。",
-                "ja": "現在のコアが読まなくなった古い設定です。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"}
+                "ja": "現在のコアが読まなくなった古い設定です。",
+                "ru": "Старый параметр, который текущее ядро больше не читает."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"}
   },
   "experimental.quic-go-disable-gso": {
-    "title": {"en": "QUIC: Turn Off GSO", "zh-Hans": "QUIC 关闭 GSO", "zh-Hant": "QUIC 關閉 GSO", "ja": "QUIC：GSOを無効にする"},
+    "title": {"en": "QUIC: Turn Off GSO", "zh-Hans": "QUIC 关闭 GSO", "zh-Hant": "QUIC 關閉 GSO", "ja": "QUIC：GSOを無効にする", "ru": "QUIC: отключить GSO"},
     "summary": {"en": "Stops QUIC connections from using GSO; turn it on only if QUIC misbehaves.",
                 "zh-Hans": "让 QUIC 连接不使用 GSO，QUIC 出问题时再打开。",
                 "zh-Hant": "讓 QUIC 連線不使用 GSO，QUIC 出問題時再開啟。",
-                "ja": "QUIC接続でGSOを使わないようにします。QUICが不調なときだけオンにしてください。"}
+                "ja": "QUIC接続でGSOを使わないようにします。QUICが不調なときだけオンにしてください。",
+                "ru": "Запрещает соединениям QUIC использовать GSO; включайте, только если QUIC работает неправильно."}
   },
   "experimental.quic-go-disable-ecn": {
-    "title": {"en": "QUIC: Turn Off ECN", "zh-Hans": "QUIC 关闭 ECN", "zh-Hant": "QUIC 關閉 ECN", "ja": "QUIC：ECNを無効にする"},
+    "title": {"en": "QUIC: Turn Off ECN", "zh-Hans": "QUIC 关闭 ECN", "zh-Hant": "QUIC 關閉 ECN", "ja": "QUIC：ECNを無効にする", "ru": "QUIC: отключить ECN"},
     "summary": {"en": "Stops QUIC connections from using ECN congestion signals.",
                 "zh-Hans": "让 QUIC 连接不使用 ECN 拥塞通知。",
                 "zh-Hant": "讓 QUIC 連線不使用 ECN 壅塞通知。",
-                "ja": "QUIC接続でECNの輻輳通知を使わないようにします。"}
+                "ja": "QUIC接続でECNの輻輳通知を使わないようにします。",
+                "ru": "Запрещает соединениям QUIC использовать сигналы перегрузки ECN."}
   },
   "experimental.dialer-ip4p-convert": {
-    "title": {"en": "IP4P Conversion", "zh-Hans": "IP4P 地址转换", "zh-Hant": "IP4P 位址轉換", "ja": "IP4Pの変換"},
+    "title": {"en": "IP4P Conversion", "zh-Hans": "IP4P 地址转换", "zh-Hant": "IP4P 位址轉換", "ja": "IP4Pの変換", "ru": "Преобразование IP4P"},
     "summary": {"en": "Turns IP4P-encoded addresses back into the real IP and port before connecting.",
                 "zh-Hans": "把 IP4P 格式的地址还原成真实的 IP 和端口再连接。",
                 "zh-Hant": "把 IP4P 格式的位址還原成真實的 IP 和埠再連線。",
-                "ja": "接続前に、IP4Pで表されたアドレスを実際のIPとポートに戻します。"}
+                "ja": "接続前に、IP4Pで表されたアドレスを実際のIPとポートに戻します。",
+                "ru": "Перед соединением превращает адреса в кодировке IP4P обратно в реальный IP и порт."}
   },
   "tls.certificate": {
-    "title": {"en": "Certificate", "zh-Hans": "证书", "zh-Hant": "憑證", "ja": "証明書"},
+    "title": {"en": "Certificate", "zh-Hans": "证书", "zh-Hant": "憑證", "ja": "証明書", "ru": "Сертификат"},
     "summary": {"en": "The certificate for the controller API's HTTPS, as PEM text or a file path.",
                 "zh-Hans": "控制接口 HTTPS 用的证书，填 PEM 内容或文件路径。",
                 "zh-Hant": "控制介面 HTTPS 用的憑證，填 PEM 內容或檔案路徑。",
-                "ja": "コントローラAPIのHTTPS用の証明書です。PEMのテキストかファイルパスで指定します。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
+                "ja": "コントローラAPIのHTTPS用の証明書です。PEMのテキストかファイルパスで指定します。",
+                "ru": "Сертификат для HTTPS API управления в виде текста PEM или пути к файлу."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"},
     "example": "server.crt"
   },
   "tls.private-key": {
-    "title": {"en": "Private Key", "zh-Hans": "私钥", "zh-Hant": "私鑰", "ja": "秘密鍵"},
+    "title": {"en": "Private Key", "zh-Hans": "私钥", "zh-Hant": "私鑰", "ja": "秘密鍵", "ru": "Закрытый ключ"},
     "summary": {"en": "The private key that goes with the certificate, as PEM text or a file path.",
                 "zh-Hans": "与证书配对的私钥，填 PEM 内容或文件路径。",
                 "zh-Hant": "與憑證配對的私鑰，填 PEM 內容或檔案路徑。",
-                "ja": "証明書に対応する秘密鍵です。PEMのテキストかファイルパスで指定します。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
+                "ja": "証明書に対応する秘密鍵です。PEMのテキストかファイルパスで指定します。",
+                "ru": "Закрытый ключ к сертификату в виде текста PEM или пути к файлу."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"},
     "example": "server.key"
   },
   "tls.client-auth-type": {
-    "title": {"en": "Client Certificates", "zh-Hans": "客户端证书验证", "zh-Hant": "用戶端憑證驗證", "ja": "クライアント証明書"},
+    "title": {"en": "Client Certificates", "zh-Hans": "客户端证书验证", "zh-Hant": "用戶端憑證驗證", "ja": "クライアント証明書", "ru": "Сертификаты клиентов"},
     "summary": {"en": "Whether the controller API asks for and checks a client certificate.",
                 "zh-Hans": "控制接口是否要求并校验客户端证书。",
                 "zh-Hant": "控制介面是否要求並驗證用戶端憑證。",
-                "ja": "コントローラAPIがクライアント証明書を求めて確認するかどうか。"},
-    "unset": {"en": "Not asked", "zh-Hans": "不要求", "zh-Hant": "不要求", "ja": "求めない"},
+                "ja": "コントローラAPIがクライアント証明書を求めて確認するかどうか。",
+                "ru": "Запрашивает ли API управления сертификат клиента и проверяет ли его."},
+    "unset": {"en": "Not asked", "zh-Hans": "不要求", "zh-Hant": "不要求", "ja": "求めない", "ru": "Не запрашиваются"},
     "presets": [
-      {"value": "request", "label": {"en": "Ask, don't require", "zh-Hans": "请求但不强制", "zh-Hant": "請求但不強制", "ja": "求めるが必須にしない"}},
-      {"value": "require-any", "label": {"en": "Require any", "zh-Hans": "必须提供", "zh-Hant": "必須提供", "ja": "必須（内容は問わない）"}},
-      {"value": "verify-if-given", "label": {"en": "Check if given", "zh-Hans": "提供了就校验", "zh-Hant": "有提供就驗證", "ja": "提示されたら確認"}},
-      {"value": "require-and-verify", "label": {"en": "Require and check", "zh-Hans": "必须提供并校验", "zh-Hant": "必須提供並驗證", "ja": "必須にして確認"}}
+      {"value": "request", "label": {"en": "Ask, don't require", "zh-Hans": "请求但不强制", "zh-Hant": "請求但不強制", "ja": "求めるが必須にしない", "ru": "Запрашивать, но не требовать"}},
+      {"value": "require-any", "label": {"en": "Require any", "zh-Hans": "必须提供", "zh-Hant": "必須提供", "ja": "必須（内容は問わない）", "ru": "Требовать любой"}},
+      {"value": "verify-if-given", "label": {"en": "Check if given", "zh-Hans": "提供了就校验", "zh-Hant": "有提供就驗證", "ja": "提示されたら確認", "ru": "Проверять, если предъявлен"}},
+      {"value": "require-and-verify", "label": {"en": "Require and check", "zh-Hans": "必须提供并校验", "zh-Hant": "必須提供並驗證", "ja": "必須にして確認", "ru": "Требовать и проверять"}}
     ]
   },
   "tls.client-auth-cert": {
-    "title": {"en": "Client CA Certificate", "zh-Hans": "客户端 CA 证书", "zh-Hant": "用戶端 CA 憑證", "ja": "クライアントCA証明書"},
+    "title": {"en": "Client CA Certificate", "zh-Hans": "客户端 CA 证书", "zh-Hant": "用戶端 CA 憑證", "ja": "クライアントCA証明書", "ru": "Сертификат ЦС клиентов"},
     "summary": {"en": "The CA used to check client certificates, as PEM text or a file path.",
                 "zh-Hans": "校验客户端证书用的 CA，填 PEM 内容或文件路径。",
                 "zh-Hant": "驗證用戶端憑證用的 CA，填 PEM 內容或檔案路徑。",
-                "ja": "クライアント証明書の確認に使うCAです。PEMのテキストかファイルパスで指定します。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
+                "ja": "クライアント証明書の確認に使うCAです。PEMのテキストかファイルパスで指定します。",
+                "ru": "Центр сертификации для проверки сертификатов клиентов в виде текста PEM или пути к файлу."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"},
     "example": "client-ca.crt"
   },
   "tls.ech-key": {
-    "title": {"en": "ECH Key", "zh-Hans": "ECH 密钥", "zh-Hant": "ECH 金鑰", "ja": "ECH鍵"},
+    "title": {"en": "ECH Key", "zh-Hans": "ECH 密钥", "zh-Hant": "ECH 金鑰", "ja": "ECH鍵", "ru": "Ключ ECH"},
     "summary": {"en": "With a key here, the controller API's HTTPS uses Encrypted Client Hello.",
                 "zh-Hans": "填写后控制接口的 HTTPS 启用 ECH。",
                 "zh-Hant": "填寫後控制介面的 HTTPS 啟用 ECH。",
-                "ja": "ここに鍵を設定すると、コントローラAPIのHTTPSでEncrypted Client Helloを使います。"},
-    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ"},
+                "ja": "ここに鍵を設定すると、コントローラAPIのHTTPSでEncrypted Client Helloを使います。",
+                "ru": "Если здесь задан ключ, HTTPS API управления использует Encrypted Client Hello."},
+    "unset": {"en": "Off", "zh-Hans": "关闭", "zh-Hant": "關閉", "ja": "オフ", "ru": "Выкл."},
     "example": "ech.key"
   },
   "tls.custom-certifactes": {
-    "title": {"en": "Extra Trusted CAs", "zh-Hans": "额外信任的证书", "zh-Hant": "額外信任的憑證", "ja": "追加で信頼するCA"},
+    "title": {"en": "Extra Trusted CAs", "zh-Hans": "额外信任的证书", "zh-Hant": "額外信任的憑證", "ja": "追加で信頼するCA", "ru": "Дополнительные доверенные ЦС"},
     "summary": {"en": "CA certificates to trust in addition to the system's, for proxies and downloads.",
                 "zh-Hans": "连接节点和下载资源时，在系统之外额外信任的 CA 证书。",
                 "zh-Hant": "連線節點和下載資源時，在系統之外額外信任的 CA 憑證。",
-                "ja": "プロキシとダウンロードで、システムのCAに加えて信頼するCA証明書です。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
+                "ja": "プロキシとダウンロードで、システムのCAに加えて信頼するCA証明書です。",
+                "ru": "Сертификаты ЦС, которым доверять сверх системных, для прокси и загрузок."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"},
     "example": "my-ca.pem"
   },
   "geox-url.geoip": {
-    "title": {"en": "GeoIP", "zh-Hans": "GeoIP", "zh-Hant": "GeoIP", "ja": "GeoIP"},
+    "title": {"en": "GeoIP", "zh-Hans": "GeoIP", "zh-Hant": "GeoIP", "ja": "GeoIP", "ru": "GeoIP"},
     "summary": {"en": "Where the GeoIP database (.dat) is downloaded from.",
                 "zh-Hans": "GeoIP 数据库（dat 格式）的下载地址。",
                 "zh-Hant": "GeoIP 資料庫（dat 格式）的下載網址。",
-                "ja": "GeoIPデータベース（.dat）の取得先です。"},
+                "ja": "GeoIPデータベース（.dat）の取得先です。",
+                "ru": "Откуда скачивается база GeoIP (.dat)."},
     "example": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat",
     "presets": [
-      {"value": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat", "label": {"en": "Official (GitHub)", "zh-Hans": "官方（GitHub）", "zh-Hant": "官方（GitHub）", "ja": "公式（GitHub）"}},
-      {"value": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat", "label": {"en": "jsDelivr mirror", "zh-Hans": "jsDelivr 镜像", "zh-Hant": "jsDelivr 鏡像", "ja": "jsDelivrミラー"}}
+      {"value": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat", "label": {"en": "Official (GitHub)", "zh-Hans": "官方（GitHub）", "zh-Hant": "官方（GitHub）", "ja": "公式（GitHub）", "ru": "Официальный (GitHub)"}},
+      {"value": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat", "label": {"en": "jsDelivr mirror", "zh-Hans": "jsDelivr 镜像", "zh-Hant": "jsDelivr 鏡像", "ja": "jsDelivrミラー", "ru": "Зеркало jsDelivr"}}
     ]
   },
   "geox-url.mmdb": {
-    "title": {"en": "MMDB", "zh-Hans": "MMDB", "zh-Hant": "MMDB", "ja": "MMDB"},
+    "title": {"en": "MMDB", "zh-Hans": "MMDB", "zh-Hant": "MMDB", "ja": "MMDB", "ru": "MMDB"},
     "summary": {"en": "Where the GeoIP database (.mmdb) is downloaded from.",
                 "zh-Hans": "GeoIP 数据库（mmdb 格式）的下载地址。",
                 "zh-Hant": "GeoIP 資料庫（mmdb 格式）的下載網址。",
-                "ja": "GeoIPデータベース（.mmdb）の取得先です。"},
+                "ja": "GeoIPデータベース（.mmdb）の取得先です。",
+                "ru": "Откуда скачивается база GeoIP (.mmdb)."},
     "example": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb",
     "presets": [
-      {"value": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb", "label": {"en": "Official (GitHub)", "zh-Hans": "官方（GitHub）", "zh-Hant": "官方（GitHub）", "ja": "公式（GitHub）"}},
-      {"value": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.metadb", "label": {"en": "jsDelivr mirror", "zh-Hans": "jsDelivr 镜像", "zh-Hant": "jsDelivr 鏡像", "ja": "jsDelivrミラー"}}
+      {"value": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb", "label": {"en": "Official (GitHub)", "zh-Hans": "官方（GitHub）", "zh-Hant": "官方（GitHub）", "ja": "公式（GitHub）", "ru": "Официальный (GitHub)"}},
+      {"value": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.metadb", "label": {"en": "jsDelivr mirror", "zh-Hans": "jsDelivr 镜像", "zh-Hant": "jsDelivr 鏡像", "ja": "jsDelivrミラー", "ru": "Зеркало jsDelivr"}}
     ]
   },
   "geox-url.asn": {
-    "title": {"en": "ASN", "zh-Hans": "ASN", "zh-Hant": "ASN", "ja": "ASN"},
+    "title": {"en": "ASN", "zh-Hans": "ASN", "zh-Hant": "ASN", "ja": "ASN", "ru": "ASN"},
     "summary": {"en": "Where the database of which network owns an IP (ASN) is downloaded from.",
                 "zh-Hans": "IP 所属网络（ASN）数据库的下载地址。",
                 "zh-Hant": "IP 所屬網路（ASN）資料庫的下載網址。",
-                "ja": "IPがどのネットワークに属するか（ASN）のデータベースの取得先です。"},
+                "ja": "IPがどのネットワークに属するか（ASN）のデータベースの取得先です。",
+                "ru": "Откуда скачивается база данных о том, какой сети принадлежит IP (ASN)."},
     "example": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb",
     "presets": [
-      {"value": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb", "label": {"en": "Official (GitHub)", "zh-Hans": "官方（GitHub）", "zh-Hant": "官方（GitHub）", "ja": "公式（GitHub）"}}
+      {"value": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb", "label": {"en": "Official (GitHub)", "zh-Hans": "官方（GitHub）", "zh-Hant": "官方（GitHub）", "ja": "公式（GitHub）", "ru": "Официальный (GitHub)"}}
     ]
   },
   "geox-url.geosite": {
-    "title": {"en": "GeoSite", "zh-Hans": "GeoSite", "zh-Hant": "GeoSite", "ja": "GeoSite"},
+    "title": {"en": "GeoSite", "zh-Hans": "GeoSite", "zh-Hant": "GeoSite", "ja": "GeoSite", "ru": "GeoSite"},
     "summary": {"en": "Where the GeoSite domain database is downloaded from.",
                 "zh-Hans": "GeoSite 域名数据库的下载地址。",
                 "zh-Hant": "GeoSite 網域資料庫的下載網址。",
-                "ja": "GeoSiteのドメインデータベースの取得先です。"},
+                "ja": "GeoSiteのドメインデータベースの取得先です。",
+                "ru": "Откуда скачивается база доменов GeoSite."},
     "example": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat",
     "presets": [
-      {"value": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat", "label": {"en": "Official (GitHub)", "zh-Hans": "官方（GitHub）", "zh-Hant": "官方（GitHub）", "ja": "公式（GitHub）"}},
-      {"value": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat", "label": {"en": "jsDelivr mirror", "zh-Hans": "jsDelivr 镜像", "zh-Hant": "jsDelivr 鏡像", "ja": "jsDelivrミラー"}}
+      {"value": "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat", "label": {"en": "Official (GitHub)", "zh-Hans": "官方（GitHub）", "zh-Hant": "官方（GitHub）", "ja": "公式（GitHub）", "ru": "Официальный (GitHub)"}},
+      {"value": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat", "label": {"en": "jsDelivr mirror", "zh-Hans": "jsDelivr 镜像", "zh-Hant": "jsDelivr 鏡像", "ja": "jsDelivrミラー", "ru": "Зеркало jsDelivr"}}
     ]
   },
   "clash-for-android.append-system-dns": {
-    "title": {"en": "Append System DNS", "zh-Hans": "追加系统 DNS", "zh-Hant": "附加系統 DNS", "ja": "システムDNSを追加"},
+    "title": {"en": "Append System DNS", "zh-Hans": "追加系统 DNS", "zh-Hant": "附加系統 DNS", "ja": "システムDNSを追加", "ru": "Добавлять системный DNS"},
     "summary": {"en": "Read only by Clash for Android; it has no effect here.",
                 "zh-Hans": "仅 Clash for Android 读取，这里不起作用。",
                 "zh-Hant": "僅 Clash for Android 讀取，這裡不起作用。",
-                "ja": "Clash for Androidだけが読み取ります。ここでは効果がありません。"}
+                "ja": "Clash for Androidだけが読み取ります。ここでは効果がありません。",
+                "ru": "Читается только в Clash for Android; здесь не действует."}
   },
   "clash-for-android.ui-subtitle-pattern": {
-    "title": {"en": "Subtitle Pattern", "zh-Hans": "副标题匹配", "zh-Hant": "副標題比對", "ja": "サブタイトルのパターン"},
+    "title": {"en": "Subtitle Pattern", "zh-Hans": "副标题匹配", "zh-Hant": "副標題比對", "ja": "サブタイトルのパターン", "ru": "Шаблон подзаголовка"},
     "summary": {"en": "A regular expression only Clash for Android's interface reads; it has no effect here.",
                 "zh-Hans": "仅 Clash for Android 界面读取的正则，这里不起作用。",
                 "zh-Hant": "僅 Clash for Android 介面讀取的正規表示式，這裡不起作用。",
-                "ja": "Clash for Androidの画面だけが読む正規表現です。ここでは効果がありません。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
+                "ja": "Clash for Androidの画面だけが読む正規表現です。ここでは効果がありません。",
+                "ru": "Регулярное выражение, которое читает только интерфейс Clash for Android; здесь не действует."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"},
     "example": "[\\u4e00-\\u9fa5]{2,4}"
   },
   "iptables.enable": {
-    "title": {"en": "Set Up iptables", "zh-Hans": "配置 iptables", "zh-Hant": "設定 iptables", "ja": "iptablesを設定"},
+    "title": {"en": "Set Up iptables", "zh-Hans": "配置 iptables", "zh-Hant": "設定 iptables", "ja": "iptablesを設定", "ru": "Настроить iptables"},
     "summary": {"en": "Linux only: writes iptables rules for transparent proxying.",
                 "zh-Hans": "仅 Linux：自动写入 iptables 规则做透明代理。",
                 "zh-Hant": "僅 Linux：自動寫入 iptables 規則做透明代理。",
-                "ja": "Linux専用。透過プロキシ用のiptablesルールを書き込みます。"}
+                "ja": "Linux専用。透過プロキシ用のiptablesルールを書き込みます。",
+                "ru": "Только Linux: записывает правила iptables для прозрачного прокси."}
   },
   "iptables.inbound-interface": {
-    "title": {"en": "Inbound Interface", "zh-Hans": "入站网卡", "zh-Hant": "入站網卡", "ja": "インバウンドのインターフェース"},
+    "title": {"en": "Inbound Interface", "zh-Hans": "入站网卡", "zh-Hant": "入站網卡", "ja": "インバウンドのインターフェース", "ru": "Входящий интерфейс"},
     "summary": {"en": "Linux only: the interface whose incoming traffic is proxied.",
                 "zh-Hans": "仅 Linux：透明代理接管哪个网卡进来的流量。",
                 "zh-Hant": "僅 Linux：透明代理接管哪個網卡進來的流量。",
-                "ja": "Linux専用。受信した通信をプロキシするインターフェースです。"},
-    "unset": {"en": "lo", "zh-Hans": "lo", "zh-Hant": "lo", "ja": "lo"},
+                "ja": "Linux専用。受信した通信をプロキシするインターフェースです。",
+                "ru": "Только Linux: интерфейс, входящий трафик которого идет через прокси."},
+    "unset": {"en": "lo", "zh-Hans": "lo", "zh-Hant": "lo", "ja": "lo", "ru": "lo"},
     "example": "eth0"
   },
   "iptables.bypass": {
-    "title": {"en": "Bypassed Ranges", "zh-Hans": "绕过的网段", "zh-Hant": "略過的網段", "ja": "バイパスする範囲"},
+    "title": {"en": "Bypassed Ranges", "zh-Hans": "绕过的网段", "zh-Hant": "略過的網段", "ja": "バイパスする範囲", "ru": "Обходимые диапазоны"},
     "summary": {"en": "Linux only: traffic to these ranges skips the transparent proxy.",
                 "zh-Hans": "仅 Linux：这些网段不经过透明代理。",
                 "zh-Hant": "僅 Linux：這些網段不經過透明代理。",
-                "ja": "Linux専用。この範囲への通信は透過プロキシを通りません。"},
-    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし"},
+                "ja": "Linux専用。この範囲への通信は透過プロキシを通りません。",
+                "ru": "Только Linux: трафик в эти диапазоны обходит прозрачный прокси."},
+    "unset": {"en": "None", "zh-Hans": "无", "zh-Hant": "無", "ja": "なし", "ru": "Нет"},
     "example": "192.168.0.0/16"
   },
   "iptables.dns-redirect": {
-    "title": {"en": "Redirect DNS", "zh-Hans": "DNS 重定向", "zh-Hant": "DNS 重新導向", "ja": "DNSをリダイレクト"},
+    "title": {"en": "Redirect DNS", "zh-Hans": "DNS 重定向", "zh-Hant": "DNS 重新導向", "ja": "DNSをリダイレクト", "ru": "Перенаправлять DNS"},
     "summary": {"en": "Linux only: sends DNS queries to the core.",
                 "zh-Hans": "仅 Linux：把 DNS 查询转给内核处理。",
                 "zh-Hant": "僅 Linux：把 DNS 查詢轉給核心處理。",
-                "ja": "Linux専用。DNSクエリをコアに送ります。"}
+                "ja": "Linux専用。DNSクエリをコアに送ります。",
+                "ru": "Только Linux: отправляет DNS-запросы ядру."}
   }
 }

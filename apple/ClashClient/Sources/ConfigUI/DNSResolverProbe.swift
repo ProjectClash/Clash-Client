@@ -100,10 +100,10 @@ enum DNSResolverProbe {
         let trimmed = address.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty { return "Enter an address first." }
         if DNSServerValidator.isStrippedOnIOS(trimmed) {
-            return "iOS strips system and dhcp resolvers, so there is nothing to reach."
+            return "system and dhcp can’t be used or tested on iPhone and iPad."
         }
         if endpoint(for: trimmed) == nil {
-            return "This address cannot be parsed as a resolver."
+            return "This DNS server address is written wrong."
         }
         return nil
     }
@@ -152,7 +152,7 @@ actor DNSResolverReachability {
             return .notTestable(reason: reason)
         }
         guard let endpoint = DNSResolverProbe.endpoint(for: address) else {
-            return .notTestable(reason: "This address cannot be parsed as a resolver.")
+            return .notTestable(reason: "This DNS server address is written wrong.")
         }
         let id = UInt16.random(in: 1 ... UInt16.max)
         let query = DNSResolverProbe.queryMessage(id: id)
@@ -181,7 +181,7 @@ actor DNSResolverReachability {
         components.port = endpoint.port == 443 ? nil : Int(endpoint.port)
         components.path = endpoint.path
         guard let url = components.url else {
-            return .notTestable(reason: "This address cannot be parsed as a resolver.")
+            return .notTestable(reason: "This DNS server address is written wrong.")
         }
         var request = URLRequest(url: url, timeoutInterval: timeout)
         request.httpMethod = "POST"
@@ -241,7 +241,7 @@ actor DNSResolverReachability {
             return .notTestable(reason: "handled over HTTPS")
         }
         guard let port = NWEndpoint.Port(rawValue: endpoint.port) else {
-            return .notTestable(reason: "This address cannot be parsed as a resolver.")
+            return .notTestable(reason: "This DNS server address is written wrong.")
         }
          
         let payload: Data

@@ -371,6 +371,11 @@ public struct AppleClientRoutingSnapshot: Codable, Equatable, Sendable {
     public let excludedRouteCount: Int
     public let deviceCommunicationBypassEnabled: Bool
     public let needsApply: Bool
+     
+     
+    public let note: ClashDisplayText?
+     
+    public let noteOpens: ClashHomeCommand?
 
     public init(
         mode: AppleClientOutboundMode,
@@ -378,7 +383,9 @@ public struct AppleClientRoutingSnapshot: Codable, Equatable, Sendable {
         includedRouteCount: Int = 0,
         excludedRouteCount: Int = 0,
         deviceCommunicationBypassEnabled: Bool = false,
-        needsApply: Bool = false
+        needsApply: Bool = false,
+        note: ClashDisplayText? = nil,
+        noteOpens: ClashHomeCommand? = nil
     ) {
         self.mode = mode
         self.strictRouteEnabled = strictRouteEnabled
@@ -386,6 +393,8 @@ public struct AppleClientRoutingSnapshot: Codable, Equatable, Sendable {
         self.excludedRouteCount = max(0, excludedRouteCount)
         self.deviceCommunicationBypassEnabled = deviceCommunicationBypassEnabled
         self.needsApply = needsApply
+        self.note = note
+        self.noteOpens = noteOpens
     }
 }
 
@@ -401,6 +410,9 @@ public struct AppleClientHomeSnapshot: Codable, Equatable, Sendable {
     public let trafficScope: ClashHomeTrafficScope
     public let proxies: ClashHomeDomainSnapshot
     public let rules: ClashHomeDomainSnapshot
+     
+     
+    public let modules: ClashModulesEntrySnapshot?
     public let egress: ClashHomeEgressSnapshot
     public let lanAddress: String?
     public let isProfileActionInFlight: Bool
@@ -433,6 +445,7 @@ public struct AppleClientHomeSnapshot: Codable, Equatable, Sendable {
         trafficScope: ClashHomeTrafficScope = .allTraffic,
         proxies: ClashHomeDomainSnapshot = .empty,
         rules: ClashHomeDomainSnapshot = .empty,
+        modules: ClashModulesEntrySnapshot? = nil,
         egress: ClashHomeEgressSnapshot = .unavailable,
         lanAddress: String? = nil,
         isProfileActionInFlight: Bool = false,
@@ -451,6 +464,7 @@ public struct AppleClientHomeSnapshot: Codable, Equatable, Sendable {
         self.trafficScope = trafficScope
         self.proxies = proxies
         self.rules = rules
+        self.modules = modules
         self.egress = egress
         self.lanAddress = lanAddress.map { String($0.prefix(128)) }
         self.isProfileActionInFlight = isProfileActionInFlight

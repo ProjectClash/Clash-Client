@@ -17,7 +17,7 @@ enum ProfileRowPresentation {
      
     static func label(for profile: Profile, locale: Locale) -> String {
         guard profile.id == LocalDefaultProfileProvisioner.profileID else { return profile.label }
-        return ClashCopy.string("Profile Center", locale: locale)
+        return ClashCopy.string("Built-in Profile", locale: locale)
     }
 
      

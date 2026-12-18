@@ -409,7 +409,7 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
              
         }
         .alert(
-            Text(clash: .copy("Update Conflict")),
+            Text(clash: .copy("This Update Replaces Your Rules")),
             isPresented: Binding(get: { model.ruleConflictSourceID != nil }, set: { if !$0 { model.dismissRuleConflict() } }),
              
              
@@ -423,13 +423,13 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
                 model.dismissRuleConflict()
                 Task { _ = await model.updateSourceSaying(id, replacingRules: true) }
             } label: {
-                Text(clash: .copy("Use Profile URL Rules"))
+                Text(clash: .copy("Update Anyway"))
             }
             .accessibilityIdentifier("configuration-center.update-conflict.replace")
             Button(role: .cancel) { model.dismissRuleConflict() } label: { Text(clash: .copy("Cancel")) }
                 .accessibilityIdentifier("configuration-center.update-conflict.cancel")
         } message: { _ in
-            Text(clash: .copy("Your rule edits conflict with this update. Use the profile URL rules to replace your edits, or cancel to keep the current profile. You can copy your rule scheme before updating."))
+            Text(clash: .copy("To keep them, cancel and copy the rule scheme, then update."))
         }
          
          
@@ -455,7 +455,7 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
             model.snapshot.recipes.first { $0.id == issue.itemID }?.label
                 ?? model.snapshot.sources.first { $0.id == issue.itemID }.map { $0.displayLabel(locale: locale) } ?? issue.itemID
         }
-        return ClashCopy.string("Some references are unavailable. Previous versions were kept:", locale: locale) + " " + names.joined(separator: ", ")
+        return ClashCopy.string("These weren’t updated and are still the old version:", locale: locale) + " " + names.joined(separator: ", ")
     }
 
      
@@ -1119,9 +1119,8 @@ public struct ClashMacConfigurationCenterListPage<Detail: View>: View {
          
          
          
-         
         libraryNote(
-            .copy("These nodes are a source of their own. A configuration uses them once it turns this source on in its Proxies chapter."),
+            .copy("To use these nodes, turn them on under Node Sources in your profile."),
             identifier: "configuration.library.sources.what-this-is"
         )
         updateStatusLines
@@ -1365,9 +1364,9 @@ public enum ClashMacDeleteCopy {
         case .source: ClashCopy.string(isChain
             ? "Saved profiles keep this chain. Its original nodes remain in the library."
             : suppliesNodes
-            ? "Configurations that use this source lose its nodes."
-            : "Saved profiles keep their current content and stop following this source.", locale: locale)
-        case .scheme: ClashCopy.string("Saved profiles keep their current rules and stop following this scheme.", locale: locale)
+            ? "These nodes are removed from your profiles too."
+            : "Your profiles keep working but no longer update from it.", locale: locale)
+        case .scheme: ClashCopy.string("Your profiles keep working, but their rules no longer update.", locale: locale)
         case .configuration: ClashCopy.string("This profile will be deleted. Sources and rule schemes in the library will remain.", locale: locale)
         case .collection, .script: ""
         }

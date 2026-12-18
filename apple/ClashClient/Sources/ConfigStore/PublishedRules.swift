@@ -127,7 +127,7 @@ enum PublishedRules {
     static func open(sourceAt path: URL) throws -> Catalog {
         var error: NSError?
         guard let catalog = AppCore.openRuleCatalogAtPath(path.path, &error) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("OpenRuleCatalogForIOSAtPath")
+            throw error ?? ConfigTransformsError.nilResult("OpenRuleCatalogForIOSAtPath")
         }
         return Catalog(catalog, scratch: nil)
     }
@@ -136,7 +136,7 @@ enum PublishedRules {
     static func open(publishedAt path: URL) throws -> Catalog {
         var error: NSError?
         guard let catalog = AppCore.openPublishedRuleCatalog(path.path, &error) else {
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("OpenRuleCatalogForPublishedAtPath")
+            throw error ?? ConfigTransformsError.nilResult("OpenRuleCatalogForPublishedAtPath")
         }
         return Catalog(catalog, scratch: nil)
     }
@@ -153,7 +153,7 @@ enum PublishedRules {
         var error: NSError?
         guard let catalog = AppCore.openPublishedRuleCatalog(scratch.path, &error) else {
             try? FileManager.default.removeItem(at: scratch)
-            throw error ?? ConfigTransformsError.bridgeReturnedNil("OpenRuleCatalogForPublishedAtPath")
+            throw error ?? ConfigTransformsError.nilResult("OpenRuleCatalogForPublishedAtPath")
         }
         return Catalog(catalog, scratch: scratch)
     }

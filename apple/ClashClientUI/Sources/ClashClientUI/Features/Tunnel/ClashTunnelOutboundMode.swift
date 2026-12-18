@@ -478,11 +478,11 @@ public enum ClashTunnelOutboundMode {
     public static func questionKey(_ exit: GlobalExit) -> String {
         switch exit {
         case .direct:
-            return "GLOBAL is set to DIRECT. In Global mode no traffic goes through a proxy, and your device's real network address is used."
+            return "If you switch now, no proxy is used and sites see your real IP address. Choose a node first."
         case .reject:
-            return "GLOBAL is set to REJECT. In Global mode all traffic is rejected, and the network stops working."
+            return "If you switch now, you lose internet access. Choose a node first."
         case .other, .proxy:
-            return "GLOBAL has no proxy chosen. In Global mode traffic doesn't go through a proxy."
+            return "If you switch now, no proxy is used. Choose a node first."
         }
     }
 
@@ -492,13 +492,13 @@ public enum ClashTunnelOutboundMode {
     public static func notTurnedOnKey(_ exit: GlobalExit?) -> String {
         switch exit {
         case .direct?:
-            return "GLOBAL is set to DIRECT, so Global mode wasn't turned on. Choose a node for GLOBAL in Clash, then try again."
+            return "Didn’t switch. Open Clash, choose a node, then switch to Global."
         case .reject?:
-            return "GLOBAL is set to REJECT, so Global mode wasn't turned on. Choose a node for GLOBAL in Clash, then try again."
+            return "Didn’t switch. Open Clash, choose a node, then switch to Global."
         case .other?, .proxy?:
-            return "GLOBAL has no proxy chosen, so Global mode wasn't turned on. Choose a node for GLOBAL in Clash, then try again."
+            return "Didn’t switch. Open Clash, choose a node, then switch to Global."
         case nil:
-            return "Clash couldn't confirm what GLOBAL is set to, so Global mode wasn't turned on. Open Clash, then try again."
+            return "Didn’t switch. Open Clash and try again."
         }
     }
 
@@ -512,13 +512,13 @@ public enum ClashTunnelOutboundMode {
     }
 
      
-    public static let globalNotLoadedKey = "The GLOBAL group hasn't loaded yet. Reconnect, then try again."
+    public static let globalNotLoadedKey = "That didn't go through. Reconnect, then try again."
 
      
      
      
     public static let nothingToChooseKey =
-        "The GLOBAL group in this profile has no node or policy group to choose, so Global mode can't be used. Switch to a profile that has nodes first."
+        "This profile has no nodes. Try another one."
 
      
      

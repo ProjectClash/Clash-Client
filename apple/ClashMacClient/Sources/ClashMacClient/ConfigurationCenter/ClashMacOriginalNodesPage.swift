@@ -520,7 +520,7 @@ public struct ClashMacLibraryNodePicker: View {
                                 } footer: {
                                      
                                     if source.setKind == .link, !inNodeSets {
-                                        Text(clash: .copy("Nodes copied from a link don’t update with it. To keep them updated, add the whole link in Proxy Providers."))
+                                        Text(clash: .copy("Copied nodes don’t update. To keep them up to date, add the whole link in Proxy Providers."))
                                     }
                                 }
                             }

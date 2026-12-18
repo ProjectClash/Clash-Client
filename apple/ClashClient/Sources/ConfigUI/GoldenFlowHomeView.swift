@@ -44,9 +44,9 @@ private struct OutboundModeRefusal {
 
     private static func saveFailedRow(_ mode: Profile.OutboundMode) -> String {
         switch mode {
-        case .global: return "Global mode could not be saved to this profile: %@"
-        case .rule: return "Rule mode could not be saved to this profile: %@"
-        case .direct: return "Direct mode could not be saved to this profile: %@"
+        case .global: return "Couldn’t save: %@"
+        case .rule: return "Couldn’t save: %@"
+        case .direct: return "Couldn’t save: %@"
         }
     }
 }
@@ -90,6 +90,10 @@ struct GoldenFlowHomeAdapter: View {
      
      
     @StateObject private var trafficFeedOwner: HomeTrafficFeedOwner
+     
+     
+     
+    @ObservedObject private var newcomer: NewcomerHomeModel
      
      
      
@@ -195,6 +199,7 @@ struct GoldenFlowHomeAdapter: View {
      
     let openProxiesToChooseInGlobal: () -> Void
     let openRules: () -> Void
+    let openModules: () -> Void
     let openActiveRules: () -> Void
      
     let openOnDemand: () -> Void
@@ -216,6 +221,9 @@ struct GoldenFlowHomeAdapter: View {
      
      
     @ObservedObject private var profiles: ProfilesViewModel
+     
+     
+    @ObservedObject private var modulesEntry = ModulePageModel.shared.entrySource
 
 
     @State private var favoriteCards =
@@ -227,6 +235,9 @@ struct GoldenFlowHomeAdapter: View {
     @State private var trafficOnlyProxy =
         TrafficStatisticsSettings.onlyProxy()
     @State private var lanAddress: String?
+     
+     
+    @State private var networkState: NetworkModeState?
     @State private var editorDestination: HomeProfileEditorDestination?
      
      
@@ -318,6 +329,7 @@ struct GoldenFlowHomeAdapter: View {
         nodes: NodesModel,
         stats: StatsModel,
         profiles: ProfilesViewModel,
+        newcomer: NewcomerHomeModel,
         profileRefreshToken: Int,
         pendingSessionPage:
             Binding<ClashClientUI.ClashRootDestination?> = .constant(nil),
@@ -330,6 +342,7 @@ struct GoldenFlowHomeAdapter: View {
         openProxies: @escaping () -> Void,
         openProxiesToChooseInGlobal: @escaping () -> Void,
         openRules: @escaping () -> Void,
+        openModules: @escaping () -> Void,
         openActiveRules: @escaping () -> Void,
         openOnDemand: @escaping () -> Void,
         openLogs: @escaping () -> Void,
@@ -353,6 +366,7 @@ struct GoldenFlowHomeAdapter: View {
         self.openProxies = openProxies
         self.openProxiesToChooseInGlobal = openProxiesToChooseInGlobal
         self.openRules = openRules
+        self.openModules = openModules
         self.openActiveRules = openActiveRules
         self.openOnDemand = openOnDemand
         self.openLogs = openLogs
@@ -361,36 +375,60 @@ struct GoldenFlowHomeAdapter: View {
         self.openGeoResources = openGeoResources
         self.rebind = rebind
         self.profiles = profiles
+        self.newcomer = newcomer
+    }
+
+     
+     
+     
+     
+     
+    private var tunnelIsActive: Bool {
+        ClashSystemVPNPolicy.isActive(homeVPNStatus) || homeVPNStatus == "disconnecting"
     }
 
     var body: some View {
 
 
-        let homeSnapshot = presentedHomeSnapshot ?? sharedSnapshot
-        ClashClientUI.ClashHomeView(
-            snapshot: homeSnapshot,
-            actions: sharedActions,
-            presentationClass: shellLayout == .regularSidebar
-                ? .regularTouch
-                : .compactTouch,
-            palette: ClashClientUI.ClashProductPalette.clashProduct,
-            customizationPresentation: { content in
-                AnyView(HomeCustomizationEditModePresenter(content: content))
-            },
-             
-             
-            clearedLostPresentation: { [presentationRecovery] in
-                presentationRecovery.noteDroppedByTheDoor(["cardCustomization"])
+        let stage = newcomer.stage(tunnelIsActive: tunnelIsActive)
+         
+         
+        ZStack {
+            if stage == .hidden {
+                let homeSnapshot = presentedHomeSnapshot ?? sharedSnapshot
+                ClashClientUI.ClashHomeView(
+                    snapshot: homeSnapshot,
+                    actions: sharedActions,
+                    presentationClass: shellLayout == .regularSidebar
+                        ? .regularTouch
+                        : .compactTouch,
+                    palette: ClashClientUI.ClashProductPalette.clashProduct,
+                    customizationPresentation: { content in
+                        AnyView(HomeCustomizationEditModePresenter(content: content))
+                    },
+                     
+                     
+                    clearedLostPresentation: { [presentationRecovery] in
+                        presentationRecovery.noteDroppedByTheDoor(["cardCustomization"])
+                    }
+                ) { symbol in
+                    ClashSymbolImage(symbol: symbol)
+                }
+                .equatable()
+            } else {
+                NewcomerHomePage(home: newcomer, stage: stage) { title, hint in
+                    ClashHomeNewcomerHeader(title: title, hint: hint) { symbol in
+                        ClashSymbolImage(symbol: symbol)
+                    }
+                }
             }
-        ) { symbol in
-            ClashSymbolImage(symbol: symbol)
         }
-        .equatable()
         .environment(\.clashTrafficFeed, trafficFeedOwner.feed)
          
          
          
         .onAppear { readRuleSetDownloads() }
+        .task { await ModulePageModel.shared.reload() }
         .onAppear { readGeoSiteCoverage() }
         .onReceive(NotificationCenter.default.publisher(for: RuleSetDownloads.didChange)) { _ in
             readRuleSetDownloads()
@@ -400,6 +438,9 @@ struct GoldenFlowHomeAdapter: View {
              
             guard presentedHomeSnapshot == nil else { return }
             trafficFeedOwner.update(Self.cardTraffic(traffic))
+             
+            let network = NetworkModeHome.state()
+            if networkState != network { networkState = network }
         }
          
          
@@ -493,7 +534,7 @@ struct GoldenFlowHomeAdapter: View {
                 proxiesPreparationGeneration &+= 1
                 preparedProxiesPresentation = nil
             } else if presentedHomeSnapshot == nil {
-                presentedHomeSnapshot = homeSnapshot
+                presentedHomeSnapshot = sharedSnapshot
             }
             switch editorDestination {
             case .proxiesOverview: sessionPresentation = .proxies
@@ -579,7 +620,7 @@ struct GoldenFlowHomeAdapter: View {
             if let presentation = runtimeConfigurationPresentation,
                presentation.profileID == profile.id {
                 ProfileFinalConfigurationView(
-                    title: "Runtime Configuration",
+                    title: "Profile in Use",
                     snapshot: presentation.snapshot,
                     sourceYAML: presentation.sourceYAML,
                     comparisonYAML: presentation.comparisonYAML,
@@ -609,7 +650,7 @@ struct GoldenFlowHomeAdapter: View {
                 .clashModalPresentation(.page)
             } else {
                 HomePreparationPlaceholder(
-                    title: "Runtime Configuration",
+                    title: "Profile in Use",
                     accessibilityIdentifier: "final.preparing"
                 )
                 .task(id: runtimeConfigurationPreparationGeneration) {
@@ -1061,6 +1102,7 @@ struct GoldenFlowHomeAdapter: View {
      
      
     private func rebuildFailureCaptureIfNeeded() {
+        command.logStartupExplanation(startupExplanation)
         guard billLines.isEmpty, !failureCensusRunning else { return }
         unreadableRuleSets = Self.unreadableRuleSets()
         geoNameCount = nil
@@ -1545,7 +1587,8 @@ struct GoldenFlowHomeAdapter: View {
          
          
          
-        let timedProfile = ClashPerf.measure("home.s.profile") { currentProfile }
+        let waitsForNewcomer = newcomer.isUndecided(tunnelIsActive: tunnelIsActive)
+        let timedProfile = ClashPerf.measure("home.s.profile") { waitsForNewcomer ? nil : currentProfile }
          
          
         let route = ClashPerf.measure("home.s.route") { namedRoute }
@@ -1566,6 +1609,11 @@ struct GoldenFlowHomeAdapter: View {
         }
         let timedEgress = ClashPerf.measure("home.s.egress") { egressSnapshot }
         let timedTally = ClashPerf.measure("home.s.tally") { configTally }
+         
+        let _ = networkState
+         
+        let networkNote = command.isConnected
+            ? NetworkModeHome.note(runningMode: command.mode.lowercased(), locale: locale) : nil
         return AppleClientSnapshot(
             revision: UInt64(truncatingIfNeeded: profileRefreshToken),
             selectedProfile: timedProfile.flatMap {
@@ -1588,7 +1636,9 @@ struct GoldenFlowHomeAdapter: View {
                     mode:
                         AppleClientOutboundMode(
                             rawValue: configuredMode.rawValue
-                        ) ?? .rule
+                        ) ?? .rule,
+                    note: networkNote,
+                    noteOpens: NetworkModeHome.opens(networkNote)
                 ),
                  
                  
@@ -1636,6 +1686,7 @@ struct GoldenFlowHomeAdapter: View {
                                                                showing: timedProfile?.id))
                     }
                 ),
+                modules: modulesEntry.entry,
                 egress: timedEgress,
                 lanAddress: lanAddress,
                 isProfileActionInFlight:
@@ -1646,7 +1697,7 @@ struct GoldenFlowHomeAdapter: View {
                     selectedID: timedProfile?.id,
                     profiles: profiles.profiles
                 ),
-                profilesLoaded: profiles.hasLoadedProfiles,
+                profilesLoaded: profiles.hasLoadedProfiles && !waitsForNewcomer,
                 profilesUnavailableReason: HomeProfilesUnavailableReason.text(of: profiles, locale: locale)
             ),
             capabilities: AppleClientCapabilities([
@@ -1776,6 +1827,8 @@ struct GoldenFlowHomeAdapter: View {
                     presentProxiesSheet(.browsing, group: nil)
                 }
             }
+        case .chooseInGlobal:
+            throughDoor("home.choose-in-global") { openGlobalToChooseANode() }
         case .openRules:
             throughDoor("home.rules") {
                 if shellLayout == .regularSidebar {
@@ -1784,6 +1837,8 @@ struct GoldenFlowHomeAdapter: View {
                     presentRulesOverview()
                 }
             }
+        case .openModules:
+            throughDoor("home.modules") { openModules() }
         case .openRuntimeConfiguration:
             throughDoor("home.runtime-configuration") { presentRuntimeConfiguration() }
         case .openProviders:
@@ -2091,6 +2146,8 @@ struct GoldenFlowHomeAdapter: View {
              
              
             ModeIntentClock.next()
+             
+            ClashWidgetFactsPublisher.appChoseMode()
             configuredMode = mode
             return
         }
@@ -2131,10 +2188,12 @@ struct GoldenFlowHomeAdapter: View {
                     )
                 case .notKnown:
                      
+                     
+                     
                     configuredMode = previousMode
                     modeRefusal = OutboundModeRefusal(
                         title: "Global Mode Unavailable",
-                        message: .copy(GlobalModeConfirmation.switchNotConfirmed)
+                        message: .copy(GlobalModeConfirmation.notConfirmedSentence(reconnect: nodes.whatRunsWaitsForAReconnect))
                     )
                 }
             }
@@ -2200,8 +2259,8 @@ struct GoldenFlowHomeAdapter: View {
             }
             recomputeConfiguredMode()
             modeRefusal = OutboundModeRefusal(
-                title: "Mode Not Applied",
-                message: "The running tunnel did not take the change, so nothing was changed."
+                title: "Mode Not Changed",
+                message: "The mode is the same as before. Try again."
             )
         } catch {
             recomputeConfiguredMode()
@@ -2352,7 +2411,8 @@ struct GoldenFlowHomeAdapter: View {
             try? profiles.updateOutboundMode(
                 profileID: profile.id,
                 mode: .rule,
-                kernelCarriesTheChange: command.isConnected
+                kernelCarriesTheChange: command.isConnected,
+                byNetwork: ClashWidgetFactsPublisher.networksGlobalRunsByRule()
             )
         }
         configuredMode = .rule

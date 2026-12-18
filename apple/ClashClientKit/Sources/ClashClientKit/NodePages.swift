@@ -74,15 +74,21 @@ public struct NodeMember: Decodable, Equatable, Hashable, Sendable {
     public let inline: Bool
      
     public let placeholderType: String?
+     
+     
+     
+     
+    public let loginURL: String?
 
-    public init(name: String, type: String, inline: Bool, placeholderType: String? = nil) {
+    public init(name: String, type: String, inline: Bool, placeholderType: String? = nil, loginURL: String? = nil) {
         self.name = name
         self.type = type
         self.inline = inline
         self.placeholderType = placeholderType
+        self.loginURL = loginURL
     }
 
-    private enum Field: String, CodingKey { case name, type, inline, placeholderType }
+    private enum Field: String, CodingKey { case name, type, inline, placeholderType, loginURL }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Field.self)
@@ -90,6 +96,7 @@ public struct NodeMember: Decodable, Equatable, Hashable, Sendable {
         type = try c.decodeIfPresent(String.self, forKey: .type) ?? ""
         inline = try c.decodeIfPresent(Bool.self, forKey: .inline) ?? false
         placeholderType = try c.decodeIfPresent(String.self, forKey: .placeholderType)
+        loginURL = try c.decodeIfPresent(String.self, forKey: .loginURL)
     }
 }
 

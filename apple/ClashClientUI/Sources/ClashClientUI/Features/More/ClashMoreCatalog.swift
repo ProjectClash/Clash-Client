@@ -1,19 +1,3 @@
-public enum ClashMoreSectionID: String, CaseIterable, Hashable, Sendable {
-    case dataAndResources
-    case connectionBehavior
-    case clientPreferences
-    case about
-
-    public var title: String {
-        switch self {
-        case .dataAndResources: "Data & Resources"
-        case .connectionBehavior: "Connection Behavior"
-        case .clientPreferences: "App Settings"
-        case .about: "About"
-        }
-    }
-}
-
 public enum ClashMoreDestination:
     String,
     CaseIterable,
@@ -26,6 +10,9 @@ public enum ClashMoreDestination:
     case geoResources
     case storage
     case onDemand
+     
+     
+    case networkMode
     case tunnel
     case tunnelAndRoutes
     case clientSettings
@@ -41,6 +28,7 @@ public enum ClashMoreDestination:
         case .geoResources: "Geo Resources"
         case .storage: "Storage"
         case .onDemand: "On Demand"
+        case .networkMode: "Mode by Network"
          
          
         case .tunnel: "VPN"
@@ -58,6 +46,7 @@ public enum ClashMoreDestination:
         case .geoResources: .globeAsiaAustralia
         case .storage: .externaldrive
         case .onDemand: .appBadgeCheckmarkFill
+        case .networkMode: .wifi
         case .tunnel: .arrowLeftAndRightSquareFill
         case .tunnelAndRoutes: .globeBadgeChevronBackward
         case .clientSettings: .gearshape
@@ -73,6 +62,7 @@ public enum ClashMoreDestination:
         case .geoResources: .green
         case .storage: .indigo
         case .onDemand: .cyan
+        case .networkMode: .green
         case .tunnel: .blue
         case .tunnelAndRoutes: .teal
         case .clientSettings: .purple
@@ -83,16 +73,47 @@ public enum ClashMoreDestination:
     }
 }
 
-public struct ClashMoreSectionDescriptor: Equatable, Sendable {
-    public let id: ClashMoreSectionID
-    public let destinations: [ClashMoreDestination]
+ 
+public struct ClashMoreSection: Identifiable, Equatable, Sendable {
+    public enum ID: String, CaseIterable, Hashable, Sendable {
+        case currentSession
+        case networkTools
+        case settings
+        case dataAndResources
+        case about
+        case development
+    }
+
+    public let id: ID
+    public let rows: [AppleClientDestination]
+    public let cards: [AppleClientDestination]
 
     public init(
-        id: ClashMoreSectionID,
-        destinations: [ClashMoreDestination]
+        id: ID,
+        rows: [AppleClientDestination] = [],
+        cards: [AppleClientDestination] = []
     ) {
         self.id = id
-        self.destinations = destinations
+        self.rows = rows
+        self.cards = cards
+    }
+
+    public var destinations: [AppleClientDestination] { rows + cards }
+
+    public var title: String {
+        switch id {
+        case .currentSession: "Current Session"
+        case .networkTools: "Network Tools"
+        case .settings: "Settings"
+        case .dataAndResources: "Data & Resources"
+        case .about: "About"
+        case .development: "Development"
+        }
+    }
+
+     
+    public var heading: String? {
+        id == .about ? nil : title
     }
 }
 
@@ -101,68 +122,97 @@ public enum ClashMoreCatalog {
      
      
      
-    private static var connectionBehaviorDestinations: [ClashMoreDestination] {
-         
-         
-         
-        [.onDemand, .tunnel]
-    }
-
      
      
      
      
      
-     
-     
-     
-     
-     
-    public static let regularHubExcludes: Set<ClashMoreDestination> = [
-        .about,
-    ]
-
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-    public static let sections = [
-        ClashMoreSectionDescriptor(
-            id: .connectionBehavior,
-            destinations: connectionBehaviorDestinations
+    public static let page = [
+        ClashMoreSection(
+            id: .currentSession,
+            rows: [.utilities(.activity)],
+            cards: [.utilities(.runtime), .utilities(.providers)]
         ),
-         
-         
-         
-         
-        ClashMoreSectionDescriptor(
-            id: .clientPreferences,
-            destinations: [.clientSettings, .appearance]
+        ClashMoreSection(
+            id: .networkTools,
+            cards: [
+                .utilities(.networkQuality), .utilities(.stun),
+                .utilities(.dnsQuery), .utilities(.proxyShare),
+            ]
         ),
-         
-         
-         
-         
-         
-         
-        ClashMoreSectionDescriptor(
+        ClashMoreSection(
+            id: .settings,
+            rows: [
+                .more(.onDemand), .more(.tunnel),
+                .more(.clientSettings), .more(.appearance),
+            ]
+        ),
+        ClashMoreSection(
             id: .dataAndResources,
              
              
-            destinations: [.geoResources, .storage]
+            rows: [
+                .more(.geoResources), .more(.storage),
+                .utilities(.diagnosticsInbox),
+            ]
         ),
-         
-        ClashMoreSectionDescriptor(
-            id: .about,
-            destinations: [.about]
-        ),
+        ClashMoreSection(id: .about, rows: [.more(.about)]),
     ]
+
+     
+     
+     
+    public static let regularHubExcludes: Set<AppleClientDestination> = [
+        .utilities(.activity), .more(.about),
+    ]
+
+     
+     
+     
+     
+    public static func page(
+        omitting: Set<AppleClientDestination>,
+        showsDeveloper: Bool,
+        showsNetworkMode: Bool = false
+    ) -> [ClashMoreSection] {
+        let groups = showsDeveloper
+            ? page + [ClashMoreSection(id: .development, rows: [.more(.developer)])]
+            : page
+        return groups.compactMap { group in
+            let rows = group.rows.flatMap { row in
+                showsNetworkMode && row == .more(.onDemand) ? [row, .more(.networkMode)] : [row]
+            }
+            let left = ClashMoreSection(
+                id: group.id,
+                rows: rows.filter { !omitting.contains($0) },
+                cards: group.cards.filter { !omitting.contains($0) }
+            )
+            return left.destinations.isEmpty ? nil : left
+        }
+    }
+}
+
+ 
+struct ClashMoreItem: Equatable {
+    let title: String
+    let symbol: ClashSymbol
+    let accent: ClashAccentRole
+    let identifier: String
+
+     
+    init?(_ destination: AppleClientDestination) {
+        switch destination {
+        case .utilities(let tool):
+            symbol = tool.symbol
+            accent = tool.accent
+            identifier = "utilities.\(tool.rawValue)"
+        case .more(let page):
+            symbol = page.symbol
+            accent = page.accent
+            identifier = "more.\(page.rawValue)"
+        default:
+            return nil
+        }
+        title = destination.title
+    }
 }

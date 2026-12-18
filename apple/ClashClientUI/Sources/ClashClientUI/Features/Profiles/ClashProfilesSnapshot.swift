@@ -107,19 +107,19 @@ public extension ClashProfileSnapshot {
             switch scope {
             case nil: return nil
             case .wholeConfiguration?:
-                return .copy("When the link updates, the whole configuration becomes the link’s content; the advanced settings, custom rules and override scripts changed here stay.")
+                return .copy("When the link updates, this whole profile is replaced. Your advanced settings, custom rules, and scripts stay.")
             case .composed(let parts)?: return followNote(parts)
             }
         case .ownCopy:
-            return .copy("Changed here, so it runs its own copy and the link’s updates don’t reach it. Turn this on to go back to the link’s content.")
+            return .copy("You changed this profile, so it no longer updates with the link. Turn this on to go back to the link’s version.")
         case .customizedRules:
-            return .copy("Its rules were changed here, so the link’s rule updates don’t reach it. Turn this on to go back to the link’s rules.")
+            return .copy("You changed the rules, so they no longer update with the link. Turn this on to go back to the link’s rules.")
         case .copyWithoutOrigin:
              
              
             return canPickLink
                 ? .copy("Changed here, so it runs its own copy. Turn this on to choose a link to follow.")
-                : .copy("Changed here, so it runs its own copy and no longer follows its link. To follow the link again, add it again.")
+                : .copy("You changed this profile, so it no longer updates with the link. To update again, add the link again.")
         }
     }
 
@@ -132,10 +132,10 @@ public extension ClashProfileSnapshot {
         switch parts.intersection(.all).rawValue {
         case 1: return .copy("When the link updates, only the nodes follow it; the rules, DNS and general configuration stay as they are.")
         case 2: return .copy("When the link updates, only the rules follow it; the nodes, DNS and general configuration stay as they are.")
-        case 3: return .copy("When the link updates, the nodes and rules follow it; the DNS and general configuration stay as they are.")
-        case 10: return .copy("When the link updates, the rules and general configuration follow it; the nodes and DNS stay as they are.")
-        case 11: return .copy("When the link updates, the nodes, rules and general configuration follow it; the DNS stays as it is.")
-        case 14: return .copy("When the link updates, the rules, DNS and general configuration follow it; the nodes stay as they are.")
+        case 3: return .copy("When the link updates, nodes and rules are replaced. DNS and general settings stay.")
+        case 10: return .copy("When the link updates, rules and general settings are replaced. Nodes and DNS stay.")
+        case 11: return .copy("When the link updates, nodes, rules, and general settings are replaced. DNS stays.")
+        case 14: return .copy("When the link updates, rules, DNS, and general settings are replaced. Nodes stay.")
         case 15: return .copy("When the link updates, the nodes, rules, DNS and general configuration all follow it.")
         default: return nil
         }

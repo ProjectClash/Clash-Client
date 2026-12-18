@@ -318,7 +318,7 @@ extension ProviderUpdater {
              
             for name in names {
                 publication.outcomes[name] = .notConfirmed(
-                    .app("The configuration changed meanwhile; %@ was not updated.", arguments: [name]))
+                    .app("%@ wasn’t updated because the profile just changed. Try again.", arguments: [name]))
             }
             return publication
         } catch {
@@ -340,7 +340,7 @@ extension ProviderUpdater {
         if many.superseded {
             for name in names where publication.outcomes[name] == nil {
                 publication.outcomes[name] = .notConfirmed(
-                    .app("The configuration changed meanwhile; %@ was not updated.", arguments: [name]))
+                    .app("%@ wasn’t updated because the profile just changed. Try again.", arguments: [name]))
             }
             return publication
         }

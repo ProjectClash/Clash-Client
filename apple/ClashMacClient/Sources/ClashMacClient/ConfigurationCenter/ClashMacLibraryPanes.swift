@@ -864,7 +864,7 @@ public struct ClashMacCollectionPane: View {
                 .accessibilityIdentifier("configuration-center.collection.delete.confirm")
             Button(role: .cancel) {} label: { Text(clash: .copy("Cancel")) }
         } message: {
-            Text(clash: .copy("Remove this collection from its source. Profiles that reference it must choose another collection first."))
+            Text(clash: .copy("If a profile still uses it, switch that profile to another one first."))
         }
     }
 

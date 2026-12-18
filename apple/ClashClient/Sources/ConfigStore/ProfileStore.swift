@@ -31,7 +31,7 @@ final class ProfileStore {
         var errorDescription: String? {
             switch self {
             case .unreadableStore:
-                return "The profile list could not be read, so it was left untouched. Restore from a backup, or remove the app's data to start over."
+                return "Your profiles can’t be opened. Restore a backup, or clear the app’s data and start over."
             }
         }
     }

@@ -40,23 +40,23 @@ enum ProfileNetworkDraftError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .profileChanged:
-            return "This profile changed while its network settings were being edited. Reopen the editor and try again."
+            return "This profile just changed. Close this page, open it again, and redo your change."
         case .invalidKeepAliveIdle:
-            return "Keep-Alive idle time must be zero or a positive number of seconds, or empty to use the profile default."
+            return "For Keep-Alive idle time, enter seconds, 0 or more. Leave it empty to follow the profile."
         case .invalidKeepAliveInterval:
-            return "Keep-Alive interval must be zero or a positive number of seconds, or empty to use the profile default."
+            return "For the Keep-Alive interval, enter seconds, 0 or more. Leave it empty to follow the profile."
         case .invalidSnifferPort:
-            return "Each traffic-recognition port must be between 1 and 65535, optionally written as a valid range."
+            return "Enter a port from 1 to 65535, or a range such as 8080-8880."
         case .invalidAddressPrefix:
-            return "Skipped source and destination addresses must use valid IPv4 or IPv6 CIDR notation."
+            return "For skipped addresses, enter IP ranges, like 192.168.0.0/16."
         case .invalidTimeServer:
-            return "Enter a hostname or IP address for the time server, or leave it empty to use the profile default."
+            return "Enter the time server’s domain or IP address, or leave it empty to follow the profile."
         case .invalidTimePort:
-            return "The time server port must be between 1 and 65535, or empty to use the profile default."
+            return "For the time server’s port, enter 1 to 65535, or leave it empty to follow the profile."
         case .invalidTimeInterval:
-            return "The time check interval must be a positive number of minutes, or empty to use the profile default."
+            return "Enter how many minutes between checks, or leave it empty to follow the profile."
         case .invalidTimeRoute:
-            return "The time service route must be a short, printable policy group or node name."
+            return "In Route, enter the name of a policy group or node."
         }
     }
 }
@@ -187,7 +187,7 @@ struct ProfileNetworkDraft: Equatable {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty { return nil }
         guard supportedSnifferProtocols.contains(trimmed.uppercased()) else {
-            return "Use TLS, HTTP or QUIC. Any other name stops the whole profile from starting."
+            return "Enter TLS, HTTP, or QUIC. With anything else, the profile can’t connect."
         }
         return nil
     }

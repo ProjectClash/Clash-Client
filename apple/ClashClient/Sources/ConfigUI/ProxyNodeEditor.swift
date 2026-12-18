@@ -481,6 +481,8 @@ struct ProxyNodeEditorLeaving {
  
  
  
+ 
+ 
 private struct ProxyNodeEditorTouchLeaving: ViewModifier {
      
     let asksForItself: Bool
@@ -490,12 +492,16 @@ private struct ProxyNodeEditorTouchLeaving: ViewModifier {
     let leaving: ProxyNodeEditorLeaving
 
     func body(content: Content) -> some View {
-#if os(iOS)
-        content
-            .clashBackButtonHidden(asksForItself)
+        sided(content)
             .clashUnsavedChangesAlert(isPresented: $asksBeforeLeaving, message: .copy("This page has changes that have not been saved."),
                 isBusy: saving, saveDisabled: saveDisabled,
                 save: { leaving.saveAndLeave() }, discard: { leaving.discardAndLeave() })
+    }
+
+    private func sided(_ content: Content) -> some View {
+#if os(iOS)
+        content
+            .clashBackButtonHidden(asksForItself)
             .interactiveDismissDisabled(saving || asksForItself)
              
              
@@ -749,6 +755,9 @@ struct ProxyNodeDetailsView: View {
      
      
     let shownName: String?
+     
+     
+    let signIn: (() -> NodeSignInPrompt?)?
 
     @Environment(\.clashInsideProductModalPresentation)
     private var insideProductModal
@@ -783,6 +792,7 @@ struct ProxyNodeDetailsView: View {
     @State private var errorMessage = ""
     @State private var saving = false
      
+     
     @State private var asksBeforeLeaving = false
      
      
@@ -805,10 +815,12 @@ struct ProxyNodeDetailsView: View {
         drawsClose: Bool = false,
         commitTitle: String = "Save",
         shownName: String? = nil,
-        trailingSections: AnyView? = nil
+        trailingSections: AnyView? = nil,
+        signIn: (() -> NodeSignInPrompt?)? = nil
     ) {
         self.commitTitle = commitTitle
         self.trailingSections = trailingSections
+        self.signIn = signIn
         self.shownName = shownName
         self.drawsClose = drawsClose
         self.record = record
@@ -1106,7 +1118,7 @@ struct ProxyNodeDetailsView: View {
              
             editableRow("Hop Interval", key: "hop-interval", placeholder: "15 or 15-30")
         } footer: {
-            Text("Leave upload and download empty or set them to 0 to use BBR flow control.")
+            Text("Leave upload and download empty or at 0 to adjust speed automatically.")
         }
 
         ClashSection("Obfuscation packet size") {
@@ -1459,6 +1471,9 @@ struct ProxyNodeDetailsView: View {
              
              
             macEditorContainer(AnyView(Group {
+                if let signIn {
+                    ProxyNodeSignInSection(signIn: signIn, leave: { leaving.requestLeave() })
+                }
                 if subscriptionReset != nil {
                     subscriptionSection
                 }
@@ -1471,6 +1486,9 @@ struct ProxyNodeDetailsView: View {
             }))
         } else {
             Form {
+                if let signIn {
+                    ProxyNodeSignInSection(signIn: signIn, leave: { leaving.requestLeave() })
+                }
                 if subscriptionReset != nil {
                     subscriptionSection
                 }
@@ -1492,11 +1510,11 @@ struct ProxyNodeDetailsView: View {
             Button(role: .destructive) {
                 confirmsSubscriptionReset = true
             } label: {
-                Text(clash: .copy("Reset to Profile URL"))
+                Text(clash: .copy("Go Back to the Link’s Version"))
             }
             .accessibilityIdentifier("proxies.nodeEditor.reset")
-            .alert("Reset to Profile URL", isPresented: $confirmsSubscriptionReset) {
-                Button("Reset to Profile URL", role: .destructive) {
+            .alert("Go Back to the Link’s Version", isPresented: $confirmsSubscriptionReset) {
+                Button("Go Back to the Link’s Version", role: .destructive) {
                     do {
                         try subscriptionReset?()
                          
@@ -1511,7 +1529,7 @@ struct ProxyNodeDetailsView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text(clash: .copy("The profile URL's own values come back; the edit is discarded."))
+                Text(clash: .copy("The link’s version comes back, and your changes are lost."))
             }
         }
     }
@@ -2530,7 +2548,7 @@ private struct DialerProxyPickerView: View {
              
             Section {
                 Text(ClashCopy.key(
-                    "This node connects out through the group or proxy you pick here. None connects directly."
+                    "This node goes through whatever you choose here first. None means it connects directly."
                 ))
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -3074,7 +3092,7 @@ struct ProxyJSONPathEditorView: View {
             draft.replaceJSONValue(value, path: path)
             return nil
         } catch {
-            return "Enter a valid JSON value, array, or object."
+            return "This isn’t written correctly. Check the brackets, quotes, and commas."
         }
     }
 
@@ -3161,12 +3179,12 @@ enum ProxyJSONShapeValidator {
     static func errorMessage(goType: String) -> String {
         let type = String(goType.drop(while: { $0 == "*" }))
         if type.hasPrefix("map[") {
-            return "Enter a valid JSON object for this field."
+            return "This isn’t written correctly. Check the brackets, quotes, and commas."
         }
         if type.hasPrefix("[]") {
-            return "Enter a valid JSON array for this field."
+            return "This isn’t written correctly. Check the brackets, quotes, and commas."
         }
-        return "Enter a valid JSON array or object."
+        return "This isn’t written correctly. Check the brackets, quotes, and commas."
     }
 }
 
@@ -4137,7 +4155,7 @@ private struct ProxyTLSEditorView: View {
                         identifier: "proxies.nodeEditor.tls.fingerprint"
                     )
                 } footer: {
-                    Text("Use a SHA-256 certificate fingerprint to pin the server certificate.")
+                    Text("Enter the certificate’s SHA-256 fingerprint to trust only that certificate.")
                 }
             }
 
@@ -4166,7 +4184,7 @@ private struct ProxyTLSEditorView: View {
                         )
                     }
                 } footer: {
-                    Text("Certificate and private key must be configured together.")
+                    Text("Fill in both the certificate and the private key, or neither.")
                 }
             }
         }
@@ -4471,12 +4489,12 @@ private struct ProxyJSONValueEditorView: View {
             let data = Data(text.utf8)
             let value = try JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
             guard ProxyJSONShapeValidator.acceptsContainer(value) else {
-                return "Enter a valid JSON array or object."
+                return "This isn’t written correctly. Check the brackets, quotes, and commas."
             }
             draft.replaceJSONValue(value, key: key)
             return nil
         } catch {
-            return "Enter a valid JSON array or object."
+            return "This isn’t written correctly. Check the brackets, quotes, and commas."
         }
     }
 

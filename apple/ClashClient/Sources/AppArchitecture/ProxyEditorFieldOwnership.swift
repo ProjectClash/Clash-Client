@@ -115,6 +115,7 @@ enum ProxyEditorFieldOwnership {
             .union(computeTLSKeys(typeID: typeID))
             .union(dedicatedSections)
             .union(ProxyEditorHiddenFields.platformUnsupported)
+            .union(ProxyEditorHiddenFields.formerNames)
         return ProxyProtocolEditorSchema.fields(for: typeID).filter {
             $0.key != "name" && !owned.contains($0.key)
         }
@@ -137,7 +138,13 @@ enum ProxyEditorHiddenFields {
      
     static let platformUnsupported: Set<String> = ["interface-name", "routing-mark"]
 
+     
+     
+     
+    static let formerNames: Set<String> = ["user-key"]
+
     static func isHidden(_ key: String) -> Bool {
-        platformUnsupported.contains(key.lowercased())
+        let key = key.lowercased()
+        return platformUnsupported.contains(key) || formerNames.contains(key)
     }
 }

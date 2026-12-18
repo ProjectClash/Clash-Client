@@ -16,7 +16,7 @@ enum QRImageDecoderError: Error, Equatable, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notFound: return "No QR code was found in that image."
+        case .notFound: return "No QR code found in this image. Try another one."
         case .unreadableImage: return "The selected image could not be read."
         }
     }

@@ -68,26 +68,26 @@ enum ProxyGroupConfigurationCatalog {
         .init(
             typeID: "select",
             displayName: "Manual choice",
-            summary: "Uses the route selected by the user and keeps that choice until it changes.",
+            summary: "Uses the one you choose until you change it.",
              
             aliases: ["selector", "Manual Selection"]
         ),
         .init(
             typeID: "url-test",
             displayName: "Fastest, tested",
-            summary: "Measures available routes and automatically uses the lowest-latency result.",
+            summary: "Uses the fastest one automatically.",
             aliases: ["urltest", "url test", "Fastest Available"]
         ),
         .init(
             typeID: "fallback",
             displayName: "First that works",
-            summary: "Uses the first healthy route in configured order and falls back when it fails.",
+            summary: "Uses the first one that works, and moves to the next if it stops.",
             aliases: ["Ordered Fallback"]
         ),
         .init(
             typeID: "load-balance",
             displayName: "Load balance",
-            summary: "Distributes connections across healthy routes using the configured strategy.",
+            summary: "Spreads connections across the nodes that work.",
             aliases: ["loadbalance", "load balance"]
         ),
     ]

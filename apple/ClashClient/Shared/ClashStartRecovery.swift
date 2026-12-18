@@ -129,6 +129,7 @@ enum ClashStartRecovery {
         published: Candidate?,
         fallbackYAML: String? = nil,
         lastKnownGood: (Candidate?) -> Candidate?,
+        willStart: (Candidate?) -> Void = { _ in },
         start: (String) -> ProviderReloadEnvelope.Verdict
     ) -> Result {
         if let until = state.backoff(now: now, pathSignature: pathSignature, userInitiated: userInitiated,
@@ -150,6 +151,9 @@ enum ClashStartRecovery {
             }
             (candidate, candidateYAML, recovered) = (fallback, fallback.yaml, true)
         }
+         
+         
+        willStart(candidate)
         var verdict = start(candidateYAML)
         if verdict.errorClass == "config", let current = candidate, !current.recovered,
            current.profileID == published?.profileID, current.revision == published?.revision {
@@ -158,6 +162,7 @@ enum ClashStartRecovery {
             newlyQuarantined = state.quarantined
             if let fallback = lastKnownGood(current) {
                 (candidate, candidateYAML, recovered) = (fallback, fallback.yaml, true)
+                willStart(candidate)
                 verdict = start(candidateYAML)
             }
         }

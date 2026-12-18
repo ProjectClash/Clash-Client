@@ -141,6 +141,7 @@ public enum ClashSymbol: String, CaseIterable, Sendable {
     case qrcodeViewfinder = "qrcode.viewfinder"
     case rectangleStack = "rectangle.stack"
     case rectangleStackFill = "rectangle.stack.fill"
+    case trayCircleFill = "tray.circle.fill"
     case trayFullFill = "tray.full.fill"
     case sparklesRectangleStackFill = "sparkles.rectangle.stack.fill"
     case serverRack = "server.rack"

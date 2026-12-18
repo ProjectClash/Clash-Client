@@ -314,15 +314,15 @@ public struct ClashTowerRulesLibraryView: View {
         .clashRegistersDeparture(isDirty: false, isBusy: busy, save: { $0(false) }, discard: {})
         .clashDeleteConfirmation(presenting: $deleting, name: displayLabel,
             actionTitle: .copy("Delete Rule Scheme"),
-            message: { _ in .copy("Saved profiles keep their current rules and stop following this scheme.") },
+            message: { _ in .copy("Your profiles keep working, but their rules no longer update.") },
             identifier: "configuration.rules.library.delete.confirm") { deleting in delete(deleting.id) }
          
          
         .clashDeleteConfirmation(presenting: $deletingSource, name: \.label,
             actionTitle: .copy("Delete Source"),
             message: { source in source.suppliesNodes
-                ? .copy("Configurations that use this source lose its nodes.")
-                : .copy("Saved profiles keep their current content and stop following this source.") },
+                ? .copy("These nodes are removed from your profiles too.")
+                : .copy("Your profiles keep working but no longer update from it.") },
             identifier: "configuration.rules.library.source.delete.confirm") { source in deleteSource?(source.id) }
          
          
@@ -664,7 +664,7 @@ public struct ClashTowerGroupDeletionReport {
 public struct ClashTowerGroupUndoUnavailable: ClashAuthoredError {
     public init() {}
     public var displayText: ClashDisplayText {
-        .copy("The rule scheme’s page is closed and the deletion is saved. To change it back, open the scheme in the rule library.")
+        .copy("Already deleted. To get it back, open this scheme in Rule Library and add it again.")
     }
 }
 
@@ -690,7 +690,7 @@ public enum ClashTowerGroupDeletionCopy {
         if users.finalRule {
             return ClashCopy.string("Can’t delete: the final rule points to it. Point the final rule elsewhere first.", locale: locale)
         }
-        if users.elsewhere { return ClashCopy.format("Change references to this group before deleting it: %@", locale: locale, group) }
+        if users.elsewhere { return ClashCopy.format("“%@” is still in use by a rule or another group. Change that first, then delete it.", locale: locale, group) }
         return nil
     }
 
@@ -715,9 +715,11 @@ public enum ClashTowerGroupDeletionCopy {
      
      
     public static func quoted(_ names: [String], locale: Locale, closing: Bool) -> String {
-        guard !locale.identifier.hasPrefix("zh") else { return names.map { "「" + $0 + "」" }.joined() }
-        let quoted = names.map { "“" + $0 + "”" }
-        return closing ? quoted.formatted(.list(type: .and).locale(locale)) : quoted.joined(separator: ", ")
+        let language = ConfigurationFieldCopy.Language(locale: locale)
+        let (open, close) = language.nameQuotes
+        let quoted = names.map { "\(open)\($0)\(close)" }
+        if language == .zhHans || language == .zhHant { return quoted.joined() }
+        return closing ? quoted.formatted(.list(type: .and).locale(locale)) : quoted.joined(separator: language.listSeparator)
     }
 }
 
@@ -1338,7 +1340,7 @@ public struct ClashTowerRuleCustomizationView: View {
             }
         }
         .clashUnsavedChangesAlert(isPresented: $confirmsLeave,
-            message: .copy("This profile has changes that have not been saved."), isBusy: busy,
+            message: .copy("Changes you don’t save are lost."), isBusy: busy,
             save: { persist(draft, then: close) },
             discard: { draft = baseline; installedRuleSets = baselineRuleSets; hasUnsavedChanges = false; close() })
         .clashRegistersDeparture(isDirty: savesEachChange ? hasUnsavedChanges && !autosaving : hasUnsavedChanges, isBusy: busy, save: { completion in persist(draft, completion: completion) }, discard: { draft = baseline; installedRuleSets = baselineRuleSets; hasUnsavedChanges = false })
@@ -1401,7 +1403,7 @@ public struct ClashTowerRuleCustomizationView: View {
         }
         .clashDeleteConfirmation(presenting: $deletingLocal, name: \.name,
             actionTitle: .copy("Delete Rule Set"),
-            message: { _ in .copy("This local rule set will be deleted. Rule schemes in the library will also remove rules added from it.") },
+            message: { _ in .copy("This rule set is deleted, along with the rules that use it.") },
             identifier: "configuration.rules.local.delete.confirm", cancel: { redrawRows() }) { item in
                 perform(fromRow: true) {
                     let updated = try await deleteLocal(item.id)
@@ -1819,7 +1821,7 @@ public struct ClashTowerRuleCustomizationView: View {
                      
                      
                     let names = rebased.droppedRuleSets.map { key in localSets.first { "local-" + $0.id == key }?.name ?? key }
-                    error = ClashCopy.format("Rules on removed rule sets were left out: %@", locale: locale, names.joined(separator: ", "))
+                    error = ClashCopy.format("Left out because their rule sets were deleted: %@", locale: locale, names.joined(separator: ", "))
                 }
             }
         }
@@ -2214,7 +2216,7 @@ public struct ClashTowerLocalRuleEditor: View {
                     if lines.isEmpty {
                          
                          
-                        Text("No rules yet. Tap Add Rule and build them one at a time. The policy chosen below applies to all of them.")
+                        Text("No rules yet. Use Add Rule to add them one by one, then choose where they go below.")
                             .font(.footnote).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("configuration.rules.set.empty")
@@ -2234,8 +2236,8 @@ public struct ClashTowerLocalRuleEditor: View {
                 }
             } header: { Text("Rules") } footer: {
                 Text(kind == .link
-                    ? "A text, YAML or MRS rule set the app downloads and keeps updated."
-                    : "Add the rules this set matches. The policy is chosen below, not written on each rule.")
+                    ? "Paste a rule set link. Clash downloads it and keeps it up to date"
+                    : "Add rules one by one. Choose where they all go below.")
             }
             if attaches {
             Section {
@@ -2247,7 +2249,7 @@ public struct ClashTowerLocalRuleEditor: View {
                         Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.secondary)
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("configuration.rules.set.policy")
-            } footer: { Text("Traffic matching these rules goes to this policy. Saving adds the rule set to the current rules.") }
+            } footer: { Text("Whatever matches these rules goes here. Takes effect as soon as you save.") }
             }
             if let error { Text(verbatim: error).foregroundStyle(.orange) }
         }.disabled(busy).clashPageTitle(.copy(value == nil ? "New Rule Set" : "Edit Rule Set"))

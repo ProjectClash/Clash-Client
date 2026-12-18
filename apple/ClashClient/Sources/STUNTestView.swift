@@ -39,7 +39,7 @@ struct STUNTestView: View {
             } header: {
                 Text("Configuration")
             } footer: {
-                Text("Follow Rules uses the active routing mode and rules. Selecting an outbound tests that exact UDP-capable proxy or group. Results describe UDP egress for diagnostics only and never change routing.")
+                Text("This is only a test and doesn’t change your network. Follow Rules tests your current setup, or you can choose a single node.")
             }
 
             Section("Action") {

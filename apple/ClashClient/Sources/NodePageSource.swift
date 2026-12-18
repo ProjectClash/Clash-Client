@@ -275,6 +275,8 @@ enum CompactProxiesDocument {
             guard summary.groups[member.name] == nil, proxies[member.name] == nil else { return }
             var entry: [String: Any] = ["name": member.name, "type": member.type]
             if let placeholder = member.placeholderType { entry["placeholderType"] = placeholder }
+             
+            if let login = member.loginURL { entry["loginURL"] = login }
             proxies[member.name] = entry
         }
         for (name, group) in summary.groups {

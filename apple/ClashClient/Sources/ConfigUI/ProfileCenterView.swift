@@ -41,9 +41,6 @@ struct ProfileCenterAdapter: View {
      
      
     @ObservedObject private var modulesEntry = ModulePageModel.shared.entrySource
-     
-     
-    @ObservedObject private var moduleAddRequest = ModulePageModel.shared.addRequest
 
     private let initialDestination: AppNavigationDestination
     private let onActiveRuntimeChanged: () -> Void
@@ -103,7 +100,7 @@ struct ProfileCenterAdapter: View {
     @State private var handoffsAwaiting = 0
      
      
-    @State private var listOnScreen = true
+    @State private var listOnScreen: Bool
      
      
      
@@ -114,6 +111,12 @@ struct ProfileCenterAdapter: View {
      
      
     private let ownsNavigationContainer: Bool
+     
+     
+    private let isSheet: Bool
+     
+     
+    private let onFirstProfileCreated: (() -> Void)?
 
     private let palette: ClashClientUI.ClashProductPalette
 
@@ -134,6 +137,9 @@ struct ProfileCenterAdapter: View {
         initialDestination: AppNavigationDestination = .profiles,
         ownsNavigationContainer: Bool = true,
          
+        isSheet: Bool? = nil,
+        onFirstProfileCreated: (() -> Void)? = nil,
+         
          
          
          
@@ -149,6 +155,9 @@ struct ProfileCenterAdapter: View {
     ) {
         self.selections = selections
         self.ownsNavigationContainer = ownsNavigationContainer
+        self.isSheet = isSheet ?? ownsNavigationContainer
+        self.onFirstProfileCreated = onFirstProfileCreated
+        _listOnScreen = State(initialValue: initialDestination != .modules)
         self.importRouter = importRouter
         self.initialDestination = initialDestination
         self.palette = palette
@@ -176,14 +185,24 @@ struct ProfileCenterAdapter: View {
              
              
              
+            if initialDestination == .modules {
+                modulesSheetRoot
+            } else {
             profilesPage
                 .profileQuickAddPresenters(quickAdd)
+                .profileAddLinkPresenter(quickAdd)
                  
                  
                  
                  
                  
-                .clashOnScreen { listOnScreen = $0 }
+                .clashOnScreen { onScreen in
+                    listOnScreen = onScreen
+                     
+                     
+                    if !onScreen { quickAdd.settle() }
+                }
+            }
 #else
             profilesPage
 #endif
@@ -212,6 +231,10 @@ struct ProfileCenterAdapter: View {
          
          
         .modifier(InstallLinkConfirmationAlert(router: importRouter,
+            asksHere: importRouter.centresOnScreen.last == centreID && !alertFailureShowing,
+            added: {}, declined: {}))
+         
+        .modifier(NodeLinkConfirmationAlert(router: importRouter, profiles: model,
             asksHere: importRouter.centresOnScreen.last == centreID && !alertFailureShowing,
             added: {}, declined: {}))
 #endif
@@ -382,12 +405,11 @@ struct ProfileCenterAdapter: View {
                 actions: sharedActions,
                 initialProfileID: initialProfileID,
                 opensImportInitially: opensImportInitially,
-                opensModules: opensModules,
                 presentationClass:
                     shellLayout == .regularSidebar
                         ? .regularTouch
                         : .compactTouch,
-                showsDismissControl: ownsNavigationContainer,
+                showsDismissControl: isSheet,
                 isCenterSection: usesConfigurationSections,
                 palette: productPalette,
                 pagePresentation: { content in
@@ -435,19 +457,21 @@ struct ProfileCenterAdapter: View {
                  
                  
                 quickAdd: usesConfigurationSections
-                    ? { AnyView(ProfileQuickAddCard(
+                    ? { _ in AnyView(ProfileQuickAddCard(
                         controller: quickAdd,
                         identifiers: .init(linkIdentifier: "profile-center.quick-add.link",
                                            scanIdentifier: "profile-center.quick-add.scan",
                                            fileIdentifier: "profile-center.quick-add.file",
                                            manualIdentifier: "profile-center.quick-add.manual",
                                            statusIdentifier: "profile-center.quick-add.status"),
-                        onFirstProfileCreated: ownsNavigationContainer ? { centerDismiss() } : nil)
+                        onFirstProfileCreated: isSheet ? { centerDismiss() } : onFirstProfileCreated)
                          
                          
                         .disabled(model.isNodeLibraryHeld)) }
                     : nil,
                 quickAddLeads: !ProfileCenterPolicy.hasUserProfile(model.profiles),
+                addMenu: addMenu,
+                addStatus: addStatus,
                 configurationPage: configurationPage,
                 libraries: centreLibraries,
                 readFailure: centreReadFailure,
@@ -459,6 +483,26 @@ struct ProfileCenterAdapter: View {
                     capabilityView(destination)
                 }
             )
+    }
+
+     
+     
+    private var addMenu: ((@escaping () -> Void) -> AnyView)? {
+#if os(iOS)
+        { buildFromNodes in
+            AnyView(ProfileAddMenu(controller: quickAdd, isHeld: model.isNodeLibraryHeld, buildFromNodes: buildFromNodes))
+        }
+#else
+        nil
+#endif
+    }
+
+    private var addStatus: (() -> AnyView)? {
+#if os(iOS)
+        { AnyView(ProfileAddStatusSection(controller: quickAdd)) }
+#else
+        nil
+#endif
     }
 
      
@@ -565,17 +609,19 @@ struct ProfileCenterAdapter: View {
         initialDestination == .profileImport
     }
 
-     
-     
-     
-     
-    private var opensModules: Bool {
 #if os(iOS)
-        ownsNavigationContainer && moduleAddRequest.link != nil && !moduleAddRequest.isPageOnScreen
-#else
-        false
-#endif
+     
+     
+     
+    private var modulesSheetRoot: some View {
+        capabilityView(.modules)
+            .clashToolbarUnlessInPanel {
+                ToolbarItem(placement: .cancellationAction) {
+                    ClashSheetCloseButton { centerDismiss() }
+                }
+            }
     }
+#endif
 
     private var productPalette: ClashClientUI.ClashProductPalette {
         palette
@@ -872,7 +918,7 @@ struct ProfileCenterAdapter: View {
         canDelete: Bool
     ) -> ClashDisplayText {
         if profile.id == LocalDefaultProfileProvisioner.profileID {
-            return "Clash keeps Direct as a safe system fallback"
+            return "The built-in profile can’t be deleted"
         }
          
          
@@ -1558,7 +1604,7 @@ enum ProfileAdaptationPresenter {
             return nil
         }
         return ClashCopy.format(
-            "%d items adapted automatically",
+            "Adjusted automatically: %d",
             locale: locale,
             noticesCount
         )
@@ -1644,6 +1690,71 @@ struct InstallLinkConfirmationAlert: ViewModifier {
             } else {
                 lead + link
             }
+        }
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+struct NodeLinkConfirmationAlert: ViewModifier {
+    @ObservedObject var router: ProfileImportRouter
+    let profiles: ProfilesViewModel
+     
+    let asksHere: Bool
+    let added: () -> Void
+    let declined: () -> Void
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.locale) private var locale
+    @State private var question: NodeLinkQuestion?
+    @State private var configurationID: String?
+
+    func body(content: Content) -> some View {
+        content.alert(
+            Text(verbatim: question?.title ?? ""),
+            isPresented: Binding(
+                get: { router.pendingNodeLinks != nil && question != nil && asksHere && scenePhase == .active },
+                set: { presented in
+                    if !presented, router.pendingNodeLinks != nil {
+                        ClashLogStore.shared.append(#"node link alert torn down (state kept)"#, stream: .app, level: .warning)
+                    }
+                }
+            ),
+            presenting: question
+        ) { question in
+             
+             
+             
+             
+            if let use = question.useButton {
+                Button {
+                    router.acceptPendingNodeLinks(useFor: configurationID)
+                    added()
+                } label: { Text(verbatim: use) }
+            }
+            Button {
+                router.acceptPendingNodeLinks(useFor: nil)
+                added()
+            } label: { Text(verbatim: question.libraryButton) }
+            Button("Don't Add", role: .cancel) {
+                router.declinePendingNodeLinks()
+                declined()
+            }
+        } message: { question in
+            Text(verbatim: question.message)
+        }
+        .task(id: router.pendingNodeSummary) {
+            guard let summary = router.pendingNodeSummary else {
+                question = nil
+                configurationID = nil
+                return
+            }
+            let configuration = await profiles.configurationForNodeLinks()
+            configurationID = configuration?.id
+            question = NodeLinkQuestion(summary: summary, configurationInUse: configuration?.name, locale: locale)
         }
     }
 }
@@ -1895,7 +2006,7 @@ private struct ProfileSubscriptionSettingsAdapter: View {
                         Button(role: .destructive) {
                             confirmsCredentialRemoval = true
                         } label: {
-                            Text("Remove Stored URL Credentials")
+                            Text("Remove Sign-In Details")
                         }
                         .accessibilityIdentifier("profile-metadata.strip-credentials")
                     } footer: {
@@ -1913,12 +2024,12 @@ private struct ProfileSubscriptionSettingsAdapter: View {
                 }
             }
             .clashPageTitle("Profile URL Settings")
-            .alert("Remove Stored URL Credentials", isPresented: $confirmsCredentialRemoval) {
-                Button("Remove Stored URL Credentials", role: .destructive) { stripStoredCredentials() }
+            .alert("Remove Sign-In Details", isPresented: $confirmsCredentialRemoval) {
+                Button("Remove Sign-In Details", role: .destructive) { stripStoredCredentials() }
                     .accessibilityIdentifier("profile-metadata.strip-credentials.confirm")
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("The saved profile URL carries sign-in details or query values. Removing them keeps the scheme, host and path only, and may require re-importing if the provider needs them.")
+                Text("This link contains sign-in details. If you remove them, you may have to add the link again to update.")
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -2081,8 +2192,28 @@ private struct ProfileSubscriptionSettingsAdapter: View {
 struct ClashOptionalNavigationContainer<Content: View>: View {
     let owns: Bool
     @ViewBuilder var content: () -> Content
+#if os(iOS)
+    @Environment(\.clashInsideModalPresentation) private var insideModal
+#endif
 
     var body: some View {
+#if os(iOS)
+         
+         
+         
+         
+        if owns, !insideModal {
+            ClashFeatureNavigationContainer { content() }
+        } else {
+            container
+        }
+#else
+        container
+#endif
+    }
+
+    @ViewBuilder
+    private var container: some View {
         if owns {
              
              
@@ -2235,7 +2366,7 @@ struct ProfileSourceEditorLoader: View {
                  
                  
                 List {
-                    Text(clash: .copy("These rules are too many to edit one by one here. They run as written in the configuration's file."))
+                    Text(clash: .copy("Too many rules to edit one by one here. They all still work."))
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("profile.sourceEditor.tooLarge")
                     if ClashSheetSurface.coversOnThisSystem { ClashOpeningCancelButton() }
@@ -2418,6 +2549,9 @@ enum CentreHandoffNotice {
      
      
     static func makesAConfiguration(_ request: ProfileImportRequest, among profiles: [Profile]) -> Bool {
+         
+         
+        if case .nodes = request { return false }
         guard case let .subscription(link, _) = request else { return true }
         return !profiles.contains { profile in
             if case let .url(url) = profile.source { return url == link }

@@ -15,6 +15,21 @@ A native, rule-based proxy client for iPhone, iPad, Mac and Apple TV, powered by
 
 Use the App Store link to install the official app. The instructions below are for building from source.
 
+> [!NOTE]
+> This repository contains the native Clash client for iOS, iPadOS, macOS, and tvOS,
+> maintained by ProjectClash. Official releases are distributed only through the
+> [App Store](https://apps.apple.com/app/id6794257189).
+
+## Project relationships
+
+- **Core:** [ProjectClash/Clash](https://github.com/ProjectClash/Clash), built on
+  [mihomo](https://github.com/MetaCubeX/mihomo) and [sing-tun](https://github.com/SagerNet/sing-tun).
+- **Configuration:** reads standard Clash / mihomo YAML profiles and rule providers.
+  See the [compatibility notes](https://clash.md/guide/compatibility) for differences.
+- **Not affiliated:** this project is not affiliated with or endorsed by the authors of
+  `Dreamacro/clash` or `Fndroid/clash_for_windows_pkg`. Both repositories were removed
+  from GitHub in November 2023.
+
 ## About this repository
 
 This repository contains the Apple applications, their extensions, shared libraries and resources needed to build them. The [Clash kernel](https://github.com/ProjectClash/Clash) and [Adapter components](https://github.com/ProjectClash/Clash-Adapter) are maintained in separate repositories; their source revisions are pinned in [`Dependencies.lock.json`](Dependencies.lock.json).
@@ -26,29 +41,23 @@ This repository contains the Apple applications, their extensions, shared librar
 | `apple/ClashClientUI` | Shared interface components |
 | `apple/ClashMacClient` | macOS components |
 | `cli` | Terminal helper bundled with the Mac app, including its embedded usage guide |
+| `third_party` | Third-party source carried in this repository with local changes |
 
 ## Versions and dependencies
 
-Client source is currently published by commit, without a separate release tag. App Store versions are managed separately for each platform; the kernel's `1.19.34` is not the Client app version. Pin a Client revision to reproduce a build, and keep its dependency lock unchanged.
+Client source is currently published by commit, without a separate release tag. App Store versions are managed separately for each platform; the kernel's `1.19.35` is not the Client app version. Pin a Client revision to reproduce a build, and keep its dependency lock unchanged.
 
-The latest accepted product builds corresponding to this source are:
-
-| Platform | Version | Build |
-| --- | --- | --- |
-| iOS / iPadOS | 1.0.13 | 133 |
-| macOS | 1.0.15 | 100 |
-| tvOS | 1.0.16 | 49 |
-
-These identify the product builds; availability on the App Store and TestFlight may differ. For a source build, set the app version and build number in Xcode for the platform you are building.
+For a source build, set the app version and build number in Xcode for the platform you are building.
 
 | Dependency | Pinned source or tool version |
 | --- | --- |
-| [Clash Kernel](https://github.com/ProjectClash/Clash) | [`c00c82073`](https://github.com/ProjectClash/Clash/commit/c00c820731bd5b39a1db77e064e0398fd0ff15fe), built from source |
+| [Clash Kernel](https://github.com/ProjectClash/Clash) | [`95105b805`](https://github.com/ProjectClash/Clash/commit/95105b805082717d14361b788312619a35249d20), built from source |
 | [Clash Adapter](https://github.com/ProjectClash/Clash-Adapter) | [`9ba5c2724`](https://github.com/ProjectClash/Clash-Adapter/commit/9ba5c2724b68c753d57496c1036f4dfb1587e482) |
-| Swift Certificates / Crypto / ASN.1 | **1.9.0 / 3.15.1 / 1.7.3**, pinned in the XcodeGen project |
+| Swift Certificates | Carried in this repository, based on **1.9.0** with [local changes](third_party/swift-certificates/PATCH.md) |
+| Swift Crypto / ASN.1 | **3.15.1 / 1.7.3**, pinned in the XcodeGen project |
 | gomobile / gobind | `github.com/sagernet/gomobile` **v0.1.13** |
 
-[`Dependencies.lock.json`](Dependencies.lock.json) is the source of truth for these pins. The bootstrap uses the pinned public source; it does not select the latest release automatically.
+[`Dependencies.lock.json`](Dependencies.lock.json) is the source of truth for the Kernel, Adapter and gomobile pins. The bootstrap uses the pinned public source; it does not select the latest release automatically.
 
 The iOS and macOS projects wrap the static Core in a shared framework, with the required header-copy build step included in project generation. Available features depend on the pinned Kernel and Adapter revisions; the iOS/tvOS SDK does not include EasyTier.
 
@@ -58,7 +67,7 @@ The iOS and macOS projects wrap the static Core in a shared framework, with the 
 
 - macOS with Xcode 27.0 or later and the iOS, macOS and tvOS SDKs.
 - XcodeGen and Git available on your command path.
-- Go with automatic toolchain selection enabled, or the Go 1.26.11 toolchain selected by the pinned kernel's binding module.
+- Go with automatic toolchain selection enabled, or the Go 1.26.12 toolchain selected by the pinned kernel's binding module.
 - Python 3 with PyYAML.
 - Deployment targets: iOS/iPadOS 15+, macOS 13+ and tvOS 17+, as declared in [`project.yml`](apple/ClashClient/project.yml).
 

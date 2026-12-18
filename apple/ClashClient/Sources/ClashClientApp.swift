@@ -198,7 +198,10 @@ struct AppShellView: View {
      
      
     @StateObject private var nodes = NodesModel(
-        automaticPinsDefaults: UserDefaults(suiteName: ClashAppIdentifiers.defaultsSuite)
+        automaticPinsDefaults: UserDefaults(suiteName: ClashAppIdentifiers.defaultsSuite),
+         
+         
+        offlineNodeProbe: { await OfflineNodeProbe.live(name: $0, profileID: $1) }
     )
     @StateObject private var networkQuality = NetworkQualityModel()
     @StateObject private var stun = STUNTestModel()
@@ -211,6 +214,9 @@ struct AppShellView: View {
      
     @StateObject private var connectionsOwner = ConnectionsModelOwner()
     private var connections: ConnectionsModel { connectionsOwner.model }
+     
+     
+    @StateObject private var newcomerOwner = NewcomerHomeOwner()
     @StateObject private var proxyShare = ProxyShareModel()
     @StateObject private var profileImports = ProfileImportRouter()
     @State private var navigationState = ClashClientUI.AppleClientNavigationState()
@@ -587,6 +593,8 @@ struct AppShellView: View {
             guard core != nil else { return }
             Task { await nodes.restoreAutomaticPins() }
         }
+         
+        .onChange(of: command.mode) { _ in storeModeOfANetwork() }
         .onChange(of: command.isConnected) { connected in
             syncConnectionsForSelectedTab(isConnected: connected)
             proxyShare.updateAPIAvailability(connected)
@@ -674,30 +682,7 @@ struct AppShellView: View {
          
         .modifier(InstallLinkConfirmationAlert(router: profileImports,
             asksHere: profileImports.centresOnScreen.isEmpty,
-            added: {
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                 
-                presentationRecovery.afterDismissal(
-                    "install-link.add",
-                    shell: shellClaims,
-                    lost: !ShellPresentationProbe.presentsMoreThanAnAlert,
-                     
-                     
-                    afterRaise: { confirmTheSheetCameUp() }
-                ) {
-                    navigate(to: .profiles)
-                }
-            },
+            added: { landTheAnsweredLink("install-link.add") },
             declined: {
                  
                  
@@ -705,7 +690,15 @@ struct AppShellView: View {
                 raiseCentreForHandoffOnceSettled()
             }
         ))
+         
+         
+        .modifier(NodeLinkConfirmationAlert(router: profileImports, profiles: profiles,
+            asksHere: profileImports.centresOnScreen.isEmpty,
+            added: { landTheAnsweredLink("node-link.add") },
+            declined: { raiseCentreForHandoffOnceSettled() }
+        ))
         .onChange(of: nodes.routeGeneration) { _ in
+            askForTheNetworksGlobal()
              
              
              
@@ -768,14 +761,14 @@ struct AppShellView: View {
                     profiles.publishWhatOnlyAPublicationTakes(container: container)
                 }
                  
-                 
-                if pendingOutboundMode == nil, let raw = ClashWidgetFactsPublisher.takeModeChosenOnACard() {
-                    pendingOutboundMode = raw
-                }
+                takeModeChosenElsewhere()
 
 
                 proxyShare.refreshAddresses()
                 nodes.applicationBecameActive()
+                 
+                 
+                nodes.returnedFromSignIn()
                 if command.isConnected {
                     Task { await proxyShare.refresh() }
                      
@@ -959,9 +952,8 @@ struct AppShellView: View {
          
          
         .onReceive(NotificationCenter.default.publisher(for: .clashModeChosenElsewhere).receive(on: RunLoop.main)) { _ in
-            guard scenePhaseWitness.phase == .active, pendingOutboundMode == nil,
-                  let raw = ClashWidgetFactsPublisher.takeModeChosenOnACard() else { return }
-            pendingOutboundMode = raw
+            guard scenePhaseWitness.phase == .active else { return }
+            takeModeChosenElsewhere()
         }
         .onReceive(NotificationCenter.default.publisher(for: ClashThroughputUnit.didChangeNotification)) { _ in
             throughputUnit = ClashThroughputUnit.stored(in: GlobalConfig.appGroupDefaults)
@@ -1041,7 +1033,8 @@ struct AppShellView: View {
     private var profilePickerSheet: some View {
         ClashFeatureNavigationContainer {
             ClashProfilePickerCard(
-                items: profiles.profiles.map {
+                 
+                items: ProfileCenterPolicy.catalog(profiles.profiles).map {
                     ClashClientUI.ClashProfilePickerItem(
                         id: $0.id,
                         label: $0.label,
@@ -1106,13 +1099,8 @@ struct AppShellView: View {
                 switch handoff {
                 case .proxiesSheet: pendingSessionPage = .proxies
                 case .rulesSheet: pendingSessionPage = .rules
-                case .profileCenter:
-                    profileSheets.narrow(into: handoff)
-                    profileCentreTakesTheSheet()
-                    presentationRecovery.noteRaised()
                 }
             case .regularSidebar:
-                 
                  
                  
                  
@@ -1150,9 +1138,21 @@ struct AppShellView: View {
             }
             .tag(AppTab.home)
 
-            utilitiesRoot(ownsNavigationContainer: true)
-                .tabItem { Label("Utilities", systemImage: ClashSymbol.briefcaseCircleFill.name) }
-                .tag(AppTab.utilities)
+            ShellProfileCenter(
+                profiles: profiles,
+                importRouter: profileImports,
+                initialDestination: .profiles,
+                ownsNavigationContainer: true,
+                isSheet: false,
+                 
+                 
+                onFirstProfileCreated: { if navigationState.selectedRoot == .profiles { navigate(to: .home) } },
+                onActiveRuntimeChanged: activeRuntimeDidChange,
+                selections: command
+            )
+            .equatable()
+            .tabItem { Label("Profiles", systemImage: ClashSymbol.trayCircleFill.name) }
+            .tag(AppTab.profiles)
 
             moreRoot(ownsNavigationContainer: true)
             .tabItem { Label("More", systemImage: ClashSymbol.ellipsisCircleFill.name) }
@@ -1219,9 +1219,6 @@ struct AppShellView: View {
         switch destination {
         case .home:
             homeRoot
-         
-         
-         
         case .profiles:
             ShellProfileCenter(
                 profiles: profiles,
@@ -1264,8 +1261,6 @@ struct AppShellView: View {
          
          
          
-        case .utilities:
-            utilitiesRoot(ownsNavigationContainer: false)
         case .more:
             moreRoot(ownsNavigationContainer: false)
         case .about:
@@ -1383,6 +1378,7 @@ struct AppShellView: View {
             nodes: nodes,
             stats: stats,
             profiles: profiles,
+            newcomer: newcomerOwner.home(for: profiles),
             profileRefreshToken: profileRefreshToken,
             pendingSessionPage: $pendingSessionPage,
             sessionPresentation: $compactSessionPage,
@@ -1400,8 +1396,7 @@ struct AppShellView: View {
                  
                  
                  
-                 
-                if shellLayout == .regularSidebar, ProfileCenterPolicy.hasUserProfile(profiles.profiles) {
+                if ProfileCenterPolicy.hasUserProfile(profiles.profiles) {
                     isPickingProfile = true
                 } else {
                     navigate(to: .profiles)
@@ -1415,6 +1410,7 @@ struct AppShellView: View {
                 openRailProxies(GlobalProxySelectionPolicy.groupName, .choosingInGlobal)
             },
             openRules: { navigate(to: .rules) },
+            openModules: { navigate(to: .modules) },
             openActiveRules: { navigate(to: .activeRules) },
             openOnDemand: { navigate(to: .more(.onDemand)) },
             openLogs: {
@@ -1434,28 +1430,19 @@ struct AppShellView: View {
         )
     }
 
-    private func utilitiesRoot(ownsNavigationContainer: Bool) -> some View {
-        GoldenFlowUtilitiesAdapter(
-            vpn: vpn,
-            command: command,
-            connections: connections,
-            networkQuality: networkQuality,
-            stun: stun,
-            proxyShare: proxyShare,
-            destination: utilitiesDestinationSelection,
-            activityLens: $activityLens,
-            ownsNavigationContainer: ownsNavigationContainer,
-            profiles: profiles
-        )
-    }
-
     private func moreRoot(ownsNavigationContainer: Bool) -> some View {
         GoldenFlowMoreAdapter(
             vpn: vpn,
             command: command,
             preferences: preferences,
+            connections: connections,
+            networkQuality: networkQuality,
+            stun: stun,
+            proxyShare: proxyShare,
             destination: moreDestinationSelection,
+            activityLens: $activityLens,
             ownsNavigationContainer: ownsNavigationContainer,
+            profiles: profiles,
              
              
              
@@ -1467,67 +1454,24 @@ struct AppShellView: View {
 
     private var appTabSelection: Binding<AppTab> {
         Binding(
-            get: { Self.compactTab(for: navigationState.selectedRoot) },
+            get: { AppTab.showing(navigationState.selectedRoot) },
             set: { tab in
                  
-                ReaderSelection.select(Self.tabRoot(for: tab), in: &navigationState, recovery: presentationRecovery)
+                ReaderSelection.select(tab.root, in: &navigationState, recovery: presentationRecovery)
             }
         )
     }
 
      
-     
-     
-     
-     
-     
-    private static func compactTab(
-        for root: ClashClientUI.ClashRootDestination
-    ) -> AppTab {
-        switch root {
-        case .home, .proxies, .rules, .profiles: .home
-        case .activity, .utilities: .utilities
-        case .more, .about: .more
-        }
-    }
-
-    private static func tabRoot(
-        for tab: AppTab
-    ) -> ClashClientUI.ClashRootDestination {
-        switch tab {
-        case .home: .home
-        case .utilities: .utilities
-        case .more: .more
-        }
-    }
-
-    private var utilitiesDestinationSelection: Binding<AppNavigationDestination.UtilitiesDestination> {
+    private var moreDestinationSelection: Binding<AppNavigationDestination> {
         Binding(
             get: {
-                guard case .utilities(let destination) = navigationState.destination else {
-                    return .root
+                switch navigationState.destination {
+                case .utilities, .more: navigationState.destination
+                default: .more(.root)
                 }
-                return destination
             },
-            set: { destination in
-                navigationState.navigate(
-                    to: .utilities(destination)
-                )
-            }
-        )
-    }
-
-    private var moreDestinationSelection: Binding<AppNavigationDestination.MoreDestination> {
-        Binding(
-            get: {
-                guard case .more(let destination) = navigationState.destination else {
-                    return .root
-                }
-                return destination
-            },
-            set: { destination in
-                navigationState.navigate(to: .more(destination))
-            }
+            set: { navigationState.navigate(to: $0) }
         )
     }
 
@@ -1749,6 +1693,30 @@ struct AppShellView: View {
 
      
      
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    private func landTheAnsweredLink(_ reason: String) {
+        presentationRecovery.afterDismissal(
+            reason,
+            shell: shellClaims,
+            lost: !ShellPresentationProbe.presentsMoreThanAnAlert,
+             
+             
+            afterRaise: { confirmTheSheetCameUp() }
+        ) {
+            navigate(to: .profiles)
+        }
+    }
+
     private func answerHandoff(_ check: Task<ProfileImportOutcome, Never>?) {
         guard let check else { return }
         handoffChecksInFlight += 1
@@ -1848,6 +1816,8 @@ struct AppShellView: View {
              
              
              
+             
+            takeModeChosenElsewhere()
             let intent = ModeIntentClock.next()
              
              
@@ -1884,6 +1854,55 @@ struct AppShellView: View {
                 await command.setMode(mode.rawValue)
             }
         }
+    }
+
+     
+     
+     
+     
+    private func takeModeChosenElsewhere() {
+        storeModeOfANetwork()
+        guard let mode = profiles.storeModeChosenOnACard() else { return }
+        let intent = ModeIntentClock.next()
+        pendingOutboundMode = nil  
+        if mode != .global { GlobalOverDirectConsent.shared.revoke(profileID: nodes.activeProfileID ?? profiles.activeProfileID) }
+        profileRefreshToken &+= 1
+        Task {
+            for _ in 0..<100 where !command.isConnected { try? await Task.sleep(nanoseconds: 100_000_000) }
+            for _ in 0..<20 where command.mode.lowercased() != mode.rawValue { try? await Task.sleep(nanoseconds: 100_000_000) }
+            guard command.isConnected, command.mode.lowercased() != mode.rawValue, ModeIntentClock.isCurrent(intent),
+                  ClashWidgetFactsPublisher.store.readModeChoice() == nil else { return }
+            if mode == .global { pendingOutboundMode = mode.rawValue } else { await command.setMode(mode.rawValue) }
+        }
+    }
+
+     
+     
+    private func storeModeOfANetwork() {
+        guard let chosen = ClashWidgetFactsPublisher.modeOfANetwork(),
+              let mode = Profile.OutboundMode(rawValue: chosen.rawValue),
+              let profile = HomeProfileResolution.workingProfile(in: profiles) else { return }
+        let on = NetworkModeHome.rules().enabled
+        guard !on || profiles.outboundModeSetOnHome() != mode else { return }
+        do {
+             
+            try profiles.updateOutboundMode(profileID: profile.id, mode: mode,
+                                            kernelCarriesTheChange: true, byNetwork: on)
+            profileRefreshToken &+= 1
+        } catch {
+            ClashLogStore.shared.append(#"network mode: \(mode.rawValue) not stored: \(error.localizedDescription)"#,
+                                        stream: .app, level: .warning)
+        }
+    }
+
+     
+     
+     
+     
+    private func askForTheNetworksGlobal() {
+        guard NetworkModeHome.state()?.setting == .global, ClashWidgetFactsPublisher.modeOfANetwork() == .rule,
+              let session = vpn.session else { return }
+        Task { _ = await ClashClient(session: session).send(["cmd": "networkModeNodePicked"]) }
     }
 
      
@@ -2121,7 +2140,7 @@ struct AppShellView: View {
          
          
         if UIApplication.shared.applicationState != .active,
-           AppShellNavigationRouter.raisesTheProfileCentre(destination, layout: shellLayout) {
+           AppShellNavigationRouter.raisesTheProfileCentre(destination) {
             deferredCentrePage = DeferredPage(destination: destination, opensTheLogs: false, at: Date())
             return
         }
@@ -2131,7 +2150,7 @@ struct AppShellView: View {
         presentationRecovery.supersede()
          
          
-        profileSheets.route(to: destination, layout: shellLayout, navigationState: &navigationState)
+        profileSheets.route(to: destination, navigationState: &navigationState)
         if profileCenterDestination != nil { profileCentreTakesTheSheet() }
         if !shellClaimKinds.isEmpty { presentationRecovery.noteRaised() }
          
@@ -2238,6 +2257,11 @@ struct ShellProfileCenter: View, Equatable {
     let ownsNavigationContainer: Bool
      
      
+    var isSheet: Bool? = nil
+     
+    var onFirstProfileCreated: (() -> Void)? = nil
+     
+     
     let onActiveRuntimeChanged: () -> Void
      
      
@@ -2248,6 +2272,7 @@ struct ShellProfileCenter: View, Equatable {
             && lhs.importRouter === rhs.importRouter
             && lhs.initialDestination == rhs.initialDestination
             && lhs.ownsNavigationContainer == rhs.ownsNavigationContainer
+            && lhs.isSheet == rhs.isSheet
             && lhs.selections === rhs.selections
     }
 
@@ -2257,6 +2282,8 @@ struct ShellProfileCenter: View, Equatable {
             importRouter: importRouter,
             initialDestination: initialDestination,
             ownsNavigationContainer: ownsNavigationContainer,
+            isSheet: isSheet,
+            onFirstProfileCreated: onFirstProfileCreated,
             onActiveRuntimeChanged: onActiveRuntimeChanged,
             selections: selections
         )
@@ -2542,4 +2569,23 @@ private final class ScenePhaseWitness {
 @MainActor
 final class ConnectionsModelOwner: ObservableObject {
     let model = ConnectionsModel()
+}
+
+extension ProfilesViewModel {
+     
+     
+    func storeModeChosenOnACard(store: ClashWidgetMailboxStore = ClashWidgetFactsPublisher.store) -> Profile.OutboundMode? {
+        guard let profile = HomeProfileResolution.workingProfile(in: self), let choice = store.readModeChoice(),
+              let mode = ClashWidgetFactsPublisher.takeModeChosenOnACard(store: store)
+                .flatMap(Profile.OutboundMode.init(rawValue:)) else { return nil }
+        do {
+            try updateOutboundMode(profileID: profile.id, mode: mode)
+            return mode
+        } catch {
+            if store.readModeChoice() == nil { try? store.writeModeChoice(choice) }
+            ClashLogStore.shared.append(#"mode \#(mode.rawValue) chosen outside the App not stored: \#(error.localizedDescription)"#,
+                                        stream: .app, level: .warning)
+            return nil
+        }
+    }
 }

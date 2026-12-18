@@ -732,6 +732,12 @@ private struct ClashNativeRoutedDestination<Content: View>: View {
  
  
 struct ClashPushRowButtonStyle: ButtonStyle {
+     
+     
+     
+     
+    var labelFillsTheRow = false
+
     func makeBody(configuration: Configuration) -> some View {
 #if os(macOS)
         let forced: Bool = {
@@ -743,14 +749,14 @@ struct ClashPushRowButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: labelFillsTheRow ? 0 : 6, style: .continuous)
                     .fill(
                         configuration.isPressed || forced
                             ? AnyShapeStyle(Color.primary.opacity(0.05))
                             : AnyShapeStyle(.clear)
                     )
-                    .padding(.horizontal, -ClashTheme.Spacing.cardGap)
-                    .padding(.vertical, -ClashTheme.Spacing.row)
+                    .padding(.horizontal, labelFillsTheRow ? 0 : -ClashTheme.Spacing.cardGap)
+                    .padding(.vertical, labelFillsTheRow ? 0 : -ClashTheme.Spacing.row)
             )
 #else
         configuration.label

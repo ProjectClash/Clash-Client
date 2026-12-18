@@ -13,9 +13,23 @@ struct GoldenFlowMoreAdapter: View {
     @ObservedObject var vpn: VPNController
     @ObservedObject var command: ClashCommandClient
     @ObservedObject var preferences: AppPreferencesModel
-    @Binding var destination:
-        AppNavigationDestination.MoreDestination
+     
+    @ObservedObject var connections: ConnectionsModel
+     
+    let networkQuality: NetworkQualityModel
+    let stun: STUNTestModel
+    let proxyShare: ProxyShareModel
+     
+     
+    @Binding var destination: AppNavigationDestination
+     
+     
+     
+     
+    @Binding var activityLens: ClashActivityLens
     var ownsNavigationContainer = true
+     
+    var profiles: ProfilesViewModel? = nil
      
      
     var navigate: (AppNavigationDestination) -> Void = { _ in }
@@ -113,14 +127,39 @@ struct GoldenFlowMoreAdapter: View {
                 ClashSymbolImage(symbol: symbol)
             },
             destinationContent: { item in
-                GoldenFlowMoreDestinationAdapter(
-                    vpn: vpn,
-                    command: command,
-                    preferences: preferences,
-                    destination: item,
-                    usesRegularDetailLayout:
-                        !ownsNavigationContainer
-                )
+                 
+                 
+                 
+                 
+                switch item {
+                case .utilities(let tool):
+                    GoldenFlowUtilitiesDestinationAdapter(
+                        vpn: vpn,
+                        command: command,
+                        connections: connections,
+                        networkQuality: networkQuality,
+                        stun: stun,
+                        proxyShare: proxyShare,
+                        destination: tool,
+                        activityLens: $activityLens,
+                        usesRegularDetailLayout:
+                            !ownsNavigationContainer,
+                        profiles: profiles
+                    )
+                    .equatable()
+                case .more(let page):
+                    GoldenFlowMoreDestinationAdapter(
+                        vpn: vpn,
+                        command: command,
+                        preferences: preferences,
+                        destination: page,
+                        usesRegularDetailLayout:
+                            !ownsNavigationContainer
+                    )
+                    .equatable()
+                default:
+                    EmptyView()
+                }
             }
         )
     }
@@ -135,12 +174,22 @@ struct GoldenFlowMoreAdapter: View {
          
          
         let tunnelIncludeAllNetworks = vpn.tunnelSettings.includeAllNetworks
+         
+#if os(iOS)
+        let networkModeEnabled: Bool? = NetworkModeHome.rules().enabled
+#else
+        let networkModeEnabled: Bool? = nil
+#endif
         return AppleClientSnapshot(
             revision: 0,
             connection: AppleClientConnectionSnapshot(
                 phase: command.isConnected
                     ? .connected
                     : .disconnected
+            ),
+            utilities: ClashUtilitiesSnapshot(
+                nativeAPIConnected: command.isConnected,
+                activeConnectionCount: connections.activeConnectionCount
             ),
             more: ClashMoreSnapshot(
                 onDemandEnabled: onDemand.enabled,
@@ -155,7 +204,8 @@ struct GoldenFlowMoreAdapter: View {
                     sourceRevision: info.sourceRevision,
                     coreVersion: info.coreVersion
                 ),
-                attention: attention?.snapshot ?? movedNotice
+                attention: attention?.snapshot ?? movedNotice,
+                networkModeEnabled: networkModeEnabled
             )
         )
     }
@@ -175,7 +225,7 @@ struct GoldenFlowMoreAdapter: View {
 }
 
  
-struct GoldenFlowMoreDestinationAdapter: View {
+struct GoldenFlowMoreDestinationAdapter: View, Equatable {
     @ObservedObject var vpn: VPNController
     @ObservedObject var command: ClashCommandClient
     @ObservedObject var preferences: AppPreferencesModel
@@ -208,6 +258,19 @@ struct GoldenFlowMoreDestinationAdapter: View {
         _profiles = StateObject(
             wrappedValue: ProfilesViewModel(vpn: vpn)
         )
+    }
+
+     
+     
+     
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.vpn === rhs.vpn
+            && lhs.command === rhs.command
+            && lhs.preferences === rhs.preferences
+            && lhs.destination == rhs.destination
+            && lhs.usesRegularDetailLayout == rhs.usesRegularDetailLayout
+            && lhs.profileID == rhs.profileID
+            && lhs.routeFocus == rhs.routeFocus
     }
 
     private var sharedSnapshot: AppleClientSnapshot {
@@ -283,6 +346,17 @@ struct GoldenFlowMoreDestinationAdapter: View {
                     usesRegularDetailLayout:
                         usesRegularDetailLayout
                 )
+            case .networkMode:
+#if os(iOS)
+                NetworkModeSettingsView(vpn: vpn, modeInUse: {
+                     
+                    if command.isConnected, let running = NetworkModeChoice(rawValue: command.mode.lowercased()) { return running }
+                    guard let profile = HomeProfileResolution.workingProfile(in: profiles) else { return .rule }
+                    return NetworkModeChoice(rawValue: await profiles.outboundMode(for: profile).rawValue) ?? .rule
+                })
+#else
+                EmptyView()
+#endif
             case .tunnel:
 #if os(iOS)
                 TunnelSettingsView(vpn: vpn)
@@ -487,7 +561,7 @@ extension ClashMoreAttention {
      
     static let settingsMovedIntoConfigurations = ClashMoreAttention(
         id: "settings-moved-into-configurations",
-        message: .copy("DNS, Local Mapping, Tunnel & Routes and Core Behavior are now edited in each configuration's editor; the certificate store is in Client Settings. Your settings were kept as they were; connections are unaffected."),
+        message: .copy("Change DNS, Local Mapping, and Tunnel & Routes inside each profile now. The certificate store is in Client Settings. Your settings are all still there."),
         actions: [ClashMoreAttentionAction(id: "settings-moved-into-configurations.acknowledge", title: .copy("Got It"))]
     )
 }
