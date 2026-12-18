@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "プロファイルを読み込むために、サブスクリプションのQRコードをスキャンします。";
+"NSLocalNetworkUsageDescription" = "ネットワーク上のDNSサーバをテストし、ほかのデバイスからこのデバイスのプロキシを使用できるようにします。";

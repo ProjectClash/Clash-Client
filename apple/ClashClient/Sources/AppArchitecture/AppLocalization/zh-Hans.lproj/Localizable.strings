@@ -1912,6 +1912,7 @@
 "It’s still used in the places below. Change them first." = "下面这些地方还在用它。先改这些地方。";
 "JLS needs a host, a username and a password. Open the obfuscation options and fill them in." = "JLS 需要 host、username 与 password。打开混淆选项填上。";
 "JSContext, running the main(config) script in your profile." = "JSContext，运行配置里的 main(config) 脚本。";
+"Japanese" = "日文";
 "JavaScript main(config)" = "JavaScript main(config)";
 "Join a Wi-Fi or wired network to be reached." = "连上 Wi-Fi 或有线网络后才能被访问。";
 "Jump to Current Node" = "跳到当前节点";
