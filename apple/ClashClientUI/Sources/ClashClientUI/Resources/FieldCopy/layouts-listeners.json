@@ -6,12 +6,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "A SOCKS proxy entrance.",
           "zh-Hans": "SOCKS 代理入口。",
-          "zh-Hant": "SOCKS 代理入口。"
+          "zh-Hant": "SOCKS 代理入口。",
+          "ja": "SOCKSプロキシの入口です。"
         },
         "keys": [
           "name",
@@ -26,12 +28,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "users"
@@ -42,12 +46,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The certificate clients see when they connect; Reality or another disguise can replace it.",
           "zh-Hans": "连进来的客户端看到的证书；不想用证书时可换成 Reality 等伪装。",
-          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。"
+          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。",
+          "ja": "接続してきたクライアントが見る証明書です。Realityなどの偽装で置き換えられます。"
         },
         "keys": [
           "certificate",
@@ -63,12 +69,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -81,7 +89,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -94,12 +103,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "An HTTP proxy entrance.",
           "zh-Hans": "HTTP 代理入口。",
-          "zh-Hant": "HTTP 代理入口。"
+          "zh-Hant": "HTTP 代理入口。",
+          "ja": "HTTPプロキシの入口です。"
         },
         "keys": [
           "name",
@@ -113,12 +124,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "users"
@@ -129,12 +142,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The certificate clients see when they connect; Reality or another disguise can replace it.",
           "zh-Hans": "连进来的客户端看到的证书；不想用证书时可换成 Reality 等伪装。",
-          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。"
+          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。",
+          "ja": "接続してきたクライアントが見る証明書です。Realityなどの偽装で置き換えられます。"
         },
         "keys": [
           "certificate",
@@ -150,12 +165,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -168,7 +185,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -181,12 +199,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "A Linux transparent-proxy entrance; it can't run on Apple devices.",
           "zh-Hans": "Linux 透明代理入口，在 Apple 设备上用不了。",
-          "zh-Hant": "Linux 透明代理入口，在 Apple 裝置上用不了。"
+          "zh-Hant": "Linux 透明代理入口，在 Apple 裝置上用不了。",
+          "ja": "Linuxの透過プロキシの入口です。Appleのデバイスでは動きません。"
         },
         "keys": [
           "name",
@@ -201,12 +221,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -219,7 +241,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -232,12 +255,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "A Linux transparent-proxy entrance; it can't run on Apple devices.",
           "zh-Hans": "Linux 透明代理入口，在 Apple 设备上用不了。",
-          "zh-Hant": "Linux 透明代理入口，在 Apple 裝置上用不了。"
+          "zh-Hant": "Linux 透明代理入口，在 Apple 裝置上用不了。",
+          "ja": "Linuxの透過プロキシの入口です。Appleのデバイスでは動きません。"
         },
         "keys": [
           "name",
@@ -251,12 +276,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -269,7 +296,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -282,12 +310,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "One port that takes both HTTP and SOCKS proxy connections.",
           "zh-Hans": "一个端口同时接 HTTP 和 SOCKS 代理。",
-          "zh-Hant": "一個連接埠同時接 HTTP 和 SOCKS 代理。"
+          "zh-Hant": "一個連接埠同時接 HTTP 和 SOCKS 代理。",
+          "ja": "HTTPとSOCKSの両方のプロキシ接続を受け付ける1つのポートです。"
         },
         "keys": [
           "name",
@@ -302,12 +332,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "users"
@@ -318,12 +350,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The certificate clients see when they connect; Reality or another disguise can replace it.",
           "zh-Hans": "连进来的客户端看到的证书；不想用证书时可换成 Reality 等伪装。",
-          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。"
+          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。",
+          "ja": "接続してきたクライアントが見る証明書です。Realityなどの偽装で置き換えられます。"
         },
         "keys": [
           "certificate",
@@ -339,12 +373,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -357,7 +393,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -370,12 +407,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Forwards what arrives on a local port straight to a fixed target.",
           "zh-Hans": "把本地端口收到的流量直接转到固定目标。",
-          "zh-Hant": "把本機連接埠收到的流量直接轉到固定目標。"
+          "zh-Hant": "把本機連接埠收到的流量直接轉到固定目標。",
+          "ja": "ローカルのポートに届いた通信を、そのまま固定の転送先へ送ります。"
         },
         "keys": [
           "name",
@@ -391,12 +430,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -409,7 +450,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -422,12 +464,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Adds another virtual network interface as an entrance.",
           "zh-Hans": "再开一个虚拟网卡当入口。",
-          "zh-Hant": "再開一個虛擬網卡當入口。"
+          "zh-Hant": "再開一個虛擬網卡當入口。",
+          "ja": "仮想のネットワークインターフェースをもう1つ、入口として追加します。"
         },
         "keys": [
           "name",
@@ -446,12 +490,14 @@
         "title": {
           "en": "DNS Hijack",
           "zh-Hans": "DNS 劫持",
-          "zh-Hant": "DNS 劫持"
+          "zh-Hant": "DNS 劫持",
+          "ja": "DNSの引き受け"
         },
         "footer": {
           "en": "Hands DNS queries sent to these addresses to Clash.",
           "zh-Hans": "把发往这些地址的 DNS 查询交给 Clash 处理。",
-          "zh-Hant": "把發往這些位址的 DNS 查詢交給 Clash 處理。"
+          "zh-Hant": "把發往這些位址的 DNS 查詢交給 Clash 處理。",
+          "ja": "これらのアドレスに送られたDNSクエリをClashに渡します。"
         },
         "keys": [
           "dns-hijack",
@@ -463,12 +509,14 @@
         "title": {
           "en": "Routes",
           "zh-Hans": "路由",
-          "zh-Hant": "路由"
+          "zh-Hant": "路由",
+          "ja": "経路"
         },
         "footer": {
           "en": "Which destinations go through the virtual interface and which bypass it.",
           "zh-Hans": "哪些目标地址走虚拟网卡，哪些绕开。",
-          "zh-Hant": "哪些目標位址走虛擬網卡，哪些繞開。"
+          "zh-Hant": "哪些目標位址走虛擬網卡，哪些繞開。",
+          "ja": "どの宛先を仮想インターフェースに通し、どれを迂回させるか。"
         },
         "keys": [
           "strict-route",
@@ -494,12 +542,14 @@
         "title": {
           "en": "Include & Exclude",
           "zh-Hans": "包含与排除",
-          "zh-Hant": "包含與排除"
+          "zh-Hant": "包含與排除",
+          "ja": "含める・除外する"
         },
         "footer": {
           "en": "Empty means all traffic comes in; fill these to take only some of it or to skip some.",
           "zh-Hans": "不填就接管所有流量；填了只接管或跳过列出的部分。",
-          "zh-Hant": "不填就接管所有流量；填了只接管或略過列出的部分。"
+          "zh-Hant": "不填就接管所有流量；填了只接管或略過列出的部分。",
+          "ja": "空欄ならすべての通信を引き受けます。一部だけ引き受けるときや、一部を除くときに入力します。"
         },
         "keys": [
           "include-interface",
@@ -524,12 +574,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -542,7 +594,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -555,12 +608,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Other devices or apps connect in at this address and port.",
           "zh-Hans": "其他设备或 App 从这个地址和端口连进来。",
-          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。"
+          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。",
+          "ja": "ほかの機器やアプリは、このアドレスとポートに接続してきます。"
         },
         "keys": [
           "name",
@@ -575,12 +630,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "password",
@@ -592,12 +649,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The certificate clients see when they connect; Reality or another disguise can replace it.",
           "zh-Hans": "连进来的客户端看到的证书；不想用证书时可换成 Reality 等伪装。",
-          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。"
+          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。",
+          "ja": "接続してきたクライアントが見る証明書です。Realityなどの偽装で置き換えられます。"
         },
         "keys": [
           "shadow-tls",
@@ -610,12 +669,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels; it must match the clients that connect.",
           "zh-Hans": "数据怎么传，要和连进来的客户端一致。",
-          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。"
+          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。",
+          "ja": "データの運び方です。接続してくるクライアントと合わせる必要があります。"
         },
         "keys": [
           "mux-option",
@@ -628,12 +689,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -646,7 +709,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -659,12 +723,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Other devices or apps connect in at this address and port.",
           "zh-Hans": "其他设备或 App 从这个地址和端口连进来。",
-          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。"
+          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。",
+          "ja": "ほかの機器やアプリは、このアドレスとポートに接続してきます。"
         },
         "keys": [
           "name",
@@ -679,12 +745,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "psk"
@@ -695,12 +763,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The certificate clients see when they connect; Reality or another disguise can replace it.",
           "zh-Hans": "连进来的客户端看到的证书；不想用证书时可换成 Reality 等伪装。",
-          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。"
+          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。",
+          "ja": "接続してきたクライアントが見る証明書です。Realityなどの偽装で置き換えられます。"
         },
         "keys": [
           "shadow-tls",
@@ -713,12 +783,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels; it must match the clients that connect.",
           "zh-Hans": "数据怎么传，要和连进来的客户端一致。",
-          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。"
+          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。",
+          "ja": "データの運び方です。接続してくるクライアントと合わせる必要があります。"
         },
         "keys": [
           "obfs-opts",
@@ -731,12 +803,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -749,7 +823,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -762,12 +837,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Other devices or apps connect in at this address and port.",
           "zh-Hans": "其他设备或 App 从这个地址和端口连进来。",
-          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。"
+          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。",
+          "ja": "ほかの機器やアプリは、このアドレスとポートに接続してきます。"
         },
         "keys": [
           "name",
@@ -781,12 +858,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "users"
@@ -797,12 +876,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The certificate clients see when they connect; Reality or another disguise can replace it.",
           "zh-Hans": "连进来的客户端看到的证书；不想用证书时可换成 Reality 等伪装。",
-          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。"
+          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。",
+          "ja": "接続してきたクライアントが見る証明書です。Realityなどの偽装で置き換えられます。"
         },
         "keys": [
           "certificate",
@@ -822,12 +903,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels; it must match the clients that connect.",
           "zh-Hans": "数据怎么传，要和连进来的客户端一致。",
-          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。"
+          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。",
+          "ja": "データの運び方です。接続してくるクライアントと合わせる必要があります。"
         },
         "keys": [
           "ws-path",
@@ -842,12 +925,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -860,7 +945,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -873,12 +959,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Other devices or apps connect in at this address and port.",
           "zh-Hans": "其他设备或 App 从这个地址和端口连进来。",
-          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。"
+          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。",
+          "ja": "ほかの機器やアプリは、このアドレスとポートに接続してきます。"
         },
         "keys": [
           "name",
@@ -892,12 +980,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "users",
@@ -909,12 +999,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The certificate clients see when they connect; Reality or another disguise can replace it.",
           "zh-Hans": "连进来的客户端看到的证书；不想用证书时可换成 Reality 等伪装。",
-          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。"
+          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。",
+          "ja": "接続してきたクライアントが見る証明書です。Realityなどの偽装で置き換えられます。"
         },
         "keys": [
           "certificate",
@@ -934,12 +1026,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels; it must match the clients that connect.",
           "zh-Hans": "数据怎么传，要和连进来的客户端一致。",
-          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。"
+          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。",
+          "ja": "データの運び方です。接続してくるクライアントと合わせる必要があります。"
         },
         "keys": [
           "ws-path",
@@ -953,12 +1047,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -971,7 +1067,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -984,12 +1081,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Other devices or apps connect in at this address and port.",
           "zh-Hans": "其他设备或 App 从这个地址和端口连进来。",
-          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。"
+          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。",
+          "ja": "ほかの機器やアプリは、このアドレスとポートに接続してきます。"
         },
         "keys": [
           "name",
@@ -1003,12 +1102,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "users"
@@ -1019,12 +1120,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The certificate clients see when they connect; Reality or another disguise can replace it.",
           "zh-Hans": "连进来的客户端看到的证书；不想用证书时可换成 Reality 等伪装。",
-          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。"
+          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。",
+          "ja": "接続してきたクライアントが見る証明書です。Realityなどの偽装で置き換えられます。"
         },
         "keys": [
           "certificate",
@@ -1044,12 +1147,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels; it must match the clients that connect.",
           "zh-Hans": "数据怎么传，要和连进来的客户端一致。",
-          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。"
+          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。",
+          "ja": "データの運び方です。接続してくるクライアントと合わせる必要があります。"
         },
         "keys": [
           "ws-path",
@@ -1063,12 +1168,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -1081,7 +1188,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1094,12 +1202,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Other devices or apps connect in at this address and port.",
           "zh-Hans": "其他设备或 App 从这个地址和端口连进来。",
-          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。"
+          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。",
+          "ja": "ほかの機器やアプリは、このアドレスとポートに接続してきます。"
         },
         "keys": [
           "name",
@@ -1113,12 +1223,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "users"
@@ -1129,12 +1241,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The certificate clients see when they connect; Reality or another disguise can replace it.",
           "zh-Hans": "连进来的客户端看到的证书；不想用证书时可换成 Reality 等伪装。",
-          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。"
+          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。",
+          "ja": "接続してきたクライアントが見る証明書です。Realityなどの偽装で置き換えられます。"
         },
         "keys": [
           "certificate",
@@ -1150,12 +1264,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels; it must match the clients that connect.",
           "zh-Hans": "数据怎么传，要和连进来的客户端一致。",
-          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。"
+          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。",
+          "ja": "データの運び方です。接続してくるクライアントと合わせる必要があります。"
         },
         "keys": [
           "mux-option",
@@ -1172,12 +1288,14 @@
         "title": {
           "en": "Speed & Congestion",
           "zh-Hans": "速度与拥塞控制",
-          "zh-Hant": "速度與壅塞控制"
+          "zh-Hant": "速度與壅塞控制",
+          "ja": "速度と輻輳制御"
         },
         "footer": {
           "en": "Bandwidth and congestion control; leave them at the defaults if unsure.",
           "zh-Hans": "带宽与拥塞控制，不清楚就保持默认。",
-          "zh-Hant": "頻寬與壅塞控制，不清楚就保持預設。"
+          "zh-Hant": "頻寬與壅塞控制，不清楚就保持預設。",
+          "ja": "帯域幅と輻輳制御です。迷う場合は既定のままにしてください。"
         },
         "keys": [
           "up",
@@ -1198,12 +1316,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -1216,7 +1336,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1229,12 +1350,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Other devices or apps connect in at this address and port.",
           "zh-Hans": "其他设备或 App 从这个地址和端口连进来。",
-          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。"
+          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。",
+          "ja": "ほかの機器やアプリは、このアドレスとポートに接続してきます。"
         },
         "keys": [
           "name",
@@ -1248,12 +1371,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "token"
@@ -1264,12 +1389,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The certificate clients see when they connect; Reality or another disguise can replace it.",
           "zh-Hans": "连进来的客户端看到的证书；不想用证书时可换成 Reality 等伪装。",
-          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。"
+          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。",
+          "ja": "接続してきたクライアントが見る証明書です。Realityなどの偽装で置き換えられます。"
         },
         "keys": [
           "certificate",
@@ -1285,12 +1412,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -1303,7 +1432,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1316,12 +1446,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Other devices or apps connect in at this address and port.",
           "zh-Hans": "其他设备或 App 从这个地址和端口连进来。",
-          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。"
+          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。",
+          "ja": "ほかの機器やアプリは、このアドレスとポートに接続してきます。"
         },
         "keys": [
           "name",
@@ -1335,12 +1467,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "users",
@@ -1352,12 +1486,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The certificate clients see when they connect; Reality or another disguise can replace it.",
           "zh-Hans": "连进来的客户端看到的证书；不想用证书时可换成 Reality 等伪装。",
-          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。"
+          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。",
+          "ja": "接続してきたクライアントが見る証明書です。Realityなどの偽装で置き換えられます。"
         },
         "keys": [
           "certificate",
@@ -1373,12 +1509,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels; it must match the clients that connect.",
           "zh-Hans": "数据怎么传，要和连进来的客户端一致。",
-          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。"
+          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。",
+          "ja": "データの運び方です。接続してくるクライアントと合わせる必要があります。"
         },
         "keys": [
           "mux-option"
@@ -1389,12 +1527,14 @@
         "title": {
           "en": "Speed & Congestion",
           "zh-Hans": "速度与拥塞控制",
-          "zh-Hant": "速度與壅塞控制"
+          "zh-Hant": "速度與壅塞控制",
+          "ja": "速度と輻輳制御"
         },
         "footer": {
           "en": "Bandwidth and congestion control; leave them at the defaults if unsure.",
           "zh-Hans": "带宽与拥塞控制，不清楚就保持默认。",
-          "zh-Hant": "頻寬與壅塞控制，不清楚就保持預設。"
+          "zh-Hant": "頻寬與壅塞控制，不清楚就保持預設。",
+          "ja": "帯域幅と輻輳制御です。迷う場合は既定のままにしてください。"
         },
         "keys": [
           "cwnd",
@@ -1410,12 +1550,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -1428,7 +1570,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1441,12 +1584,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Other devices or apps connect in at this address and port.",
           "zh-Hans": "其他设备或 App 从这个地址和端口连进来。",
-          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。"
+          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。",
+          "ja": "ほかの機器やアプリは、このアドレスとポートに接続してきます。"
         },
         "keys": [
           "name",
@@ -1460,12 +1605,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "users"
@@ -1476,12 +1623,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The certificate clients see when they connect; Reality or another disguise can replace it.",
           "zh-Hans": "连进来的客户端看到的证书；不想用证书时可换成 Reality 等伪装。",
-          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。"
+          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。",
+          "ja": "接続してきたクライアントが見る証明書です。Realityなどの偽装で置き換えられます。"
         },
         "keys": [
           "alpn",
@@ -1493,12 +1642,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels; it must match the clients that connect.",
           "zh-Hans": "数据怎么传，要和连进来的客户端一致。",
-          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。"
+          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。",
+          "ja": "データの運び方です。接続してくるクライアントと合わせる必要があります。"
         },
         "keys": [
           "mux-option",
@@ -1510,12 +1661,14 @@
         "title": {
           "en": "Speed & Congestion",
           "zh-Hans": "速度与拥塞控制",
-          "zh-Hant": "速度與壅塞控制"
+          "zh-Hant": "速度與壅塞控制",
+          "ja": "速度と輻輳制御"
         },
         "footer": {
           "en": "Bandwidth and congestion control; leave them at the defaults if unsure.",
           "zh-Hans": "带宽与拥塞控制，不清楚就保持默认。",
-          "zh-Hant": "頻寬與壅塞控制，不清楚就保持預設。"
+          "zh-Hant": "頻寬與壅塞控制，不清楚就保持預設。",
+          "ja": "帯域幅と輻輳制御です。迷う場合は既定のままにしてください。"
         },
         "keys": [
           "up",
@@ -1537,12 +1690,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -1555,7 +1710,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1568,12 +1724,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Other devices or apps connect in at this address and port.",
           "zh-Hans": "其他设备或 App 从这个地址和端口连进来。",
-          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。"
+          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。",
+          "ja": "ほかの機器やアプリは、このアドレスとポートに接続してきます。"
         },
         "keys": [
           "name",
@@ -1587,12 +1745,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "users"
@@ -1603,12 +1763,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The certificate clients see when they connect; Reality or another disguise can replace it.",
           "zh-Hans": "连进来的客户端看到的证书；不想用证书时可换成 Reality 等伪装。",
-          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。"
+          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。",
+          "ja": "接続してきたクライアントが見る証明書です。Realityなどの偽装で置き換えられます。"
         },
         "keys": [
           "certificate",
@@ -1627,12 +1789,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels; it must match the clients that connect.",
           "zh-Hans": "数据怎么传，要和连进来的客户端一致。",
-          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。"
+          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。",
+          "ja": "データの運び方です。接続してくるクライアントと合わせる必要があります。"
         },
         "keys": [
           "padding-scheme"
@@ -1643,12 +1807,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -1661,7 +1827,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1674,12 +1841,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Other devices or apps connect in at this address and port.",
           "zh-Hans": "其他设备或 App 从这个地址和端口连进来。",
-          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。"
+          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。",
+          "ja": "ほかの機器やアプリは、このアドレスとポートに接続してきます。"
         },
         "keys": [
           "name",
@@ -1693,12 +1862,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "users",
@@ -1710,12 +1881,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels; it must match the clients that connect.",
           "zh-Hans": "数据怎么传，要和连进来的客户端一致。",
-          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。"
+          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。",
+          "ja": "データの運び方です。接続してくるクライアントと合わせる必要があります。"
         },
         "keys": [
           "transport",
@@ -1727,12 +1900,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -1745,7 +1920,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1758,12 +1934,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Other devices or apps connect in at this address and port.",
           "zh-Hans": "其他设备或 App 从这个地址和端口连进来。",
-          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。"
+          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。",
+          "ja": "ほかの機器やアプリは、このアドレスとポートに接続してきます。"
         },
         "keys": [
           "name",
@@ -1777,12 +1955,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "key",
@@ -1794,12 +1974,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels; it must match the clients that connect.",
           "zh-Hans": "数据怎么传，要和连进来的客户端一致。",
-          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。"
+          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。",
+          "ja": "データの運び方です。接続してくるクライアントと合わせる必要があります。"
         },
         "keys": [
           "mux-option",
@@ -1821,12 +2003,14 @@
         "title": {
           "en": "Speed & Congestion",
           "zh-Hans": "速度与拥塞控制",
-          "zh-Hant": "速度與壅塞控制"
+          "zh-Hant": "速度與壅塞控制",
+          "ja": "速度と輻輳制御"
         },
         "footer": {
           "en": "Bandwidth and congestion control; leave them at the defaults if unsure.",
           "zh-Hans": "带宽与拥塞控制，不清楚就保持默认。",
-          "zh-Hant": "頻寬與壅塞控制，不清楚就保持預設。"
+          "zh-Hant": "頻寬與壅塞控制，不清楚就保持預設。",
+          "ja": "帯域幅と輻輳制御です。迷う場合は既定のままにしてください。"
         },
         "keys": [
           "handshake-timeout"
@@ -1837,12 +2021,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -1855,7 +2041,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1868,12 +2055,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Other devices or apps connect in at this address and port.",
           "zh-Hans": "其他设备或 App 从这个地址和端口连进来。",
-          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。"
+          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。",
+          "ja": "ほかの機器やアプリは、このアドレスとポートに接続してきます。"
         },
         "keys": [
           "name",
@@ -1887,12 +2076,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "users"
@@ -1903,12 +2094,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The certificate clients see when they connect; Reality or another disguise can replace it.",
           "zh-Hans": "连进来的客户端看到的证书；不想用证书时可换成 Reality 等伪装。",
-          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。"
+          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。",
+          "ja": "接続してきたクライアントが見る証明書です。Realityなどの偽装で置き換えられます。"
         },
         "keys": [
           "certificate",
@@ -1923,12 +2116,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels; it must match the clients that connect.",
           "zh-Hans": "数据怎么传，要和连进来的客户端一致。",
-          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。"
+          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。",
+          "ja": "データの運び方です。接続してくるクライアントと合わせる必要があります。"
         },
         "keys": [
           "network"
@@ -1939,12 +2134,14 @@
         "title": {
           "en": "Speed & Congestion",
           "zh-Hans": "速度与拥塞控制",
-          "zh-Hant": "速度與壅塞控制"
+          "zh-Hant": "速度與壅塞控制",
+          "ja": "速度と輻輳制御"
         },
         "footer": {
           "en": "Bandwidth and congestion control; leave them at the defaults if unsure.",
           "zh-Hans": "带宽与拥塞控制，不清楚就保持默认。",
-          "zh-Hant": "頻寬與壅塞控制，不清楚就保持預設。"
+          "zh-Hant": "頻寬與壅塞控制，不清楚就保持預設。",
+          "ja": "帯域幅と輻輳制御です。迷う場合は既定のままにしてください。"
         },
         "keys": [
           "cwnd",
@@ -1957,12 +2154,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -1975,7 +2174,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -1988,12 +2188,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Other devices or apps connect in at this address and port.",
           "zh-Hans": "其他设备或 App 从这个地址和端口连进来。",
-          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。"
+          "zh-Hant": "其他裝置或 App 從這個位址和連接埠連進來。",
+          "ja": "ほかの機器やアプリは、このアドレスとポートに接続してきます。"
         },
         "keys": [
           "name",
@@ -2008,12 +2210,14 @@
         "title": {
           "en": "Authentication",
           "zh-Hans": "认证",
-          "zh-Hant": "認證"
+          "zh-Hant": "認證",
+          "ja": "認証"
         },
         "footer": {
           "en": "The accounts, passwords or keys needed to connect in.",
           "zh-Hans": "连进来要用的账号、密码或密钥。",
-          "zh-Hant": "連進來要用的帳號、密碼或金鑰。"
+          "zh-Hant": "連進來要用的帳號、密碼或金鑰。",
+          "ja": "接続してくるのに必要なアカウント、パスワード、鍵です。"
         },
         "keys": [
           "users",
@@ -2033,12 +2237,14 @@
         "title": {
           "en": "TLS",
           "zh-Hans": "TLS",
-          "zh-Hant": "TLS"
+          "zh-Hant": "TLS",
+          "ja": "TLS"
         },
         "footer": {
           "en": "The certificate clients see when they connect; Reality or another disguise can replace it.",
           "zh-Hans": "连进来的客户端看到的证书；不想用证书时可换成 Reality 等伪装。",
-          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。"
+          "zh-Hant": "連進來的用戶端看到的憑證；不想用憑證時可換成 Reality 等偽裝。",
+          "ja": "接続してきたクライアントが見る証明書です。Realityなどの偽装で置き換えられます。"
         },
         "keys": [
           "certificate",
@@ -2061,12 +2267,14 @@
         "title": {
           "en": "Transport",
           "zh-Hans": "传输",
-          "zh-Hant": "傳輸"
+          "zh-Hant": "傳輸",
+          "ja": "トランスポート"
         },
         "footer": {
           "en": "How data travels; it must match the clients that connect.",
           "zh-Hans": "数据怎么传，要和连进来的客户端一致。",
-          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。"
+          "zh-Hant": "資料怎麼傳，要和連進來的用戶端一致。",
+          "ja": "データの運び方です。接続してくるクライアントと合わせる必要があります。"
         },
         "keys": [
           "ws-path",
@@ -2109,12 +2317,14 @@
         "title": {
           "en": "Speed & Congestion",
           "zh-Hans": "速度与拥塞控制",
-          "zh-Hant": "速度與壅塞控制"
+          "zh-Hant": "速度與壅塞控制",
+          "ja": "速度と輻輳制御"
         },
         "footer": {
           "en": "Bandwidth and congestion control; leave them at the defaults if unsure.",
           "zh-Hans": "带宽与拥塞控制，不清楚就保持默认。",
-          "zh-Hant": "頻寬與壅塞控制，不清楚就保持預設。"
+          "zh-Hant": "頻寬與壅塞控制，不清楚就保持預設。",
+          "ja": "帯域幅と輻輳制御です。迷う場合は既定のままにしてください。"
         },
         "keys": [
           "up",
@@ -2144,12 +2354,14 @@
         "title": {
           "en": "Forwarding",
           "zh-Hans": "转发",
-          "zh-Hant": "轉送"
+          "zh-Hant": "轉送",
+          "ja": "転送"
         },
         "footer": {
           "en": "Which rules connections from this entrance follow, or which outbound they always use.",
           "zh-Hans": "从这个入口进来的连接按哪套规则走、固定用哪个出站。",
-          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。"
+          "zh-Hant": "從這個入口進來的連線按哪套規則走、固定用哪個出站。",
+          "ja": "この入口からの接続が従うルール、または常に使うアウトバウンドです。"
         },
         "keys": [
           "rule",
@@ -2162,7 +2374,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"

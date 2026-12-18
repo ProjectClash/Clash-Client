@@ -19,6 +19,7 @@ public struct ConfigurationFieldCopy: Sendable {
      
     public enum Language: String, CaseIterable, Sendable {
         case en
+        case ja = "ja"
         case zhHans = "zh-Hans"
         case zhHant = "zh-Hant"
 
@@ -27,6 +28,7 @@ public struct ConfigurationFieldCopy: Sendable {
          
         public init(locale: Locale) {
             let parts = locale.identifier.replacingOccurrences(of: "_", with: "-").split(separator: "-").map(String.init)
+            if parts.first?.lowercased() == "ja" { self = .ja; return }
             guard parts.first?.lowercased() == "zh" else { self = .en; return }
             let rest = Set(parts.dropFirst().map { $0.lowercased() })
             if rest.contains("hant") || (!rest.contains("hans") && !rest.isDisjoint(with: ["tw", "hk", "mo"])) {

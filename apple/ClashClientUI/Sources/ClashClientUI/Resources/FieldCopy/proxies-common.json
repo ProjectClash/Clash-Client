@@ -3,12 +3,14 @@
     "title": {
       "en": "ALPN",
       "zh-Hans": "ALPN",
-      "zh-Hant": "ALPN"
+      "zh-Hant": "ALPN",
+      "ja": "ALPN"
     },
     "summary": {
       "en": "Application protocols offered in the TLS handshake, in order of preference.",
       "zh-Hans": "TLS 握手时提供的应用层协议，按优先顺序。",
-      "zh-Hant": "TLS 交握時提供的應用層協定，依優先順序。"
+      "zh-Hant": "TLS 交握時提供的應用層協定，依優先順序。",
+      "ja": "TLSハンドシェイクで提示するアプリケーションプロトコルです。優先順に並べます。"
     },
     "presets": [
       {
@@ -16,7 +18,8 @@
         "label": {
           "en": "HTTP/2",
           "zh-Hans": "HTTP/2",
-          "zh-Hant": "HTTP/2"
+          "zh-Hant": "HTTP/2",
+          "ja": "HTTP/2"
         }
       },
       {
@@ -24,7 +27,8 @@
         "label": {
           "en": "HTTP/1.1",
           "zh-Hans": "HTTP/1.1",
-          "zh-Hant": "HTTP/1.1"
+          "zh-Hant": "HTTP/1.1",
+          "ja": "HTTP/1.1"
         }
       },
       {
@@ -32,7 +36,8 @@
         "label": {
           "en": "HTTP/3",
           "zh-Hans": "HTTP/3",
-          "zh-Hant": "HTTP/3"
+          "zh-Hant": "HTTP/3",
+          "ja": "HTTP/3"
         }
       }
     ]
@@ -41,12 +46,14 @@
     "title": {
       "en": "Client Certificate",
       "zh-Hans": "客户端证书",
-      "zh-Hant": "用戶端憑證"
+      "zh-Hant": "用戶端憑證",
+      "ja": "クライアント証明書"
     },
     "summary": {
       "en": "Your certificate, in PEM, for servers that require mutual TLS. Use it with the private key.",
       "zh-Hans": "服务器要求双向 TLS 时用的证书（PEM），与私钥一起填。",
-      "zh-Hant": "伺服器要求雙向 TLS 時用的憑證（PEM），與私密金鑰一起填。"
+      "zh-Hant": "伺服器要求雙向 TLS 時用的憑證（PEM），與私密金鑰一起填。",
+      "ja": "相互TLSを求めるサーバ用の、ご自身の証明書（PEM）です。秘密鍵と対で使います。"
     },
     "example": "-----BEGIN CERTIFICATE-----"
   },
@@ -54,12 +61,14 @@
     "title": {
       "en": "Encryption",
       "zh-Hans": "加密方式",
-      "zh-Hant": "加密方式"
+      "zh-Hant": "加密方式",
+      "ja": "暗号化"
     },
     "summary": {
       "en": "How traffic is encrypted. It must match the server.",
       "zh-Hans": "流量的加密方式，须与服务器一致。",
-      "zh-Hant": "流量的加密方式，須與伺服器一致。"
+      "zh-Hant": "流量的加密方式，須與伺服器一致。",
+      "ja": "通信の暗号化方式です。サーバと合わせる必要があります。"
     },
     "presets": [
       {
@@ -67,7 +76,8 @@
         "label": {
           "en": "None (no encryption)",
           "zh-Hans": "不加密",
-          "zh-Hant": "不加密"
+          "zh-Hant": "不加密",
+          "ja": "なし（暗号化しない）"
         }
       },
       {
@@ -75,7 +85,8 @@
         "label": {
           "en": "AES-128-GCM",
           "zh-Hans": "AES-128-GCM",
-          "zh-Hant": "AES-128-GCM"
+          "zh-Hant": "AES-128-GCM",
+          "ja": "AES-128-GCM"
         }
       },
       {
@@ -83,7 +94,8 @@
         "label": {
           "en": "AES-192-GCM",
           "zh-Hans": "AES-192-GCM",
-          "zh-Hant": "AES-192-GCM"
+          "zh-Hant": "AES-192-GCM",
+          "ja": "AES-192-GCM"
         }
       },
       {
@@ -91,7 +103,8 @@
         "label": {
           "en": "AES-256-GCM",
           "zh-Hans": "AES-256-GCM",
-          "zh-Hant": "AES-256-GCM"
+          "zh-Hant": "AES-256-GCM",
+          "ja": "AES-256-GCM"
         }
       },
       {
@@ -99,7 +112,8 @@
         "label": {
           "en": "ChaCha20-IETF-Poly1305",
           "zh-Hans": "ChaCha20-IETF-Poly1305",
-          "zh-Hant": "ChaCha20-IETF-Poly1305"
+          "zh-Hant": "ChaCha20-IETF-Poly1305",
+          "ja": "ChaCha20-IETF-Poly1305"
         }
       },
       {
@@ -107,7 +121,8 @@
         "label": {
           "en": "XChaCha20-IETF-Poly1305",
           "zh-Hans": "XChaCha20-IETF-Poly1305",
-          "zh-Hant": "XChaCha20-IETF-Poly1305"
+          "zh-Hant": "XChaCha20-IETF-Poly1305",
+          "ja": "XChaCha20-IETF-Poly1305"
         }
       },
       {
@@ -115,7 +130,8 @@
         "label": {
           "en": "2022-BLAKE3-AES-128-GCM",
           "zh-Hans": "2022-BLAKE3-AES-128-GCM",
-          "zh-Hant": "2022-BLAKE3-AES-128-GCM"
+          "zh-Hant": "2022-BLAKE3-AES-128-GCM",
+          "ja": "2022-BLAKE3-AES-128-GCM"
         }
       },
       {
@@ -123,7 +139,8 @@
         "label": {
           "en": "2022-BLAKE3-AES-256-GCM",
           "zh-Hans": "2022-BLAKE3-AES-256-GCM",
-          "zh-Hant": "2022-BLAKE3-AES-256-GCM"
+          "zh-Hant": "2022-BLAKE3-AES-256-GCM",
+          "ja": "2022-BLAKE3-AES-256-GCM"
         }
       },
       {
@@ -131,7 +148,8 @@
         "label": {
           "en": "2022-BLAKE3-ChaCha20-Poly1305",
           "zh-Hans": "2022-BLAKE3-ChaCha20-Poly1305",
-          "zh-Hant": "2022-BLAKE3-ChaCha20-Poly1305"
+          "zh-Hant": "2022-BLAKE3-ChaCha20-Poly1305",
+          "ja": "2022-BLAKE3-ChaCha20-Poly1305"
         }
       },
       {
@@ -139,7 +157,8 @@
         "label": {
           "en": "AES-128-CTR",
           "zh-Hans": "AES-128-CTR",
-          "zh-Hant": "AES-128-CTR"
+          "zh-Hant": "AES-128-CTR",
+          "ja": "AES-128-CTR"
         }
       },
       {
@@ -147,7 +166,8 @@
         "label": {
           "en": "AES-192-CTR",
           "zh-Hans": "AES-192-CTR",
-          "zh-Hant": "AES-192-CTR"
+          "zh-Hant": "AES-192-CTR",
+          "ja": "AES-192-CTR"
         }
       },
       {
@@ -155,7 +175,8 @@
         "label": {
           "en": "AES-256-CTR",
           "zh-Hans": "AES-256-CTR",
-          "zh-Hant": "AES-256-CTR"
+          "zh-Hant": "AES-256-CTR",
+          "ja": "AES-256-CTR"
         }
       },
       {
@@ -163,7 +184,8 @@
         "label": {
           "en": "AES-128-CFB",
           "zh-Hans": "AES-128-CFB",
-          "zh-Hant": "AES-128-CFB"
+          "zh-Hant": "AES-128-CFB",
+          "ja": "AES-128-CFB"
         }
       },
       {
@@ -171,7 +193,8 @@
         "label": {
           "en": "AES-192-CFB",
           "zh-Hans": "AES-192-CFB",
-          "zh-Hant": "AES-192-CFB"
+          "zh-Hant": "AES-192-CFB",
+          "ja": "AES-192-CFB"
         }
       },
       {
@@ -179,7 +202,8 @@
         "label": {
           "en": "AES-256-CFB",
           "zh-Hans": "AES-256-CFB",
-          "zh-Hant": "AES-256-CFB"
+          "zh-Hant": "AES-256-CFB",
+          "ja": "AES-256-CFB"
         }
       },
       {
@@ -187,7 +211,8 @@
         "label": {
           "en": "RC4-MD5",
           "zh-Hans": "RC4-MD5",
-          "zh-Hant": "RC4-MD5"
+          "zh-Hant": "RC4-MD5",
+          "ja": "RC4-MD5"
         }
       },
       {
@@ -195,7 +220,8 @@
         "label": {
           "en": "ChaCha20-IETF",
           "zh-Hans": "ChaCha20-IETF",
-          "zh-Hant": "ChaCha20-IETF"
+          "zh-Hant": "ChaCha20-IETF",
+          "ja": "ChaCha20-IETF"
         }
       },
       {
@@ -203,7 +229,8 @@
         "label": {
           "en": "XChaCha20",
           "zh-Hans": "XChaCha20",
-          "zh-Hant": "XChaCha20"
+          "zh-Hant": "XChaCha20",
+          "ja": "XChaCha20"
         }
       },
       {
@@ -211,7 +238,8 @@
         "label": {
           "en": "ChaCha20",
           "zh-Hans": "ChaCha20",
-          "zh-Hant": "ChaCha20"
+          "zh-Hant": "ChaCha20",
+          "ja": "ChaCha20"
         }
       },
       {
@@ -219,7 +247,8 @@
         "label": {
           "en": "ChaCha8-IETF-Poly1305",
           "zh-Hans": "ChaCha8-IETF-Poly1305",
-          "zh-Hant": "ChaCha8-IETF-Poly1305"
+          "zh-Hant": "ChaCha8-IETF-Poly1305",
+          "ja": "ChaCha8-IETF-Poly1305"
         }
       },
       {
@@ -227,7 +256,8 @@
         "label": {
           "en": "XChaCha8-IETF-Poly1305",
           "zh-Hans": "XChaCha8-IETF-Poly1305",
-          "zh-Hant": "XChaCha8-IETF-Poly1305"
+          "zh-Hant": "XChaCha8-IETF-Poly1305",
+          "ja": "XChaCha8-IETF-Poly1305"
         }
       },
       {
@@ -235,7 +265,8 @@
         "label": {
           "en": "Rabbit128-Poly1305",
           "zh-Hans": "Rabbit128-Poly1305",
-          "zh-Hant": "Rabbit128-Poly1305"
+          "zh-Hant": "Rabbit128-Poly1305",
+          "ja": "Rabbit128-Poly1305"
         }
       },
       {
@@ -243,7 +274,8 @@
         "label": {
           "en": "AES-128-CCM",
           "zh-Hans": "AES-128-CCM",
-          "zh-Hant": "AES-128-CCM"
+          "zh-Hant": "AES-128-CCM",
+          "ja": "AES-128-CCM"
         }
       },
       {
@@ -251,7 +283,8 @@
         "label": {
           "en": "AES-192-CCM",
           "zh-Hans": "AES-192-CCM",
-          "zh-Hant": "AES-192-CCM"
+          "zh-Hant": "AES-192-CCM",
+          "ja": "AES-192-CCM"
         }
       },
       {
@@ -259,7 +292,8 @@
         "label": {
           "en": "AES-256-CCM",
           "zh-Hans": "AES-256-CCM",
-          "zh-Hant": "AES-256-CCM"
+          "zh-Hant": "AES-256-CCM",
+          "ja": "AES-256-CCM"
         }
       },
       {
@@ -267,7 +301,8 @@
         "label": {
           "en": "AES-128-GCM-SIV",
           "zh-Hans": "AES-128-GCM-SIV",
-          "zh-Hant": "AES-128-GCM-SIV"
+          "zh-Hant": "AES-128-GCM-SIV",
+          "ja": "AES-128-GCM-SIV"
         }
       },
       {
@@ -275,7 +310,8 @@
         "label": {
           "en": "AES-256-GCM-SIV",
           "zh-Hans": "AES-256-GCM-SIV",
-          "zh-Hant": "AES-256-GCM-SIV"
+          "zh-Hant": "AES-256-GCM-SIV",
+          "ja": "AES-256-GCM-SIV"
         }
       },
       {
@@ -283,7 +319,8 @@
         "label": {
           "en": "AEGIS-128L",
           "zh-Hans": "AEGIS-128L",
-          "zh-Hant": "AEGIS-128L"
+          "zh-Hant": "AEGIS-128L",
+          "ja": "AEGIS-128L"
         }
       },
       {
@@ -291,7 +328,8 @@
         "label": {
           "en": "AEGIS-256",
           "zh-Hans": "AEGIS-256",
-          "zh-Hant": "AEGIS-256"
+          "zh-Hant": "AEGIS-256",
+          "ja": "AEGIS-256"
         }
       },
       {
@@ -299,7 +337,8 @@
         "label": {
           "en": "AEZ-384",
           "zh-Hans": "AEZ-384",
-          "zh-Hant": "AEZ-384"
+          "zh-Hant": "AEZ-384",
+          "ja": "AEZ-384"
         }
       },
       {
@@ -307,7 +346,8 @@
         "label": {
           "en": "Deoxys-II-256-128",
           "zh-Hans": "Deoxys-II-256-128",
-          "zh-Hant": "Deoxys-II-256-128"
+          "zh-Hant": "Deoxys-II-256-128",
+          "ja": "Deoxys-II-256-128"
         }
       },
       {
@@ -315,7 +355,8 @@
         "label": {
           "en": "LEA-128-GCM",
           "zh-Hans": "LEA-128-GCM",
-          "zh-Hant": "LEA-128-GCM"
+          "zh-Hant": "LEA-128-GCM",
+          "ja": "LEA-128-GCM"
         }
       },
       {
@@ -323,7 +364,8 @@
         "label": {
           "en": "LEA-192-GCM",
           "zh-Hans": "LEA-192-GCM",
-          "zh-Hant": "LEA-192-GCM"
+          "zh-Hant": "LEA-192-GCM",
+          "ja": "LEA-192-GCM"
         }
       },
       {
@@ -331,7 +373,8 @@
         "label": {
           "en": "LEA-256-GCM",
           "zh-Hans": "LEA-256-GCM",
-          "zh-Hant": "LEA-256-GCM"
+          "zh-Hant": "LEA-256-GCM",
+          "ja": "LEA-256-GCM"
         }
       },
       {
@@ -339,7 +382,8 @@
         "label": {
           "en": "Ascon-128",
           "zh-Hans": "Ascon-128",
-          "zh-Hant": "Ascon-128"
+          "zh-Hant": "Ascon-128",
+          "ja": "Ascon-128"
         }
       },
       {
@@ -347,7 +391,8 @@
         "label": {
           "en": "Ascon-128a",
           "zh-Hans": "Ascon-128a",
-          "zh-Hant": "Ascon-128a"
+          "zh-Hant": "Ascon-128a",
+          "ja": "Ascon-128a"
         }
       },
       {
@@ -355,7 +400,8 @@
         "label": {
           "en": "2022-BLAKE3-ChaCha8-Poly1305",
           "zh-Hans": "2022-BLAKE3-ChaCha8-Poly1305",
-          "zh-Hant": "2022-BLAKE3-ChaCha8-Poly1305"
+          "zh-Hant": "2022-BLAKE3-ChaCha8-Poly1305",
+          "ja": "2022-BLAKE3-ChaCha8-Poly1305"
         }
       },
       {
@@ -363,7 +409,8 @@
         "label": {
           "en": "2022-BLAKE3-AES-128-CCM",
           "zh-Hans": "2022-BLAKE3-AES-128-CCM",
-          "zh-Hant": "2022-BLAKE3-AES-128-CCM"
+          "zh-Hant": "2022-BLAKE3-AES-128-CCM",
+          "ja": "2022-BLAKE3-AES-128-CCM"
         }
       },
       {
@@ -371,7 +418,8 @@
         "label": {
           "en": "2022-BLAKE3-AES-256-CCM",
           "zh-Hans": "2022-BLAKE3-AES-256-CCM",
-          "zh-Hant": "2022-BLAKE3-AES-256-CCM"
+          "zh-Hant": "2022-BLAKE3-AES-256-CCM",
+          "ja": "2022-BLAKE3-AES-256-CCM"
         }
       },
       {
@@ -379,7 +427,8 @@
         "label": {
           "en": "None (dummy)",
           "zh-Hans": "不加密（dummy）",
-          "zh-Hant": "不加密（dummy）"
+          "zh-Hant": "不加密（dummy）",
+          "ja": "なし（ダミー）"
         }
       },
       {
@@ -387,7 +436,8 @@
         "label": {
           "en": "Auto",
           "zh-Hans": "自动",
-          "zh-Hant": "自動"
+          "zh-Hant": "自動",
+          "ja": "自動"
         }
       },
       {
@@ -395,7 +445,8 @@
         "label": {
           "en": "Zero (no encryption, no check)",
           "zh-Hans": "不加密不校验（zero）",
-          "zh-Hant": "不加密不驗證（zero）"
+          "zh-Hant": "不加密不驗證（zero）",
+          "ja": "zero（暗号化も確認もしない）"
         }
       },
       {
@@ -403,7 +454,8 @@
         "label": {
           "en": "ChaCha20-Poly1305",
           "zh-Hans": "ChaCha20-Poly1305",
-          "zh-Hant": "ChaCha20-Poly1305"
+          "zh-Hant": "ChaCha20-Poly1305",
+          "ja": "ChaCha20-Poly1305"
         }
       }
     ]
@@ -412,17 +464,20 @@
     "title": {
       "en": "Client Fingerprint",
       "zh-Hans": "客户端指纹",
-      "zh-Hant": "用戶端指紋"
+      "zh-Hant": "用戶端指紋",
+      "ja": "クライアントのフィンガープリント"
     },
     "summary": {
       "en": "Makes the TLS handshake look like the chosen browser's.",
       "zh-Hans": "让 TLS 握手看起来像所选浏览器发出的。",
-      "zh-Hant": "讓 TLS 交握看起來像所選瀏覽器發出的。"
+      "zh-Hant": "讓 TLS 交握看起來像所選瀏覽器發出的。",
+      "ja": "TLSハンドシェイクを、選んだブラウザのものに見せかけます。"
     },
     "unset": {
       "en": "None",
       "zh-Hans": "不伪装",
-      "zh-Hant": "不偽裝"
+      "zh-Hant": "不偽裝",
+      "ja": "なし"
     },
     "presets": [
       {
@@ -430,7 +485,8 @@
         "label": {
           "en": "Chrome",
           "zh-Hans": "Chrome",
-          "zh-Hant": "Chrome"
+          "zh-Hant": "Chrome",
+          "ja": "Chrome"
         }
       },
       {
@@ -438,7 +494,8 @@
         "label": {
           "en": "Firefox",
           "zh-Hans": "Firefox",
-          "zh-Hant": "Firefox"
+          "zh-Hant": "Firefox",
+          "ja": "Firefox"
         }
       },
       {
@@ -446,7 +503,8 @@
         "label": {
           "en": "Safari",
           "zh-Hans": "Safari",
-          "zh-Hant": "Safari"
+          "zh-Hant": "Safari",
+          "ja": "Safari"
         }
       },
       {
@@ -454,7 +512,8 @@
         "label": {
           "en": "iOS",
           "zh-Hans": "iOS",
-          "zh-Hant": "iOS"
+          "zh-Hant": "iOS",
+          "ja": "iOS"
         }
       },
       {
@@ -462,7 +521,8 @@
         "label": {
           "en": "Android (OkHttp)",
           "zh-Hans": "Android（OkHttp）",
-          "zh-Hant": "Android（OkHttp）"
+          "zh-Hant": "Android（OkHttp）",
+          "ja": "Android（OkHttp）"
         }
       },
       {
@@ -470,7 +530,8 @@
         "label": {
           "en": "Edge",
           "zh-Hans": "Edge",
-          "zh-Hant": "Edge"
+          "zh-Hant": "Edge",
+          "ja": "Edge"
         }
       },
       {
@@ -478,7 +539,8 @@
         "label": {
           "en": "360 Browser",
           "zh-Hans": "360 浏览器",
-          "zh-Hant": "360 瀏覽器"
+          "zh-Hant": "360 瀏覽器",
+          "ja": "360ブラウザ"
         }
       },
       {
@@ -486,7 +548,8 @@
         "label": {
           "en": "QQ Browser",
           "zh-Hans": "QQ 浏览器",
-          "zh-Hant": "QQ 瀏覽器"
+          "zh-Hant": "QQ 瀏覽器",
+          "ja": "QQブラウザ"
         }
       },
       {
@@ -494,7 +557,8 @@
         "label": {
           "en": "Random (picked at start)",
           "zh-Hans": "随机（启动时选定）",
-          "zh-Hant": "隨機（啟動時選定）"
+          "zh-Hant": "隨機（啟動時選定）",
+          "ja": "ランダム（起動時に選択）"
         }
       },
       {
@@ -502,7 +566,8 @@
         "label": {
           "en": "Fully randomized",
           "zh-Hans": "完全随机",
-          "zh-Hant": "完全隨機"
+          "zh-Hant": "完全隨機",
+          "ja": "完全にランダム"
         }
       },
       {
@@ -510,7 +575,8 @@
         "label": {
           "en": "Chrome 120",
           "zh-Hans": "Chrome 120",
-          "zh-Hant": "Chrome 120"
+          "zh-Hant": "Chrome 120",
+          "ja": "Chrome 120"
         }
       },
       {
@@ -518,7 +584,8 @@
         "label": {
           "en": "Firefox 120",
           "zh-Hans": "Firefox 120",
-          "zh-Hant": "Firefox 120"
+          "zh-Hant": "Firefox 120",
+          "ja": "Firefox 120"
         }
       },
       {
@@ -526,7 +593,8 @@
         "label": {
           "en": "Safari 16",
           "zh-Hans": "Safari 16",
-          "zh-Hant": "Safari 16"
+          "zh-Hant": "Safari 16",
+          "ja": "Safari 16"
         }
       },
       {
@@ -534,7 +602,8 @@
         "label": {
           "en": "Chrome PSK (old)",
           "zh-Hans": "Chrome PSK（旧）",
-          "zh-Hant": "Chrome PSK（舊）"
+          "zh-Hant": "Chrome PSK（舊）",
+          "ja": "Chrome PSK（旧）"
         }
       },
       {
@@ -542,7 +611,8 @@
         "label": {
           "en": "Chrome PSK shuffled (old)",
           "zh-Hans": "Chrome PSK 乱序（旧）",
-          "zh-Hant": "Chrome PSK 亂序（舊）"
+          "zh-Hant": "Chrome PSK 亂序（舊）",
+          "ja": "Chrome PSKシャッフル（旧）"
         }
       },
       {
@@ -550,7 +620,8 @@
         "label": {
           "en": "Chrome padded PSK shuffled (old)",
           "zh-Hans": "Chrome 填充 PSK 乱序（旧）",
-          "zh-Hant": "Chrome 填充 PSK 亂序（舊）"
+          "zh-Hant": "Chrome 填充 PSK 亂序（舊）",
+          "ja": "Chrome パディング付きPSKシャッフル（旧）"
         }
       },
       {
@@ -558,7 +629,8 @@
         "label": {
           "en": "Chrome post-quantum (old)",
           "zh-Hans": "Chrome 后量子（旧）",
-          "zh-Hant": "Chrome 後量子（舊）"
+          "zh-Hant": "Chrome 後量子（舊）",
+          "ja": "Chrome 耐量子（旧）"
         }
       },
       {
@@ -566,7 +638,8 @@
         "label": {
           "en": "Chrome post-quantum PSK (old)",
           "zh-Hans": "Chrome 后量子 PSK（旧）",
-          "zh-Hant": "Chrome 後量子 PSK（舊）"
+          "zh-Hant": "Chrome 後量子 PSK（舊）",
+          "ja": "Chrome 耐量子PSK（旧）"
         }
       },
       {
@@ -574,7 +647,8 @@
         "label": {
           "en": "None",
           "zh-Hans": "不伪装",
-          "zh-Hant": "不偽裝"
+          "zh-Hant": "不偽裝",
+          "ja": "なし"
         }
       }
     ]
@@ -583,46 +657,54 @@
     "title": {
       "en": "Connect Through",
       "zh-Hans": "前置代理",
-      "zh-Hant": "前置代理"
+      "zh-Hant": "前置代理",
+      "ja": "接続の経路"
     },
     "summary": {
       "en": "Reaches this node through another node or group first, as a proxy chain.",
       "zh-Hans": "先经过另一个节点或分组，再连到这个节点（链式代理）。",
-      "zh-Hant": "先經過另一個節點或群組，再連到這個節點（鏈式代理）。"
+      "zh-Hant": "先經過另一個節點或群組，再連到這個節點（鏈式代理）。",
+      "ja": "ほかのノードやグループを先に通してこのノードに接続します（プロキシチェーン）。"
     },
     "unset": {
       "en": "Direct",
       "zh-Hans": "直接连接",
-      "zh-Hant": "直接連線"
+      "zh-Hant": "直接連線",
+      "ja": "直接接続"
     }
   },
   "proxies[*].ech-opts": {
     "title": {
       "en": "ECH",
       "zh-Hans": "ECH",
-      "zh-Hant": "ECH"
+      "zh-Hant": "ECH",
+      "ja": "ECH"
     },
     "summary": {
       "en": "Encrypted Client Hello: hides the domain name in the TLS handshake.",
       "zh-Hans": "加密 Client Hello，隐藏 TLS 握手里的域名。",
-      "zh-Hant": "加密 Client Hello，隱藏 TLS 交握中的網域名稱。"
+      "zh-Hant": "加密 Client Hello，隱藏 TLS 交握中的網域名稱。",
+      "ja": "Encrypted Client Hello。TLSハンドシェイクでドメイン名を隠します。"
     }
   },
   "proxies[*].ech-opts.config": {
     "title": {
       "en": "Config",
       "zh-Hans": "配置",
-      "zh-Hant": "設定"
+      "zh-Hant": "設定",
+      "ja": "設定値"
     },
     "summary": {
       "en": "The server's ECH config in base64. Leave it empty to look it up in DNS.",
       "zh-Hans": "服务器的 ECH 配置（base64），留空则从 DNS 查询。",
-      "zh-Hant": "伺服器的 ECH 設定（base64），留空則從 DNS 查詢。"
+      "zh-Hant": "伺服器的 ECH 設定（base64），留空則從 DNS 查詢。",
+      "ja": "サーバのECH設定をbase64で指定します。空欄ならDNSから調べます。"
     },
     "unset": {
       "en": "From DNS",
       "zh-Hans": "从 DNS 获取",
-      "zh-Hant": "從 DNS 取得"
+      "zh-Hant": "從 DNS 取得",
+      "ja": "DNSから取得"
     },
     "example": "AEn+DQBFKwAgACABWIHUGj4u+PIggYXcR5JF0gYk3dCRioBW8uJq9H4mKAAIAAEAAQABAANAEnB1YmxpYy50bHMtZWNoLmRldgAA"
   },
@@ -630,29 +712,34 @@
     "title": {
       "en": "Encrypted Client Hello",
       "zh-Hans": "ECH（加密握手）",
-      "zh-Hant": "ECH（加密交握）"
+      "zh-Hant": "ECH（加密交握）",
+      "ja": "Encrypted Client Hello"
     },
     "summary": {
       "en": "Hides the domain name in the TLS handshake with ECH. The server must support it.",
       "zh-Hans": "用 ECH 隐藏 TLS 握手里的域名，需服务器支持。",
-      "zh-Hant": "用 ECH 隱藏 TLS 交握中的網域名稱，需伺服器支援。"
+      "zh-Hant": "用 ECH 隱藏 TLS 交握中的網域名稱，需伺服器支援。",
+      "ja": "ECHでTLSハンドシェイクのドメイン名を隠します。サーバが対応している必要があります。"
     }
   },
   "proxies[*].ech-opts.query-server-name": {
     "title": {
       "en": "Lookup Domain",
       "zh-Hans": "查询域名",
-      "zh-Hant": "查詢網域"
+      "zh-Hant": "查詢網域",
+      "ja": "問い合わせるドメイン"
     },
     "summary": {
       "en": "The domain to look up the ECH config for. Leave it empty to use the SNI.",
       "zh-Hans": "查询 ECH 配置时用的域名，留空则用 SNI。",
-      "zh-Hant": "查詢 ECH 設定時用的網域，留空則用 SNI。"
+      "zh-Hant": "查詢 ECH 設定時用的網域，留空則用 SNI。",
+      "ja": "ECH設定を調べるドメインです。空欄ならSNIを使います。"
     },
     "unset": {
       "en": "SNI",
       "zh-Hans": "同 SNI",
-      "zh-Hant": "同 SNI"
+      "zh-Hant": "同 SNI",
+      "ja": "SNI"
     },
     "example": "example.com"
   },
@@ -660,12 +747,14 @@
     "title": {
       "en": "Certificate Fingerprint",
       "zh-Hans": "证书指纹",
-      "zh-Hant": "憑證指紋"
+      "zh-Hant": "憑證指紋",
+      "ja": "証明書のフィンガープリント"
     },
     "summary": {
       "en": "Trusts only the certificate with this SHA-256 fingerprint, as with a self-signed server.",
       "zh-Hans": "只信任这个 SHA-256 指纹的证书，自签证书时用。",
-      "zh-Hant": "只信任這個 SHA-256 指紋的憑證，自簽憑證時使用。"
+      "zh-Hant": "只信任這個 SHA-256 指紋的憑證，自簽憑證時使用。",
+      "ja": "このSHA-256フィンガープリントの証明書だけを信頼します。自己署名のサーバと同じ扱いです。"
     },
     "example": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
@@ -673,24 +762,28 @@
     "title": {
       "en": "gRPC Settings",
       "zh-Hans": "gRPC 设置",
-      "zh-Hant": "gRPC 設定"
+      "zh-Hant": "gRPC 設定",
+      "ja": "gRPCの設定"
     },
     "summary": {
       "en": "Takes effect only when the transport is gRPC; it must match the server.",
       "zh-Hans": "传输方式选 gRPC 时才生效，要和服务器一致。",
-      "zh-Hant": "傳輸方式選 gRPC 時才生效，要和伺服器一致。"
+      "zh-Hant": "傳輸方式選 gRPC 時才生效，要和伺服器一致。",
+      "ja": "トランスポートがgRPCのときだけ効きます。サーバと合わせる必要があります。"
     }
   },
   "proxies[*].grpc-opts.grpc-service-name": {
     "title": {
       "en": "Service Name",
       "zh-Hans": "服务名",
-      "zh-Hant": "服務名稱"
+      "zh-Hant": "服務名稱",
+      "ja": "サービス名"
     },
     "summary": {
       "en": "The gRPC service name on the server. It must match the server.",
       "zh-Hans": "服务器上的 gRPC 服务名，须与服务器一致。",
-      "zh-Hant": "伺服器上的 gRPC 服務名稱，須與伺服器一致。"
+      "zh-Hant": "伺服器上的 gRPC 服務名稱，須與伺服器一致。",
+      "ja": "サーバ側のgRPCのサービス名です。サーバと合わせる必要があります。"
     },
     "example": "grpc"
   },
@@ -698,12 +791,14 @@
     "title": {
       "en": "User-Agent",
       "zh-Hans": "客户端标识",
-      "zh-Hant": "用戶端標識"
+      "zh-Hant": "用戶端標識",
+      "ja": "User-Agent"
     },
     "summary": {
       "en": "The User-Agent sent with gRPC requests.",
       "zh-Hans": "gRPC 请求携带的 User-Agent。",
-      "zh-Hant": "gRPC 請求攜帶的 User-Agent。"
+      "zh-Hant": "gRPC 請求攜帶的 User-Agent。",
+      "ja": "gRPCのリクエストで送るUser-Agentです。"
     },
     "example": "Mozilla/5.0"
   },
@@ -711,100 +806,117 @@
     "title": {
       "en": "Max Connections",
       "zh-Hans": "最大连接数",
-      "zh-Hant": "最大連線數"
+      "zh-Hant": "最大連線數",
+      "ja": "接続の上限"
     },
     "summary": {
       "en": "The most gRPC connections to open. Don't set it together with Max Streams.",
       "zh-Hans": "最多打开几条 gRPC 连接，不能与最大流数同时设。",
-      "zh-Hant": "最多開啟幾條 gRPC 連線，不能與最大串流數同時設定。"
+      "zh-Hant": "最多開啟幾條 gRPC 連線，不能與最大串流數同時設定。",
+      "ja": "開くgRPC接続の上限です。「ストリームの上限」とは併用できません。"
     },
     "unset": {
       "en": "1",
       "zh-Hans": "1 条",
-      "zh-Hant": "1 條"
+      "zh-Hant": "1 條",
+      "ja": "1"
     }
   },
   "proxies[*].grpc-opts.max-streams": {
     "title": {
       "en": "Max Streams",
       "zh-Hans": "最大流数",
-      "zh-Hant": "最大串流數"
+      "zh-Hant": "最大串流數",
+      "ja": "ストリームの上限"
     },
     "summary": {
       "en": "The most streams per connection before a new one opens. Don't set it with the other two limits.",
       "zh-Hans": "每条连接最多承载的流数，满了开新连接，不能与另两项同设。",
-      "zh-Hant": "每條連線最多承載的串流數，滿了開新連線，不能與另兩項同設。"
+      "zh-Hant": "每條連線最多承載的串流數，滿了開新連線，不能與另兩項同設。",
+      "ja": "新しい接続を開くまでに1つの接続で使うストリームの上限です。ほかの2つの上限とは併用できません。"
     }
   },
   "proxies[*].grpc-opts.min-streams": {
     "title": {
       "en": "Min Streams",
       "zh-Hans": "最少流数",
-      "zh-Hant": "最少串流數"
+      "zh-Hant": "最少串流數",
+      "ja": "ストリームの下限"
     },
     "summary": {
       "en": "Streams a connection carries before another one opens. Don't set it together with Max Streams.",
       "zh-Hans": "一条连接先承载这么多流再开新连接，不能与最大流数同设。",
-      "zh-Hant": "一條連線先承載這麼多串流再開新連線，不能與最大串流數同設。"
+      "zh-Hant": "一條連線先承載這麼多串流再開新連線，不能與最大串流數同設。",
+      "ja": "次の接続を開くまでに1つの接続で使うストリーム数です。「ストリームの上限」とは併用できません。"
     }
   },
   "proxies[*].grpc-opts.ping-interval": {
     "title": {
       "en": "Keepalive",
       "zh-Hans": "心跳间隔",
-      "zh-Hant": "心跳間隔"
+      "zh-Hant": "心跳間隔",
+      "ja": "Keep-Alive"
     },
     "summary": {
       "en": "How often gRPC keepalive pings are sent. 0 turns them off.",
       "zh-Hans": "gRPC 心跳包间隔，0 为关闭。",
-      "zh-Hant": "gRPC 心跳封包間隔，0 為關閉。"
+      "zh-Hant": "gRPC 心跳封包間隔，0 為關閉。",
+      "ja": "gRPCのKeep-Aliveのpingを送る間隔です。0で無効になります。"
     },
     "unset": {
       "en": "Off",
       "zh-Hans": "关闭",
-      "zh-Hant": "關閉"
+      "zh-Hant": "關閉",
+      "ja": "オフ"
     }
   },
   "proxies[*].h2-opts": {
     "title": {
       "en": "HTTP/2 Settings",
       "zh-Hans": "HTTP/2 设置",
-      "zh-Hant": "HTTP/2 設定"
+      "zh-Hant": "HTTP/2 設定",
+      "ja": "HTTP/2の設定"
     },
     "summary": {
       "en": "Takes effect only when the transport is HTTP/2; it must match the server.",
       "zh-Hans": "传输方式选 HTTP/2 时才生效，要和服务器一致。",
-      "zh-Hant": "傳輸方式選 HTTP/2 時才生效，要和伺服器一致。"
+      "zh-Hant": "傳輸方式選 HTTP/2 時才生效，要和伺服器一致。",
+      "ja": "トランスポートがHTTP/2のときだけ効きます。サーバと合わせる必要があります。"
     }
   },
   "proxies[*].h2-opts.host": {
     "title": {
       "en": "Hosts",
       "zh-Hans": "域名",
-      "zh-Hant": "網域"
+      "zh-Hant": "網域",
+      "ja": "Hosts"
     },
     "summary": {
       "en": "Domain names to present; one is picked at random and the server checks it.",
       "zh-Hans": "伪装用的域名，每次随机选一个，服务器会校验。",
-      "zh-Hant": "偽裝用的網域，每次隨機選一個，伺服器會驗證。"
+      "zh-Hant": "偽裝用的網域，每次隨機選一個，伺服器會驗證。",
+      "ja": "提示するドメイン名です。ランダムに1つ選ばれ、サーバがそれを確認します。"
     },
     "example": "example.com",
     "unset": {
       "en": "www.example.com",
       "zh-Hans": "www.example.com",
-      "zh-Hant": "www.example.com"
+      "zh-Hant": "www.example.com",
+      "ja": "www.example.com"
     }
   },
   "proxies[*].h2-opts.path": {
     "title": {
       "en": "Path",
       "zh-Hans": "路径",
-      "zh-Hant": "路徑"
+      "zh-Hant": "路徑",
+      "ja": "パス"
     },
     "summary": {
       "en": "The request path. It must match the server.",
       "zh-Hans": "请求路径，须与服务器一致。",
-      "zh-Hant": "請求路徑，須與伺服器一致。"
+      "zh-Hant": "請求路徑，須與伺服器一致。",
+      "ja": "リクエストのパスです。サーバと合わせる必要があります。"
     },
     "example": "/"
   },
@@ -812,48 +924,56 @@
     "title": {
       "en": "Request Headers",
       "zh-Hans": "请求头",
-      "zh-Hant": "請求標頭"
+      "zh-Hant": "請求標頭",
+      "ja": "リクエストヘッダー"
     },
     "summary": {
       "en": "Extra headers added to the proxy request, for servers that require them.",
       "zh-Hans": "加在代理请求上的额外请求头，部分服务器需要。",
-      "zh-Hant": "加在代理請求上的額外標頭，部分伺服器需要。"
+      "zh-Hant": "加在代理請求上的額外標頭，部分伺服器需要。",
+      "ja": "プロキシのリクエストに加える追加のヘッダーです。必要とするサーバ向けです。"
     }
   },
   "proxies[*].http-opts": {
     "title": {
       "en": "HTTP Settings",
       "zh-Hans": "HTTP 设置",
-      "zh-Hant": "HTTP 設定"
+      "zh-Hant": "HTTP 設定",
+      "ja": "HTTPの設定"
     },
     "summary": {
       "en": "Takes effect only when the transport is HTTP; it must match the server.",
       "zh-Hans": "传输方式选 HTTP 时才生效，要和服务器一致。",
-      "zh-Hant": "傳輸方式選 HTTP 時才生效，要和伺服器一致。"
+      "zh-Hant": "傳輸方式選 HTTP 時才生效，要和伺服器一致。",
+      "ja": "トランスポートがHTTPのときだけ効きます。サーバと合わせる必要があります。"
     }
   },
   "proxies[*].http-opts.headers": {
     "title": {
       "en": "Headers",
       "zh-Hans": "请求头",
-      "zh-Hant": "標頭"
+      "zh-Hant": "標頭",
+      "ja": "ヘッダー"
     },
     "summary": {
       "en": "Request headers used to disguise traffic, such as Host.",
       "zh-Hans": "伪装时附带的请求头，如 Host。",
-      "zh-Hant": "偽裝時附帶的標頭，如 Host。"
+      "zh-Hant": "偽裝時附帶的標頭，如 Host。",
+      "ja": "通信の偽装に使うリクエストヘッダーです。Hostなどです。"
     }
   },
   "proxies[*].http-opts.method": {
     "title": {
       "en": "Method",
       "zh-Hans": "请求方法",
-      "zh-Hant": "請求方法"
+      "zh-Hant": "請求方法",
+      "ja": "メソッド"
     },
     "summary": {
       "en": "The HTTP method used to disguise traffic.",
       "zh-Hans": "伪装时使用的 HTTP 方法。",
-      "zh-Hant": "偽裝時使用的 HTTP 方法。"
+      "zh-Hant": "偽裝時使用的 HTTP 方法。",
+      "ja": "通信の偽装に使うHTTPメソッドです。"
     },
     "example": "GET",
     "presets": [
@@ -862,7 +982,8 @@
         "label": {
           "en": "GET",
           "zh-Hans": "GET",
-          "zh-Hant": "GET"
+          "zh-Hant": "GET",
+          "ja": "GET"
         }
       },
       {
@@ -870,7 +991,8 @@
         "label": {
           "en": "POST",
           "zh-Hans": "POST",
-          "zh-Hant": "POST"
+          "zh-Hant": "POST",
+          "ja": "POST"
         }
       },
       {
@@ -878,7 +1000,8 @@
         "label": {
           "en": "PUT",
           "zh-Hans": "PUT",
-          "zh-Hant": "PUT"
+          "zh-Hant": "PUT",
+          "ja": "PUT"
         }
       },
       {
@@ -886,7 +1009,8 @@
         "label": {
           "en": "HEAD",
           "zh-Hans": "HEAD",
-          "zh-Hant": "HEAD"
+          "zh-Hant": "HEAD",
+          "ja": "HEAD"
         }
       }
     ]
@@ -895,35 +1019,41 @@
     "title": {
       "en": "Paths",
       "zh-Hans": "路径",
-      "zh-Hant": "路徑"
+      "zh-Hant": "路徑",
+      "ja": "パス"
     },
     "summary": {
       "en": "Request paths to present; one is picked at random.",
       "zh-Hans": "伪装用的请求路径，每次随机选一个。",
-      "zh-Hant": "偽裝用的請求路徑，每次隨機選一個。"
+      "zh-Hant": "偽裝用的請求路徑，每次隨機選一個。",
+      "ja": "提示するリクエストのパスです。ランダムに1つ選ばれます。"
     },
     "example": "/",
     "unset": {
       "en": "/",
       "zh-Hans": "/",
-      "zh-Hant": "/"
+      "zh-Hant": "/",
+      "ja": "/"
     }
   },
   "proxies[*].interface-name": {
     "title": {
       "en": "Network Interface",
       "zh-Hans": "出口网络接口",
-      "zh-Hant": "出口網路介面"
+      "zh-Hant": "出口網路介面",
+      "ja": "ネットワークインターフェース"
     },
     "summary": {
       "en": "Sends this node's connections out through the named interface. Usually left empty.",
       "zh-Hans": "从指定的网络接口发出连接，一般不用填。",
-      "zh-Hant": "從指定的網路介面發出連線，一般不用填。"
+      "zh-Hant": "從指定的網路介面發出連線，一般不用填。",
+      "ja": "このノードの接続を、指定したインターフェースから出します。通常は空欄にします。"
     },
     "unset": {
       "en": "Automatic",
       "zh-Hans": "自动",
-      "zh-Hant": "自動"
+      "zh-Hant": "自動",
+      "ja": "自動"
     },
     "example": "en0"
   },
@@ -931,12 +1061,14 @@
     "title": {
       "en": "IP Version",
       "zh-Hans": "IP 版本",
-      "zh-Hant": "IP 版本"
+      "zh-Hant": "IP 版本",
+      "ja": "IPのバージョン"
     },
     "summary": {
       "en": "Whether to use IPv4 or IPv6 when the address is a domain name.",
       "zh-Hans": "地址是域名时，用 IPv4 还是 IPv6 连接。",
-      "zh-Hant": "位址是網域名稱時，用 IPv4 還是 IPv6 連線。"
+      "zh-Hant": "位址是網域名稱時，用 IPv4 還是 IPv6 連線。",
+      "ja": "アドレスがドメイン名のときにIPv4とIPv6のどちらを使うかです。"
     },
     "presets": [
       {
@@ -944,7 +1076,8 @@
         "label": {
           "en": "Dual stack",
           "zh-Hans": "双栈",
-          "zh-Hant": "雙堆疊"
+          "zh-Hant": "雙堆疊",
+          "ja": "デュアルスタック"
         }
       },
       {
@@ -952,7 +1085,8 @@
         "label": {
           "en": "IPv4 only",
           "zh-Hans": "仅 IPv4",
-          "zh-Hant": "僅 IPv4"
+          "zh-Hant": "僅 IPv4",
+          "ja": "IPv4のみ"
         }
       },
       {
@@ -960,7 +1094,8 @@
         "label": {
           "en": "IPv6 only",
           "zh-Hans": "仅 IPv6",
-          "zh-Hant": "僅 IPv6"
+          "zh-Hant": "僅 IPv6",
+          "ja": "IPv6のみ"
         }
       },
       {
@@ -968,7 +1103,8 @@
         "label": {
           "en": "Prefer IPv4",
           "zh-Hans": "优先 IPv4",
-          "zh-Hant": "優先 IPv4"
+          "zh-Hant": "優先 IPv4",
+          "ja": "IPv4を優先"
         }
       },
       {
@@ -976,7 +1112,8 @@
         "label": {
           "en": "Prefer IPv6",
           "zh-Hans": "优先 IPv6",
-          "zh-Hant": "優先 IPv6"
+          "zh-Hant": "優先 IPv6",
+          "ja": "IPv6を優先"
         }
       }
     ]
@@ -985,24 +1122,28 @@
     "title": {
       "en": "JLS",
       "zh-Hans": "JLS",
-      "zh-Hant": "JLS"
+      "zh-Hant": "JLS",
+      "ja": "JLS"
     },
     "summary": {
       "en": "A TLS disguise. Needs TLS on.",
       "zh-Hans": "一种 TLS 伪装，需开启 TLS。",
-      "zh-Hant": "一種 TLS 偽裝，需開啟 TLS。"
+      "zh-Hant": "一種 TLS 偽裝，需開啟 TLS。",
+      "ja": "TLSの偽装です。TLSをオンにする必要があります。"
     }
   },
   "proxies[*].jls-opts.password": {
     "title": {
       "en": "Password",
       "zh-Hans": "密码",
-      "zh-Hant": "密碼"
+      "zh-Hant": "密碼",
+      "ja": "パスワード"
     },
     "summary": {
       "en": "The JLS password the server gave you.",
       "zh-Hans": "服务器提供的 JLS 密码。",
-      "zh-Hant": "伺服器提供的 JLS 密碼。"
+      "zh-Hant": "伺服器提供的 JLS 密碼。",
+      "ja": "サーバから渡されたJLSのパスワードです。"
     },
     "example": "your-password"
   },
@@ -1010,12 +1151,14 @@
     "title": {
       "en": "Username",
       "zh-Hans": "用户名",
-      "zh-Hant": "使用者名稱"
+      "zh-Hant": "使用者名稱",
+      "ja": "ユーザー名"
     },
     "summary": {
       "en": "The JLS username. Needs TLS on; the SNI is the handshake domain.",
       "zh-Hans": "JLS 用户名，需开启 TLS，握手域名用 SNI。",
-      "zh-Hant": "JLS 使用者名稱，需開啟 TLS，交握網域用 SNI。"
+      "zh-Hant": "JLS 使用者名稱，需開啟 TLS，交握網域用 SNI。",
+      "ja": "JLSのユーザー名です。TLSをオンにする必要があり、SNIがハンドシェイクのドメインになります。"
     },
     "example": "jls-user"
   },
@@ -1023,60 +1166,70 @@
     "title": {
       "en": "Mekya Settings",
       "zh-Hans": "Mekya 设置",
-      "zh-Hant": "Mekya 設定"
+      "zh-Hant": "Mekya 設定",
+      "ja": "Mekyaの設定"
     },
     "summary": {
       "en": "Used when the transport is Mekya (VMess only).",
       "zh-Hans": "传输方式为 Mekya 时生效（仅 VMess）。",
-      "zh-Hant": "傳輸方式為 Mekya 時生效（僅 VMess）。"
+      "zh-Hant": "傳輸方式為 Mekya 時生效（僅 VMess）。",
+      "ja": "トランスポートがMekyaのときに使います（VMessのみ）。"
     }
   },
   "proxies[*].mekya-opts.kcp": {
     "title": {
       "en": "Inner KCP",
       "zh-Hans": "内部 KCP",
-      "zh-Hant": "內部 KCP"
+      "zh-Hant": "內部 KCP",
+      "ja": "内部のKCP"
     },
     "summary": {
       "en": "Mekya's inner KCP; the fields mean what they do in mKCP.",
       "zh-Hans": "Mekya 内部的 KCP，字段含义同 mKCP。",
-      "zh-Hant": "Mekya 內部的 KCP，欄位含義同 mKCP。"
+      "zh-Hant": "Mekya 內部的 KCP，欄位含義同 mKCP。",
+      "ja": "Mekyaの内部KCPです。各項目の意味はmKCPと同じです。"
     }
   },
   "proxies[*].mkcp-opts": {
     "title": {
       "en": "mKCP Settings",
       "zh-Hans": "mKCP 设置",
-      "zh-Hant": "mKCP 設定"
+      "zh-Hant": "mKCP 設定",
+      "ja": "mKCPの設定"
     },
     "summary": {
       "en": "Used when the transport is mKCP (VMess only).",
       "zh-Hans": "传输方式为 mKCP 时生效（仅 VMess）。",
-      "zh-Hant": "傳輸方式為 mKCP 時生效（僅 VMess）。"
+      "zh-Hant": "傳輸方式為 mKCP 時生效（僅 VMess）。",
+      "ja": "トランスポートがmKCPのときに使います（VMessのみ）。"
     }
   },
   "proxies[*].mptcp": {
     "title": {
       "en": "Multipath TCP",
       "zh-Hans": "多路径 TCP",
-      "zh-Hant": "多路徑 TCP"
+      "zh-Hant": "多路徑 TCP",
+      "ja": "Multipath TCP"
     },
     "summary": {
       "en": "Spreads one TCP connection across several network paths. Works only on Linux.",
       "zh-Hans": "一条 TCP 连接同时走多条网络路径，仅 Linux 支持。",
-      "zh-Hant": "一條 TCP 連線同時走多條網路路徑，僅 Linux 支援。"
+      "zh-Hant": "一條 TCP 連線同時走多條網路路徑，僅 Linux 支援。",
+      "ja": "1つのTCP接続を複数のネットワーク経路に分散します。Linuxでだけ動きます。"
     }
   },
   "proxies[*].name": {
     "title": {
       "en": "Name",
       "zh-Hans": "名称",
-      "zh-Hant": "名稱"
+      "zh-Hant": "名稱",
+      "ja": "名前"
     },
     "summary": {
       "en": "The node's name. Groups and rules refer to it, so it must be unique.",
       "zh-Hans": "节点的名字，分组和规则靠它引用，不能重复。",
-      "zh-Hant": "節點的名稱，群組和規則靠它引用，不能重複。"
+      "zh-Hant": "節點的名稱，群組和規則靠它引用，不能重複。",
+      "ja": "ノードの名前です。グループやルールがこの名前で参照するため、重複しないようにします。"
     },
     "example": "Node 1"
   },
@@ -1084,12 +1237,14 @@
     "title": {
       "en": "Verify Certificate As",
       "zh-Hans": "证书校验域名",
-      "zh-Hant": "憑證驗證網域"
+      "zh-Hant": "憑證驗證網域",
+      "ja": "証明書を確認する名前"
     },
     "summary": {
       "en": "Checks the certificate against this domain instead of the SNI. The SNI itself doesn't change.",
       "zh-Hans": "用这个域名校验证书，SNI 本身不变。",
-      "zh-Hant": "用這個網域驗證憑證，SNI 本身不變。"
+      "zh-Hant": "用這個網域驗證憑證，SNI 本身不變。",
+      "ja": "SNIの代わりにこのドメインで証明書を確認します。SNI自体は変わりません。"
     },
     "example": "example.com"
   },
@@ -1097,12 +1252,14 @@
     "title": {
       "en": "Type",
       "zh-Hans": "传输方式",
-      "zh-Hant": "傳輸方式"
+      "zh-Hant": "傳輸方式",
+      "ja": "種類"
     },
     "summary": {
       "en": "How traffic travels to the server, such as TCP, WebSocket or gRPC. It must match the server.",
       "zh-Hans": "流量怎样传到服务器（如 TCP、WebSocket、gRPC），须与服务器一致。",
-      "zh-Hant": "流量怎樣傳到伺服器（如 TCP、WebSocket、gRPC），須與伺服器一致。"
+      "zh-Hant": "流量怎樣傳到伺服器（如 TCP、WebSocket、gRPC），須與伺服器一致。",
+      "ja": "サーバまでの通信の運び方です。TCP、WebSocket、gRPCなどで、サーバと合わせる必要があります。"
     },
     "presets": [
       {
@@ -1110,7 +1267,8 @@
         "label": {
           "en": "TCP",
           "zh-Hans": "TCP",
-          "zh-Hant": "TCP"
+          "zh-Hant": "TCP",
+          "ja": "TCP"
         }
       },
       {
@@ -1118,7 +1276,8 @@
         "label": {
           "en": "WebSocket",
           "zh-Hans": "WebSocket",
-          "zh-Hant": "WebSocket"
+          "zh-Hant": "WebSocket",
+          "ja": "WebSocket"
         }
       },
       {
@@ -1126,7 +1285,8 @@
         "label": {
           "en": "HTTP",
           "zh-Hans": "HTTP",
-          "zh-Hant": "HTTP"
+          "zh-Hant": "HTTP",
+          "ja": "HTTP"
         }
       },
       {
@@ -1134,7 +1294,8 @@
         "label": {
           "en": "HTTP/2",
           "zh-Hans": "HTTP/2",
-          "zh-Hant": "HTTP/2"
+          "zh-Hant": "HTTP/2",
+          "ja": "HTTP/2"
         }
       },
       {
@@ -1142,7 +1303,8 @@
         "label": {
           "en": "gRPC",
           "zh-Hans": "gRPC",
-          "zh-Hant": "gRPC"
+          "zh-Hant": "gRPC",
+          "ja": "gRPC"
         }
       },
       {
@@ -1150,7 +1312,8 @@
         "label": {
           "en": "Mekya",
           "zh-Hans": "Mekya",
-          "zh-Hant": "Mekya"
+          "zh-Hant": "Mekya",
+          "ja": "Mekya"
         }
       },
       {
@@ -1158,7 +1321,8 @@
         "label": {
           "en": "mKCP",
           "zh-Hans": "mKCP",
-          "zh-Hant": "mKCP"
+          "zh-Hant": "mKCP",
+          "ja": "mKCP"
         }
       },
       {
@@ -1166,7 +1330,8 @@
         "label": {
           "en": "KCP",
           "zh-Hans": "KCP",
-          "zh-Hant": "KCP"
+          "zh-Hant": "KCP",
+          "ja": "KCP"
         }
       },
       {
@@ -1174,7 +1339,8 @@
         "label": {
           "en": "XHTTP",
           "zh-Hans": "XHTTP",
-          "zh-Hant": "XHTTP"
+          "zh-Hant": "XHTTP",
+          "ja": "XHTTP"
         }
       }
     ]
@@ -1183,12 +1349,14 @@
     "title": {
       "en": "Obfuscation",
       "zh-Hans": "混淆",
-      "zh-Hant": "混淆"
+      "zh-Hant": "混淆",
+      "ja": "難読化"
     },
     "summary": {
       "en": "How the traffic is disguised. It must match the server.",
       "zh-Hans": "伪装流量的混淆方式，须与服务器一致。",
-      "zh-Hant": "偽裝流量的混淆方式，須與伺服器一致。"
+      "zh-Hant": "偽裝流量的混淆方式，須與伺服器一致。",
+      "ja": "通信の偽装方法です。サーバと合わせる必要があります。"
     },
     "presets": [
       {
@@ -1196,7 +1364,8 @@
         "label": {
           "en": "Plain (no obfuscation)",
           "zh-Hans": "不混淆（plain）",
-          "zh-Hant": "不混淆（plain）"
+          "zh-Hant": "不混淆（plain）",
+          "ja": "そのまま（難読化なし）"
         }
       },
       {
@@ -1204,7 +1373,8 @@
         "label": {
           "en": "http_simple",
           "zh-Hans": "http_simple",
-          "zh-Hant": "http_simple"
+          "zh-Hant": "http_simple",
+          "ja": "http_simple"
         }
       },
       {
@@ -1212,7 +1382,8 @@
         "label": {
           "en": "http_post",
           "zh-Hans": "http_post",
-          "zh-Hant": "http_post"
+          "zh-Hant": "http_post",
+          "ja": "http_post"
         }
       },
       {
@@ -1220,7 +1391,8 @@
         "label": {
           "en": "random_head",
           "zh-Hans": "random_head",
-          "zh-Hant": "random_head"
+          "zh-Hant": "random_head",
+          "ja": "random_head"
         }
       },
       {
@@ -1228,7 +1400,8 @@
         "label": {
           "en": "tls1.2_ticket_auth",
           "zh-Hans": "tls1.2_ticket_auth",
-          "zh-Hant": "tls1.2_ticket_auth"
+          "zh-Hant": "tls1.2_ticket_auth",
+          "ja": "tls1.2_ticket_auth"
         }
       },
       {
@@ -1236,7 +1409,8 @@
         "label": {
           "en": "tls1.2_ticket_fastauth",
           "zh-Hans": "tls1.2_ticket_fastauth",
-          "zh-Hant": "tls1.2_ticket_fastauth"
+          "zh-Hant": "tls1.2_ticket_fastauth",
+          "ja": "tls1.2_ticket_fastauth"
         }
       }
     ]
@@ -1245,24 +1419,28 @@
     "title": {
       "en": "Obfuscation",
       "zh-Hans": "混淆设置",
-      "zh-Hant": "混淆設定"
+      "zh-Hant": "混淆設定",
+      "ja": "難読化"
     },
     "summary": {
       "en": "How Snell disguises its traffic.",
       "zh-Hans": "Snell 流量的伪装方式。",
-      "zh-Hant": "Snell 流量的偽裝方式。"
+      "zh-Hant": "Snell 流量的偽裝方式。",
+      "ja": "Snellが通信を偽装する方法です。"
     }
   },
   "proxies[*].password": {
     "title": {
       "en": "Password",
       "zh-Hans": "密码",
-      "zh-Hant": "密碼"
+      "zh-Hant": "密碼",
+      "ja": "パスワード"
     },
     "summary": {
       "en": "The password the server gave you.",
       "zh-Hans": "服务器提供的密码。",
-      "zh-Hant": "伺服器提供的密碼。"
+      "zh-Hant": "伺服器提供的密碼。",
+      "ja": "サーバから渡されたパスワードです。"
     },
     "example": "your-password"
   },
@@ -1270,48 +1448,56 @@
     "title": {
       "en": "Plugin Settings",
       "zh-Hans": "插件设置",
-      "zh-Hant": "外掛設定"
+      "zh-Hant": "外掛設定",
+      "ja": "プラグインの設定"
     },
     "summary": {
       "en": "Settings for the chosen Shadowsocks plugin.",
       "zh-Hans": "所选 Shadowsocks 插件的设置。",
-      "zh-Hant": "所選 Shadowsocks 外掛的設定。"
+      "zh-Hant": "所選 Shadowsocks 外掛的設定。",
+      "ja": "選んだShadowsocksプラグインの設定です。"
     }
   },
   "proxies[*].plugin-opts[*].ech-opts": {
     "title": {
       "en": "ECH",
       "zh-Hans": "ECH",
-      "zh-Hant": "ECH"
+      "zh-Hant": "ECH",
+      "ja": "ECH"
     },
     "summary": {
       "en": "Adds ECH to the plugin's TLS, hiding the domain name in the handshake.",
       "zh-Hans": "给插件的 TLS 加上 ECH，隐藏握手里的域名。",
-      "zh-Hant": "給外掛的 TLS 加上 ECH，隱藏交握裡的網域。"
+      "zh-Hant": "給外掛的 TLS 加上 ECH，隱藏交握裡的網域。",
+      "ja": "プラグインのTLSにECHを加え、ハンドシェイクのドメイン名を隠します。"
     }
   },
   "proxies[*].port": {
     "title": {
       "en": "Port",
       "zh-Hans": "端口",
-      "zh-Hant": "埠號"
+      "zh-Hant": "埠號",
+      "ja": "ポート"
     },
     "summary": {
       "en": "The port the server listens on.",
       "zh-Hans": "服务器监听的端口。",
-      "zh-Hant": "伺服器監聽的埠號。"
+      "zh-Hant": "伺服器監聽的埠號。",
+      "ja": "サーバが待ち受けるポートです。"
     }
   },
   "proxies[*].private-key": {
     "title": {
       "en": "Client Private Key",
       "zh-Hans": "客户端私钥",
-      "zh-Hant": "用戶端私密金鑰"
+      "zh-Hant": "用戶端私密金鑰",
+      "ja": "クライアントの秘密鍵"
     },
     "summary": {
       "en": "The private key for your client certificate, in PEM.",
       "zh-Hans": "客户端证书对应的私钥（PEM）。",
-      "zh-Hant": "用戶端憑證對應的私密金鑰（PEM）。"
+      "zh-Hant": "用戶端憑證對應的私密金鑰（PEM）。",
+      "ja": "クライアント証明書の秘密鍵です（PEM）。"
     },
     "example": "PRIVATE_KEY_PEM"
   },
@@ -1319,36 +1505,42 @@
     "title": {
       "en": "Protocol Mode",
       "zh-Hans": "协议模式",
-      "zh-Hant": "協定模式"
+      "zh-Hant": "協定模式",
+      "ja": "プロトコルのモード"
     },
     "summary": {
       "en": "The protocol variant the server expects. It must match the server.",
       "zh-Hans": "服务器要求的协议形式，须与服务器一致。",
-      "zh-Hant": "伺服器要求的協定形式，須與伺服器一致。"
+      "zh-Hant": "伺服器要求的協定形式，須與伺服器一致。",
+      "ja": "サーバが想定するプロトコルの種類です。サーバと合わせる必要があります。"
     }
   },
   "proxies[*].reality-opts": {
     "title": {
       "en": "REALITY",
       "zh-Hans": "REALITY",
-      "zh-Hant": "REALITY"
+      "zh-Hant": "REALITY",
+      "ja": "REALITY"
     },
     "summary": {
       "en": "Filling in the server's public key turns it on; it borrows a real site's handshake as cover.",
       "zh-Hans": "填写服务器给的公钥即启用，借真实网站的握手来伪装。",
-      "zh-Hant": "填寫伺服器給的公鑰即啟用，借真實網站的交握來偽裝。"
+      "zh-Hant": "填寫伺服器給的公鑰即啟用，借真實網站的交握來偽裝。",
+      "ja": "サーバの公開鍵を入力すると有効になります。実際のサイトのハンドシェイクを隠れ蓑に使います。"
     }
   },
   "proxies[*].reality-opts.public-key": {
     "title": {
       "en": "Public Key",
       "zh-Hans": "公钥",
-      "zh-Hant": "公鑰"
+      "zh-Hant": "公鑰",
+      "ja": "公開鍵"
     },
     "summary": {
       "en": "The server's REALITY public key. Filling it in turns REALITY on.",
       "zh-Hans": "服务器的 REALITY 公钥，填写即启用 REALITY。",
-      "zh-Hant": "伺服器的 REALITY 公鑰，填寫即啟用 REALITY。"
+      "zh-Hant": "伺服器的 REALITY 公鑰，填寫即啟用 REALITY。",
+      "ja": "サーバのREALITY公開鍵です。入力するとREALITYが有効になります。"
     },
     "example": "jNXHt1yRo0vDuSEc2SCyhQa4Q0VmSMsyVk8EZgBLqQA"
   },
@@ -1356,12 +1548,14 @@
     "title": {
       "en": "Short ID",
       "zh-Hans": "短 ID",
-      "zh-Hant": "短 ID"
+      "zh-Hant": "短 ID",
+      "ja": "ショートID"
     },
     "summary": {
       "en": "One of the server's REALITY short IDs, in hex.",
       "zh-Hans": "服务器的 REALITY 短 ID 之一（十六进制）。",
-      "zh-Hant": "伺服器的 REALITY 短 ID 之一（十六進位）。"
+      "zh-Hant": "伺服器的 REALITY 短 ID 之一（十六進位）。",
+      "ja": "サーバのREALITYのショートIDの1つを、16進数で指定します。"
     },
     "example": "6ba85179e30d4fc2"
   },
@@ -1369,36 +1563,42 @@
     "title": {
       "en": "Post-Quantum Key Exchange",
       "zh-Hans": "抗量子密钥交换",
-      "zh-Hant": "抗量子金鑰交換"
+      "zh-Hant": "抗量子金鑰交換",
+      "ja": "耐量子の鍵交換"
     },
     "summary": {
       "en": "Offers X25519MLKEM768 key exchange. Turn it on only if the server supports it.",
       "zh-Hans": "启用 X25519MLKEM768 密钥交换，服务器支持才开。",
-      "zh-Hant": "啟用 X25519MLKEM768 金鑰交換，伺服器支援才開。"
+      "zh-Hant": "啟用 X25519MLKEM768 金鑰交換，伺服器支援才開。",
+      "ja": "X25519MLKEM768の鍵交換を提示します。サーバが対応している場合だけオンにしてください。"
     }
   },
   "proxies[*].restls-opts": {
     "title": {
       "en": "Restls",
       "zh-Hans": "Restls",
-      "zh-Hant": "Restls"
+      "zh-Hant": "Restls",
+      "ja": "Restls"
     },
     "summary": {
       "en": "A TLS disguise that imitates a real site. Needs TLS on.",
       "zh-Hans": "模仿真实网站的 TLS 伪装，需开启 TLS。",
-      "zh-Hant": "模仿真實網站的 TLS 偽裝，需開啟 TLS。"
+      "zh-Hant": "模仿真實網站的 TLS 偽裝，需開啟 TLS。",
+      "ja": "実際のサイトをまねるTLSの偽装です。TLSをオンにする必要があります。"
     }
   },
   "proxies[*].restls-opts.password": {
     "title": {
       "en": "Password",
       "zh-Hans": "密码",
-      "zh-Hant": "密碼"
+      "zh-Hant": "密碼",
+      "ja": "パスワード"
     },
     "summary": {
       "en": "The Restls password. Needs TLS on; the SNI is the handshake domain.",
       "zh-Hans": "Restls 密码，需开启 TLS，握手域名用 SNI。",
-      "zh-Hant": "Restls 密碼，需開啟 TLS，交握網域用 SNI。"
+      "zh-Hant": "Restls 密碼，需開啟 TLS，交握網域用 SNI。",
+      "ja": "Restlsのパスワードです。TLSをオンにする必要があり、SNIがハンドシェイクのドメインになります。"
     },
     "example": "your-password"
   },
@@ -1406,12 +1606,14 @@
     "title": {
       "en": "Script",
       "zh-Hans": "脚本",
-      "zh-Hant": "腳本"
+      "zh-Hant": "腳本",
+      "ja": "スクリプト"
     },
     "summary": {
       "en": "Shapes traffic after the handshake to hide proxy patterns. Optional.",
       "zh-Hans": "握手后按脚本调整流量，隐藏代理特征，可不填。",
-      "zh-Hant": "交握後依腳本調整流量，隱藏代理特徵，可不填。"
+      "zh-Hant": "交握後依腳本調整流量，隱藏代理特徵，可不填。",
+      "ja": "ハンドシェイク後の通信の形を整え、プロキシ特有のパターンを隠します。任意です。"
     },
     "example": "300?100<1,400~100,350~100,600~100,300~200,300~100"
   },
@@ -1419,12 +1621,14 @@
     "title": {
       "en": "TLS Version",
       "zh-Hans": "TLS 版本",
-      "zh-Hant": "TLS 版本"
+      "zh-Hant": "TLS 版本",
+      "ja": "TLSのバージョン"
     },
     "summary": {
       "en": "The TLS version of the site Restls imitates.",
       "zh-Hans": "Restls 伪装的网站所用的 TLS 版本。",
-      "zh-Hant": "Restls 偽裝的網站所用的 TLS 版本。"
+      "zh-Hant": "Restls 偽裝的網站所用的 TLS 版本。",
+      "ja": "RestlsがまねるサイトのTLSのバージョンです。"
     },
     "presets": [
       {
@@ -1432,7 +1636,8 @@
         "label": {
           "en": "TLS 1.2",
           "zh-Hans": "TLS 1.2",
-          "zh-Hant": "TLS 1.2"
+          "zh-Hant": "TLS 1.2",
+          "ja": "TLS 1.2"
         }
       },
       {
@@ -1440,7 +1645,8 @@
         "label": {
           "en": "TLS 1.3",
           "zh-Hans": "TLS 1.3",
-          "zh-Hant": "TLS 1.3"
+          "zh-Hant": "TLS 1.3",
+          "ja": "TLS 1.3"
         }
       }
     ]
@@ -1449,24 +1655,28 @@
     "title": {
       "en": "Routing Mark",
       "zh-Hans": "路由标记",
-      "zh-Hant": "路由標記"
+      "zh-Hant": "路由標記",
+      "ja": "ルーティングマーク"
     },
     "summary": {
       "en": "Tags connections with a routing mark (fwmark) for policy routing. Works only on Linux.",
       "zh-Hans": "给连接打上路由标记（fwmark），仅 Linux 生效。",
-      "zh-Hant": "給連線加上路由標記（fwmark），僅 Linux 生效。"
+      "zh-Hant": "給連線加上路由標記（fwmark），僅 Linux 生效。",
+      "ja": "ポリシールーティング用に、接続へルーティングマーク（fwmark）を付けます。Linuxでだけ動きます。"
     }
   },
   "proxies[*].server": {
     "title": {
       "en": "Server",
       "zh-Hans": "服务器地址",
-      "zh-Hant": "伺服器位址"
+      "zh-Hant": "伺服器位址",
+      "ja": "サーバ"
     },
     "summary": {
       "en": "The server's domain name or IP address.",
       "zh-Hans": "服务器的域名或 IP 地址。",
-      "zh-Hant": "伺服器的網域名稱或 IP 位址。"
+      "zh-Hant": "伺服器的網域名稱或 IP 位址。",
+      "ja": "サーバのドメイン名かIPアドレスです。"
     },
     "example": "example.com"
   },
@@ -1474,17 +1684,20 @@
     "title": {
       "en": "Server Name (SNI)",
       "zh-Hans": "SNI 域名",
-      "zh-Hant": "SNI 網域"
+      "zh-Hant": "SNI 網域",
+      "ja": "サーバ名（SNI）"
     },
     "summary": {
       "en": "The domain name sent in the TLS handshake. Leave it empty to use the server address.",
       "zh-Hans": "TLS 握手时发送的域名，留空则用服务器地址。",
-      "zh-Hant": "TLS 交握時傳送的網域名稱，留空則用伺服器位址。"
+      "zh-Hant": "TLS 交握時傳送的網域名稱，留空則用伺服器位址。",
+      "ja": "TLSハンドシェイクで送るドメイン名です。空欄ならサーバのアドレスを使います。"
     },
     "unset": {
       "en": "Server address",
       "zh-Hans": "同服务器地址",
-      "zh-Hant": "同伺服器位址"
+      "zh-Hant": "同伺服器位址",
+      "ja": "サーバのアドレス"
     },
     "example": "example.com"
   },
@@ -1492,24 +1705,28 @@
     "title": {
       "en": "ShadowTLS",
       "zh-Hans": "ShadowTLS",
-      "zh-Hant": "ShadowTLS"
+      "zh-Hant": "ShadowTLS",
+      "ja": "ShadowTLS"
     },
     "summary": {
       "en": "Borrows a real site's TLS handshake. Needs TLS on.",
       "zh-Hans": "借用真实网站的 TLS 握手，需开启 TLS。",
-      "zh-Hant": "借用真實網站的 TLS 交握，需開啟 TLS。"
+      "zh-Hant": "借用真實網站的 TLS 交握，需開啟 TLS。",
+      "ja": "実際のサイトのTLSハンドシェイクを借ります。TLSをオンにする必要があります。"
     }
   },
   "proxies[*].shadow-tls-opts.password": {
     "title": {
       "en": "Password",
       "zh-Hans": "密码",
-      "zh-Hant": "密碼"
+      "zh-Hant": "密碼",
+      "ja": "パスワード"
     },
     "summary": {
       "en": "The ShadowTLS password. Needs TLS on; the SNI is the handshake domain.",
       "zh-Hans": "ShadowTLS 密码，需开启 TLS，握手域名用 SNI。",
-      "zh-Hant": "ShadowTLS 密碼，需開啟 TLS，交握網域用 SNI。"
+      "zh-Hant": "ShadowTLS 密碼，需開啟 TLS，交握網域用 SNI。",
+      "ja": "ShadowTLSのパスワードです。TLSをオンにする必要があり、SNIがハンドシェイクのドメインになります。"
     },
     "example": "your-password"
   },
@@ -1517,12 +1734,14 @@
     "title": {
       "en": "Version",
       "zh-Hans": "版本",
-      "zh-Hant": "版本"
+      "zh-Hant": "版本",
+      "ja": "バージョン"
     },
     "summary": {
       "en": "The ShadowTLS version the server runs.",
       "zh-Hans": "服务器运行的 ShadowTLS 版本。",
-      "zh-Hant": "伺服器執行的 ShadowTLS 版本。"
+      "zh-Hant": "伺服器執行的 ShadowTLS 版本。",
+      "ja": "サーバが使っているShadowTLSのバージョンです。"
     },
     "presets": [
       {
@@ -1530,7 +1749,8 @@
         "label": {
           "en": "v1",
           "zh-Hans": "v1",
-          "zh-Hant": "v1"
+          "zh-Hant": "v1",
+          "ja": "v1"
         }
       },
       {
@@ -1538,7 +1758,8 @@
         "label": {
           "en": "v2",
           "zh-Hans": "v2",
-          "zh-Hant": "v2"
+          "zh-Hant": "v2",
+          "ja": "v2"
         }
       },
       {
@@ -1546,7 +1767,8 @@
         "label": {
           "en": "v3",
           "zh-Hans": "v3",
-          "zh-Hant": "v3"
+          "zh-Hant": "v3",
+          "ja": "v3"
         }
       }
     ]
@@ -1555,48 +1777,56 @@
     "title": {
       "en": "Skip Certificate Check",
       "zh-Hans": "跳过证书验证",
-      "zh-Hant": "略過憑證驗證"
+      "zh-Hant": "略過憑證驗證",
+      "ja": "証明書の確認を省略"
     },
     "summary": {
       "en": "Accepts any certificate. Unsafe: use it only for testing or a self-signed server.",
       "zh-Hans": "不检查服务器证书。不安全，仅在测试或自签证书时用。",
-      "zh-Hant": "不檢查伺服器憑證。不安全，僅在測試或自簽憑證時使用。"
+      "zh-Hant": "不檢查伺服器憑證。不安全，僅在測試或自簽憑證時使用。",
+      "ja": "どの証明書でも受け入れます。安全ではないため、テストか自己署名のサーバにだけ使ってください。"
     }
   },
   "proxies[*].smux": {
     "title": {
       "en": "sing-mux",
       "zh-Hans": "sing-mux",
-      "zh-Hant": "sing-mux"
+      "zh-Hant": "sing-mux",
+      "ja": "sing-mux"
     },
     "summary": {
       "en": "sing-mux multiplexing: only for protocols over TCP, and the server must support it.",
       "zh-Hans": "sing-mux 多路复用，只对走 TCP 的协议有效，服务器也要支持。",
-      "zh-Hant": "sing-mux 多工，只對走 TCP 的協定有效，伺服器也要支援。"
+      "zh-Hant": "sing-mux 多工，只對走 TCP 的協定有效，伺服器也要支援。",
+      "ja": "sing-muxによる多重化です。TCP上のプロトコルでだけ使え、サーバも対応している必要があります。"
     }
   },
   "proxies[*].smux.brutal-opts": {
     "title": {
       "en": "TCP Brutal",
       "zh-Hans": "TCP Brutal",
-      "zh-Hant": "TCP Brutal"
+      "zh-Hant": "TCP Brutal",
+      "ja": "TCP Brutal"
     },
     "summary": {
       "en": "Fixed-rate congestion control. The server must support it.",
       "zh-Hans": "固定速率的拥塞控制，需服务器支持。",
-      "zh-Hant": "固定速率的壅塞控制，需伺服器支援。"
+      "zh-Hant": "固定速率的壅塞控制，需伺服器支援。",
+      "ja": "固定速度の輻輳制御です。サーバが対応している必要があります。"
     }
   },
   "proxies[*].smux.brutal-opts.down": {
     "title": {
       "en": "Download Speed",
       "zh-Hans": "下载速率",
-      "zh-Hant": "下載速率"
+      "zh-Hant": "下載速率",
+      "ja": "下りの速度"
     },
     "summary": {
       "en": "Your real download bandwidth, in Mbps.",
       "zh-Hans": "你实际的下载带宽，单位 Mbps。",
-      "zh-Hant": "你實際的下載頻寬，單位 Mbps。"
+      "zh-Hant": "你實際的下載頻寬，單位 Mbps。",
+      "ja": "実際の下りの帯域幅です。Mbpsで指定します。"
     },
     "example": "100"
   },
@@ -1604,24 +1834,28 @@
     "title": {
       "en": "TCP Brutal",
       "zh-Hans": "TCP Brutal",
-      "zh-Hant": "TCP Brutal"
+      "zh-Hant": "TCP Brutal",
+      "ja": "TCP Brutal"
     },
     "summary": {
       "en": "Sends at a fixed rate with TCP Brutal congestion control. The server must support it.",
       "zh-Hans": "用 TCP Brutal 拥塞控制按固定速率发送，需服务器支持。",
-      "zh-Hant": "用 TCP Brutal 壅塞控制依固定速率傳送，需伺服器支援。"
+      "zh-Hant": "用 TCP Brutal 壅塞控制依固定速率傳送，需伺服器支援。",
+      "ja": "TCP Brutalの輻輳制御で固定の速度で送ります。サーバが対応している必要があります。"
     }
   },
   "proxies[*].smux.brutal-opts.up": {
     "title": {
       "en": "Upload Speed",
       "zh-Hans": "上传速率",
-      "zh-Hant": "上傳速率"
+      "zh-Hant": "上傳速率",
+      "ja": "上りの速度"
     },
     "summary": {
       "en": "Your real upload bandwidth, in Mbps.",
       "zh-Hans": "你实际的上传带宽，单位 Mbps。",
-      "zh-Hant": "你實際的上傳頻寬，單位 Mbps。"
+      "zh-Hant": "你實際的上傳頻寬，單位 Mbps。",
+      "ja": "実際の上りの帯域幅です。Mbpsで指定します。"
     },
     "example": "50"
   },
@@ -1629,89 +1863,104 @@
     "title": {
       "en": "Turn On sing-mux",
       "zh-Hans": "启用 sing-mux",
-      "zh-Hant": "啟用 sing-mux"
+      "zh-Hant": "啟用 sing-mux",
+      "ja": "sing-muxを有効にする"
     },
     "summary": {
       "en": "Carries many connections inside one (sing-mux). The server must support it.",
       "zh-Hans": "把多条连接合在一条里传（sing-mux），需服务器支持。",
-      "zh-Hant": "把多條連線合併在一條裡傳（sing-mux），需伺服器支援。"
+      "zh-Hant": "把多條連線合併在一條裡傳（sing-mux），需伺服器支援。",
+      "ja": "多数の接続を1つにまとめて運びます（sing-mux）。サーバが対応している必要があります。"
     }
   },
   "proxies[*].smux.max-connections": {
     "title": {
       "en": "Max Connections",
       "zh-Hans": "最大连接数",
-      "zh-Hant": "最大連線數"
+      "zh-Hant": "最大連線數",
+      "ja": "接続の上限"
     },
     "summary": {
       "en": "The most underlying connections to open. Don't set it together with Max Streams.",
       "zh-Hans": "最多打开几条底层连接，不能与最大流数同时设。",
-      "zh-Hant": "最多開啟幾條底層連線，不能與最大串流數同時設定。"
+      "zh-Hant": "最多開啟幾條底層連線，不能與最大串流數同時設定。",
+      "ja": "開く下位の接続の上限です。「ストリームの上限」とは併用できません。"
     }
   },
   "proxies[*].smux.max-streams": {
     "title": {
       "en": "Max Streams",
       "zh-Hans": "最大流数",
-      "zh-Hant": "最大串流數"
+      "zh-Hant": "最大串流數",
+      "ja": "ストリームの上限"
     },
     "summary": {
       "en": "The most streams per connection before a new one opens. Don't set it with the other two limits.",
       "zh-Hans": "每条连接最多承载的流数，满了开新连接，不能与另两项同设。",
-      "zh-Hant": "每條連線最多承載的串流數，滿了開新連線，不能與另兩項同設。"
+      "zh-Hant": "每條連線最多承載的串流數，滿了開新連線，不能與另兩項同設。",
+      "ja": "新しい接続を開くまでに1つの接続で使うストリームの上限です。ほかの2つの上限とは併用できません。"
     }
   },
   "proxies[*].smux.min-streams": {
     "title": {
       "en": "Min Streams",
       "zh-Hans": "最少流数",
-      "zh-Hant": "最少串流數"
+      "zh-Hant": "最少串流數",
+      "ja": "ストリームの下限"
     },
     "summary": {
       "en": "Streams a connection carries before another one opens. Don't set it together with Max Streams.",
       "zh-Hans": "一条连接先承载这么多流再开新连接，不能与最大流数同设。",
-      "zh-Hant": "一條連線先承載這麼多串流再開新連線，不能與最大串流數同設。"
+      "zh-Hant": "一條連線先承載這麼多串流再開新連線，不能與最大串流數同設。",
+      "ja": "次の接続を開くまでに1つの接続で使うストリーム数です。「ストリームの上限」とは併用できません。"
     },
     "unset": {
       "en": "Automatic",
       "zh-Hans": "自动",
-      "zh-Hant": "自動"
+      "zh-Hant": "自動",
+      "ja": "自動"
     }
   },
   "proxies[*].smux.only-tcp": {
     "title": {
       "en": "TCP Only",
       "zh-Hans": "仅 TCP",
-      "zh-Hant": "僅 TCP"
+      "zh-Hant": "僅 TCP",
+      "ja": "TCPのみ"
     },
     "summary": {
       "en": "Multiplexes TCP only; UDP uses the node's own UDP method.",
       "zh-Hans": "只对 TCP 多路复用，UDP 走节点自己的方式。",
-      "zh-Hant": "只對 TCP 多工，UDP 走節點自己的方式。"
+      "zh-Hant": "只對 TCP 多工，UDP 走節點自己的方式。",
+      "ja": "TCPだけを多重化します。UDPはノード本来のUDPの方法を使います。"
     }
   },
   "proxies[*].smux.padding": {
     "title": {
       "en": "Padding",
       "zh-Hans": "填充",
-      "zh-Hant": "填充"
+      "zh-Hant": "填充",
+      "ja": "パディング"
     },
     "summary": {
       "en": "Adds padding to hide traffic patterns. The server must support it.",
       "zh-Hans": "加入填充数据以隐藏流量特征，需服务器支持。",
-      "zh-Hant": "加入填充資料以隱藏流量特徵，需伺服器支援。"
+      "zh-Hant": "加入填充資料以隱藏流量特徵，需伺服器支援。",
+      "ja": "通信のパターンを隠すためパディングを加えます。サーバが対応している必要があります。"
     }
   },
   "proxies[*].smux.protocol": {
     "title": {
       "en": "Protocol",
       "zh-Hans": "协议",
-      "zh-Hant": "協定"
+      "zh-Hant": "協定",
+      "ja": "プロトコル"
     },
     "summary": {
       "en": "The multiplexing protocol. It must match the server.",
       "zh-Hans": "多路复用使用的协议，须与服务器一致。",
-      "zh-Hant": "多工使用的協定，須與伺服器一致。"
+      "zh-Hant": "多工使用的協定，須與伺服器一致。",
+      "ja": "多重化のプロトコルです。サーバと合わせる必要があります。"
     },
     "presets": [
       {
@@ -1719,7 +1968,8 @@
         "label": {
           "en": "h2mux",
           "zh-Hans": "h2mux",
-          "zh-Hant": "h2mux"
+          "zh-Hant": "h2mux",
+          "ja": "h2mux"
         }
       },
       {
@@ -1727,7 +1977,8 @@
         "label": {
           "en": "smux",
           "zh-Hans": "smux",
-          "zh-Hant": "smux"
+          "zh-Hant": "smux",
+          "ja": "smux"
         }
       },
       {
@@ -1735,7 +1986,8 @@
         "label": {
           "en": "yamux",
           "zh-Hans": "yamux",
-          "zh-Hant": "yamux"
+          "zh-Hant": "yamux",
+          "ja": "yamux"
         }
       }
     ]
@@ -1744,29 +1996,34 @@
     "title": {
       "en": "Show Underlying Connections",
       "zh-Hans": "显示底层连接",
-      "zh-Hant": "顯示底層連線"
+      "zh-Hant": "顯示底層連線",
+      "ja": "下位の接続を表示"
     },
     "summary": {
       "en": "Lists the underlying connections on the connections page so you can close them.",
       "zh-Hans": "在连接列表里显示底层连接，便于手动断开。",
-      "zh-Hant": "在連線列表中顯示底層連線，方便手動中斷。"
+      "zh-Hant": "在連線列表中顯示底層連線，方便手動中斷。",
+      "ja": "下位の接続を接続の画面に一覧表示し、閉じられるようにします。"
     }
   },
   "proxies[*].sni": {
     "title": {
       "en": "SNI",
       "zh-Hans": "SNI 域名",
-      "zh-Hant": "SNI 網域"
+      "zh-Hant": "SNI 網域",
+      "ja": "SNI"
     },
     "summary": {
       "en": "The domain name sent in the TLS handshake. Leave it empty to use the server address.",
       "zh-Hans": "TLS 握手时发送的域名，留空则用服务器地址。",
-      "zh-Hant": "TLS 交握時傳送的網域名稱，留空則用伺服器位址。"
+      "zh-Hant": "TLS 交握時傳送的網域名稱，留空則用伺服器位址。",
+      "ja": "TLSハンドシェイクで送るドメイン名です。空欄ならサーバのアドレスを使います。"
     },
     "unset": {
       "en": "Server address",
       "zh-Hans": "同服务器地址",
-      "zh-Hant": "同伺服器位址"
+      "zh-Hant": "同伺服器位址",
+      "ja": "サーバのアドレス"
     },
     "example": "example.com"
   },
@@ -1774,105 +2031,122 @@
     "title": {
       "en": "trojan-go Shadowsocks",
       "zh-Hans": "SS 加密层",
-      "zh-Hant": "SS 加密層"
+      "zh-Hant": "SS 加密層",
+      "ja": "trojan-goのShadowsocks"
     },
     "summary": {
       "en": "trojan-go's extra Shadowsocks AEAD encryption.",
       "zh-Hans": "trojan-go 额外的 SS AEAD 加密。",
-      "zh-Hant": "trojan-go 額外的 SS AEAD 加密。"
+      "zh-Hant": "trojan-go 額外的 SS AEAD 加密。",
+      "ja": "trojan-goの追加のShadowsocks AEAD暗号化です。"
     }
   },
   "proxies[*].tfo": {
     "title": {
       "en": "TCP Fast Open",
       "zh-Hans": "TCP 快速打开",
-      "zh-Hant": "TCP 快速開啟"
+      "zh-Hant": "TCP 快速開啟",
+      "ja": "TCP Fast Open"
     },
     "summary": {
       "en": "Sends data with the first TCP packet to save a round trip. The server must support it.",
       "zh-Hans": "首个 TCP 包就带上数据，少一次往返，需服务器支持。",
-      "zh-Hant": "第一個 TCP 封包就帶上資料，少一次往返，需伺服器支援。"
+      "zh-Hant": "第一個 TCP 封包就帶上資料，少一次往返，需伺服器支援。",
+      "ja": "最初のTCPパケットでデータを送り、往復を1回省きます。サーバが対応している必要があります。"
     }
   },
   "proxies[*].tls": {
     "title": {
       "en": "Turn On TLS",
       "zh-Hans": "启用 TLS",
-      "zh-Hant": "啟用 TLS"
+      "zh-Hant": "啟用 TLS",
+      "ja": "TLSを有効にする"
     },
     "summary": {
       "en": "Encrypts the connection to the server with TLS. Turn it on if the server uses TLS.",
       "zh-Hans": "用 TLS 加密到服务器的连接，服务器用了才开。",
-      "zh-Hant": "用 TLS 加密到伺服器的連線，伺服器有用才開。"
+      "zh-Hant": "用 TLS 加密到伺服器的連線，伺服器有用才開。",
+      "ja": "サーバとの接続をTLSで暗号化します。サーバがTLSを使う場合はオンにしてください。"
     }
   },
   "proxies[*].tlsmirror-opts": {
     "title": {
       "en": "TLSMirror",
       "zh-Hans": "TLSMirror",
-      "zh-Hant": "TLSMirror"
+      "zh-Hant": "TLSMirror",
+      "ja": "TLSMirror"
     },
     "summary": {
       "en": "Turns on TLSMirror when TLS is on and this is filled in (VMess only).",
       "zh-Hans": "开启 TLS 并填写时启用 TLSMirror（仅 VMess）。",
-      "zh-Hant": "開啟 TLS 並填寫時啟用 TLSMirror（僅 VMess）。"
+      "zh-Hant": "開啟 TLS 並填寫時啟用 TLSMirror（僅 VMess）。",
+      "ja": "TLSがオンでここを入力するとTLSMirrorが有効になります（VMessのみ）。"
     }
   },
   "proxies[*].tlsmirror-opts.connection-enrolment": {
     "title": {
       "en": "Connection Enrolment",
       "zh-Hans": "连接登记",
-      "zh-Hant": "連線登記"
+      "zh-Hant": "連線登記",
+      "ja": "接続の登録"
     },
     "summary": {
       "en": "V2Ray-compatible connection enrolment. Usually left empty for mihomo.",
       "zh-Hans": "兼容 V2Ray 的连接登记，mihomo 一般留空。",
-      "zh-Hant": "相容 V2Ray 的連線登記，mihomo 一般留空。"
+      "zh-Hant": "相容 V2Ray 的連線登記，mihomo 一般留空。",
+      "ja": "V2Ray互換の接続登録です。mihomoでは通常空欄にします。"
     }
   },
   "proxies[*].tlsmirror-opts.defer-instance-derived-write-time": {
     "title": {
       "en": "First Write Delay",
       "zh-Hans": "首次写入延迟",
-      "zh-Hant": "首次寫入延遲"
+      "zh-Hant": "首次寫入延遲",
+      "ja": "最初の書き込みの遅延"
     }
   },
   "proxies[*].tlsmirror-opts.embedded-traffic-generator": {
     "title": {
       "en": "Cover Traffic",
       "zh-Hans": "载体流量",
-      "zh-Hant": "載體流量"
+      "zh-Hant": "載體流量",
+      "ja": "覆いの通信"
     },
     "summary": {
       "en": "Extra HTTP traffic that covers the proxy; its protocol follows ALPN.",
       "zh-Hans": "额外生成的 HTTP 载体流量，协议由 ALPN 决定。",
-      "zh-Hant": "額外產生的 HTTP 載體流量，協定由 ALPN 決定。"
+      "zh-Hant": "額外產生的 HTTP 載體流量，協定由 ALPN 決定。",
+      "ja": "プロキシを覆う追加のHTTP通信です。プロトコルはALPNに従います。"
     }
   },
   "proxies[*].tlsmirror-opts.embedded-traffic-generator.steps[].wait-time": {
     "title": {
       "en": "Wait After Step",
       "zh-Hans": "步骤后等待",
-      "zh-Hant": "步驟後等待"
+      "zh-Hant": "步驟後等待",
+      "ja": "手順後の待ち時間"
     }
   },
   "proxies[*].tlsmirror-opts.transport-layer-padding": {
     "title": {
       "en": "Transport Padding",
       "zh-Hans": "传输层填充",
-      "zh-Hant": "傳輸層填充"
+      "zh-Hant": "傳輸層填充",
+      "ja": "トランスポートのパディング"
     }
   },
   "proxies[*].type": {
     "title": {
       "en": "Protocol",
       "zh-Hans": "协议",
-      "zh-Hant": "協定"
+      "zh-Hant": "協定",
+      "ja": "プロトコル"
     },
     "summary": {
       "en": "The protocol the server speaks. It must match the server.",
       "zh-Hans": "服务器使用的协议，必须与服务器一致。",
-      "zh-Hant": "伺服器使用的協定，必須與伺服器一致。"
+      "zh-Hant": "伺服器使用的協定，必須與伺服器一致。",
+      "ja": "サーバが話すプロトコルです。サーバと合わせる必要があります。"
     },
     "presets": [
       {
@@ -1880,7 +2154,8 @@
         "label": {
           "en": "Shadowsocks",
           "zh-Hans": "Shadowsocks",
-          "zh-Hant": "Shadowsocks"
+          "zh-Hant": "Shadowsocks",
+          "ja": "Shadowsocks"
         }
       },
       {
@@ -1888,7 +2163,8 @@
         "label": {
           "en": "ShadowsocksR",
           "zh-Hans": "ShadowsocksR",
-          "zh-Hant": "ShadowsocksR"
+          "zh-Hant": "ShadowsocksR",
+          "ja": "ShadowsocksR"
         }
       },
       {
@@ -1896,7 +2172,8 @@
         "label": {
           "en": "SOCKS5",
           "zh-Hans": "SOCKS5",
-          "zh-Hant": "SOCKS5"
+          "zh-Hant": "SOCKS5",
+          "ja": "SOCKS5"
         }
       },
       {
@@ -1904,7 +2181,8 @@
         "label": {
           "en": "HTTP",
           "zh-Hans": "HTTP",
-          "zh-Hant": "HTTP"
+          "zh-Hant": "HTTP",
+          "ja": "HTTP"
         }
       },
       {
@@ -1912,7 +2190,8 @@
         "label": {
           "en": "VMess",
           "zh-Hans": "VMess",
-          "zh-Hant": "VMess"
+          "zh-Hant": "VMess",
+          "ja": "VMess"
         }
       },
       {
@@ -1920,7 +2199,8 @@
         "label": {
           "en": "VLESS",
           "zh-Hans": "VLESS",
-          "zh-Hant": "VLESS"
+          "zh-Hant": "VLESS",
+          "ja": "VLESS"
         }
       },
       {
@@ -1928,7 +2208,8 @@
         "label": {
           "en": "Snell",
           "zh-Hans": "Snell",
-          "zh-Hant": "Snell"
+          "zh-Hant": "Snell",
+          "ja": "Snell"
         }
       },
       {
@@ -1936,7 +2217,8 @@
         "label": {
           "en": "Trojan",
           "zh-Hans": "Trojan",
-          "zh-Hant": "Trojan"
+          "zh-Hant": "Trojan",
+          "ja": "Trojan"
         }
       },
       {
@@ -1944,7 +2226,8 @@
         "label": {
           "en": "Hysteria",
           "zh-Hans": "Hysteria",
-          "zh-Hant": "Hysteria"
+          "zh-Hant": "Hysteria",
+          "ja": "Hysteria"
         }
       },
       {
@@ -1952,7 +2235,8 @@
         "label": {
           "en": "Hysteria 2",
           "zh-Hans": "Hysteria 2",
-          "zh-Hant": "Hysteria 2"
+          "zh-Hant": "Hysteria 2",
+          "ja": "Hysteria 2"
         }
       },
       {
@@ -1960,7 +2244,8 @@
         "label": {
           "en": "WireGuard",
           "zh-Hans": "WireGuard",
-          "zh-Hant": "WireGuard"
+          "zh-Hant": "WireGuard",
+          "ja": "WireGuard"
         }
       },
       {
@@ -1968,7 +2253,8 @@
         "label": {
           "en": "TUIC",
           "zh-Hans": "TUIC",
-          "zh-Hant": "TUIC"
+          "zh-Hant": "TUIC",
+          "ja": "TUIC"
         }
       },
       {
@@ -1976,7 +2262,8 @@
         "label": {
           "en": "ShadowQUIC",
           "zh-Hans": "ShadowQUIC",
-          "zh-Hant": "ShadowQUIC"
+          "zh-Hant": "ShadowQUIC",
+          "ja": "ShadowQUIC"
         }
       },
       {
@@ -1984,7 +2271,8 @@
         "label": {
           "en": "GOST Relay",
           "zh-Hans": "GOST Relay",
-          "zh-Hant": "GOST Relay"
+          "zh-Hant": "GOST Relay",
+          "ja": "GOSTリレー"
         }
       },
       {
@@ -1992,7 +2280,8 @@
         "label": {
           "en": "Direct",
           "zh-Hans": "直连",
-          "zh-Hant": "直連"
+          "zh-Hant": "直連",
+          "ja": "直接接続"
         }
       },
       {
@@ -2000,7 +2289,8 @@
         "label": {
           "en": "DNS (to built-in DNS)",
           "zh-Hans": "DNS（交给内置 DNS）",
-          "zh-Hant": "DNS（交給內建 DNS）"
+          "zh-Hant": "DNS（交給內建 DNS）",
+          "ja": "DNS（組み込みDNSへ）"
         }
       },
       {
@@ -2008,7 +2298,8 @@
         "label": {
           "en": "Reject",
           "zh-Hans": "拒绝",
-          "zh-Hant": "拒絕"
+          "zh-Hant": "拒絕",
+          "ja": "拒否"
         }
       },
       {
@@ -2016,7 +2307,8 @@
         "label": {
           "en": "Rematch",
           "zh-Hans": "重新匹配",
-          "zh-Hant": "重新比對"
+          "zh-Hant": "重新比對",
+          "ja": "再マッチ"
         }
       },
       {
@@ -2024,7 +2316,8 @@
         "label": {
           "en": "SSH",
           "zh-Hans": "SSH",
-          "zh-Hant": "SSH"
+          "zh-Hant": "SSH",
+          "ja": "SSH"
         }
       },
       {
@@ -2032,7 +2325,8 @@
         "label": {
           "en": "Mieru",
           "zh-Hans": "Mieru",
-          "zh-Hant": "Mieru"
+          "zh-Hant": "Mieru",
+          "ja": "Mieru"
         }
       },
       {
@@ -2040,7 +2334,8 @@
         "label": {
           "en": "AnyTLS",
           "zh-Hans": "AnyTLS",
-          "zh-Hant": "AnyTLS"
+          "zh-Hant": "AnyTLS",
+          "ja": "AnyTLS"
         }
       },
       {
@@ -2048,7 +2343,8 @@
         "label": {
           "en": "Sudoku",
           "zh-Hans": "Sudoku",
-          "zh-Hant": "Sudoku"
+          "zh-Hant": "Sudoku",
+          "ja": "Sudoku"
         }
       },
       {
@@ -2056,7 +2352,8 @@
         "label": {
           "en": "MASQUE",
           "zh-Hans": "MASQUE",
-          "zh-Hant": "MASQUE"
+          "zh-Hant": "MASQUE",
+          "ja": "MASQUE"
         }
       },
       {
@@ -2064,7 +2361,8 @@
         "label": {
           "en": "TrustTunnel",
           "zh-Hans": "TrustTunnel",
-          "zh-Hant": "TrustTunnel"
+          "zh-Hant": "TrustTunnel",
+          "ja": "TrustTunnel"
         }
       },
       {
@@ -2072,7 +2370,8 @@
         "label": {
           "en": "OpenVPN",
           "zh-Hans": "OpenVPN",
-          "zh-Hant": "OpenVPN"
+          "zh-Hant": "OpenVPN",
+          "ja": "OpenVPN"
         }
       },
       {
@@ -2080,7 +2379,8 @@
         "label": {
           "en": "Tailscale",
           "zh-Hans": "Tailscale",
-          "zh-Hant": "Tailscale"
+          "zh-Hant": "Tailscale",
+          "ja": "Tailscale"
         }
       },
       {
@@ -2088,7 +2388,8 @@
         "label": {
           "en": "ZeroTier",
           "zh-Hans": "ZeroTier",
-          "zh-Hant": "ZeroTier"
+          "zh-Hant": "ZeroTier",
+          "ja": "ZeroTier"
         }
       },
       {
@@ -2096,7 +2397,8 @@
         "label": {
           "en": "EasyTier",
           "zh-Hans": "EasyTier",
-          "zh-Hant": "EasyTier"
+          "zh-Hant": "EasyTier",
+          "ja": "EasyTier"
         }
       }
     ]
@@ -2105,24 +2407,28 @@
     "title": {
       "en": "UDP Relay",
       "zh-Hans": "UDP 转发",
-      "zh-Hant": "UDP 轉送"
+      "zh-Hant": "UDP 轉送",
+      "ja": "UDPの中継"
     },
     "summary": {
       "en": "Sends UDP traffic such as games, calls and QUIC through this node. The server must support it.",
       "zh-Hans": "让游戏、通话、QUIC 等 UDP 流量走这个节点，需服务器支持。",
-      "zh-Hant": "讓遊戲、通話、QUIC 等 UDP 流量走這個節點，需伺服器支援。"
+      "zh-Hant": "讓遊戲、通話、QUIC 等 UDP 流量走這個節點，需伺服器支援。",
+      "ja": "ゲーム、通話、QUICなどのUDPの通信をこのノード経由で送ります。サーバが対応している必要があります。"
     }
   },
   "proxies[*].username": {
     "title": {
       "en": "Username",
       "zh-Hans": "用户名",
-      "zh-Hant": "使用者名稱"
+      "zh-Hant": "使用者名稱",
+      "ja": "ユーザー名"
     },
     "summary": {
       "en": "The username the server gave you. Leave it empty if there is none.",
       "zh-Hans": "服务器提供的用户名，没有就留空。",
-      "zh-Hant": "伺服器提供的使用者名稱，沒有就留空。"
+      "zh-Hant": "伺服器提供的使用者名稱，沒有就留空。",
+      "ja": "サーバから渡されたユーザー名です。ない場合は空欄にします。"
     },
     "example": "user"
   },
@@ -2130,12 +2436,14 @@
     "title": {
       "en": "UUID",
       "zh-Hans": "用户 ID",
-      "zh-Hant": "使用者 ID"
+      "zh-Hant": "使用者 ID",
+      "ja": "UUID"
     },
     "summary": {
       "en": "Your user ID on the server, in UUID form.",
       "zh-Hans": "你在服务器上的用户 ID（UUID 格式）。",
-      "zh-Hant": "你在伺服器上的使用者 ID（UUID 格式）。"
+      "zh-Hant": "你在伺服器上的使用者 ID（UUID 格式）。",
+      "ja": "サーバ上のユーザーIDです。UUIDの形式で指定します。"
     },
     "example": "123e4567-e89b-12d3-a456-426614174000"
   },
@@ -2143,24 +2451,28 @@
     "title": {
       "en": "WebSocket Settings",
       "zh-Hans": "WebSocket 设置",
-      "zh-Hant": "WebSocket 設定"
+      "zh-Hant": "WebSocket 設定",
+      "ja": "WebSocketの設定"
     },
     "summary": {
       "en": "Takes effect only when the transport is WebSocket; it must match the server.",
       "zh-Hans": "传输方式选 WebSocket 时才生效，要和服务器一致。",
-      "zh-Hant": "傳輸方式選 WebSocket 時才生效，要和伺服器一致。"
+      "zh-Hant": "傳輸方式選 WebSocket 時才生效，要和伺服器一致。",
+      "ja": "トランスポートがWebSocketのときだけ効きます。サーバと合わせる必要があります。"
     }
   },
   "proxies[*].ws-opts.early-data-header-name": {
     "title": {
       "en": "Early Data Header",
       "zh-Hans": "前置数据请求头",
-      "zh-Hant": "前置資料標頭"
+      "zh-Hant": "前置資料標頭",
+      "ja": "早期データのヘッダー"
     },
     "summary": {
       "en": "The header that carries early data. It must match the server.",
       "zh-Hans": "携带前置数据的请求头名，须与服务器一致。",
-      "zh-Hant": "攜帶前置資料的標頭名稱，須與伺服器一致。"
+      "zh-Hant": "攜帶前置資料的標頭名稱，須與伺服器一致。",
+      "ja": "早期データを運ぶヘッダーです。サーバと合わせる必要があります。"
     },
     "example": "Sec-WebSocket-Protocol",
     "presets": [
@@ -2169,7 +2481,8 @@
         "label": {
           "en": "Sec-WebSocket-Protocol",
           "zh-Hans": "Sec-WebSocket-Protocol",
-          "zh-Hant": "Sec-WebSocket-Protocol"
+          "zh-Hant": "Sec-WebSocket-Protocol",
+          "ja": "Sec-WebSocket-Protocol"
         }
       }
     ]
@@ -2178,41 +2491,48 @@
     "title": {
       "en": "Headers",
       "zh-Hans": "请求头",
-      "zh-Hant": "標頭"
+      "zh-Hant": "標頭",
+      "ja": "ヘッダー"
     },
     "summary": {
       "en": "Extra request headers, usually a Host for a CDN.",
       "zh-Hans": "额外的请求头，常用于给 CDN 指定 Host。",
-      "zh-Hant": "額外的請求標頭，常用於替 CDN 指定 Host。"
+      "zh-Hant": "額外的請求標頭，常用於替 CDN 指定 Host。",
+      "ja": "追加のリクエストヘッダーです。通常はCDN用のHostです。"
     }
   },
   "proxies[*].ws-opts.max-early-data": {
     "title": {
       "en": "Early Data Size",
       "zh-Hans": "前置数据长度",
-      "zh-Hant": "前置資料長度"
+      "zh-Hant": "前置資料長度",
+      "ja": "早期データのサイズ"
     },
     "summary": {
       "en": "Sends up to this many bytes with the handshake to save a round trip. 0 turns it off.",
       "zh-Hans": "握手时顺带发送的数据上限（字节），0 为关闭。",
-      "zh-Hant": "交握時順帶傳送的資料上限（位元組），0 為關閉。"
+      "zh-Hant": "交握時順帶傳送的資料上限（位元組），0 為關閉。",
+      "ja": "ハンドシェイクと一緒にこのバイト数まで送り、往復を1回省きます。0で無効になります。"
     },
     "unset": {
       "en": "Off",
       "zh-Hans": "关闭",
-      "zh-Hant": "關閉"
+      "zh-Hant": "關閉",
+      "ja": "オフ"
     }
   },
   "proxies[*].ws-opts.path": {
     "title": {
       "en": "Path",
       "zh-Hans": "路径",
-      "zh-Hant": "路徑"
+      "zh-Hant": "路徑",
+      "ja": "パス"
     },
     "summary": {
       "en": "The request path on the server. It must match the server.",
       "zh-Hans": "服务器上的请求路径，须与服务器一致。",
-      "zh-Hant": "伺服器上的請求路徑，須與伺服器一致。"
+      "zh-Hant": "伺服器上的請求路徑，須與伺服器一致。",
+      "ja": "サーバ側のリクエストのパスです。サーバと合わせる必要があります。"
     },
     "example": "/",
     "presets": [
@@ -2221,7 +2541,8 @@
         "label": {
           "en": "Root (/)",
           "zh-Hans": "根路径（/）",
-          "zh-Hant": "根路徑（/）"
+          "zh-Hant": "根路徑（/）",
+          "ja": "ルート（/）"
         }
       }
     ]
@@ -2230,119 +2551,138 @@
     "title": {
       "en": "HTTP Upgrade",
       "zh-Hans": "HTTP Upgrade",
-      "zh-Hant": "HTTP Upgrade"
+      "zh-Hant": "HTTP Upgrade",
+      "ja": "HTTPUpgrade"
     },
     "summary": {
       "en": "Uses V2Ray's HTTPUpgrade instead of full WebSocket. It must match the server.",
       "zh-Hans": "改用 V2Ray 的 HTTPUpgrade 传输，须与服务器一致。",
-      "zh-Hant": "改用 V2Ray 的 HTTPUpgrade 傳輸，須與伺服器一致。"
+      "zh-Hant": "改用 V2Ray 的 HTTPUpgrade 傳輸，須與伺服器一致。",
+      "ja": "WebSocketの代わりにV2RayのHTTPUpgradeを使います。サーバと合わせる必要があります。"
     }
   },
   "proxies[*].ws-opts.v2ray-http-upgrade-fast-open": {
     "title": {
       "en": "HTTP Upgrade Fast Open",
       "zh-Hans": "Upgrade 快速打开",
-      "zh-Hant": "Upgrade 快速開啟"
+      "zh-Hant": "Upgrade 快速開啟",
+      "ja": "HTTPUpgradeのFast Open"
     },
     "summary": {
       "en": "Sends data without waiting for the upgrade reply, saving a round trip.",
       "zh-Hans": "不等升级响应就发数据，省一次往返。",
-      "zh-Hant": "不等升級回應就傳送資料，省一次往返。"
+      "zh-Hant": "不等升級回應就傳送資料，省一次往返。",
+      "ja": "アップグレードの応答を待たずにデータを送り、往復を1回省きます。"
     }
   },
   "proxies[*].xhttp-opts": {
     "title": {
       "en": "XHTTP Settings",
       "zh-Hans": "XHTTP 设置",
-      "zh-Hant": "XHTTP 設定"
+      "zh-Hant": "XHTTP 設定",
+      "ja": "XHTTPの設定"
     },
     "summary": {
       "en": "Used when the transport is XHTTP (VLESS only).",
       "zh-Hans": "传输方式为 XHTTP 时生效（仅 VLESS）。",
-      "zh-Hant": "傳輸方式為 XHTTP 時生效（僅 VLESS）。"
+      "zh-Hant": "傳輸方式為 XHTTP 時生效（僅 VLESS）。",
+      "ja": "トランスポートがXHTTPのときに使います（VLESSのみ）。"
     }
   },
   "proxies[*].xhttp-opts.download-settings": {
     "title": {
       "en": "Separate Download",
       "zh-Hans": "上下行分离",
-      "zh-Hant": "上下行分離"
+      "zh-Hant": "上下行分離",
+      "ja": "ダウンロードの分離"
     },
     "summary": {
       "en": "A separate path for downloads; anything left empty follows the upload side.",
       "zh-Hans": "单独设置下行，没填的沿用上行。",
-      "zh-Hant": "單獨設定下行，沒填的沿用上行。"
+      "zh-Hant": "單獨設定下行，沒填的沿用上行。",
+      "ja": "ダウンロード用に別の経路を使います。空欄の項目は送信側と同じになります。"
     }
   },
   "proxies[*].xhttp-opts.download-settings.ech-opts": {
     "title": {
       "en": "ECH",
       "zh-Hans": "ECH",
-      "zh-Hant": "ECH"
+      "zh-Hant": "ECH",
+      "ja": "ECH"
     }
   },
   "proxies[*].xhttp-opts.download-settings.jls-opts": {
     "title": {
       "en": "JLS",
       "zh-Hans": "JLS",
-      "zh-Hant": "JLS"
+      "zh-Hant": "JLS",
+      "ja": "JLS"
     }
   },
   "proxies[*].xhttp-opts.download-settings.reality-opts": {
     "title": {
       "en": "REALITY",
       "zh-Hans": "REALITY",
-      "zh-Hant": "REALITY"
+      "zh-Hant": "REALITY",
+      "ja": "REALITY"
     }
   },
   "proxies[*].xhttp-opts.download-settings.restls-opts": {
     "title": {
       "en": "Restls",
       "zh-Hans": "Restls",
-      "zh-Hant": "Restls"
+      "zh-Hant": "Restls",
+      "ja": "Restls"
     }
   },
   "proxies[*].xhttp-opts.download-settings.reuse-settings": {
     "title": {
       "en": "Connection Reuse",
       "zh-Hans": "连接复用",
-      "zh-Hant": "連線重複使用"
+      "zh-Hant": "連線重複使用",
+      "ja": "接続の再利用"
     }
   },
   "proxies[*].xhttp-opts.download-settings.shadow-tls-opts": {
     "title": {
       "en": "ShadowTLS",
       "zh-Hans": "ShadowTLS",
-      "zh-Hant": "ShadowTLS"
+      "zh-Hant": "ShadowTLS",
+      "ja": "ShadowTLS"
     }
   },
   "proxies[*].xhttp-opts.reuse-settings": {
     "title": {
       "en": "Connection Reuse",
       "zh-Hans": "连接复用",
-      "zh-Hant": "連線重複使用"
+      "zh-Hant": "連線重複使用",
+      "ja": "接続の再利用"
     },
     "summary": {
       "en": "Reuses connections (XMUX). Leave it empty to open a new connection each time.",
       "zh-Hans": "复用连接（XMUX），不填则每次开新连接。",
-      "zh-Hant": "重複使用連線（XMUX），不填則每次開新連線。"
+      "zh-Hant": "重複使用連線（XMUX），不填則每次開新連線。",
+      "ja": "接続を再利用します（XMUX）。空欄なら毎回新しい接続を開きます。"
     }
   },
   "proxies": {
     "title": {
       "en": "Proxies",
       "zh-Hans": "出站代理",
-      "zh-Hant": "出站代理"
+      "zh-Hant": "出站代理",
+      "ja": "プロキシ"
     },
     "summary": {
       "en": "Your nodes: the servers your traffic goes out through.",
       "zh-Hans": "你的节点，流量经由它们出去。",
-      "zh-Hant": "你的節點，流量經由它們出去。"
+      "zh-Hant": "你的節點，流量經由它們出去。",
+      "ja": "ノードの一覧です。通信が出ていくサーバです。"
     },
     "unset": {
       "en": "None",
       "zh-Hans": "无",
-      "zh-Hant": "無"
+      "zh-Hant": "無",
+      "ja": "なし"
     }
   }
 }

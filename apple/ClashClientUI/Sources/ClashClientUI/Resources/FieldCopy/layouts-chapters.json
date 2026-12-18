@@ -6,12 +6,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Whether Clash resolves domain names, and in which mode.",
           "zh-Hans": "是否由 Clash 负责解析域名，以及用哪种模式。",
-          "zh-Hant": "是否由 Clash 負責解析網域，以及用哪種模式。"
+          "zh-Hant": "是否由 Clash 負責解析網域，以及用哪種模式。",
+          "ja": "Clashがドメイン名を解決するかどうかと、そのモードです。"
         },
         "keys": [
           "enable",
@@ -28,12 +30,14 @@
         "title": {
           "en": "Upstream Servers",
           "zh-Hans": "上游服务器",
-          "zh-Hant": "上游伺服器"
+          "zh-Hant": "上游伺服器",
+          "ja": "上流のサーバ"
         },
         "footer": {
           "en": "Bootstrap DNS takes IP addresses only; it looks up the other servers' names.",
           "zh-Hans": "引导 DNS 只能填 IP，用来解析其他服务器的域名。",
-          "zh-Hant": "引導 DNS 只能填 IP，用來解析其他伺服器的網域。"
+          "zh-Hant": "引導 DNS 只能填 IP，用來解析其他伺服器的網域。",
+          "ja": "ブートストラップDNSにはIPアドレスしか指定できません。ほかのサーバの名前を解決するために使います。"
         },
         "keys": [
           "default-nameserver",
@@ -50,12 +54,14 @@
         "title": {
           "en": "Per-Domain Servers",
           "zh-Hans": "按域名分流",
-          "zh-Hant": "按網域分流"
+          "zh-Hant": "按網域分流",
+          "ja": "ドメイン別のサーバ"
         },
         "footer": {
           "en": "Sends certain domains to the servers you choose.",
           "zh-Hans": "让特定域名交给指定的服务器解析。",
-          "zh-Hant": "讓特定網域交給指定的伺服器解析。"
+          "zh-Hant": "讓特定網域交給指定的伺服器解析。",
+          "ja": "特定のドメインを選んだサーバに送ります。"
         },
         "keys": [
           "nameserver-policy",
@@ -67,12 +73,14 @@
         "title": {
           "en": "Fallback Rules",
           "zh-Hans": "备用规则",
-          "zh-Hant": "備用規則"
+          "zh-Hant": "備用規則",
+          "ja": "フォールバックの条件"
         },
         "footer": {
           "en": "When the fallback servers' answer is used instead of the main servers'.",
           "zh-Hans": "什么情况下改用备用服务器的解析结果。",
-          "zh-Hant": "什麼情況下改用備用伺服器的解析結果。"
+          "zh-Hant": "什麼情況下改用備用伺服器的解析結果。",
+          "ja": "メインのサーバの代わりにフォールバックサーバの応答を使う条件です。"
         },
         "keys": [
           "fallback-filter",
@@ -84,12 +92,14 @@
         "title": {
           "en": "Fake-IP",
           "zh-Hans": "虚拟 IP",
-          "zh-Hant": "虛擬 IP"
+          "zh-Hant": "虛擬 IP",
+          "ja": "Fake-IP"
         },
         "footer": {
           "en": "Applies only when DNS Mode is Fake IP; usually left alone.",
           "zh-Hans": "只在 DNS 模式为虚拟 IP 时生效；一般不用改。",
-          "zh-Hant": "只在 DNS 模式為虛擬 IP 時生效；一般不用改。"
+          "zh-Hant": "只在 DNS 模式為虛擬 IP 時生效；一般不用改。",
+          "ja": "DNSモードがFake-IPのときだけ適用されます。通常は変更しません。"
         },
         "keys": [
           "fake-ip-range",
@@ -104,7 +114,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -117,12 +128,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Takes over the device's traffic through a virtual network interface.",
           "zh-Hans": "用虚拟网卡接管设备的流量。",
-          "zh-Hant": "用虛擬網卡接管裝置的流量。"
+          "zh-Hant": "用虛擬網卡接管裝置的流量。",
+          "ja": "仮想のネットワークインターフェースを通して、デバイスの通信を引き受けます。"
         },
         "keys": [
           "enable",
@@ -138,12 +151,14 @@
         "title": {
           "en": "DNS Hijack",
           "zh-Hans": "DNS 劫持",
-          "zh-Hant": "DNS 劫持"
+          "zh-Hant": "DNS 劫持",
+          "ja": "DNSの引き受け"
         },
         "footer": {
           "en": "Hands DNS queries sent to these addresses to Clash.",
           "zh-Hans": "把发往这些地址的 DNS 查询交给 Clash 处理。",
-          "zh-Hant": "把發往這些位址的 DNS 查詢交給 Clash 處理。"
+          "zh-Hant": "把發往這些位址的 DNS 查詢交給 Clash 處理。",
+          "ja": "これらのアドレスに送られたDNSクエリをClashに渡します。"
         },
         "keys": [
           "dns-hijack",
@@ -155,12 +170,14 @@
         "title": {
           "en": "Routes",
           "zh-Hans": "路由",
-          "zh-Hant": "路由"
+          "zh-Hant": "路由",
+          "ja": "経路"
         },
         "footer": {
           "en": "Which destinations go through the virtual interface and which bypass it.",
           "zh-Hans": "哪些目标地址走虚拟网卡，哪些绕开。",
-          "zh-Hant": "哪些目標位址走虛擬網卡，哪些繞開。"
+          "zh-Hant": "哪些目標位址走虛擬網卡，哪些繞開。",
+          "ja": "どの宛先を仮想インターフェースに通し、どれを迂回させるか。"
         },
         "keys": [
           "strict-route",
@@ -186,12 +203,14 @@
         "title": {
           "en": "Include & Exclude",
           "zh-Hans": "包含与排除",
-          "zh-Hant": "包含與排除"
+          "zh-Hant": "包含與排除",
+          "ja": "含める・除外する"
         },
         "footer": {
           "en": "Empty means all traffic comes in; fill these to take only some of it or to skip some.",
           "zh-Hans": "不填就接管所有流量；填了只接管或跳过列出的部分。",
-          "zh-Hant": "不填就接管所有流量；填了只接管或略過列出的部分。"
+          "zh-Hant": "不填就接管所有流量；填了只接管或略過列出的部分。",
+          "ja": "空欄ならすべての通信を引き受けます。一部だけ引き受けるときや、一部を除くときに入力します。"
         },
         "keys": [
           "include-interface",
@@ -216,7 +235,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
@@ -229,12 +249,14 @@
         "title": {
           "en": "Basics",
           "zh-Hans": "基本",
-          "zh-Hant": "基本"
+          "zh-Hant": "基本",
+          "ja": "基本"
         },
         "footer": {
           "en": "Reads the domain name from connections so domain rules can match them.",
           "zh-Hans": "从连接内容里认出域名，让域名规则也能命中。",
-          "zh-Hant": "從連線內容裡認出網域，讓網域規則也能命中。"
+          "zh-Hant": "從連線內容裡認出網域，讓網域規則也能命中。",
+          "ja": "接続からドメイン名を読み取り、ドメインのルールで照合できるようにします。"
         },
         "keys": [
           "enable",
@@ -248,12 +270,14 @@
         "title": {
           "en": "Protocols & Ports",
           "zh-Hans": "协议与端口",
-          "zh-Hant": "協定與連接埠"
+          "zh-Hant": "協定與連接埠",
+          "ja": "プロトコルとポート"
         },
         "footer": {
           "en": "Ports are set per protocol; the two old keys stay only for compatibility.",
           "zh-Hans": "端口按协议分别设置；两项旧写法仅为兼容保留。",
-          "zh-Hant": "連接埠依協定分別設定；兩項舊寫法僅為相容保留。"
+          "zh-Hant": "連接埠依協定分別設定；兩項舊寫法僅為相容保留。",
+          "ja": "ポートはプロトコルごとに設定します。古い2つのキーは互換性のためだけに残っています。"
         },
         "keys": [
           "sniff",
@@ -266,12 +290,14 @@
         "title": {
           "en": "Always & Skip",
           "zh-Hans": "强制与跳过",
-          "zh-Hant": "強制與略過"
+          "zh-Hant": "強制與略過",
+          "ja": "常にスニッフ・除外"
         },
         "footer": {
           "en": "Domains and addresses that are always sniffed or always skipped.",
           "zh-Hans": "总是嗅探或一律跳过的域名和地址。",
-          "zh-Hant": "總是嗅探或一律略過的網域和位址。"
+          "zh-Hant": "總是嗅探或一律略過的網域和位址。",
+          "ja": "常にスニッフする、または常に除くドメインとアドレスです。"
         },
         "keys": [
           "force-domain",
@@ -285,7 +311,8 @@
         "title": {
           "en": "More Settings",
           "zh-Hans": "更多设置",
-          "zh-Hant": "更多設定"
+          "zh-Hant": "更多設定",
+          "ja": "その他の設定"
         },
         "keys": [
           "*"
